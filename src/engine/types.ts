@@ -18,3 +18,11 @@ export type Options = {
 export type Move = { id: string; fromDay: number; toDay: number; reason: string }
 export type Result = { plan: Study[]; moved: Move[]; warnings: string[] }
 export type Skill = { skill: string; course: Course; mastery: number; card: Card }
+
+export type Template = 'se' | 'z' | 'binomial'
+export type Choice = { value: number; mean?: number } & (
+  | { correct: true; misconceptionId: null; rule: null }
+  | { correct: false; misconceptionId: string; rule: string }
+)
+export type Question = { template: Template; prompt: string; choices: Choice[] }
+export type Diagnosis = Pick<Choice, 'misconceptionId' | 'rule'> & { distance: number }

@@ -1,0 +1,62 @@
+import type { Choice, Diagnosis, Question, Template } from './types'
+
+const round = (x: number) => Math.round(x * 100) / 100
+
+export function generateQuestion(template: Template, seed: number): Question {
+  function draw(count: number) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return Math.floor(seed / 2 ** 32 * count)
+  }
+  const choices: Choice[] = []
+  let prompt: string
+  let mean: number | undefined
+  function correct(value: number) {
+    choices.push({ value: round(value), mean, correct: true, misconceptionId: null, rule: null })
+  }
+  function mistake(id: string, rule: string, raw: number) {
+    const value = round(raw)
+    if (choices.length < 4 && choices.every(c => c.value !== value))
+      choices.push({ value, mean, correct: false, misconceptionId: template + '.' + id, rule })
+  }
+
+  if (template === 'se') {
+    const n = 9 + draw(17), s = 4 + draw(12)
+    prompt = `A random sample of ${n} has s = ${s}. What is the estimated standard error of the mean?`
+    correct(s / Math.sqrt(n))
+    mistake('undivided', 'Forgot to divide', s)
+    mistake('n', 'Divided by n', s / n)
+    mistake('n-minus-one', 'Used √(n − 1)', s / Math.sqrt(n - 1))
+    mistake('variance', 'Used the variance of the mean', s ** 2 / n)
+  } else if (template === 'z') {
+    const mu = 40 + draw(41), sigma = 2 + draw(9)
+    const x = mu + (draw(2) ? 1 : -1) * (1 + draw(15))
+    prompt = `What is the z-score for x = ${x} when μ = ${mu} and σ = ${sigma}?`
+    correct((x - mu) / sigma)
+    mistake('sign', 'Flipped the sign', -(x - mu) / sigma)
+    mistake('variance', 'Divided by variance', (x - mu) / sigma ** 2)
+    mistake('reversed', 'Subtracted x from μ', (mu - x) / sigma)
+    mistake('center', 'Forgot to subtract μ', x / sigma)
+  } else {
+    // np ≥ 6 and p ≥ 0.6 keep all three SD mistakes distinct.
+    const n = 10 + draw(41), p = (6 + draw(3)) / 10
+    mean = round(n * p)
+    prompt = `For a binomial variable with n = ${n} and p = ${p}, what are the mean and standard deviation, in that order?`
+    correct(Math.sqrt(n * p * (1 - p)))
+    mistake('complement', 'Used √(np)', Math.sqrt(n * p))
+    mistake('variance', 'Forgot the square root', n * p * (1 - p))
+    mistake('squared-p', 'Used np²', n * p * p)
+  }
+  for (let i = choices.length - 1; i > 0; i--) {
+    const j = draw(i + 1)
+    ;[choices[i], choices[j]] = [choices[j], choices[i]]
+  }
+  return { template, prompt, choices }
+}
+
+export function diagnose(question: Question, pickedChoice: Choice): Diagnosis {
+  const picked = question.choices.find(c => c.value === pickedChoice.value && c.mean === pickedChoice.mean)
+  if (!picked) throw new RangeError('Unknown choice')
+  const answer = question.choices.find(c => c.correct)!
+  return { misconceptionId: picked.misconceptionId, rule: picked.rule,
+    distance: round(Math.abs(picked.value - answer.value)) }
+}
