@@ -1,4 +1,4 @@
-"""mlx-vlm's server lets any website call it and reads image files by path. Answer only pages served from this Mac."""
+"""mlx-vlm's server lets any website call it and reads image files by path. Answer only Semita's own page."""
 from urllib.parse import urlsplit
 
 from mlx_vlm.server import app
@@ -20,10 +20,11 @@ class LocalOnly:
         hosts = [urlsplit("//" + headers.get("host", "")).hostname]
         if "origin" in headers:
             hosts.append(urlsplit(headers["origin"]).hostname)
-        if not LOCAL.issuperset(hosts):
+        # Another port on this Mac has a local Origin too, but the browser marks it as not the same site and port.
+        if not LOCAL.issuperset(hosts) or headers.get("sec-fetch-site", "none") not in ("none", "same-origin"):
             if scope["type"] == "websocket":
                 return await send({"type": "websocket.close", "code": 1008})
-            return await PlainTextResponse("This server only answers pages on this Mac.", 403)(scope, receive, send)
+            return await PlainTextResponse("This server only answers Semita.", 403)(scope, receive, send)
         await self.app(scope, receive, send)
 
 

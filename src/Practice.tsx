@@ -125,7 +125,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
             <button onClick={() => setElim(!elim)} aria-pressed={elim} aria-label="Cross out choices" className={`ml-auto rounded-md border px-2 py-0.5 text-xs font-medium line-through ${elim ? 'border-ink text-ink' : 'border-line text-muted'} phone:min-h-11`}>ABC</button>
           </div>
 
-          {/* The HTML comes only from the student's own file, checked for scripts when it is built. */}
+          {/* The HTML comes only from the student's own file. The README says to use only questions you trust. */}
           {html ? <div className="q mt-5 font-display text-[21px] leading-[1.45]" dangerouslySetInnerHTML={{ __html: prompt }} />
             : <p className="mt-5 font-display text-[21px] leading-[1.45]">{prompt}</p>}
 

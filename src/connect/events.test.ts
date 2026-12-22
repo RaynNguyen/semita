@@ -30,3 +30,12 @@ test('all-day, free and declined events take no time; a broken one is counted, n
   expect([result.events.map((e) => e.title), result.skipped]).toEqual([['Yes'], 1])
   expect(() => read('<html>')).toThrow()
 })
+
+test('a repeat that never happens stops quickly, and the events after it are still read', () => {
+  const at = 'DTSTART:20270105T090000Z\nDTEND:20270105T100000Z'
+  const never = ['FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30', 'FREQ=HOURLY;BYMONTH=4;BYMONTHDAY=31', 'FREQ=WEEKLY;BYMONTH=2;BYMONTHDAY=31', 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30'].map((r) => `${at}\nRRULE:${r}`)
+  const began = performance.now()
+  const { events } = parseEvents(cal(...never, `SUMMARY:Choir\n${at}\nRRULE:FREQ=WEEKLY`), '2027-01-11', '2027-01-18', 'UTC')
+  expect(events.map((e) => e.title)).toEqual(['Choir'])
+  expect(performance.now() - began).toBeLessThan(3000)
+})

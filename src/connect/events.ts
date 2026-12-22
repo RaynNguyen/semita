@@ -3,6 +3,14 @@ import ICAL from 'ical.js'
 
 export type CalendarEvent = { title: string; date: string; start: number; dur: number } // one piece per day, in the student's own time
 
+// A rule such as "every February 30" makes the library look at every day for thousands of years inside one step, so each look is counted there.
+let looks = 0, allLooks = 0 // for one event, and for the whole file
+const rules = ICAL.RecurIterator.prototype as unknown as { check_contracting_rules(): boolean }, check = rules.check_contracting_rules
+rules.check_contracting_rules = function () {
+  if (++looks > 30_000 || ++allLooks > 150_000) throw new Error('Repeats too often')
+  return check.call(this)
+}
+
 /** The times a calendar marks as busy from `from` up to `to` (YYYY-MM-DD). All-day events and ones marked free take no time. */
 export function parseEvents(text: string, from: string, to: string, zone = Temporal.Now.timeZoneId()) {
   const calendar = ICAL.Component.fromString(text)
@@ -10,7 +18,8 @@ export function parseEvents(text: string, from: string, to: string, zone = Tempo
   const zones = new Map(calendar.getAllSubcomponents('vtimezone').map((z) => [String(z.getFirstPropertyValue('tzid')), new ICAL.Timezone(z)]))
   const me = `mailto:${calendar.getFirstPropertyValue('x-wr-calname') ?? ''}`.toLowerCase()
   const events: CalendarEvent[] = []
-  let skipped = 0, repeats = 0
+  let skipped = 0
+  allLooks = 0
 
   const instant = (time: ICAL.Time, tzid?: string) => {
     if (time.zone === ICAL.Timezone.utcTimezone) return Temporal.Instant.fromEpochMilliseconds(time.toUnixTime() * 1000)
@@ -54,10 +63,10 @@ export function parseEvents(text: string, from: string, to: string, zone = Tempo
         const p = c.getFirstProperty('recurrence-id')!
         return instant(p.getFirstValue() as ICAL.Time, p.getParameter('tzid') as string | undefined).epochMilliseconds
       }))
+      looks = 0
       const steps = event.iterator()
       const soon = first.epochMilliseconds - length * 1000 - 2 * 86400_000 // two days cover any time zone
       for (let time = steps.next(); time; time = steps.next()) {
-        if (++repeats > 60_000) throw new Error('Repeats too often') // for the whole file, so a hostile one cannot freeze the page
         if (Date.UTC(time.year, time.month - 1, time.day) < soon) continue
         const begin = instant(time, tzid)
         if (Temporal.Instant.compare(begin, last.toInstant()) >= 0) break
