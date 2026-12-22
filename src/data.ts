@@ -2,7 +2,7 @@ import type { Study } from './engine/types'
 
 // Fictional demo student "Linh", week of Mon Jan 11 2027. Unit 4 Stats test is Mon Jan 18.
 export type Course = 'stats' | 'chem' | 'lit' | 'span' | 'calc' | 'econ' | 'c1' | 'c2' | 'c3' | 'c4' | 'c5' | 'c6' // c1 to c6 hold courses the student types in
-/** A student's own private file (see README), or null for the demo. */
+/** A student's own private file (see docs/PRIVATE-COPY.md), or null for the demo. */
 export type Item = { id: string; skill: string; stem: string; choices: string[]; answer: string; explain: string; source: string; note: string } // stem, choices and explain are HTML
 type Me = { exam: string; noSchool: [string, string][]; skills: string[]; items: Item[] }
 declare const __ME__: Me | null
