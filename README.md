@@ -1,62 +1,193 @@
 # Semita
 
-A study planner that rebuilds your week when life gets in the way. Say "I'm busy the next 2 days" and it moves what has to move, keeps every session, and tells you why each one landed where it did. Built for ForgeHacks December 2026, AI + Education track.
+Semita is a free study planner for high school students: type "I'm busy the next 2 days" and it moves the study sessions that have to move, keeps every one on your list, and says why each landed where it did.
 
-**This is a demo.** Linh, the emails, the grades and the school files are fictional, and the clock is fixed at Monday, January 11, 2027, 4:00 PM. Gmail, Google Calendar, Schoology and PowerSchool are not connected: setup and Courses & accounts read files you give them, and the emails are samples or text you paste.
+![The Plan screen after a squeeze: Monday and Tuesday are busy, four sessions have moved, and all 11 are kept](docs/screenshots/squeeze.png)
+
+*Semita* is Latin for "a path". I made it for ForgeHacks December 2026, in the AI + Education track. How it was made, request by request, is in [BUILD-LOG.md](BUILD-LOG.md).
+
+## Try it
+
+**[semita.ryanguyen.com](https://semita.ryanguyen.com)**
+
+1. Open **Plan** and press **I'm busy…**. The sentence "I'm busy the next 2 days" is already typed.
+2. Press **Squeeze my week**. Four sessions move, one gets five minutes shorter, and all 11 stay.
+3. Click a session with an amber dot to read "Why here?".
+4. Open **Practice** and pick a wrong answer to see which mistake it stands for.
+5. Open **Inbox** and press **Read this email**. The website replays an answer recorded from the real AI model.
+
+**This is a demo with made-up data.** Linh, the emails, the grades and the school files are fictional. The clock is fixed at Monday, January 11, 2027, 4:00 PM. The demo connects to no accounts. The AI model runs only on a Mac you set it up on. The website shows recorded answers from that same model for the four sample emails and one sample page of notes, and says so. It sends nothing you type or upload to any server. For your own email, you add the change by hand.
+
+## What it does
+
+- **Today:** what is next, how close the test is, and late work in order of importance.
+- **Plan:** a week you can add to, drag, resize and squeeze. Each moved session has a "Why here?" note, and a squeeze can be undone. **Due dates** lists every deadline, and one click plans 45 minutes for it at the best free time.
+- **Practice:** eight AP Statistics questions on standard error. Each wrong choice stands for a known mistake, such as dividing by n when the formula needs √n. Finishing a review shows your score and puts the next review in the plan.
+- **Inbox:** finds tests and deadlines in an email you paste, or in the samples, and highlights the sentence it used.
+- **Notes:** copies a photo of your notes into text you can correct, then drafts questions from it, marked "may be wrong".
+- **Videos:** YouTube channels for each AP class, listed in `src/channels.ts`. Every channel page was opened on December 22, 2026. Classes with no channel worth recommending say so.
+- **Courses & accounts:** type in your courses and bring in a Schoology calendar file (`.ics`) or a CSV of assignments.
+- **Setup and Settings:** import files, back up, restore and delete. Setup offers a start sentence on Today. Evidence for start sentences is mixed for high schoolers, so it is off until you turn it on. You can also have mistakes explained by diagram or text. Semita never labels you as a type of learner.
+
+## Where AI is used, and where plain code decides
+
+I wanted to rely on AI as little as possible. One open model, Ministral 3 14B (Apache 2.0), does the reading. It never schedules a session, sets your mastery or changes your week by itself.
+
+| Job | Who does it |
+|---|---|
+| "I'm busy the next 2 days", "today", "tomorrow" | Code (`src/busy.ts`) |
+| Other sentences about busy days or a moved test | AI reads it, code checks the dates, you confirm |
+| Finding work in an email | AI. Code drops any item whose quote is not in the email, and you confirm each change |
+| Copying a photo of notes | AI, and you can correct the text |
+| Drafting questions from notes | AI. Code drops questions without a quote from your notes or without four different answers. They do not count toward mastery |
+| Moving sessions and writing "Why here?" | Code (`src/engine/planner.ts`) |
+| Practice questions, answers and mistakes | Code (`src/engine/questions.ts`) |
+| Mastery score and late-work order | Code (`src/engine/learning.ts`) |
+| Review dates | [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), through the `ts-fsrs` library |
+
+In a squeeze, sessions on free days stay put. For the ones that must move, deadline work goes first, then reviews by weakest skill, then the rest on the lightest day. A day above 100 minutes gets a warning. A session that cannot fit stays on the list with a warning.
+
+## Architecture
+
+Semita is a React and TypeScript app with no database. The dashed part exists only in a private copy.
+
+```mermaid
+flowchart TD
+  busy["Typed sentence about busy days"] --> rule{"Simple phrase?<br/>src/busy.ts"}
+  rule -->|yes| engine["Planner, plain code<br/>src/engine/planner.ts"]
+  rule -->|no| ai["Ministral 3 14B on this Mac<br/>ai/serve.py"]
+  email["Email text"] --> ai
+  photo["Photo of notes"] --> ai
+  ai -->|"dates, or work with a quote"| checks["Code checks the answer<br/>src/ai/client.ts"]
+  ai -->|"copied notes"| text["Text you can correct"]
+  text -->|"draft questions"| ai
+  ai -->|"questions with quotes"| checks
+  checks -->|"questions that pass"| self["Self-check in Notes<br/>not saved"]
+  checks -->|"busy days or a moved test"| engine
+  checks -->|"work from an email"| change["Works out the change<br/>src/applyEmail.ts"]
+  change -->|"planned sessions must move"| engine
+  change --> confirm{"You confirm"}
+  engine -->|"new week and reasons"| confirm
+  confirm --> store[("Saved in this browser<br/>src/state.ts, src/store")]
+  files[".ics and .csv files"] --> imports["Import and merge<br/>src/imports.ts"] --> confirm
+  edits["Drag, resize, add, delete"] --> rules["Overlap and hours check<br/>src/engine/edits.ts"] --> store
+  questions["Practice question from code<br/>src/engine/questions.ts"] --> learning["Mastery and FSRS date<br/>src/engine/learning.ts"]
+  learning --> store
+  learning -->|"review finished"| next["Next review placed<br/>src/engine/planner.ts"] --> store
+  store --> screens["Today, Plan, Practice"]
+  accounts["Private copy: Google Calendar link<br/>and your own school tools"] -.-> connect["server/connect.ts"] -.-> sync["src/sync.ts"] -.-> store
+```
 
 ## Run it
 
+You need Node.js 22.12 or newer in the 22 line, 24, or 26 and later.
+
 ```sh
+git clone https://github.com/RaynNguyen/semita.git
+cd semita
 npm install
 npm run dev
 ```
 
-The AI is optional and needs an Apple silicon Mac: see [ai/README.md](ai/README.md). Without it you can still plan, practice, and add deadlines by hand.
+Open the address it prints, normally `http://localhost:5173`. The layout needs a computer screen.
+
+## Test it
+
+```sh
+npm test
+npm run build
+```
+
+The first runs the unit tests: 105 in 22 files. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
+
+## Run the optional local AI
+
+This needs an Apple silicon Mac, Python 3.12 and a download of several gigabytes. Without it you can still plan, practice and add deadlines by hand. From the repo root:
+
+```sh
+python3.12 -m venv ai/.venv
+ai/.venv/bin/pip install -r ai/requirements.txt
+ai/.venv/bin/hf download mlx-community/Ministral-3-14B-Instruct-2512-4bit
+ai/serve.sh
+```
+
+Leave it running and start `npm run dev` in a second terminal. The model server listens only on this Mac, runs offline and refuses pages from other websites. Stop it with Ctrl+C. More detail is in [ai/README.md](ai/README.md).
 
 ## Use it for your own classes
 
-`npm run me` (or double-clicking `Semita.command` on a Mac) opens a second Semita at `localhost:5192` with today's real date and your own questions. It keeps its own data, separate from the demo.
+`npm run me`, or double-clicking `Semita.command` on a Mac, opens a second Semita at `http://localhost:5192` with today's real date and your own questions. Its data is separate from the demo's.
 
-It reads `private/me.json`, which git ignores and no build includes:
+It needs `private/me.json`. Git ignores the `private` folder and no build includes it:
 
 ```json
 {
   "exam": "2027-05-11",
-  "noSchool": [["2026-12-21", "2027-01-01"]],
+  "noSchool": [["2027-01-15", "2027-01-18"]],
   "skills": ["Probability"],
-  "items": [{ "id": "p1", "skill": "Probability", "stem": "<p>Question</p>", "choices": ["A", "B", "C", "D"], "answer": "B", "explain": "<p>Why</p>", "source": "Unit 3 test, Q1", "note": "" }]
+  "items": [{
+    "id": "p1", "skill": "Probability",
+    "stem": "<p>Question</p>", "choices": ["A", "B", "C", "D"], "answer": "B",
+    "explain": "<p>Why</p>", "source": "Unit 3 test, Q1", "note": ""
+  }]
 }
 ```
 
-**Videos** lists YouTube channels for each AP class (`src/channels.ts`). Every channel page was opened on December 22, 2026; classes with no channel worth recommending say so. Semita is not affiliated with these channels or with College Board, which owns the AP trademark.
+Every skill needs at least one question. `answer` is the letter of the right choice. `stem`, `choices` and `explain` are shown as HTML, so only use questions you trust. The exam is an AP Statistics exam for now. Each Monday, unfinished work gets a new time and reviews that are due join the week.
 
-**Courses & accounts** is where you list your courses (type any name) and bring in schoolwork. In the demo it reads files. In your own copy it connects:
+**Courses & accounts** connects more in your own copy:
 
-- **Google Calendar** uses the calendar's private link. Semita plans around events and cannot change them. The link is kept in `~/.config/semita/connections.json`, outside this project, and is sent only to Google.
-- **Schoology** and **PowerSchool** use tools you already have. `private/tools.json` names, for `schoology` and `powerschool`, the command to `run`, its `cwd` and the Markdown `file` it writes. Opening Semita reads the file; **Update** runs the command first. `src/connect/tools.ts` shows the format it reads. Semita keeps due dates, courses and grades, not teacher names.
+- **Google Calendar** uses your calendar's private link. Semita plans around events and cannot change them. The link is kept in `~/.config/semita/connections.json`, outside this project, and is sent only to Google.
+- **Schoology and PowerSchool** use tools you already have. Semita includes no scraper. `private/tools.json` names the command to run, its folder and the Markdown file it writes:
 
-Every skill needs at least one question. `stem`, `choices` and `explain` are shown as HTML, so only use questions you trust. The exam is an AP Statistics exam for now. Each Monday, unfinished work gets a new time and reviews that are due join the week.
+```json
+{
+  "schoology": { "run": ["python3", "schoology.py"], "cwd": "/path/to/tools", "file": "/path/to/schoology.md" },
+  "powerschool": { "run": ["python3", "powerschool.py"], "cwd": "/path/to/tools", "file": "/path/to/grades.md" }
+}
+```
 
-## What it does
+Opening Semita reads the file, and **Update** runs the command first. `src/connect/tools.ts` shows the format it reads. Semita keeps due dates, courses and grades, and leaves out teacher names.
 
-- **Plan:** a week you can add to, drag, resize and squeeze. Each moved session has a "Why here?" note.
-- **Practice:** eight standard error questions. Code writes them and computes the answers, and each wrong choice stands for a known mistake. A finished review is marked done and the next one goes into the plan.
-- **Inbox:** the AI finds tests and deadlines in an email and highlights the sentence it used. Nothing changes until you confirm.
-- **Notes:** the AI copies a photo of your notes and drafts questions from it, marked "may be wrong".
-- **Today, setup, settings:** what is next, late work in order, file import, backup, restore and delete. Setup also offers two choices: a start sentence on Today, and mistakes explained by diagram or text. The evidence for start sentences is mixed for high schoolers, so it is off unless you turn it on, and Semita never labels you as a type of learner.
+## How accurate is the AI?
 
-## How it decides
+The model was tested on made-up emails, sentences and notes. The first cases and their expected answers were committed before any scored run. Half were used to tune the prompts. The other half was run once:
 
-The AI only reads. Scheduling is plain code in `src/engine/`: deadline work goes first, then reviews by weakest skill, then everything else on the lightest day, with a warning above 100 minutes. Review dates come from [FSRS](https://github.com/open-spaced-repetition/ts-fsrs).
+| Test on unseen cases | Result |
+|---|---|
+| Emails with every item exactly right | 10 of 12 |
+| Sentences about busy days | 5 of 5 |
+| Lines of notes copied exactly | 14 of 14 |
+| Drafted questions that passed the code checks | 4 of 8 |
 
-Your week, answers and settings stay in this browser's storage, and the AI runs on your own computer.
+After that run the question prompt was fixed and tested once on four new pages, where 15 of 16 questions passed the checks.
+
+**What goes wrong:** when an email hid instructions for the AI, the model got only 1 of 3 cases right. In one it obeyed the hidden text and reported a test that had not moved. Two of the 27 questions that passed the checks across all runs had a second answer you could defend.
+
+The set is small. The notes used handwriting-style fonts, so real handwriting may do worse, and the AI agent that built this part judged the questions. All results are in [ai/RESULTS.md](ai/RESULTS.md).
 
 ## Limits
 
-- The demo has one week, one practice skill and four courses. Your own copy plans one week at a time and practices one subject, AP Statistics. The layout is made for a computer, not a phone.
-- On our small test, the AI read 10 of 12 unseen emails exactly and was fooled by hidden instructions in some. Full results, including failures: [ai/RESULTS.md](ai/RESULTS.md).
-- The mastery percentages come from a simple formula that has not been tested with students.
+- Semita plans one week at a time. The demo has one fixed week and one practice skill.
+- Practice covers only AP Statistics.
+- File import reads times in Vietnam's time zone.
+- When a test moves earlier, sessions can get shorter to fit. In the sample email, the practice test drops from 90 to 40 minutes.
+- The AI misses some plain deadlines, mostly in one-line messages. You can always add one by hand.
+- A session shortened by a squeeze does not grow back when you free the day.
+- The mastery percentage comes from a simple formula that has not been tested with students.
+- Nobody besides me has used Semita, and I have not measured whether it helps anyone learn.
+- Not built: Gmail reading, a phone layout, accounts, sync between devices and a hosted AI.
+- Not tested: screen readers.
 
-## Checks
+**Privacy:** your week, answers and settings stay in this browser's storage. Emails, messages and photos go only to the model on your own computer. On the website they go nowhere.
 
-`npx vitest run` runs the unit tests and `npm run build` type-checks and builds. Design rules are in [DESIGN.md](DESIGN.md), engine rules in [ENGINE-NOTES.md](ENGINE-NOTES.md).
+## Prior work and AI assistance
+
+**Made during the event:** the first commit in this repo is from December 22, 2026, 03:18 Vietnam time. The event opened on December 21 at 00:00.
+
+**Made before the event:** I already had tools that collect my own Schoology and PowerSchool data. My private copy of Semita uses them, and they are not in this repo. I also had a private AP practice site.
+
+**Who did what:** I built Semita with Claude Code. I chose the idea, features, look and rules, tested it, and rejected versions I did not like. Claude wrote most of the code. OpenAI Codex wrote much of the first planning engine, the first file parsers and the first storage code, and did some of the research. [BUILD-LOG.md](BUILD-LOG.md) marks who wrote each commit.
+
+**Libraries and model:** React, Vite, Tailwind CSS, ts-fsrs, ical.js, csv-parse, the Temporal polyfill, Lucide icons, the Newsreader and Geist fonts, Vitest, mlx-vlm and Ministral 3 14B.
+
+AP is a trademark of College Board. Semita is not affiliated with College Board, Schoology, PowerSchool, Google or the YouTube channels it lists.
