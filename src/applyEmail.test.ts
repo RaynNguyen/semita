@@ -29,7 +29,7 @@ test('busy days stay free, and crowded or unplaced sessions are reported', () =>
   const full = { ...state, blocked: [0, 1, 2, 3] }
   const none = { ...full, ...applyEmail(full, email({})) }
   expect(problems(none)).toContain('Mixed practice has no free slot.')
-  expect(problems(none)).toContain('Review · SE is on Mon, a day you marked busy.')
+  expect(problems(full)).toContain('Review · SE is on Mon, a day you marked busy.')
 })
 
 test('ordinary deadlines are added, moved and cancelled without duplicates', () => {
