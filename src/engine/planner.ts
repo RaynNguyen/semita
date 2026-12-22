@@ -93,8 +93,10 @@ function schedule(plan: readonly Study[], change: Change | Recovery, opts: Optio
   const score = (s: Study) => s.task ? catchUpScore(s.task, today).score : 0
   // Deadline work first, then skill reviews, which lose value the longer they wait.
   const tier = (s: Study) => s.beforeDay !== undefined ? 0 : s.skill ? 1 : 2
+  // Its test or due date moved ahead of it. The last ones go first and stay closest to the date, so a light review is not days before the test.
+  const overtaken = (s: Study) => change.type !== 'missed' && !s.skill && !s.task && s.day >= (s.beforeDay ?? Infinity)
   const displaced = plan.filter(s => !allowed(s)).sort((a, b) =>
-    tier(a) - tier(b) || (a.mastery ?? 1) - (b.mastery ?? 1) || score(b) - score(a))
+    tier(a) - tier(b) || (a.mastery ?? 1) - (b.mastery ?? 1) || score(b) - score(a) || (overtaken(a) && overtaken(b) ? b.day - a.day || b.start - a.start : 0))
   const placed: (Study & { why: string })[] = []
   const warnings: string[] = []
 
@@ -157,7 +159,7 @@ function schedule(plan: readonly Study[], change: Change | Recovery, opts: Optio
       .map(day => candidate(s, day)).filter(option => option !== undefined)
     const best = options.sort((a, b) => a.excess - b.excess ||
       Number(a.repeat) - Number(b.repeat) || Number(a.shortened) - Number(b.shortened) ||
-      (s.skill ? a.day - b.day : 0) || a.load - b.load || a.rank - b.rank || a.day - b.day)[0]
+      (s.skill ? a.day - b.day : overtaken(s) && !a.shortened ? b.day - a.day : 0) || a.load - b.load || a.rank - b.rank || a.day - b.day)[0]
     const deadline = Math.min(s.beforeDay ?? Infinity, change.type === 'deadline' ? change.date : Infinity)
     if (!best) {
       const why = deadline < Infinity ? 'No free slot remains before the deadline.' : 'No free slot remains.'

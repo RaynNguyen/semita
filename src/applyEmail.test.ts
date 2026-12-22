@@ -94,3 +94,10 @@ test('an email finds the right due date among several like it', () => {
   expect(left({ title: 'Essay', date: '2027-01-13' })).toHaveLength(4) // the same day is not enough
   expect(left({ title: 'Reports', date: null })).toEqual(['Unit 5 quiz', 'Unit 6 quiz', 'Vocab quiz']) // a plural still matches
 })
+
+test('when the test moves up, the light review stays last and the practice test comes before it', () => {
+  const { plan } = applyEmail(state, email({}))
+  const at = (id: string) => { const s = plan!.find((x) => x.id === id)!; return s.day * 1440 + s.start }
+  expect(at('test')).toBeLessThan(at('light'))
+  expect(plan!.find((s) => s.id === 'light')).toMatchObject({ day: 3, dur: 30 })
+})

@@ -68,7 +68,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
                   <p className="mt-1 font-display text-[32px] leading-tight font-medium">{next.skill ? `${skillName(next.skill)} review` : next.title}</p>
                   <p className="tnum mt-2 text-sm leading-[1.45]">
                     {next.skill && skillName(next.skill) === weakest && `Your weakest ${ME ? 'topic so far' : 'Unit 4 skill'}. `}
-                    {canStart ? answered ? `${total - answered} of ${total} questions left.` : `${total} questions, about ${next.dur} minutes.` : `${courseName[next.course]} · ${next.dur} min`}
+                    {canStart ? answered ? `${total - answered} of ${total} questions left.` : `${total} questions. You have ${next.dur} minutes.` : `${courseName[next.course]} · ${next.dur} min`}
                   </p>
                   {state.startPlan && (
                     <p className="tnum mt-3 border-l-2 border-accent pl-3 text-sm leading-[1.45]">
@@ -102,7 +102,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
         </section>
 
         <section className="flex flex-col rounded-2xl border border-line bg-surface p-6 phone:p-4">
-          <p className="text-sm text-muted">{GOAL.skills}</p>
+          <p className="text-sm text-muted">{GOAL.skills}, from your answers</p>
           <ul className="mt-4 flex flex-1 flex-col justify-between gap-3">
             {skills.map(([k, p]) => [k, p === undefined ? null : Math.round(p * 100)] as const).map(([k, v]) => (
               <li key={k}>

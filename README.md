@@ -98,7 +98,7 @@ npm test
 npm run build
 ```
 
-The first runs the unit tests: 179 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
+The first runs the unit tests: 180 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
 
 ## Run the optional local AI
 

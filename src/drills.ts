@@ -4,10 +4,11 @@ import type { Asked } from './topics'
 type Drill = { ask: string; answer: string; how: string; wrong: [string, string][] }
 type Draw = <T>(from: readonly T[]) => T
 
-/** Whole numbers as they are, the rest to three significant digits. */
+/** Exact short numbers as they are, the rest to three significant digits, so 2.299 shows as 2.30. */
 function show(x: number) {
   const r = Math.abs(x - Math.round(x)) < 1e-9 ? Math.round(x) : Number(x.toPrecision(3))
-  return (r < 0 ? '−' : '') + Math.abs(r).toLocaleString('en-US', { maximumFractionDigits: 8 })
+  const zeros = Math.abs(x - r) < 1e-9 ? 0 : Math.max(0, 2 - Math.floor(Math.log10(Math.abs(r))))
+  return (r < 0 ? '−' : '') + Math.abs(r).toLocaleString('en-US', { minimumFractionDigits: zeros, maximumFractionDigits: 8 })
 }
 function usd(x: number) {
   const whole = Math.abs(x - Math.round(x)) < 1e-9

@@ -30,8 +30,8 @@ test('only the last answer marks today’s review done, and other skills do not 
 
 test('catch-up puts Lab 3 first, follows a moved deadline and drops finished work', () => {
   const order = (s: Snapshot) => catchUpOrder(s).map((t) => [t.name, t.reason])
-  expect(order(fresh())).toEqual([['Lab 3', 'Due Thu · 10% of grade · 1 later topic'], ['Unit 5 HW', 'Due Fri · 5% of grade · 2 later topics']])
-  expect(order({ ...fresh(), deadlines: [{ day: 6, title: 'Lab 3 report due', course: 'chem' }] })[0][1]).toContain('Due Sun')
+  expect(order(fresh())).toEqual([['Lab 3', 'Due Thu · 10% of grade · 1 later topic'], ['Unit 5 HW', 'Late · 1% of grade · 2 later topics']])
+  expect(order({ ...fresh(), deadlines: [{ day: 6, title: 'Lab 3 report due', course: 'chem' }] })).toMatchObject([['Unit 5 HW', /^Late/], ['Lab 3', /^Due Sun/]].map(([n, r]) => [n, expect.stringMatching(r)]))
   expect(order({ ...fresh(), history: [{ day: 0, start: 1140, done: true }] }).map((t) => t[0])).toEqual(['Unit 5 HW'])
 })
 

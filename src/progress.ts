@@ -57,7 +57,7 @@ export function recordAnswer(state: Snapshot, answer: Answer & { q?: string }, s
 // Fictional numbers for the demo student. gradeWeight is a percent of the course grade.
 const DEMO_LATE_WORK = [
   { id: 'lab', name: 'Lab 3', due: 3, gradeWeight: 10, dependentTopics: 1 },
-  { id: 'hw', name: 'Unit 5 HW', due: 4, gradeWeight: 5, dependentTopics: 2 },
+  { id: 'hw', name: 'Unit 5 HW', due: -3, gradeWeight: 1, dependentTopics: 2 },
 ]
 
 /** Late work still in the plan, most important first. */
@@ -68,6 +68,6 @@ export function catchUpOrder(state: Snapshot) {
     const due = state.deadlines.find((d) => d.course === session.course && d.title.includes(late.name))?.day ?? late.due
     const n = late.dependentTopics
     return { ...late, session, score: catchUpScore({ ...late, due }, TODAY).score,
-      reason: `Due ${DAYS[due % 7]} · ${late.gradeWeight}% of grade · ${n} later topic${n === 1 ? '' : 's'}` }
+      reason: `${due < 0 ? 'Late' : `Due ${DAYS[due % 7]}`} · ${late.gradeWeight}% of grade · ${n} later topic${n === 1 ? '' : 's'}` }
   }).sort((a, b) => b.score - a.score)
 }
