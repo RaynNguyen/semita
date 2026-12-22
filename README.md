@@ -32,10 +32,10 @@ Everything in the demo is made up: Linh, the emails, the grades and the school f
 
 ## How it works
 
-Semita is a React and TypeScript app with no database. I wanted to rely on AI as little as possible, so one open model, Ministral 3 14B, only reads. Plain code does the planning and marking, and you confirm before anything the AI read changes your week.
+Semita is a React and TypeScript app with no database. I wanted to rely on AI as little as possible, so one open model, Ministral 3 14B, only reads text and photos and drafts questions from notes. Plain code does the planning and marking, and you confirm before anything the AI read changes your week.
 
 ```mermaid
-flowchart LR
+flowchart TD
   busy["Busy sentence"] --> rule{"Simple phrase?"}
   rule -->|yes| planner["Planner<br/>plain code"]
   rule -->|no| ai["Ministral 3 14B<br/>on your Mac"]
