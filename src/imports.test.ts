@@ -29,7 +29,7 @@ test('unknown courses wait for a choice, bad files and rows are named', () => {
 
 test('a due time in another zone lands on the student’s own day and still merges', () => {
   const late = 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:1\nSUMMARY:[Chem] Lab 3 report\nDTSTART:20270113T230000Z\nEND:VEVENT\nEND:VCALENDAR'
-  const { items } = readFiles([{ name: 'late.ics', text: late }, samples[1]])
+  const { items } = readFiles([{ name: 'late.ics', text: late }, samples[1]], 'Asia/Ho_Chi_Minh')
   expect(items[0]).toMatchObject({ dueDate: '2027-01-14', sources: ['Schoology', 'PowerSchool'] })
 })
 
@@ -69,4 +69,12 @@ test('a new course never renames the sessions of a removed one, and gives its sl
   expect(() => addCourse(off(full, 'c2'), 'G', (id) => id === 'c2')).toThrow('full')
   const next = addCourse(off(full, 'c2'), 'G', () => false)
   expect([next.at(-1), next.length]).toEqual([{ id: 'c2', name: 'G' }, full.length])
+})
+
+test('late-evening work keeps its day in the student\'s own time zone, and the sample does everywhere', () => {
+  const text = 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:a\nSUMMARY:Lab 3\nCATEGORIES:AP Chemistry\nDTSTART:20270115T045900Z\nEND:VEVENT\nEND:VCALENDAR'
+  const date = (zone: string, t = text) => readFiles([{ name: 'a.ics', text: t }], zone).items[0].dueDate
+  expect(date('America/New_York')).toBe('2027-01-14')
+  expect(date('Asia/Ho_Chi_Minh')).toBe('2027-01-15')
+  for (const zone of ['America/Los_Angeles', 'Asia/Ho_Chi_Minh', 'Asia/Tokyo', 'Pacific/Auckland']) expect(date(zone, ics), zone).toBe('2027-01-14')
 })

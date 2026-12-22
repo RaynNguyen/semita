@@ -4,15 +4,13 @@ import { courseId, courseName, dayOf, LAST_DATE_DAY, type Course, type Deadline 
 export type SchoolFile = { name: string; text: string }
 export type Row = Assignment & { status: 'new' | 'known' | 'outside' | 'choose' }
 
-const ZONE = 'Asia/Ho_Chi_Minh'
-
 /** Read the chosen files into one list. Course names and dates are settled first, so the same work merges across sources. */
-export function readFiles(files: readonly SchoolFile[]) {
+export function readFiles(files: readonly SchoolFile[], zone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
   const errors: string[] = []
   const lists = files.map(({ name, text }) => {
     const isCalendar = /\.ics$/i.test(name)
     if (!isCalendar && !/\.csv$/i.test(name)) { errors.push(name + ': Choose an .ics or .csv file.'); return [] }
-    const calendar = isCalendar ? parseSchoology(text, ZONE) : null
+    const calendar = isCalendar ? parseSchoology(text, zone) : null
     const grades = calendar ? null : parsePowerSchool(text)
     errors.push(...(calendar ?? grades!).errors.map((e) => name + ', ' + e.replace(/value out of range.*/, 'Not a real date')))
     return (calendar?.deadlines ?? grades!.tasks).map((x) => {
@@ -20,7 +18,7 @@ export function readFiles(files: readonly SchoolFile[]) {
       return {
         ...x, course: id ? courseName[id] : x.course,
         // The parser gives the date in the file's zone; sv-SE prints the student's own date as YYYY-MM-DD.
-        dueDate: x.dueAt ? new Date(x.dueAt).toLocaleDateString('sv-SE', { timeZone: ZONE }) : x.dueDate,
+        dueDate: x.dueAt ? new Date(x.dueAt).toLocaleDateString('sv-SE', { timeZone: zone }) : x.dueDate,
       }
     })
   })

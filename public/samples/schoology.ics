@@ -1,7 +1,6 @@
 BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Semita//Fictional sample for Linh//EN
-X-WR-TIMEZONE:Asia/Ho_Chi_Minh
 BEGIN:VEVENT
 UID:lab-3-report
 DTSTAMP:20270108T020000Z

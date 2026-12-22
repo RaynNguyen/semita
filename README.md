@@ -98,7 +98,7 @@ npm test
 npm run build
 ```
 
-The first runs the unit tests: 184 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
+The first runs the unit tests: 185 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
 
 ## Run the optional local AI
 
@@ -179,7 +179,6 @@ The set is small. The notes used handwriting-style fonts, so real handwriting ma
 - Semita shows and plans one week at a time. Topics that do not fit wait and are planned when the next week starts. The demo has one fixed week, so you cannot see that there, and one practice skill.
 - The Practice tab covers only AP Statistics. Topic pages have practice questions for 44 calculation topics out of 224, and each topic repeats one kind of question with new numbers.
 - Below 1000 pixels wide, Semita uses its phone layout. It was tested in phone and tablet-sized browser windows, not on a real phone.
-- File import reads times in Vietnam's time zone.
 - When a test moves earlier, sessions can get shorter to fit. In the sample email, the practice test drops from 90 to 40 minutes.
 - The AI misses some plain deadlines, mostly in one-line messages. You can always add one by hand.
 - A session shortened by a squeeze does not grow back when you free the day.
