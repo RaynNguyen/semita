@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, CalendarDays, House, Link2, Lock, Mail, NotebookText, PencilLine, SlidersHorizontal } from 'lucide-react'
+import { BookOpen, CalendarDays, Ellipsis, House, Link2, Lock, Mail, NotebookText, PencilLine, SlidersHorizontal } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
 import { Practice } from './Practice'
@@ -13,6 +13,7 @@ import { Logo } from './Logo'
 import { start } from './links'
 import { ME } from './data'
 import { update, useStorageError } from './state'
+import { usePhone } from './phone'
 
 const screens = ['today', 'plan', 'classes', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup'] as const
 export type Screen = (typeof screens)[number]
@@ -28,6 +29,7 @@ const nav = [
   { id: 'connections', label: 'Courses & accounts', icon: Link2 },
   { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
 ] as const
+const tabs = nav.slice(0, 4), more = nav.slice(4)
 
 // A real day moves on while the page is open. Only screens with nothing half-typed reload.
 const stale = (s: Screen) => ME && (s === 'today' || s === 'plan') && Date.now() - loaded > 15 * 60000
@@ -37,6 +39,7 @@ export default function App() {
   const [path, setPath] = useState(() => location.hash.slice(1)) // like "classes/Chemistry/6.4"
   const screen = screenOf(path)
   const storageError = useStorageError()
+  const phone = usePhone()
   const main = useRef<HTMLElement>(null)
   // A new page removes the link that was used, so the keyboard goes on from the page and not from the top.
   const shown = useRef(path)
@@ -56,9 +59,14 @@ export default function App() {
 
   if (screen === 'setup') return <Onboarding done={() => { update({ ready: true }); go('today') }} />
   return (
-    <div className="flex h-screen min-w-[1180px]">
-      <p className="fixed inset-x-0 bottom-0 z-50 bg-ink px-4 py-3 text-sm text-bg min-[800px]:hidden">Semita is made for a computer screen.</p>
-      <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface/60 px-4 py-6">
+    <div className="flex h-screen min-w-[1180px] phone:h-dvh phone:min-w-0 phone:flex-col">
+      {phone && (
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 border-b border-line bg-surface/60 px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5">
+          <Logo size={22} />
+          {!ME && <p className="text-xs text-muted">Made-up student: Linh</p>}
+        </header>
+      )}
+      <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface/60 px-4 py-6 phone:hidden">
         <p className="px-2"><Logo size={24} /></p>
         {!ME && <p className="mt-3 px-2 text-xs text-muted">Made-up student: Linh</p>}
         <nav className="mt-8 flex flex-1 flex-col gap-1">
@@ -71,8 +79,8 @@ export default function App() {
         </nav>
         <p className="mt-3 flex gap-2.5 border-t border-line px-2.5 pt-4 text-xs text-muted"><Lock size={17} strokeWidth={1.75} className="shrink-0" /> Your school data stays on this device.</p>
       </aside>
-      <main key={path} ref={main} tabIndex={-1} className="flex-1 overflow-auto outline-none">
-        {storageError && <p role="alert" className="bg-miss-wash px-8 py-2 text-sm text-miss">{storageError} Changes are not being saved.</p>}
+      <main key={path} ref={main} tabIndex={-1} className="flex-1 overflow-auto outline-none phone:min-h-0">
+        {storageError && <p role="alert" className="bg-miss-wash px-8 py-2 text-sm text-miss phone:px-4">{storageError} Changes are not being saved.</p>}
         {screen === 'today' && <Dashboard go={go} />}
         {screen === 'plan' && <Planner />}
         {screen === 'inbox' && <Inbox />}
@@ -82,6 +90,28 @@ export default function App() {
         {screen === 'settings' && <Settings />}
         {screen === 'practice' && <Practice done={() => go('today')} />}
       </main>
+      {phone && (
+        <nav className="flex shrink-0 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <button key={id} onClick={() => go(id)} aria-current={screen === id ? 'page' : undefined}
+              className={`flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${screen === id ? 'font-medium text-accent' : 'text-muted'}`}>
+              <Icon size={20} strokeWidth={1.75} /> {label}
+            </button>
+          ))}
+          <button popoverTarget="more" className={`flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${more.some((n) => n.id === screen) ? 'font-medium text-accent' : 'text-muted'}`}>
+            <Ellipsis size={20} strokeWidth={1.75} /> More
+          </button>
+          <div id="more" popover="auto" aria-label="More" className="fixed inset-auto right-2 bottom-[calc(var(--tabs)+8px)] m-0 w-64 rounded-2xl border border-line bg-surface p-2 text-ink shadow-[0_2px_6px_rgb(30_25_20/.08),0_16px_40px_-8px_rgb(30_25_20/.18)]">
+            {more.map(({ id, label, icon: Icon }) => (
+              <button key={id} popoverTarget="more" popoverTargetAction="hide" onClick={() => go(id)} aria-current={screen === id ? 'page' : undefined}
+                className={`flex h-12 w-full items-center gap-3 rounded-lg px-3 text-sm ${screen === id ? 'bg-accent-wash font-medium text-accent' : ''}`}>
+                <Icon size={18} strokeWidth={1.75} /> {label}
+              </button>
+            ))}
+            <p className="mt-1 flex gap-2.5 border-t border-line px-3 pt-3 pb-1 text-xs text-muted"><Lock size={16} strokeWidth={1.75} className="shrink-0" /> Your school data stays on this device.</p>
+          </div>
+        </nav>
+      )}
     </div>
   )
 }

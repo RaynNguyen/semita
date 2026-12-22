@@ -7,7 +7,7 @@ import { exportAll } from './store'
 const button = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium'
 
 const Row = ({ title, text, children }: { title: string; text: string; children: ReactNode }) => (
-  <div className="flex items-center justify-between gap-6 py-5">
+  <div className="flex items-center justify-between gap-6 py-5 phone:flex-col phone:items-start phone:gap-3 phone:py-4">
     <div><h2 className="font-medium">{title}</h2><p className="text-sm text-muted">{text}</p></div>
     {children}
   </div>
@@ -39,9 +39,9 @@ export function Settings() {
   }
 
   return (
-    <div className="mx-auto max-w-[820px] px-8 pt-6">
+    <div className="mx-auto max-w-[820px] px-8 pt-6 phone:px-4 phone:pt-4 phone:pb-6">
       <h1 className="font-display text-[30px] font-medium">Settings</h1>
-      <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface px-6">
+      <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface px-6 phone:px-4">
         <Row title="Setup" text="Your courses, schoolwork and how you study">
           <button onClick={() => { location.hash = 'setup' }} className={button}>Redo setup</button>
         </Row>
@@ -49,7 +49,7 @@ export function Settings() {
           <button onClick={download} className={button}>Export my data</button>
         </Row>
         <Row title="Restore" text="Replaces what is here, and saves a copy of it first">
-          <label className={`${button} cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`}>Import my data
+          <label className={`${button} phone:flex phone:min-h-11 phone:items-center cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`}>Import my data
             <input type="file" accept=".json" className="sr-only" onChange={(e) => { void bring(e.target.files?.[0]); e.target.value = '' }} />
           </label>
         </Row>

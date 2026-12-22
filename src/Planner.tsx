@@ -7,6 +7,7 @@ import { addSession, type EditResult, moveSession, removeSession } from './engin
 import type { History, Study } from './engine/types'
 import { type Ask, PlannerBusyBar } from './PlannerBusyBar'
 import { type Fields, PlannerPopover, type Slot } from './PlannerPopover'
+import { usePhone } from './phone'
 import { isDone, toggleDone } from './progress'
 import { update, useStudy } from './state'
 
@@ -28,6 +29,11 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 const beside = ({ day, start }: Slot) =>
   `${day >= 5 ? 'right-[calc(100%+8px)]' : 'left-[calc(100%+8px)]'} ${start >= 18 * 60 ? 'bottom-[-4px]' : 'top-[-4px]'}`
 
+/** Phones draw one day, so whatever is on it takes the whole width. */
+const whole = (inset: number, gap = inset) => ({ left: GUT + inset, width: `calc(100% - ${GUT + inset + gap}px)` })
+// An hour on a phone: tall enough that a half-hour session is a 44px touch target.
+const PHONE_HOUR = 96
+
 type Week = { plan: Study[]; blocked: number[]; testDay: number }
 type Gesture = { mode: 'move' | 'resize' | 'new'; id: string; x: number; y: number; from: Slot; moved: boolean }
 // Kept outside the component so Undo survives a visit to another screen. An entry only applies while its result is still the saved week,
@@ -43,8 +49,14 @@ export function Planner() {
   const sessions = [...plan].sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1))
   const loose = sessions.filter((s) => s.day < 0)
 
-  const [PXH, setPXH] = useState(fit)
-  const box = (slot: Slot) => place(PXH, slot)
+  const phone = usePhone()
+  const [shown, setShown] = useState(Math.max(0, TODAY))
+  const shows = (d: number) => !phone || d === shown
+  const [fitted, setPXH] = useState(fit)
+  const PXH = phone ? PHONE_HOUR : fitted
+  const box = (slot: Slot) => ({ ...place(PXH, slot), ...(phone && whole(3)) })
+  const span = (d: number) => (phone ? whole(0) : { left: col(d), width: colW })
+  const inside = (d: number) => (phone ? whole(1, 0) : { left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)` })
   const [wave, setWave] = useState<string[]>([]) // sessions still sliding after a squeeze, in the order they leave
   const [ask, setAsk] = useState<Ask | null>(null)
   const [open, setOpen] = useState<string | null>(null)
@@ -78,7 +90,13 @@ export function Planner() {
     undos.push({ label: name, before, after: { ...before, ...patch }, history })
     update(patch)
   }
-  const startDraft = (slot: Slot) => { setAsk(null); setDraft({ ...slot, ready: true }) }
+  const startDraft = (slot: Slot) => { setAsk(null); setShown(slot.day); setDraft({ ...slot, ready: true }) }
+  const showDay = (d: number) => { setShown(d); setOpen(null); setDraft(null) }
+  const toggleBusy = (i: number) => ask && setAsk({ ...ask, days: DAYS.map((_, x) => x).filter((x) => ask.days.includes(x) !== (x === i)) })
+  const chips = (i: number) => <>
+    {i === testDay && <span title={GOAL.test} className="min-w-0 truncate rounded bg-miss-wash px-1.5 py-0.5 text-miss">{GOAL.test}</span>}
+    {deadlines.filter((x) => x.day === i).map((x, n) => <span key={n} title={x.title} className={`min-w-0 truncate rounded px-1.5 py-0.5 ${tone[x.course]}`}>{x.title}</span>)}
+  </>
 
   useEffect(() => {
     const resize = () => setPXH(fit())
@@ -134,6 +152,7 @@ export function Planner() {
     const refused = edit(addSession(plan, { id, title, course, day, start, dur }, blocked, events), id)
     if (refused) return refused
     setDraft(null)
+    setShown(day)
     focusSession(id)
   }
 
@@ -240,15 +259,15 @@ export function Planner() {
 
   const popover = (s: Study, slot: Slot, where: string) => (
     <PlannerPopover key={`${s.day}/${s.start}/${s.dur}`} session={s} slot={slot} blocked={blocked} place={where} done={isDone(state, s)}
-      onSave={(f) => { const refused = change(s, f); if (!refused) { setOpen(null); focusSession(s.id) } return refused }}
+      onSave={(f) => { const refused = change(s, f); if (!refused) { setOpen(null); setShown(f.day >= 0 ? f.day : shown); focusSession(s.id) } return refused }}
       onClose={() => { setOpen(null); focusSession(s.id) }} onRemove={() => remove(s)}
       onMissed={s.day >= 0 && s.day <= TODAY ? () => missed(s) : undefined}
       onDone={!s.skill && s.day >= 0 && s.day <= TODAY ? () => finish(s) : undefined} />
   )
 
   return (
-    <div ref={root} className="flex h-full flex-col px-8 pt-6 pb-4">
-      <header className="flex items-start justify-between">
+    <div ref={root} className="flex h-full flex-col px-8 pt-6 pb-4 phone:h-auto phone:px-3 phone:pt-4">
+      <header className="flex items-start justify-between phone:flex-col phone:gap-3">
         <div>
           <h1 className="font-display text-[30px] font-medium">{month(TODAY, 'long')} {dateOf(TODAY).getUTCFullYear()}</h1>
           <p className="tnum mt-1 text-sm text-muted">
@@ -260,11 +279,11 @@ export function Planner() {
             {testDay >= TODAY && ` · ${GOAL.test} ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {undo && <button data-undo onClick={takeBack} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">{undo.label}</button>}
+        <div className="flex items-center gap-2 phone:flex-wrap">
+          {undo && <button data-undo onClick={takeBack} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium phone:px-3">{undo.label}</button>}
           <DueDates />
           <button data-busy onClick={() => { setAsk({ text: '', pick: false, days: blocked, testDay, ...(!blocked.length && { text: "I'm busy the next 2 days", days: [TODAY, TODAY + 1].filter((d) => DAYS[d]) }) }); setOpen(null); setDraft(null); setNotice(null) }}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">I'm busy…</button>
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent phone:px-3">I'm busy…</button>
         </div>
       </header>
 
@@ -273,7 +292,7 @@ export function Planner() {
           <span className="text-sm font-medium text-miss">No free slot</span>
           {loose.map((s) => (
             <div key={s.id} className="relative">
-              <button data-id={s.id} aria-expanded={open === s.id} onClick={() => { setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }} className={`rounded-md px-2 py-1 text-xs font-medium ${tone[s.course]}`}>{s.title}</button>
+              <button data-id={s.id} aria-expanded={open === s.id} onClick={() => { setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }} className={`rounded-md px-2 py-1 text-xs font-medium phone:min-h-11 ${tone[s.course]}`}>{s.title}</button>
               {open === s.id && popover(s, freeSlot(DAYS.findIndex((_, d) => d >= TODAY && !blocked.includes(d)), s.dur), 'top-[calc(100%+6px)] left-0 z-40')}
             </div>
           ))}
@@ -282,7 +301,30 @@ export function Planner() {
 
       <div className="relative mt-5 flex-1">
         {/* day headers */}
-        <div className="relative" style={{ height: HEAD }}>
+        {phone ? (
+          <>
+            <div role="group" aria-label={ask?.pick ? 'Busy days' : 'Day'} className="flex">
+              {DAYS.map((d, i) => {
+                const marked = !!ask && ask.days.includes(i), count = plan.filter((s) => s.day === i).length
+                const busy = blocked.includes(i)
+                return (
+                  <button key={d} aria-label={ask?.pick ? `Busy on ${label(i)}` : `${label(i)}, ${count} ${count === 1 ? 'session' : 'sessions'}, ${mins[i]} min${busy ? ', busy' : ''}`}
+                    aria-pressed={ask?.pick ? marked : shown === i} onClick={() => (ask?.pick ? toggleBusy(i) : showDay(i))}
+                    className={`flex min-w-0 flex-1 flex-col items-center rounded-xl border-[1.5px] py-1.5 ${marked ? 'border-dashed border-accent/60 bg-accent/[.07]' : shown === i ? 'border-ink bg-surface' : 'border-transparent'} ${busy ? 'hatch' : ''}`}>
+                    <span className="text-xs text-muted">{d}</span>
+                    <span className={`tnum mt-0.5 grid size-8 place-items-center rounded-full text-lg ${i === TODAY ? 'bg-accent text-on-accent' : ''}`}>{dateNum(i)}</span>
+                    <span className="mt-1 h-1 w-7 overflow-hidden rounded-full bg-surface-2">
+                      <span className={`block h-full rounded-full transition-[width] duration-500 ${mins[i] > DAY_LIMIT ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${Math.min(100, (mins[i] / 120) * 100)}%` }} />
+                    </span>
+                    <span className="tnum mt-1 text-xs text-muted">{count}</span>
+                  </button>
+                )
+              })}
+            </div>
+            <div className="my-2 flex flex-wrap gap-1 text-xs font-medium empty:hidden">{chips(shown)}</div>
+            <div className="h-2" />
+          </>
+        ) : <div className="relative" style={{ height: HEAD }}>
           {DAYS.map((d, i) => (
             <div key={d} className="absolute top-0 flex flex-col items-center" style={{ left: col(i), width: colW }}>
               <span className="text-xs text-muted">{d}</span>
@@ -291,12 +333,11 @@ export function Planner() {
                 <span className={`block h-full rounded-full transition-[width] duration-500 ${mins[i] > DAY_LIMIT ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${Math.min(100, (mins[i] / 120) * 100)}%` }} />
               </span>
               <div className="mt-2 flex w-full gap-0.5 px-[3px] text-xs font-medium">
-                {i === testDay && <span title={GOAL.test} className="min-w-0 truncate rounded bg-miss-wash px-1.5 py-0.5 text-miss">{GOAL.test}</span>}
-                {deadlines.filter((x) => x.day === i).map((x, n) => <span key={n} title={x.title} className={`min-w-0 truncate rounded px-1.5 py-0.5 ${tone[x.course]}`}>{x.title}</span>)}
+                {chips(i)}
               </div>
             </div>
           ))}
-        </div>
+        </div>}
 
         {/* time grid */}
         <div ref={grid} className="relative" style={{ height: (H1 - H0) * PXH }}>
@@ -305,18 +346,18 @@ export function Planner() {
               {i < H1 - H0 && <span className="absolute -top-2 -left-[52px] w-11 text-right text-xs text-muted">{(H0 + i) % 12 || 12} {H0 + i < 12 ? 'AM' : 'PM'}</span>}
             </div>
           ))}
-          {Array.from({ length: 8 }, (_, i) => <div key={i} className="absolute bottom-0 border-l border-line" style={{ left: col(i), top: -HEAD }} />)}
-          {[0, 1, 2, 3, 4].filter((d) => !blocked.includes(d) && !noSchool(d)).map((d, i) => (
-            <div key={d} className="hatch absolute top-0" style={{ left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)`, height: ((opens(d) - H0 * 60) / 60) * PXH }}>
+          {Array.from({ length: phone ? 1 : 8 }, (_, i) => <div key={i} className="absolute bottom-0 border-l border-line" style={{ left: col(i), top: phone ? 0 : -HEAD }} />)}
+          {[0, 1, 2, 3, 4].filter((d) => shows(d) && !blocked.includes(d) && !noSchool(d)).map((d, i) => (
+            <div key={d} className="hatch absolute top-0" style={{ ...inside(d), height: ((opens(d) - H0 * 60) / 60) * PXH }}>
               {i === 0 && <span className="mt-1 ml-2 inline-block text-xs text-muted">School</span>}
             </div>
           ))}
-          {blocked.map((d) => (
-            <div key={d} className={`hatch absolute inset-y-0 grid place-items-center ${wave.length ? 'transition-opacity duration-200 starting:opacity-0' : ''}`} style={{ left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)` }}>
+          {blocked.filter(shows).map((d) => (
+            <div key={d} className={`hatch absolute inset-y-0 grid place-items-center ${wave.length ? 'transition-opacity duration-200 starting:opacity-0' : ''}`} style={inside(d)}>
               <span className="rounded bg-bg px-2 py-0.5 text-sm font-medium text-muted">Busy</span>
             </div>
           ))}
-          {events.filter((e) => DAYS[e.day] && e.start < H1 * 60 && e.start + e.dur > H0 * 60).map((e, i) => {
+          {events.filter((e) => DAYS[e.day] && shows(e.day) && e.start < H1 * 60 && e.start + e.dur > H0 * 60).map((e, i) => {
             const start = Math.max(e.start, H0 * 60)
             return (
               <div key={i} className="absolute overflow-hidden rounded-md border border-line bg-surface-2 px-2 text-xs leading-tight text-muted" style={box({ day: e.day, start, dur: Math.min(e.start + e.dur, H1 * 60) - start })}>
@@ -324,45 +365,53 @@ export function Planner() {
               </div>
             )
           })}
-          {DAYS.map((_, d) => !blocked.includes(d) && (
-            <button key={d} data-day={d} aria-label={`Add a session on ${label(d)}`} className="absolute inset-y-0 touch-none" style={{ left: col(d), width: colW }}
-              {...track('new', '', { day: d, start: 0, dur: 0 })}
-              onClick={(e) => { if (e.detail === 0) { setOpen(null); setAsk(null); startDraft(freeSlot(d)) } }} />
+          {DAYS.map((_, d) => shows(d) && !blocked.includes(d) && (
+            <button key={d} data-day={d} aria-label={`Add a session on ${label(d)}`} className="absolute inset-y-0 touch-none phone:touch-auto" style={span(d)}
+              {...(!phone && track('new', '', { day: d, start: 0, dur: 0 }))}
+              onClick={(e) => {
+                if (e.detail === 0) { setOpen(null); setAsk(null); return startDraft(freeSlot(d)) }
+                if (!phone) return // a mouse press is handled by the drag above
+                if (open || draft) { setOpen(null); setDraft(null); return }
+                const start = clamp(down15(minute(e.clientY - grid.current!.getBoundingClientRect().top)), OPEN[d], H1 * 60 - 15)
+                startDraft({ day: d, start, dur: Math.min(30, H1 * 60 - start) })
+              }} />
           ))}
-          {ask && DAYS.map((d, i) => {
+          {!phone && ask && DAYS.map((d, i) => {
             const on = ask.days.includes(i)
             const look = `absolute bottom-0 rounded-md ${on ? 'border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]' : ''}`
             const style = { left: col(i), width: colW, top: -HEAD - 4 }
             if (!ask.pick) return on && !blocked.includes(i) && <div key={d} className={`${look} pointer-events-none`} style={style} />
             return <button key={d} aria-label={`Busy on ${label(i)}`} aria-pressed={on} className={`${look} z-20 hover:bg-accent/[.07]`} style={style}
-              onClick={() => setAsk({ ...ask, days: DAYS.map((_, x) => x).filter((x) => ask.days.includes(x) !== (x === i)) })} />
+              onClick={() => toggleBusy(i)} />
           })}
 
-          {left.map((s) => <div key={s.id} aria-hidden className="pointer-events-none absolute rounded-md border-[1.5px] border-dashed opacity-60" style={{ ...box(s), borderColor: `var(--${s.course})` }} />)}
-          {sessions.filter((s) => s.day >= 0).map((s) => {
+          {left.filter((s) => shows(s.day)).map((s) => <div key={s.id} aria-hidden className="pointer-events-none absolute rounded-md border-[1.5px] border-dashed opacity-60" style={{ ...box(s), borderColor: `var(--${s.course})` }} />)}
+          {sessions.filter((s) => s.day >= 0 && shows(s.day)).map((s) => {
             const done = isDone(state, s)
             const dragging = preview?.id === s.id
             const turn = wave.indexOf(s.id)
             const at = dragging ? preview : s
             const b = box(at)
+            // A short session grows to a 44px target on phones, but never into whatever starts next.
+            if (phone) b.height = Math.max(b.height, Math.min(44, ((Math.min(H1 * 60, ...[...plan, ...events].filter((x) => x !== s && x.day === s.day && x.start >= s.start + s.dur).map((x) => x.start)) - s.start) / 60) * PXH - 2))
             return (
               <div key={s.id} className={`ev absolute ${turn < 0 ? '' : 'moved z-10'} ${dragging ? 'z-30 rounded-md shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)]' : ''}`} style={{ ...b, ...(turn >= 0 && { transitionDelay: `${200 + turn * 80}ms` }), ...(dragging && { transition: 'none' }) }}>
-                <button data-id={s.id} aria-expanded={open === s.id} {...(!done && track('move', s.id, s))}
+                <button data-id={s.id} aria-expanded={open === s.id} {...(!done && !phone && track('move', s.id, s))}
                   aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)}${s.start + s.dur < 720 ? '' : ' PM'}${done ? ', done' : ''}`}
                   onClick={(e) => { if (swallow.current && e.detail) { swallow.current = false; return } setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }}
-                  className={`flex size-full touch-none flex-col items-start overflow-hidden rounded-md px-2 text-left ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
+                  className={`flex size-full touch-none phone:touch-auto flex-col items-start overflow-hidden rounded-md px-2 text-left ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
                   <span className={`block w-full shrink-0 truncate text-[13px] leading-4 font-medium ${s.why || done ? 'pr-4' : ''}`}>{s.title}</span>
                   {b.height >= 36 && <span className="tnum block text-xs">{fmtTime(at.start)} – {fmtTime(at.start + at.dur)}</span>}
                   {done ? <Check size={14} className="absolute top-1 right-1" />
                     : s.why && <span className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-why ring-2 ring-surface" />}
                 </button>
-                {!done && <div data-resize className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize touch-none" {...track('resize', s.id, s)} />}
+                {!done && !phone && <div data-resize className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize touch-none" {...track('resize', s.id, s)} />}
                 {open === s.id && popover(s, s, beside(s))}
               </div>
             )
           })}
 
-          {draft && (
+          {draft && shows(draft.day) && (
             <div className="absolute rounded-md border-[1.5px] border-accent bg-accent-wash" style={box(draft)}>
               <span className="tnum block truncate px-2 text-xs text-accent">{fmtTime(draft.start)} – {fmtTime(draft.start + draft.dur)}</span>
               {draft.ready && <PlannerPopover slot={draft} blocked={blocked} place={beside(draft)} onSave={add} onChange={startDraft}
@@ -373,7 +422,7 @@ export function Planner() {
 
         {ask && <PlannerBusyBar ask={ask} setAsk={setAsk} blocked={blocked} testDay={testDay} result={asked} onApply={squeezeNow} onClose={closeAsk} />}
         {notice && !ask && (
-          <p role={notice.bad ? 'alert' : 'status'} className={`absolute bottom-2 left-1/2 z-40 -translate-x-1/2 rounded-lg bg-surface px-4 py-2 text-sm shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)] ${notice.bad ? 'text-miss' : ''}`}>{notice.text}</p>
+          <p role={notice.bad ? 'alert' : 'status'} className={`absolute bottom-2 left-1/2 z-40 -translate-x-1/2 rounded-lg bg-surface px-4 py-2 text-sm shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)] ${notice.bad ? 'text-miss' : ''} phone:fixed phone:inset-x-3 phone:bottom-[calc(var(--tabs)+8px)] phone:translate-x-0`}>{notice.text}</p>
         )}
       </div>
     </div>

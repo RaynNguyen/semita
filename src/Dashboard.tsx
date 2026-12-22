@@ -28,13 +28,13 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
   const testChip = <div className="grid h-14 w-9 shrink-0 place-items-center rounded bg-miss-wash text-xs font-medium text-miss">Test</div>
 
   return (
-    <div className="flex min-h-full flex-col px-8 pt-6 pb-8">
+    <div className="flex min-h-full flex-col px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <h1 className="font-display text-[30px] font-medium">{date}</h1>
       <p className="tnum mt-1 text-sm text-muted">{today.length ? `${today.length} session${today.length === 1 ? '' : 's'} today · ${week[TODAY]} min` : 'No sessions today'}</p>
 
-      <div className="mt-6 grid max-h-[800px] flex-1 auto-rows-[minmax(min-content,1fr)] grid-cols-[1.25fr_1fr] gap-5">
-        <section className="flex gap-6 rounded-2xl border border-line bg-surface p-6">
-            <div className="relative min-h-[204px] w-[190px] shrink-0" role="group" aria-label="Today's timeline">
+      <div className="mt-6 grid max-h-[800px] flex-1 auto-rows-[minmax(min-content,1fr)] grid-cols-[1.25fr_1fr] gap-5 phone:max-h-none phone:flex-none phone:auto-rows-auto phone:grid-cols-[minmax(0,1fr)] phone:gap-4">
+        <section className="flex gap-6 rounded-2xl border border-line bg-surface p-6 phone:flex-col-reverse phone:p-4">
+            <div className="relative min-h-[204px] w-[190px] shrink-0 phone:h-[220px] phone:w-full" role="group" aria-label="Today's timeline">
               {Array.from({ length: H1 - H0 + 1 }, (_, i) => (
                 <div key={i} className="absolute inset-x-0 border-t border-line" style={{ top: `${pct(i * 60)}%` }}>
                   <span className="absolute -top-2 left-0 bg-surface pr-1.5 text-xs text-muted">{(H0 + i) % 12 || 12} {H0 + i < 12 ? 'AM' : 'PM'}</span>
@@ -72,13 +72,13 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
                 </>
               ) : <p className="font-display text-2xl font-medium">Nothing left this week</p>}
               {canStart
-                ? <button onClick={() => go('practice')} className="mt-auto flex w-fit items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> {answered ? 'Continue' : 'Start'} session</button>
-                : next?.topic ? <a href={linkTo(next.topic)} className="mt-auto flex w-fit items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> Open videos and notes</a>
-                : <button onClick={() => go('plan')} className="mt-auto w-fit rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Open plan</button>}
+                ? <button onClick={() => go('practice')} className="mt-auto flex w-fit items-center gap-2 phone:mt-4 phone:min-h-11 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> {answered ? 'Continue' : 'Start'} session</button>
+                : next?.topic ? <a href={linkTo(next.topic)} className="mt-auto flex w-fit items-center gap-2 phone:mt-4 phone:min-h-11 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> Open videos and notes</a>
+                : <button onClick={() => go('plan')} className="mt-auto w-fit phone:mt-4 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Open plan</button>}
             </div>
         </section>
 
-        <section className="flex flex-col rounded-2xl border border-line bg-surface p-6">
+        <section className="flex flex-col rounded-2xl border border-line bg-surface p-6 phone:p-4">
           <p className="text-sm text-muted">AP Statistics · {ME ? 'AP exam' : GOAL.test}</p>
           <p className="font-display text-[44px] leading-none font-medium tnum mt-2">{left > 0 ? <>{left} <span className="text-2xl text-muted">{left === 1 ? 'day' : 'days'}</span></> : left === 0 ? 'Today' : 'Done'}</p>
           <div className="mt-6 flex min-h-[100px] flex-1 gap-2" role="img" aria-label={`Planned study minutes: ${DAYS.map((d, i) => `${d} ${week[i]}`).join(', ')}. ${testDay < 14 ? `Test on ${DAYS[testDay % 7]}.` : `${GOAL.test} in ${left} days.`}`}>
@@ -95,7 +95,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
           </div>
         </section>
 
-        <section className="flex flex-col rounded-2xl border border-line bg-surface p-6">
+        <section className="flex flex-col rounded-2xl border border-line bg-surface p-6 phone:p-4">
           <p className="text-sm text-muted">{GOAL.skills}</p>
           <ul className="mt-4 flex flex-1 flex-col justify-between gap-3">
             {skills.map(([k, p]) => [k, p === undefined ? null : Math.round(p * 100)] as const).map(([k, v]) => (
@@ -108,25 +108,25 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
         </section>
 
         {missed.length ? (
-          <section className="flex flex-col rounded-2xl bg-miss-wash p-6">
+          <section className="flex flex-col rounded-2xl bg-miss-wash p-6 phone:p-4">
             <p className="text-sm text-miss">Missed this week</p>
             <ul className="mt-3 space-y-2">{missed.map((s) => <li key={s.id} className="flex justify-between gap-3 rounded-lg bg-surface px-3 py-2 text-sm"><span className="font-medium">{s.title}</span><span className="tnum shrink-0 text-muted">{DAYS[s.day]} {fmtTime(s.start)}</span></li>)}</ul>
-            <button onClick={() => update({ plan: missed.reduce((p, s) => missSession({ ...state, plan: p }, s.id).plan, plan) })} className="mt-auto flex w-fit items-center gap-2 pt-4 text-sm font-medium text-miss hover:underline">Find new times <ArrowRight size={14} /></button>
+            <button onClick={() => update({ plan: missed.reduce((p, s) => missSession({ ...state, plan: p }, s.id).plan, plan) })} className="mt-auto flex w-fit items-center gap-2 pt-4 text-sm font-medium text-miss hover:underline phone:min-h-11">Find new times <ArrowRight size={14} /></button>
           </section>
         ) : late.length ? (
-          <section className="flex flex-col rounded-2xl bg-miss-wash p-6">
+          <section className="flex flex-col rounded-2xl bg-miss-wash p-6 phone:p-4">
             <p className="text-sm text-miss">Falling behind</p>
             <p className="mt-1 font-display text-2xl font-medium">{courseName[late[0].session.course]}</p>
             <ol className="mt-4 space-y-2">
               {late.map((t, i) => (
-                <li key={t.id} className="flex items-center gap-4 rounded-lg bg-surface px-4 py-3">
+                <li key={t.id} className="flex items-center gap-4 rounded-lg bg-surface px-4 py-3 phone:flex-wrap phone:gap-x-3">
                   <span className="tnum font-display text-xl text-miss">{i + 1}</span>
                   <span className="flex-1 text-sm"><span className="block font-medium">{t.name}</span><span className="tnum text-muted">{t.reason}</span></span>
-                  <span className="tnum text-sm font-medium">{t.session.day < 0 ? 'No slot yet' : `${DAYS[t.session.day]} ${fmtTime(t.session.start)}`}</span>
+                  <span className="tnum text-sm font-medium phone:basis-full phone:pl-7">{t.session.day < 0 ? 'No slot yet' : `${DAYS[t.session.day]} ${fmtTime(t.session.start)}`}</span>
                 </li>
               ))}
             </ol>
-            <button onClick={() => go('plan')} className="mt-auto flex w-fit items-center gap-2 pt-4 text-sm font-medium text-miss hover:underline">Open plan <ArrowRight size={14} /></button>
+            <button onClick={() => go('plan')} className="mt-auto flex w-fit items-center gap-2 pt-4 text-sm font-medium text-miss hover:underline phone:min-h-11">Open plan <ArrowRight size={14} /></button>
           </section>
         ) : (
           <section className={`rounded-2xl bg-accent-wash p-6 ${ME ? 'self-start' : ''}`}><p className="font-display text-2xl font-medium">All caught up</p></section>

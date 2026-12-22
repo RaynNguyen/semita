@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { readBusy } from './ai/client'
 import type { BusyChange } from './ai/types'
+import { usePhone } from './phone'
 import { checkBusy, parseBusy, refusal, type squeezeWeek } from './busy'
 import { dateNum, dateOf, DAYS, dayOf, isoOf, LAST_DATE_DAY, ME, TODAY } from './data'
 
@@ -24,6 +25,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
   const [reading, setReading] = useState(false)
   const [error, setError] = useState<string>()
   const request = useRef(0)
+  const phone = usePhone() // the keyboard would cover the sheet, so it waits for a tap
   useEffect(() => () => { request.current++ }, [])
 
   const show = (text: string, change: BusyChange | null) => setAsk({
@@ -64,22 +66,22 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (!ask.pick) void read() }}
-      className="glass absolute bottom-2 left-1/2 z-30 w-[600px] -translate-x-1/2 rounded-2xl border border-white/60 p-4 shadow-[0_2px_6px_rgb(30_25_20/.08),0_16px_40px_-8px_rgb(30_25_20/.18)] dark:border-line">
+      className="glass absolute bottom-2 left-1/2 z-30 w-[600px] -translate-x-1/2 rounded-2xl border border-white/60 p-4 shadow-[0_2px_6px_rgb(30_25_20/.08),0_16px_40px_-8px_rgb(30_25_20/.18)] dark:border-line phone:fixed phone:inset-x-2 phone:bottom-[calc(var(--tabs)+8px)] phone:z-[45] phone:w-auto phone:translate-x-0">
       <div className="flex items-center gap-2">
         {ask.pick && ME ? <p className="flex-1 text-[15px]">Click the days you are busy.</p> : ask.pick ? (
           <label className="flex flex-1 items-center gap-3 text-[15px]">Test date
-            <input type="date" autoFocus min={isoOf(TODAY + 1)} max={isoOf(LAST_DATE_DAY)} defaultValue={isoOf(ask.testDay)}
+            <input type="date" autoFocus={!phone} min={isoOf(TODAY + 1)} max={isoOf(LAST_DATE_DAY)} defaultValue={isoOf(ask.testDay)}
               onChange={(e) => { const day = dayOf(e.target.value); setAsk({ ...ask, testDay: day > TODAY && day <= LAST_DATE_DAY ? day : testDay }) }}
               className="tnum rounded-[10px] border border-line bg-surface px-3 py-2 text-[15px]" />
           </label>
         ) : (
-          <input autoFocus onFocus={(e) => e.currentTarget.select()} value={ask.text} onChange={(e) => type(e.target.value)} maxLength={300} aria-label="When are you busy?" placeholder="When are you busy?"
+          <input autoFocus={!phone} onFocus={(e) => e.currentTarget.select()} value={ask.text} onChange={(e) => type(e.target.value)} maxLength={300} aria-label="When are you busy?" placeholder="When are you busy?"
             className="min-w-0 flex-1 rounded-[10px] border border-line bg-surface px-3.5 py-2.5 text-[15px]" />
         )}
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2"><X size={18} strokeWidth={1.75} /></button>
       </div>
-      <div className="mt-3.5 flex items-center gap-2">
-        <div className="tnum min-w-0 flex-1" aria-live="polite">
+      <div className="mt-3.5 flex items-center gap-2 phone:flex-wrap phone:justify-end">
+        <div className="tnum min-w-0 flex-1 phone:basis-full" aria-live="polite">
           {result ? (
             <>
               <p className="text-[15px] font-medium">{parts[0].toUpperCase() + parts.slice(1)}?</p>

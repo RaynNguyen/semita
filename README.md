@@ -25,7 +25,7 @@ Semita is a free study planner for high school students: type "I'm busy the next
 - **Practice:** eight AP Statistics questions on standard error. Each wrong choice stands for a known mistake, such as dividing by n when the formula needs √n. Finishing a review shows your score and puts the next review in the plan.
 - **Inbox:** finds tests and deadlines in an email you paste, or in the samples, and highlights the sentence it used.
 - **Notes:** copies a photo of your notes into text you can correct, then drafts questions from it, marked "may be wrong".
-- **Classes:** AP Chemistry, Statistics, Microeconomics and Macroeconomics, unit by unit and topic by topic: 26 units and 224 official topics, each with at least one video that names it. Open a topic to watch, take notes beside the video and answer questions made from your notes. A wrong answer sends you back to the video and brings the topic back for review. **Plan this unit** puts its topics into free time in order and says how many fit. You can also set where your class is, and make a test from a range of topics to see what is still weak. The other AP classes list YouTube channels from `src/channels.ts`.
+- **Classes:** AP Chemistry, Statistics, Microeconomics and Macroeconomics, unit by unit and topic by topic: 26 units and 224 official topics, each with at least one video that names it. Open a topic to watch, take notes beside the video and answer questions made from your notes. 44 calculation topics also have practice questions with new numbers each time, worked out by code, so they need no AI. A wrong answer sends you back to the video and brings the topic back for review. **Plan this unit** puts its topics into free time in order and says how many fit. You can also set where your class is, and make a test from a range of topics to see what is still weak. The other AP classes list YouTube channels from `src/channels.ts`.
 - **Courses & accounts:** type in your courses and bring in a Schoology calendar file (`.ics`) or a CSV of assignments.
 - **Setup and Settings:** import files, back up, restore and delete. Setup offers a start sentence on Today. Evidence for start sentences is mixed for high schoolers, so it is off until you turn it on. You can also have mistakes explained by diagram or text. Semita never labels you as a type of learner.
 
@@ -41,7 +41,7 @@ I wanted to rely on AI as little as possible. One open model, Ministral 3 14B (A
 | Copying a photo of notes | AI, and you can correct the text |
 | Drafting questions from notes | AI. Code drops questions without a quote from your notes or without four different answers. They do not change your mastery score. On a topic page, your answers mark the topic as started or known |
 | Moving sessions and writing "Why here?" | Code (`src/engine/planner.ts`) |
-| Practice questions, answers and mistakes | Code (`src/engine/questions.ts`) |
+| Practice questions, answers and mistakes | Code (`src/engine/questions.ts`, and `src/drills.ts` for topic pages) |
 | Mastery score and late-work order | Code (`src/engine/learning.ts`) |
 | Review dates | [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), through the `ts-fsrs` library |
 
@@ -89,7 +89,7 @@ npm install
 npm run dev
 ```
 
-Open the address it prints, normally `http://localhost:5173`. The layout needs a computer screen.
+Open the address it prints, normally `http://localhost:5173`. It works on a computer or a phone.
 
 ## Test it
 
@@ -98,7 +98,7 @@ npm test
 npm run build
 ```
 
-The first runs the unit tests: 123 in 25 files. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
+The first runs the unit tests: 167 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
 
 ## Run the optional local AI
 
@@ -168,7 +168,8 @@ The set is small. The notes used handwriting-style fonts, so real handwriting ma
 ## Limits
 
 - Semita plans one week at a time. The demo has one fixed week and one practice skill.
-- Practice covers only AP Statistics.
+- The Practice tab covers only AP Statistics. Topic pages have practice questions for 44 calculation topics out of 224, and each topic repeats one kind of question with new numbers.
+- The phone layout was tested in phone-sized browser windows, not on a real phone.
 - File import reads times in Vietnam's time zone.
 - When a test moves earlier, sessions can get shorter to fit. In the sample email, the practice test drops from 90 to 40 minutes.
 - The AI misses some plain deadlines, mostly in one-line messages. You can always add one by hand.
@@ -176,7 +177,7 @@ The set is small. The notes used handwriting-style fonts, so real handwriting ma
 - A later topic on a free day stays there, even when an earlier one has to move behind it.
 - The mastery percentage comes from a simple formula that has not been tested with students.
 - No student has used Semita for real studying yet, and I have not measured whether it helps anyone learn.
-- Not built: Gmail reading, a phone layout, accounts, sync between devices and a hosted AI.
+- Not built: Gmail reading, accounts, sync between devices and a hosted AI.
 - Not tested: screen readers. An automatic check with axe-core found no unnamed buttons and no contrast problems on 11 screens, in light and dark.
 
 **Privacy:** your week, answers and settings stay in this browser's storage. Emails, messages and photos go only to the model on your own computer. On the website they go nowhere. A video loads from YouTube (youtube-nocookie.com) only when you press play, and YouTube then sees that visit like any other.

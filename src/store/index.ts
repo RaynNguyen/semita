@@ -59,7 +59,7 @@ function validTopic(t: unknown) {
     (t.card === undefined || validCard(t.card)) && (t.questions === undefined || Array.isArray(t.questions) && t.questions.every(q => record(q) &&
       typeof q.prompt === 'string' && typeof q.quote === 'string' && Array.isArray(q.choices) &&
       q.choices.every(c => record(c) && typeof c.k === 'string' && typeof c.text === 'string' && typeof c.mistake === 'string') &&
-      q.choices.some(c => c.k === q.correct) && (q.right === undefined || typeof q.right === 'boolean') && (q.at === undefined || q.at instanceof Date)))
+      q.choices.some(c => c.k === q.correct) && (q.by === undefined || q.by === 'code') && (q.right === undefined || typeof q.right === 'boolean') && (q.at === undefined || q.at instanceof Date)))
 }
 
 function decode(raw: string): Snapshot {

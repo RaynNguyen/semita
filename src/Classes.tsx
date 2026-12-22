@@ -33,7 +33,7 @@ function Blocks({ ap, unit }: { ap: string; unit?: Unit }) {
 }
 
 export function Crumbs({ items }: { items: [string, string][] }) {
-  return <nav aria-label="Where you are" className="flex items-center gap-1 text-sm text-muted">{items.map(([name, href], i) => <span key={href} className="flex items-center gap-1">{i > 0 && <ChevronRight size={14} />}<a href={href} className="hover:text-ink hover:underline">{name}</a></span>)}</nav>
+  return <nav aria-label="Where you are" className="flex items-center gap-1 text-sm text-muted phone:flex-wrap">{items.map(([name, href], i) => <span key={href} className="flex items-center gap-1">{i > 0 && <ChevronRight size={14} />}<a href={href} className="hover:text-ink hover:underline phone:flex phone:min-h-11 phone:min-w-11 phone:items-center">{name}</a></span>)}</nav>
 }
 export const classLink = (ap: string, more = '') => `#classes/${encodeURIComponent(ap)}${more}`
 
@@ -41,8 +41,8 @@ function ClassList() {
   const study = useStudy()
   const aps = classes(study)
   return (
-    <div className="px-8 pt-6 pb-8">
-      <div className="flex items-center justify-between gap-6">
+    <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
+      <div className="flex items-center justify-between gap-6 phone:flex-wrap phone:gap-3">
         <h1 className="font-display text-[30px] font-medium">Classes</h1>
         <select aria-label="Add an AP class" value="" onChange={(e) => update({ aps: [...aps, e.target.value] })} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
           <option value="" disabled>Add an AP class</option>
@@ -50,12 +50,12 @@ function ClassList() {
         </select>
       </div>
       {!aps.length && <p className="mt-6 text-muted">Add your AP classes to see their units and videos.</p>}
-      <ul className="mt-6 grid grid-cols-2 gap-5">
+      <ul className="mt-6 grid grid-cols-2 gap-5 phone:grid-cols-[minmax(0,1fr)] phone:gap-3">
         {aps.map((ap) => {
           const course = courseFor(ap), all = keys(ap)
           return (
             <li key={ap} className="relative">
-              <a href={classLink(ap)} className="block h-full min-h-[150px] rounded-2xl border border-line bg-surface p-6 hover:border-muted">
+              <a href={classLink(ap)} className="block h-full min-h-[150px] rounded-2xl border border-line bg-surface p-6 hover:border-muted phone:min-h-0 phone:p-4">
                 <span className="flex items-center gap-2.5 pr-8 font-display text-2xl font-medium"><span className={`size-2.5 rounded-full ${course ? dot[course] : 'bg-muted'}`} />AP {ap}</span>
                 {all.length ? <>
                   <span className="tnum mt-1 mb-6 block text-sm text-muted">{s(maps[ap]!.length, 'unit')} · {knownIn(study, all)} of {all.length} topics known</span>
@@ -87,7 +87,7 @@ function Tests({ ap }: { ap: string }) {
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
   }
   return (
-    <section aria-label="Tests" className="rounded-2xl border border-line bg-surface p-6">
+    <section aria-label="Tests" className="rounded-2xl border border-line bg-surface p-6 phone:p-4">
       <div className="flex items-center justify-between"><h2 className="font-display text-xl font-medium">Tests</h2><button aria-expanded={open} onClick={() => { setOpen(!open); setError('') }} className={quiet}>{open ? 'Cancel' : 'Add a test'}</button></div>
       {open && (
         <form onSubmit={(e) => { e.preventDefault(); add(new FormData(e.currentTarget)) }} onChange={() => setError('')} className="mt-4 grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
@@ -105,7 +105,7 @@ function Tests({ ap }: { ap: string }) {
             <p className="flex justify-between gap-3"><span className="font-medium">{t.title}</span><span className="tnum shrink-0 text-muted">{dateName(t.day)}</span></p>
             <p className="tnum text-muted">{t.topics.length - left.length} of {t.topics.length} topics known</p>
             {left.length > 0 && <p className="mt-3">Still to learn</p>}
-            <ul className="mt-1">{left.slice(0, 4).map((k) => <li key={k}><a href={linkTo(k)} className="block truncate py-1 text-accent hover:underline">{sessionTitle(k)}</a></li>)}</ul>
+            <ul className="mt-1">{left.slice(0, 4).map((k) => <li key={k}><a href={linkTo(k)} className="block truncate py-1 text-accent hover:underline phone:min-h-11 phone:py-3">{sessionTitle(k)}</a></li>)}</ul>
             {left.length > 4 && <p className="tnum py-1 text-muted">and {left.length - 4} more</p>}
           </div>
         )
@@ -117,7 +117,7 @@ function Tests({ ap }: { ap: string }) {
 
 function Channels({ ap }: { ap: string }) {
   return (
-    <section aria-label="YouTube channels" className="rounded-2xl border border-line bg-surface px-6 pt-6 pb-3">
+    <section aria-label="YouTube channels" className="rounded-2xl border border-line bg-surface px-6 pt-6 pb-3 phone:px-4 phone:pt-4">
       <h2 className="font-display text-xl font-medium">YouTube channels</h2>
       {channels[ap].length ? (
         <ul className="mt-2 divide-y divide-line">
@@ -141,31 +141,31 @@ function ClassPage({ ap }: { ap: string }) {
   const where = pace(study, ap)
   const here = study.markers?.[ap]
   if (!units) return (
-    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8"><Crumbs items={[['Classes', '#classes']]} /><h1 className="mt-1 mb-6 font-display text-[30px] font-medium">AP {ap}</h1><Channels ap={ap} /></div>
+    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4"><Crumbs items={[['Classes', '#classes']]} /><h1 className="mt-1 mb-6 font-display text-[30px] font-medium">AP {ap}</h1><Channels ap={ap} /></div>
   )
   return (
-    <div className="px-8 pt-6 pb-8">
+    <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-2">
       <Crumbs items={[['Classes', '#classes']]} />
-      <div className="mt-1 flex items-end justify-between gap-6">
+      <div className="mt-1 flex items-end justify-between gap-6 phone:flex-col phone:items-stretch phone:gap-3">
         <div>
           <h1 className="font-display text-[30px] font-medium">AP {ap}</h1>
           <p role="status" className="tnum text-sm text-muted">{where ? [where.behind && `${s(where.behind, 'topic')} to catch up`, where.ahead && `${s(where.ahead, 'topic')} ahead of class`].filter(Boolean).join(' · ') || 'Level with your class' : 'Choose where your class is to see if you are ahead.'}</p>
         </div>
-        <label className="flex shrink-0 items-center gap-2 text-sm">My class is on
-          <select value={here ?? ''} onChange={(e) => update({ markers: { ...study.markers, [ap]: e.target.value } })} className="w-[240px] rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
+        <label className="flex shrink-0 items-center gap-2 text-sm phone:flex-col phone:items-stretch phone:gap-1">My class is on
+          <select value={here ?? ''} onChange={(e) => update({ markers: { ...study.markers, [ap]: e.target.value } })} className="w-[240px] phone:w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
             <option value="" disabled>Choose a topic</option><TopicOptions ap={ap} />
           </select>
         </label>
       </div>
-      <div className="mt-6 grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-start gap-5">
+      <div className="mt-6 grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-start gap-5 phone:grid-cols-[minmax(0,1fr)]">
         <ol className="divide-y divide-line rounded-2xl border border-line bg-surface">
           {units.map((u) => (
             <li key={u.n}>
-              <a href={classLink(ap, `/${u.n}`)} className="group grid grid-cols-[36px_1fr_190px_16px] items-center gap-4 px-6 py-4">
+              <a href={classLink(ap, `/${u.n}`)} className="group grid grid-cols-[36px_1fr_190px_16px] items-center gap-4 px-6 py-4 phone:grid-cols-[28px_minmax(0,1fr)_16px] phone:gap-x-3 phone:gap-y-2 phone:px-4">
                 <span className="tnum font-display text-2xl text-muted">{u.n}</span>
                 <span><span className="block font-medium group-hover:underline">{u.name}</span>{here?.startsWith(`${u.n}.`) && <span className="block text-sm text-accent">Your class is here</span>}</span>
-                <span><Blocks ap={ap} unit={u} /><span className="tnum mt-1.5 block text-xs text-muted">{knownIn(study, keys(ap, u))} of {u.topics.length} known</span></span>
-                <ChevronRight size={16} className="text-muted" />
+                <span className="phone:col-start-2 phone:row-start-2"><Blocks ap={ap} unit={u} /><span className="tnum mt-1.5 block text-xs text-muted">{knownIn(study, keys(ap, u))} of {u.topics.length} known</span></span>
+                <ChevronRight size={16} className="text-muted phone:col-start-3 phone:row-start-1" />
               </a>
             </li>
           ))}
@@ -173,7 +173,7 @@ function ClassPage({ ap }: { ap: string }) {
         <div className="space-y-5">
           <Tests ap={ap} />
           <Channels ap={ap} />
-          <a href={`https://apcentral.collegeboard.org/courses/ap-${ap.toLowerCase()}/exam/past-exam-questions`} {...outside} className="flex items-center justify-between rounded-2xl border border-line bg-surface px-6 py-4 text-sm font-medium hover:underline">Past exam questions from College Board<ArrowUpRight size={16} className="text-muted" aria-label="Opens College Board" /></a>
+          <a href={`https://apcentral.collegeboard.org/courses/ap-${ap.toLowerCase()}/exam/past-exam-questions`} {...outside} className="flex items-center justify-between rounded-2xl border border-line bg-surface px-6 py-4 text-sm font-medium hover:underline phone:gap-3 phone:px-4">Past exam questions from College Board<ArrowUpRight size={16} className="text-muted" aria-label="Opens College Board" /></a>
         </div>
       </div>
     </div>
@@ -183,10 +183,10 @@ function ClassPage({ ap }: { ap: string }) {
 /** One link for each teacher; a topic split into parts opens at the first. */
 function Watch({ topicKey, videos }: { topicKey: string; videos: Video[] }) {
   const teachers = [...new Set(videos.map((v) => v.by))]
-  return <div className="flex w-[400px] shrink-0 flex-wrap gap-2">{teachers.map((by) => {
+  return <div className="flex w-[400px] shrink-0 flex-wrap gap-2 phone:w-full">{teachers.map((by) => {
     const own = videos.filter((v) => v.by === by), [first] = own
     return <a key={by} href={first.away ? `https://www.youtube.com/watch?v=${first.id}` : `${linkTo(topicKey)}/${first.id}`} {...(first.away && outside)} title={first.title} aria-label={`${by} ${own.reduce((sum, v) => sum + v.min, 0)} min: watch ${topicOf(topicKey)!.name}`}
-      className="tnum rounded-full border border-line px-3 py-1 text-sm whitespace-nowrap hover:border-accent hover:text-accent">{by} <span className="text-muted">{own.reduce((sum, v) => sum + v.min, 0)} min{first.away && ' ↗'}</span></a>
+      className="tnum rounded-full border border-line px-3 py-1 text-sm whitespace-nowrap hover:border-accent hover:text-accent phone:flex phone:min-h-11 phone:items-center phone:gap-1 phone:px-2.5">{by} <span className="text-muted">{own.reduce((sum, v) => sum + v.min, 0)} min{first.away && ' ↗'}</span></a>
   })}</div>
 }
 
@@ -204,14 +204,14 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
     setNote(added === open.length ? `${s(added, 'session')} planned.` : added ? `${added} of ${open.length} fit this week. The rest can wait for the next one.` : 'This week is full. Nothing was moved.')
   }
   return (
-    <div className="px-8 pt-6 pb-8">
+    <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-2">
       <Crumbs items={[['Classes', '#classes'], [`AP ${ap}`, classLink(ap)]]} />
-      <div className="mt-1 flex items-end justify-between gap-6">
+      <div className="mt-1 flex items-end justify-between gap-6 phone:flex-col phone:items-stretch phone:gap-3">
         <div>
           <h1 className="font-display text-[30px] leading-tight font-medium">Unit {unit.n}: {unit.name}</h1>
           <p role="status" className="tnum text-sm text-muted">{knownIn(study, all)} of {all.length} known{note && ` · ${note}`}</p>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 gap-2 phone:flex-wrap">
           {todo.length > 0 && <button onClick={() => { const next = markKnown(getState(), todo), freed = study.plan.length - next.plan.length; update(next); setNote(freed ? `${s(freed, 'session')} removed from your week.` : '') }} className={quiet}>I know this unit</button>}
           <button disabled={!open.length} onClick={plan} className={primary}>{todo.length && !open.length ? 'Unit planned' : 'Plan this unit'}</button>
         </div>
@@ -220,18 +220,18 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
         {unit.topics.map((t) => {
           const key = keyOf(ap, t.n), session = plannedFor(study, key)
           return (
-            <li key={t.n} className="flex items-center gap-4 px-6 py-3.5">
+            <li key={t.n} className="flex items-center gap-4 px-6 py-3.5 phone:flex-wrap phone:gap-x-3 phone:gap-y-2 phone:px-4">
               <StatusDot status={statusAt(study, key)} />
-              <a href={linkTo(key)} className="group flex min-w-0 flex-1 gap-3"><span className="tnum w-9 shrink-0 text-muted">{t.n}</span><span className="font-medium group-hover:underline">{t.name}{study.markers?.[ap] === t.n && <span className="block text-sm font-normal text-accent">Your class is here</span>}</span></a>
-              <span className="tnum w-20 shrink-0 text-sm">{session && <a href="#plan" className="text-accent hover:underline">{DAYS[session.day]} {fmtTime(session.start)}</a>}</span>
+              <a href={linkTo(key)} className="group flex min-w-0 flex-1 gap-3 phone:min-h-11 phone:items-center phone:gap-2"><span className="tnum w-9 shrink-0 text-muted phone:w-7">{t.n}</span><span className="font-medium group-hover:underline">{t.name}{study.markers?.[ap] === t.n && <span className="block text-sm font-normal text-accent">Your class is here</span>}</span></a>
+              <span className="tnum w-20 shrink-0 text-sm phone:order-last phone:w-full phone:pl-9 phone:empty:hidden">{session && <a href="#plan" className="text-accent hover:underline phone:inline-flex phone:min-h-11 phone:items-center">{DAYS[session.day]} {fmtTime(session.start)}</a>}</span>
               <Watch topicKey={key} videos={t.videos} />
             </li>
           )
         })}
       </ol>
-      <div className="mt-5 flex gap-3">
-        <a href={`https://www.youtube.com/watch?v=${unit.review.id}`} {...outside} title={unit.review.title} className={`${quiet} tnum flex items-center gap-2`}>Whole unit in {unit.review.min} min · {unit.review.by}<ArrowUpRight size={16} className="text-muted" aria-label="Opens YouTube" /></a>
-        <a href={unit.khan} {...outside} className={`${quiet} flex items-center gap-2`}>Practice on Khan Academy<ArrowUpRight size={16} className="text-muted" aria-label="Opens Khan Academy" /></a>
+      <div className="mt-5 flex gap-3 phone:flex-col">
+        <a href={`https://www.youtube.com/watch?v=${unit.review.id}`} {...outside} title={unit.review.title} className={`${quiet} tnum flex items-center gap-2 phone:min-h-11 phone:justify-between`}>Whole unit in {unit.review.min} min · {unit.review.by}<ArrowUpRight size={16} className="text-muted" aria-label="Opens YouTube" /></a>
+        <a href={unit.khan} {...outside} className={`${quiet} flex items-center gap-2 phone:min-h-11 phone:justify-between`}>Practice on Khan Academy<ArrowUpRight size={16} className="text-muted" aria-label="Opens Khan Academy" /></a>
       </div>
     </div>
   )

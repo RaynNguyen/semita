@@ -13,7 +13,7 @@ export function SetupSchoolwork({ work }: { work: Import }) {
   const { add, sample } = work
   return (
     <div className="mt-8">
-      <div className="flex items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4">
+      <div className="flex items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4 phone:flex-col phone:items-stretch">
         <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-lg p-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
           <Upload size={18} strokeWidth={1.75} className="shrink-0 text-accent" />
           <span className="text-[15px]">Drop or choose files <span className="text-sm text-muted">Schoology .ics, PowerSchool .csv</span></span>
@@ -37,7 +37,7 @@ export function FoundWork({ work: { files, rows, errors, picks, pick, remove } }
           {files.map(({ name }) => (
             <li key={name} className="flex max-w-full items-center gap-1 rounded-lg bg-surface-2 py-1 pr-1 pl-2.5 text-sm">
               <span className="truncate">{name}</span>
-              <button onClick={() => remove(name)} aria-label={`Remove ${name}`} className="grid size-6 shrink-0 place-items-center rounded text-muted hover:text-ink"><X size={14} /></button>
+              <button onClick={() => remove(name)} aria-label={`Remove ${name}`} className="grid size-6 phone:size-11 shrink-0 place-items-center rounded text-muted hover:text-ink"><X size={14} /></button>
             </li>
           ))}
         </ul>
@@ -61,7 +61,7 @@ export function FoundWork({ work: { files, rows, errors, picks, pick, remove } }
                     <>
                       <span className="truncate">{r.course}</span>
                       <select aria-label={`Course for ${r.title}`} value={course ?? ''} onChange={(e) => pick(r.course, (e.target.value || undefined) as Course | undefined)}
-                        className="rounded border border-line bg-surface px-1.5 py-0.5 text-ink">
+                        className="rounded border border-line bg-surface px-1.5 py-0.5 text-ink phone:min-w-0">
                         <option value="">Choose a course</option>
                         {courseIds.map((id) => <option key={id} value={id}>{courseName[id]}</option>)}
                       </select>

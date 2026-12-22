@@ -32,6 +32,12 @@ Each course color is used as text on its own wash. Never put white text on a cou
 - Working screens (Today, Plan, Inbox, Notes) fill the window. Lists of settings, and Courses & accounts, sit in a centered 820px column, and one question sits in a centered card.
 - Cards use 24px of padding. No text is smaller than 12px.
 
+## Phones (under 800px)
+- The sidebar becomes a top line (logo, "Made-up student: Linh") and a bottom bar: Today, Plan, Classes, Practice, More.
+- Screens are one column. Plan shows one day on the same grid, picked from seven day buttons (date, load bar, session count). Sessions move through their popover, not by dragging.
+- Popovers, the "Did you mean?" bar, notices and Due dates are sheets above the bottom bar.
+- Touch targets are 44px, inputs 16px, no text under 12px. From 800px up nothing differs from the desktop layout.
+
 ## Texture
 - **Paper grain:** a fixed SVG noise layer over the whole app (`body::after`), at opacity 0.13 in light and 0.08 in dark. It never sits on top of text in a way that hurts contrast.
 - **Hatching** (`.hatch`, 135° lines 7px apart) marks time you cannot use: school hours, and days the student marked busy. Hatching always means unavailable time, never decoration.
@@ -58,6 +64,3 @@ Each course color is used as text on its own wash. Never put white text on a cou
 ## Motion
 - During the squeeze the busy hatch fades in (200ms), then the moved blocks slide one after another, 80ms apart (500ms each, `cubic-bezier(.2,0,0,1)`). With reduced motion there is no slide: moved blocks fade in over 200ms. The squeeze is the only big animation.
 - Hover and press: color changes only. Nothing loops.
-
-## Not yet decided
-- Phone layout (the week view drops to 3 days?).

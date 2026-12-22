@@ -5,6 +5,7 @@ import type { EmailChange } from './ai/types'
 import { applyEmail, findDeadline, isUnit4Test, problems } from './applyEmail'
 import { courseId, courseIds, courseName, dateOf, dayOf, DAYS, dot, GOAL, isoOf, LAST_DATE_DAY, ME, TODAY, type Course } from './data'
 import { emails as samples, type Email } from './emails'
+import { usePhone } from './phone'
 import { PlanTime } from './PlanTime'
 import { update, useStudy } from './state'
 import type { Snapshot } from './store'
@@ -68,7 +69,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
       {change.quote ? <h3 className="font-display text-xl leading-snug font-medium">{sentence}</h3> : (
         <label className="block text-sm text-muted">What is due?<input autoFocus value={change.title} onChange={(e) => set({ ...change, title: e.target.value })} className={`${field} text-ink`} /></label>
       )}
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-3 phone:grid-cols-[minmax(0,1fr)]">
         <label className="text-sm text-muted">Course
           <select value={course ?? ''} onChange={(e) => set({ ...change, course: (e.target.value || null) as Course | null })} className={`${field} ${course ? 'text-ink' : 'border-accent'}`}>
             <option value="">Choose</option>
@@ -125,8 +126,8 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
     setBusy(false); onRead()
   }
   return (
-    <div className="flex h-full items-stretch gap-6">
-      <section className="min-w-0 flex-1 rounded-2xl border border-line bg-surface p-8">
+    <div className="flex h-full items-stretch gap-6 phone:h-auto phone:flex-col phone:gap-4">
+      <section className="min-w-0 flex-1 rounded-2xl border border-line bg-surface p-8 phone:p-4">
         <h2 className="font-display text-2xl font-medium">{email.subject}</h2>
         {!own && <p className="mt-1 text-sm text-muted">{email.from}</p>}
         <div className="mt-6 max-w-[680px]">
@@ -142,7 +143,7 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
         {error && <p role="alert" className="mt-4 text-sm text-miss">{error} You can still add it yourself.</p>}
       </section>
       {changes && (
-        <section aria-label="What this email changes" aria-live="polite" className="w-[330px] shrink-0 space-y-4">
+        <section aria-label="What this email changes" aria-live="polite" className="w-[330px] shrink-0 space-y-4 phone:w-full">
           {replayed.has(body) && <p className="text-sm text-muted">Recorded answer from the same AI.</p>}
           {!changes.length && <p className="rounded-2xl border border-line bg-surface p-5 font-display text-xl font-medium">No schoolwork found</p>}
           {changes.map((c, i) => <Change key={`${read}-${i}`} id={`${email.id}-${read}-${i}`} change={c} set={(n) => setChanges(changes.map((x, j) => (j === i ? n : x)))} {...shared} />)}
@@ -157,19 +158,21 @@ const pasted: Email = { id: 'own', from: 'Paste an email', subject: 'Your own em
 export function Inbox() {
   const [open, setOpen] = useState((emails[0] ?? pasted).id)
   const [undo, setUndo] = useState<Undo>(null)
+  const phone = usePhone()
+  const show = (id: string) => { setOpen(id); if (phone) requestAnimationFrame(() => document.getElementById(`mail-${id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })) }
   const [ai, setAi] = useState<boolean | null>(null)
   const check = () => { aiReady().then(setAi, () => setAi(false)) }
   useEffect(check, [])
   return (
-    <div className="flex min-h-full flex-col px-8 pt-6 pb-8">
+    <div className="flex min-h-full flex-col px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <h1 className="font-display text-[30px] font-medium">Inbox</h1>
       <p className="mt-1 text-sm text-muted">{ME ? 'Paste a school email.' : 'Sample emails.'} Gmail is not connected.</p>
       {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read emails now. You can still add a change yourself.' : 'No AI is running here, so the sample emails show recorded answers. For your own email, add the change yourself.'}</p>}
-      <div className="mt-6 flex flex-1 items-stretch gap-6">
-        <ul className="w-[240px] shrink-0 space-y-1">
+      <div className="mt-6 flex flex-1 items-stretch gap-6 phone:flex-col phone:gap-4">
+        <ul className="w-[240px] shrink-0 space-y-1 phone:w-full">
           {[...emails, pasted].map((e) => (
             <li key={e.id}>
-              <button onClick={() => setOpen(e.id)} aria-current={open === e.id || undefined} className={`flex w-full gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm ${open === e.id ? 'bg-accent-wash text-accent' : 'hover:bg-surface-2'}`}>
+              <button onClick={() => show(e.id)} aria-current={open === e.id || undefined} className={`flex w-full gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm ${open === e.id ? 'bg-accent-wash text-accent' : 'hover:bg-surface-2'}`}>
                 {e.body ? <Mail size={17} strokeWidth={1.75} className="mt-px shrink-0" /> : <Plus size={17} strokeWidth={1.75} className="mt-px shrink-0" />}
                 <span className="min-w-0"><span className="block font-medium">{e.from}</span>{e.body && <span className={`block truncate ${open === e.id ? '' : 'text-muted'}`}>{e.subject}</span>}</span>
               </button>
@@ -177,7 +180,7 @@ export function Inbox() {
           ))}
         </ul>
         {/* Every email stays mounted, so a slow reading survives opening another one. */}
-        {[...emails, pasted].map((e) => <div key={e.id} hidden={open !== e.id} className="min-w-0 flex-1"><Reader email={e} onRead={check} undo={undo} setUndo={setUndo} /></div>)}
+        {[...emails, pasted].map((e) => <div key={e.id} id={`mail-${e.id}`} hidden={open !== e.id} className="min-w-0 flex-1"><Reader email={e} onRead={check} undo={undo} setUndo={setUndo} /></div>)}
       </div>
     </div>
   )

@@ -4,6 +4,7 @@ import { ME, NOW, TODAY, type Item } from './data'
 import { generateQuestion } from './engine/questions'
 import { toView } from './engine/view'
 import { pickQuestions } from './mine'
+import { usePhone } from './phone'
 import { isDone, practiceSkill, recordAnswer, sessionAnswers, SKILL, skillName, totalFor } from './progress'
 import { update, useStudy } from './state'
 import { linkTo, topicOf, topicOfSkill } from './topics'
@@ -54,7 +55,7 @@ export function Practice({ done }: { done: () => void }) {
   const study = useStudy()
   const [skill] = useState(() => practiceSkill(study)) // held for the visit: finishing a topic makes the next one current
   if (!skill) return (
-    <div className="px-8 pt-6">
+    <div className="px-8 pt-6 phone:px-4 phone:pt-4">
       <h1 className="font-display text-[30px] font-medium">Nothing left to practice this week</h1>
       <button onClick={done} className="mt-6 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Back to Today</button>
     </div>
@@ -64,6 +65,7 @@ export function Practice({ done }: { done: () => void }) {
 
 function Session({ skill, done }: { skill: string; done: () => void }) {
   const study = useStudy()
+  const phone = usePhone()
   const TOTAL = totalFor(skill)
   const [questions] = useState(() => ME ? pickQuestions(ME.items, study.answers, skill).slice(0, TOTAL).map(own) : made)
   const [index, setIndex] = useState(() => sessionAnswers(study, skill).length) // pick up after the last saved answer
@@ -78,7 +80,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
   const back = (due: Date) => when(planned ? new Date(NOW.getTime() + (planned.day - TODAY) * 86400000) : due)
   const todays = sessionAnswers(study, skill)
   if (index >= TOTAL) return (
-    <div className="px-8 pt-6">
+    <div className="px-8 pt-6 phone:px-4 phone:pt-4">
       <h1 className="font-display text-[30px] font-medium">Review done</h1>
       <p className="tnum mt-6 font-display text-[44px] leading-none font-medium">{todays.filter((a) => a.correct).length} <span className="text-2xl text-muted">of {TOTAL} right</span></p>
       <p className="tnum mt-4 text-sm">{skillName(skill)} is now {pct(study.mastery[skillName(skill)])}%.</p>
@@ -105,7 +107,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between px-8 pt-6">
+      <header className="flex items-center justify-between px-8 pt-6 phone:flex-col phone:items-start phone:gap-2 phone:px-4 phone:pt-4">
         <h1 className="font-display text-[30px] font-medium">{skillName(skill)} review</h1>
         <div className="flex items-center gap-3" aria-label={`Question ${index + 1} of ${TOTAL}`}>
           <div className="flex gap-1">{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={`h-1.5 w-5 rounded-full ${i < index ? 'bg-accent' : i === index ? 'bg-ink' : 'bg-surface-2'}`} />)}</div>
@@ -113,14 +115,14 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
         </div>
       </header>
 
-      <div className={`mx-auto mt-[5vh] flex w-full items-start gap-6 px-8 pb-8 ${checked ? 'max-w-[1040px]' : 'max-w-[720px]'}`}>
-        <section className="flex-1 rounded-2xl border border-line bg-surface p-7">
+      <div className={`mx-auto mt-[5vh] flex w-full items-start gap-6 px-8 pb-8 phone:mt-4 phone:flex-col phone:items-stretch phone:gap-4 phone:px-4 ${checked ? 'max-w-[1040px]' : 'max-w-[720px]'}`}>
+        <section className="flex-1 rounded-2xl border border-line bg-surface p-7 phone:p-4">
           <div className="flex items-center gap-3 border-b border-dashed border-line pb-3">
             <span className="tnum grid size-7 place-items-center rounded bg-ink text-sm font-medium text-bg">{index + 1}</span>
-            <button onClick={() => setMarked(!marked)} aria-pressed={marked} className={`flex items-center gap-1.5 text-sm ${marked ? 'text-ink' : 'text-muted'}`}>
+            <button onClick={() => setMarked(!marked)} aria-pressed={marked} className={`flex items-center gap-1.5 text-sm phone:min-h-11 ${marked ? 'text-ink' : 'text-muted'}`}>
               <Bookmark size={16} fill={marked ? 'currentColor' : 'none'} /> Mark for review
             </button>
-            <button onClick={() => setElim(!elim)} aria-pressed={elim} aria-label="Cross out choices" className={`ml-auto rounded-md border px-2 py-0.5 text-xs font-medium line-through ${elim ? 'border-ink text-ink' : 'border-line text-muted'}`}>ABC</button>
+            <button onClick={() => setElim(!elim)} aria-pressed={elim} aria-label="Cross out choices" className={`ml-auto rounded-md border px-2 py-0.5 text-xs font-medium line-through ${elim ? 'border-ink text-ink' : 'border-line text-muted'} phone:min-h-11`}>ABC</button>
           </div>
 
           {/* The HTML comes only from the student's own file, checked for scripts when it is built. */}
@@ -137,7 +139,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
                     disabled={checked || out}
                     onClick={() => setPicked(c.k)}
                     aria-pressed={isPick}
-                    className={`flex flex-1 items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors ${
+                    className={`flex flex-1 items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors phone:min-w-0 phone:flex-wrap phone:gap-x-3 phone:px-3 ${
                       isRight ? 'border-accent bg-accent-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-muted'
                     } ${out ? 'opacity-45' : ''}`}
                   >
@@ -155,10 +157,10 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
             })}
           </div>
 
-          <div className="mt-6 flex items-center gap-2">
+          <div className="mt-6 flex items-center gap-2 phone:flex-wrap">
             {!checked ? (
               <>
-                <span className="text-sm text-muted">How sure are you?</span>
+                <span className="text-sm text-muted phone:basis-full">How sure are you?</span>
                 {[['Not sure', false], ['Sure', true]].map(([label, v]) => (
                   <button key={String(label)} onClick={() => setSure(v as boolean)} aria-pressed={sure === v} className={`rounded-full border px-3 py-1 text-sm ${sure === v ? 'border-ink bg-ink text-bg' : 'border-line'}`}>{label}</button>
                 ))}
@@ -171,13 +173,13 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
         </section>
 
         {result && (
-          <aside className="sticky top-6 w-[340px] shrink-0 space-y-4">
+          <aside className="sticky top-6 w-[340px] shrink-0 space-y-4 phone:static phone:w-full">
             {wrong && pick ? (
-              <div className="rounded-2xl bg-miss-wash p-5">
+              <div className="rounded-2xl bg-miss-wash p-5 phone:px-3">
                 <p className="font-medium text-miss">{pick.rule}</p>
                 {html ? <div className="q mt-3 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: worked }} /> : <Numbers pick={+pick.v} answer={+answer} all={choices.map((c) => +c.v)} text={study.explain === 'text'} />}
                 {!html && <p className="tnum mt-2 text-sm">{worked}</p>}
-                {topic && <a href={linkTo(topic)} className="mt-3 flex items-center gap-1.5 text-sm font-medium text-miss hover:underline"><Play size={14} />Watch {topicOf(topic)!.n} and see your notes</a>}
+                {topic && <a href={linkTo(topic)} className="mt-3 flex items-center gap-1.5 text-sm font-medium text-miss hover:underline phone:min-h-11"><Play size={14} />Watch {topicOf(topic)!.n} and see your notes</a>}
               </div>
             ) : (
               <div className="rounded-2xl bg-accent-wash p-5">
@@ -194,7 +196,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
               </div>
               <p className="mt-4 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(result.due)}</p>
             </div>
-            <button autoFocus onClick={next} className="w-full rounded-lg bg-accent py-2.5 text-sm font-medium text-on-accent">{last ? 'Finish' : 'Next question'}</button>
+            <button autoFocus={!phone} onClick={next} className="w-full rounded-lg bg-accent py-2.5 text-sm font-medium text-on-accent">{last ? 'Finish' : 'Next question'}</button>
           </aside>
         )}
       </div>

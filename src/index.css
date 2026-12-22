@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant phone (@media (width < 800px));
 
 :root {
   --bg: #f5f2ec; --surface: #ffffff; --surface-2: #efebe3; --ink: #1e2226; --muted: #5e636a; --line: #e2ddd3;
@@ -54,4 +55,14 @@ body::after {
 .ev { transition: top .5s cubic-bezier(.2,0,0,1), left .5s cubic-bezier(.2,0,0,1), height .5s cubic-bezier(.2,0,0,1); }
 @media (prefers-reduced-motion: reduce) { .ev { transition: none; } .ev.moved { animation: arrive .2s; } }
 @keyframes arrive { from { opacity: 0; } }
+/* Phones: unlayered, so these beat the utilities. Session blocks keep the height their length gives them. */
+@media (width < 800px) {
+  /* The bottom bar, which sheets sit above */
+  :root { --tabs: calc(57px + env(safe-area-inset-bottom)); }
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+  input, select, textarea { font-size: 16px; }
+  button, a { touch-action: manipulation; }
+  button:not(.ev > button), select, input:not([type="file"]) { min-height: 44px; min-width: 44px; }
+  .q table { font-size: max(.8em, 12px); display: block; overflow-x: auto; }
+}
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

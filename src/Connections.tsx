@@ -16,16 +16,16 @@ const dateName = (day: number) => dateOf(day).toLocaleDateString('en-US', { week
 function Row({ icon: Icon, name, status, error, actions, children }: { icon: LucideIcon; name: string; status: ReactNode; error?: string; actions: ReactNode; children?: ReactNode }) {
   return (
     <section aria-label={name} className="py-5">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 phone:flex-wrap phone:gap-y-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-wash text-accent"><Icon size={19} strokeWidth={1.75} /></span>
         <div className="min-w-0 flex-1">
           <h3 className="font-medium">{name}</h3>
           <p role="status" className="tnum text-sm text-muted">{status}</p>
         </div>
-        <div className="flex shrink-0 gap-2">{actions}</div>
+        <div className="flex shrink-0 gap-2 phone:basis-full phone:pl-14 phone:empty:hidden">{actions}</div>
       </div>
       {error && <p role="alert" className="mt-3 ml-14 text-sm text-miss">{error}</p>}
-      {children && <div className="mt-4 ml-14">{children}</div>}
+      {children && <div className="mt-4 ml-14 phone:ml-0">{children}</div>}
     </section>
   )
 }
@@ -87,7 +87,7 @@ function Work() {
   return (
     <ul aria-label="Due in Schoology" className="divide-y divide-line">
       {items.map(({ x, day, course }) => (
-        <li key={x.uid} className="flex items-center gap-3 py-2 text-sm">
+        <li key={x.uid} className="flex items-center gap-3 py-2 text-sm phone:flex-wrap">
           <span className={`size-2 shrink-0 rounded-full ${course ? dot[course as Course] : 'bg-line'}`} />
           <span className="min-w-0 flex-1 truncate" title={x.title}>{x.title}</span>
           {!course && (
@@ -111,7 +111,7 @@ function Grades() {
   return <ul aria-label="Grades" className="divide-y divide-line text-sm">{list.map((id) => <li key={id} className="flex items-center gap-3 py-2"><span className={`size-2 rounded-full ${dot[id]}`} /><span className="flex-1">{courseName[id]}</span><span className="tnum">{grades[id]}</span></li>)}</ul>
 }
 
-const fileButton = `${quiet} cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`
+const fileButton = `${quiet} phone:flex phone:min-h-11 phone:items-center cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`
 
 /** The demo signs in to nothing: it reads the files Schoology and PowerSchool export. */
 function DemoAccounts() {
@@ -130,7 +130,7 @@ function DemoAccounts() {
       <Row icon={GraduationCap} name="PowerSchool" status="Add a file of your assignments (.csv)." actions={choose('PowerSchool', '.csv')} />
       <Row icon={CalendarDays} name="Google Calendar" status="Not connected in this demo. It connects when you run your own copy." actions={null} />
       <div className="py-5">
-        <div className="flex items-center justify-between gap-6">
+        <div className="flex items-center justify-between gap-6 phone:flex-col phone:items-start phone:gap-3">
           <p role="status" className="text-sm text-muted">{note || 'No school files here? Try it with made-up ones.'}</p>
           <button onClick={() => { setNote(''); void work.sample() }} className={quiet}>Use sample files</button>
         </div>
@@ -143,7 +143,7 @@ function DemoAccounts() {
 
 export function Connections() {
   return (
-    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8">
+    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <h1 className="font-display text-[30px] font-medium">Courses & accounts</h1>
       <h2 className="mt-6 mb-3 font-display text-xl font-medium">Your courses</h2>
       <Courses />
