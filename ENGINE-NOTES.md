@@ -76,3 +76,15 @@ AssertionError: expected [ { id: 'lab', day: 2, …(6) }, …(9) ] to have a len
 ## Task 1. Mastery and timing
 
 All three replacement tests failed before the change. Starting at 0.41, wrong now gives 0.33, sure correct 0.49 and unsure correct 0.43. After 100 unsure correct answers the score is 0.59. A new card reviewed Jan 11 at 4 pm returns at 4 pm on Jan 12, 13 or 14 for Again, Hard or Good respectively.
+
+## Task 2. Practice
+
+All three new tests failed before implementation. `toView(generateQuestion('se', 42, { n: 36, s: 12 }))` gives A 0.33, B 2.03, **C 2**, D 12. The worked lines from the three fixtures are
+
+- SE = s ÷ √n = 12 ÷ √36 = 2
+- z = (x − μ) ÷ σ = (74 − 60) ÷ 7 = 2
+- Mean = 20 × 0.6 = 12, SD = √(20 × 0.6 × (1 − 0.6)) ≈ 2.19
+
+## Open questions
+
+- Practice uses ordered `{ k, v, rule }` choices, so the view preserves those names. Binomial choices add `mean` alongside the SD in `v`. The seed still controls order with fixed inputs. Inputs that cannot produce four distinct choices throw a RangeError.
