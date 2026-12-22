@@ -1,5 +1,5 @@
 import type { BusyChange } from './ai/types'
-import { DAYS, NOW, TODAY } from './data'
+import { DAYS, LAST_DATE_DAY, NOW, TODAY } from './data'
 import { rebuildMissed, squeeze } from './engine/planner'
 import type { Result, Study } from './engine/types'
 import { isDone, skillName } from './progress'
@@ -19,7 +19,7 @@ export function parseBusy(text: string): BusyChange | null {
 /** The model's answer is data: keep it only if it names real days from today on. */
 export function checkBusy(change: unknown): BusyChange | null {
   const c = change as BusyChange | null
-  if (c?.type === 'deadline') return Number.isInteger(c.date) && c.date > TODAY && c.date <= 365 ? { type: 'deadline', date: c.date } : null
+  if (c?.type === 'deadline') return Number.isInteger(c.date) && c.date > TODAY && c.date <= LAST_DATE_DAY ? { type: 'deadline', date: c.date } : null
   if (c?.type !== 'block' || !Number.isInteger(c.from) || !Number.isInteger(c.to) || c.from > c.to) return null
   const from = Math.max(TODAY, c.from), to = Math.min(LAST, c.to)
   return from <= to ? { type: 'block', from, to } : null
@@ -46,6 +46,7 @@ function replan(state: Snapshot, blocked: readonly number[], testDay: number, ru
     plan: [...aside, ...result.plan.map(({ id, day, start, dur, moved, why }): Study => ({ ...old.get(id)!, day, start, dur, moved, why }))]
       .sort((a, b) => a.day - b.day || a.start - b.start),
     moved: result.moved.filter((m) => m.toDay >= 0).length,
+    shorter: result.plan.filter((s) => s.dur < old.get(s.id)!.dur).length,
     unplaced: result.moved.filter((m) => m.toDay < 0).length,
     warnings: result.warnings,
   }

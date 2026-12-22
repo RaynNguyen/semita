@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { readBusy } from './ai/client'
 import type { BusyChange } from './ai/types'
 import { checkBusy, parseBusy, refusal, type squeezeWeek } from './busy'
-import { DAYS, dayOf, FIRST_DATE, TODAY } from './data'
+import { DAYS, dayOf, FIRST_DATE, LAST_DATE_DAY, TODAY } from './data'
 
 /** What the student is asking for: the full set of busy days and the test day. */
 export type Ask = { text: string; pick: boolean; days: number[]; testDay: number }
@@ -69,8 +69,8 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
       <div className="flex items-center gap-2">
         {ask.pick ? (
           <label className="flex flex-1 items-center gap-3 text-[15px]">Test date
-            <input type="date" autoFocus min={dateOf(TODAY + 1).toISOString().slice(0, 10)} defaultValue={dateOf(ask.testDay).toISOString().slice(0, 10)}
-              onChange={(e) => { const day = dayOf(e.target.value); setAsk({ ...ask, testDay: day > TODAY ? day : testDay }) }}
+            <input type="date" autoFocus min={dateOf(TODAY + 1).toISOString().slice(0, 10)} max={dateOf(LAST_DATE_DAY).toISOString().slice(0, 10)} defaultValue={dateOf(ask.testDay).toISOString().slice(0, 10)}
+              onChange={(e) => { const day = dayOf(e.target.value); setAsk({ ...ask, testDay: day > TODAY && day <= LAST_DATE_DAY ? day : testDay }) }}
               className="tnum rounded-[10px] border border-line bg-surface px-3 py-2 text-[15px]" />
           </label>
         ) : (
@@ -85,7 +85,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
             <>
               <p className="text-[15px] font-medium">{parts[0].toUpperCase() + parts.slice(1)}?</p>
               <p className="text-[13px] text-muted">
-                {result.moved || 'No'} {result.moved === 1 ? 'session moves' : 'sessions move'}.{ask.testDay === testDay && ' The test date stays.'}
+                {result.moved || 'No'} {result.moved === 1 ? 'session moves' : 'sessions move'}.{result.shorter > 0 && ` ${result.shorter} ${result.shorter === 1 ? 'gets' : 'get'} shorter.`}{ask.testDay === testDay && ' The test date stays.'}
               </p>
               {result.unplaced > 0 && <p className="text-[13px] text-miss">{result.unplaced} {result.unplaced === 1 ? "session doesn't" : "sessions don't"} fit.</p>}
               {result.warnings.filter((w) => w.includes('-minute limit')).map((w) => <p key={w} className="text-[13px] text-miss">{w}</p>)}

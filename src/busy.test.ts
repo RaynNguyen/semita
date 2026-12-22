@@ -24,7 +24,7 @@ test('model answers outside the week or malformed are dropped', () => {
 
 test('blocking Mon and Tue gives exactly the engine’s own squeeze', () => {
   const ours = squeezeWeek(week(), [0, 1], 7)
-  expect(ours).toEqual({ plan: squeeze(demoWeek, { type: 'block', from: 0, to: 1 }).plan, moved: 4, unplaced: 0, warnings: [] })
+  expect(ours).toEqual({ plan: squeeze(demoWeek, { type: 'block', from: 0, to: 1 }).plan, moved: 4, shorter: 1, unplaced: 0, warnings: [] })
 })
 
 test('a second squeeze never uses a day blocked earlier, even when the days are not adjacent', () => {
@@ -90,4 +90,9 @@ test('the busy bar refuses other courses’ dates and sentences about free time'
   for (const text of ['The Unit 4 test moved to Friday', 'my stats test is now Friday', 'the test is Friday', 'Test moved to Friday']) expect(refusal(text, move)).toBeNull()
   for (const text of ["I'm free tomorrow", "I'm not busy tomorrow", 'I am free again on Tuesday']) expect(refusal(text, block)).toMatch(/busy/)
   for (const text of ["I'm not free tomorrow", "I won’t be free tomorrow", 'robotics on Friday']) expect(refusal(text, block)).toBeNull()
+})
+
+test('the preview counts sessions that get shorter', () => {
+  expect(squeezeWeek(week(), [0, 1], 7).shorter).toBe(1) // Lab 3, 45 to 40
+  expect(squeezeWeek(week(), [0, 1, 2, 3, 4], 7).shorter).toBeGreaterThan(1)
 })

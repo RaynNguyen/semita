@@ -3,7 +3,7 @@ import { ArrowRight, Check, Mail, Plus } from 'lucide-react'
 import { aiReady, readEmail } from './ai/client'
 import type { EmailChange } from './ai/types'
 import { applyEmail, findDeadline, isUnit4Test, problems } from './applyEmail'
-import { courseId, courseName, dayOf, DAYS, FIRST_DATE, TODAY, type Course } from './data'
+import { courseId, courseName, dayOf, DAYS, FIRST_DATE, LAST_DATE_DAY, TODAY, type Course } from './data'
 import { emails, type Email } from './emails'
 import { update, useStudy } from './state'
 import type { Snapshot } from './store'
@@ -32,7 +32,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
   const old = findDeadline(study, change)
   const title = test ? 'Unit 4 test' : (kind !== 'new' && old?.title) || change.title
   const day = date ? dayOf(date) : NaN
-  const past = day < TODAY
+  const past = day < TODAY || day > LAST_DATE_DAY
   const patch = past ? {} : applyEmail(study, change)
   const next = { ...study, ...patch }
   const moves = next.plan.flatMap((s) => {
@@ -58,7 +58,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
   const confirm = () => {
     const { plan, deadlines, testDay } = study
     setUndo({ key: id, patch: { plan, deadlines, testDay } })
-    setApplied(sentence)
+    setApplied(sentence + (patch.deadlines && day > 6 ? '. Saved for later, outside this week.' : ''))
     update(patch)
   }
   return (
@@ -80,7 +80,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
         )}
       </div>
 
-      {past && <p role="alert" className="mt-4 text-sm text-miss">That date has already passed.</p>}
+      {past && <p role="alert" className="mt-4 text-sm text-miss">{day < TODAY ? 'That date has already passed.' : 'Pick a date within a year.'}</p>}
       {nothing && <p role="status" className="mt-4 text-sm text-muted">{kind !== 'cancelled' ? 'Your week already has this.' : test ? 'Semita plans around this test, so it cannot be removed. Give it a new date when you know it.' : 'Nothing in your week matches this.'}</p>}
       {!missing && !past && !nothing && from !== undefined && kind !== 'cancelled' && (
         <p className="tnum mt-4 flex items-center gap-2 text-sm"><span className="text-muted line-through">{dateName(from)}</span><ArrowRight size={16} strokeWidth={1.75} aria-label="to" className="text-muted" />{dateName(day)}</p>

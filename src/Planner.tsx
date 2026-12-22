@@ -303,7 +303,7 @@ export function Planner() {
                   onClick={(e) => { if (swallow.current && e.detail) { swallow.current = false; return } setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }}
                   className={`flex size-full touch-none flex-col items-start overflow-hidden rounded-md px-2 text-left ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
                   <span className={`block w-full shrink-0 truncate text-xs font-medium ${s.why || done ? 'pr-3' : ''}`}>{s.title}</span>
-                  {b.height >= 36 && <span className="tnum block text-[11px] opacity-75">{fmtTime(at.start)} – {fmtTime(at.start + at.dur)}</span>}
+                  {b.height >= 36 && <span className="tnum block text-[11px]">{fmtTime(at.start)} – {fmtTime(at.start + at.dur)}</span>}
                   {done ? <Check size={14} className="absolute top-1 right-1" />
                     : s.why && <span className="absolute top-1.5 right-1.5 size-[7px] rounded-full bg-why" />}
                 </button>

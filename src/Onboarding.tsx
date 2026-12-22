@@ -69,7 +69,7 @@ export function Onboarding({ done }: { done: () => void }) {
     try { keep(await load()) } catch (e) { setProblem(e instanceof Error ? e.message : String(e)) }
   }
   const add = (list: File[]) => read(() => Promise.all(list.map(async (f) => {
-    if (f.size > 2_000_000) throw new Error(f.name + ' is larger than 2 MB.')
+    if (f.size > 200_000) throw new Error(f.name + ' is larger than 200 KB.')
     return { name: f.name, text: await f.text().catch(() => { throw new Error(f.name + ' could not be read.') }) }
   })))
   const sample = () => read(() => Promise.all(['schoology.ics', 'powerschool.csv'].map(async (name) => {

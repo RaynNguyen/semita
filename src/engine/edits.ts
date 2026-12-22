@@ -1,4 +1,4 @@
-import { DAYS, DAY_LIMIT } from '../data'
+import { DAYS, DAY_LIMIT, TODAY } from '../data'
 import type { Study } from './types'
 
 type Changes = Partial<Pick<Study, 'day' | 'start' | 'dur'>>
@@ -19,6 +19,8 @@ function place(plan: readonly Study[], session: Study, blocked: readonly number[
   const total = sameDay.reduce((sum, s) => sum + s.dur, dur)
   const warnings = total > DAY_LIMIT
     ? [DAYS[day] + ' has ' + total + ' minutes, above your ' + DAY_LIMIT + '-minute limit.'] : []
+  if (session.beforeDay !== undefined && day >= session.beforeDay)
+    warnings.push(session.title + (session.beforeDay < TODAY ? ' is already overdue.' : ' is due ' + DAYS[session.beforeDay % 7] + '.'))
   return { ok: true, plan: [...plan, session].sort((a, b) => a.day - b.day || a.start - b.start), warnings }
 }
 

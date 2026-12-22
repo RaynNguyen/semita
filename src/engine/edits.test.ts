@@ -35,3 +35,9 @@ test('blocked days, school, late finishes, unknown IDs and duplicates fail safel
   expect(addSession(before, before[0]).ok).toBe(false)
   expect(removeSession(before, 'missing').ok).toBe(false)
 })
+
+test('moving work past its own deadline is allowed but warned about', () => {
+  const lab = { id: 'lab', title: 'Lab 3', course: 'chem', day: 0, start: 1140, dur: 45, beforeDay: 3 } as const
+  expect(moveSession([lab], 'lab', { day: 4 })).toMatchObject({ ok: true, warnings: ['Lab 3 is due Thu.'] })
+  expect(moveSession([lab], 'lab', { day: 2 })).toMatchObject({ ok: true, warnings: [] })
+})

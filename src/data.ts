@@ -7,6 +7,7 @@ export type Session = { id: string; day: number; title: string; start: number; d
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 export const FIRST_DATE = 11
 export const TODAY = 0
+export const LAST_DATE_DAY = 365 // later dates are typing mistakes
 export const DAY_LIMIT = 100 // minutes; above this a day is flagged, never trimmed
 
 const t = (h: number, m = 0) => h * 60 + m

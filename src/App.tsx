@@ -9,7 +9,9 @@ import { Notes } from './Notes'
 import { Settings } from './Settings'
 import { update, useStorageError } from './state'
 
-export type Screen = 'today' | 'plan' | 'practice' | 'inbox' | 'notes' | 'settings' | 'setup'
+const screens = ['today', 'plan', 'practice', 'inbox', 'notes', 'settings', 'setup'] as const
+export type Screen = (typeof screens)[number]
+const current = () => screens.find((s) => s === location.hash.slice(1)) ?? 'today'
 const nav = [
   { id: 'today', label: 'Today', icon: House },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
@@ -19,11 +21,11 @@ const nav = [
 ] as const
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>(() => (location.hash.slice(1) as Screen) || 'today')
+  const [screen, setScreen] = useState<Screen>(current)
   const storageError = useStorageError()
   const go = (s: Screen) => { setScreen(s); location.hash = s }
   useEffect(() => {
-    const follow = () => setScreen((location.hash.slice(1) as Screen) || 'today')
+    const follow = () => setScreen(current())
     addEventListener('hashchange', follow)
     return () => removeEventListener('hashchange', follow)
   }, [])

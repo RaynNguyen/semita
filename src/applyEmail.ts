@@ -1,6 +1,6 @@
 import type { EmailChange } from './ai/types'
 import { squeezeWeek } from './busy'
-import { DAY_LIMIT, DAYS, dayMinutes, dayOf } from './data'
+import { DAY_LIMIT, DAYS, dayMinutes, dayOf, LAST_DATE_DAY } from './data'
 import { isDone } from './progress'
 import type { Snapshot } from './store'
 
@@ -31,7 +31,7 @@ export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapsh
   const test = isUnit4Test(change)
   if (kind === 'cancelled') return old && !test ? { deadlines: rest } : {}
   const day = date ? dayOf(date) : NaN
-  if (!course || !title.trim() || Number.isNaN(day)) return {}
+  if (!course || !title.trim() || Number.isNaN(day) || day > LAST_DATE_DAY) return {}
   const patch: Partial<Snapshot> = old?.day === day || (test && !old) ? {} : { deadlines: [...rest, { title: old?.title ?? title.trim(), course, day }] }
   if (test) return day === state.testDay ? patch : { ...patch, testDay: day, plan: squeezeWeek(state, state.blocked, day).plan }
   if (!old || old.day === day || !state.plan.some((s) => s.course === course && s.beforeDay === old.day)) return patch

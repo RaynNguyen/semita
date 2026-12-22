@@ -65,3 +65,7 @@ test('an email never moves finished work or calls it a problem', () => {
   for (const id of ['se', 'mixed']) expect(next.plan.find((s) => s.id === id)).toEqual(demoWeek.find((s) => s.id === id))
   expect(problems(next).filter((x) => /SE|Mixed/.test(x))).toEqual([])
 })
+
+test('a date more than a year away changes nothing', () => {
+  expect(applyEmail(state, email({ date: '2030-01-15' }))).toEqual({})
+})
