@@ -119,20 +119,25 @@ export function squeeze(plan: readonly Study[], change: Change, opts: Options = 
 
 // Dates encode student-local wall time in UTC fields, independent of host timezone.
 export function reviewSessions(skills: readonly Skill[], now: Date, busy: readonly Study[] = [],
-  opts: Options & { examDay?: number } = {}) {
+  opts: Options & { examDay?: number } = {}): Pick<Result, 'plan' | 'warnings'> {
   const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
   const today = weekday(now.getUTCDay() - 1)
   const reviews: Study[] = []
   const warnings: string[] = []
   const ranks = rankSlots(opts.history ?? [])
   const dur = opts.minSessionMin ?? minimum
+  if (!Number.isInteger(dur) || dur < 1) throw new RangeError('Expected positive whole minutes')
+  const window = windowFor(opts)
   const minute = (date: Date) => Math.ceil((date.getTime() - midnight) / 60000)
-  for (const { skill, course, mastery, card } of skills) {
+  const requiredReview = (s: Skill) => opts.examDay !== undefined && opts.examDay <= 7 && s.mastery < weights.weak
+  const ordered = [...skills].sort((a, b) => Number(requiredReview(b)) - Number(requiredReview(a)))
+  for (const item of ordered) {
+    const { skill, course, mastery, card } = item
     const end = mastery < weights.weak && opts.examDay !== undefined ? opts.examDay : 7
     const days = Array.from({ length: Math.max(0, Math.min(7, end) - today) }, (_, i) => today + i)
     const place = (time: number) => findSlot([...busy, ...reviews],
-      days.slice(Math.floor(time / 1440)), dur, ranks, windowFor(opts), time % 1440)
-    const required = mastery < weights.weak && opts.examDay !== undefined && opts.examDay <= 7
+      days.slice(Math.floor(time / 1440)), dur, ranks, window, time % 1440)
+    const required = requiredReview(item)
     let slot = place(Math.max(minute(now), minute(card.due)))
     if (!slot && required) slot = place(minute(now))
     if (!slot) {
@@ -141,6 +146,10 @@ export function reviewSessions(skills: readonly Skill[], now: Date, busy: readon
     }
     reviews.push({ id: 'review-' + course + '-' + skill, skill, course, mastery,
       title: 'Review · ' + skill, dur, ...slot, beforeDay: end })
+  }
+  if (warnings.length && ranks.length) {
+    const fallback = reviewSessions(skills, now, busy, { ...opts, history: [] })
+    if (fallback.warnings.length < warnings.length) return fallback
   }
   return { plan: reviews, warnings }
 }

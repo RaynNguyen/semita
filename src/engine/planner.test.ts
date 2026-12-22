@@ -62,3 +62,14 @@ test('weak skills due after the exam get distinct pre-exam slots', () => {
   expect(plan.map(s => s.day)).toEqual([2, 2])
   expect(plan[1].start - plan[0].start).toBeGreaterThanOrEqual(25)
 })
+
+test('a routine review cannot take the last pre-exam slot from a weak skill', () => {
+  const now = new Date('2027-01-13T21:45Z')
+  const card = createEmptyCard(now)
+  const skills = [0.8, 0.3].map(mastery => ({
+    skill: String(mastery), course: 'stats' as const, mastery, card,
+  }))
+  const result = reviewSessions(skills, now, [], { examDay: 3 })
+  expect(result.warnings).toEqual([])
+  expect(result.plan.find(s => s.mastery === 0.3)?.day).toBe(2)
+})
