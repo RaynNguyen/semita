@@ -103,3 +103,16 @@ On an empty plan at Tue 3 pm the overdue Quiz scores 15 (grade weight 5, two dep
 ### Open questions
 
 - Both functions in `planner.ts` take `now` as a Slot, e.g. `{ day: 1, start: 900 }`. Earlier unaffected sessions stay put. Pass the selected late tasks with unique IDs and durations. Their due days affect ranking, never a hard cutoff for overdue work. Read `ranked` for each task's score and reason.
+
+## Task 5. School imports
+
+Parser choices before implementation: use ical.js for iCalendar content lines, unfolding and embedded time zones, Temporal for named time zones without embedded definitions, and csv-parse for CSV quoting. No matching parsers or sample feeds were present in the project. The PowerSchool-style CSV is a mock format for tests, with no official student export assumed.
+
+All five import tests failed before their fixes. The fictional feed yields Lab 3 report (Chemistry, Jan 14 at 4 pm New York time, 21:00 UTC) and Vocabulary quiz (Spanish, all day Jan 15). The later lab revision wins even when listed first. The cancelled draft disappears. The invalid entry reports “missing: Missing due date”. A separate malformed event test still recovers a neighboring 3 pm UTC+7 quiz at 08:00 UTC.
+
+The mock CSV yields Chemistry 92, “Literature, AP” with no grade, and Spanish 87. Omitting Grade reports “Missing column: Grade”. Merging the two feeds yields three assignments. Lab 3 and Vocabulary quiz each list PowerSchool and Schoology. Essay outline lists PowerSchool only.
+
+### Open questions
+
+- `src/connect/imports.ts` accepts a complete VEVENT snapshot. Select revisions by UID, SEQUENCE, then LAST-MODIFIED or DTSTAMP. This does not expand recurrences or synchronize separate snapshots. Use DUE or DTSTART and take the course from X-COURSE, CATEGORIES or a leading [Course] in SUMMARY. Floating times use X-WR-TIMEZONE, then the caller's zone or UTC. All-day dates have no invented time.
+- The mock CSV requires Course and numeric or blank Grade. Assignment and DueDate (YYYY-MM-DD) are optional. Merge equal course, title and local due date ignoring outer whitespace and case. Preserve the first timed value. Different spellings or dates remain separate.

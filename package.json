@@ -13,6 +13,9 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1",
+    "@js-temporal/polyfill": "^0.5.1",
+    "csv-parse": "^7.0.3",
+    "ical.js": "^2.2.1",
     "lucide-react": "^1.94.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
