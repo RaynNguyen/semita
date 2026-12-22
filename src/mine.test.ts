@@ -4,6 +4,7 @@ import { nextReview } from './engine/learning'
 import type { Study } from './engine/types'
 import { pickQuestions, rollWeek, starterWeek } from './mine'
 import type { Snapshot } from './store'
+import { keyOf, maps, planKeys } from './topics'
 
 const ago = (days: number) => new Date(NOW.getTime() - days * 86400000)
 const base = (patch: Partial<Snapshot> = {}): Snapshot => ({ plan: [], answers: [], cards: {}, history: [], blocked: [], deadlines: [], mastery: {}, testDay: 140, ready: true, startPlan: false, explain: 'text', ...patch })
@@ -43,4 +44,17 @@ test('a new week adds reviews that are due in it, and only those', () => {
   const soon = nextReview(sure, ago(2)), later = { ...soon, due: ago(-20) }
   const plan = rollWeek(base({ cards: { A: soon, B: later }, mastery: { A: 0.4, B: 0.9 } }), 1).plan
   expect(plan.map((x) => x.skill)).toEqual(['A'])
+})
+
+test('topics that do not fit this week are planned in order when the next one starts', () => {
+  const keys = maps.Chemistry![5].topics.map((t) => keyOf('Chemistry', t.n))
+  const full = base({ blocked: [0, 1, 2, 3, 4, 5] }) // only Sunday is left
+  const { plan, later, added } = planKeys(full, 'Chemistry', keys)
+  expect([added + later.length, added > 0, later.length > 1]).toEqual([keys.length, true, true])
+  expect(later).toEqual(keys.slice(added))
+  const known = later[0], next = rollWeek({ ...full, plan, later: [...later, 'Chemistry 99.9'], topics: { [known]: { known: true } } }, 1)
+  expect(next.later).toEqual([])
+  const waited = next.plan.filter((s) => later.includes(s.topic!)).sort((a, b) => a.day - b.day || a.start - b.start)
+  expect(waited.map((s) => s.topic)).toEqual(later.slice(1))
+  for (const a of next.plan) for (const b of next.plan) if (a !== b && a.day === b.day) expect(a.start + a.dur <= b.start || b.start + b.dur <= a.start).toBe(true)
 })

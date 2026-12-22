@@ -1,7 +1,8 @@
 import type { Card } from 'ts-fsrs'
 import type { ConceptQuestion } from './ai/types'
+import { planTopics } from './busy'
 import { apsOf, channels } from './channels'
-import { courseIds, courseName, GOAL, isoOf, LAST_DATE_DAY, ME, NOW, TODAY, type Course, type Deadline } from './data'
+import { courseIds, courseName, DAYS, GOAL, isoOf, LAST_DATE_DAY, ME, NOW, TODAY, type Course, type Deadline } from './data'
 import { nextReview } from './engine/learning'
 import { reviewSessions } from './engine/planner'
 import type { Study } from './engine/types'
@@ -79,6 +80,21 @@ export const sessionTitle = (key: string) => { const t = topicOf(key)!; return `
 /** The first session for a topic that is still to do this week. */
 export const plannedFor = (state: Snapshot, key: string) =>
   state.plan.filter((s) => s.topic === key && s.day >= 0 && !isDone(state, s)).sort((a, b) => a.day - b.day || a.start - b.start)[0]
+
+/** Plans topics of one class in order. The ones that do not fit wait for next week. */
+export function planKeys(state: Snapshot, ap: string, keys: readonly string[]) {
+  const test = testsFor(state, ap).find((t) => t.day > TODAY && t.day < DAYS.length && t.topics.some((k) => keys.includes(k)))
+  const { plan, added } = planTopics(state, keys.map((key) => ({ id: crypto.randomUUID(), title: sessionTitle(key), topic: key, course: courseFor(ap)!, day: -1, start: -1, dur: 30, ...(test?.topics.includes(key) && { beforeDay: test.day }) })))
+  return { plan, later: [...(state.later ?? []).filter((k) => !keys.includes(k)), ...keys.slice(added)], added }
+}
+/** Plans the topics that waited, a class at a time, now that a new week has started. */
+export function planLater(state: Snapshot): Snapshot {
+  const waiting = (state.later ?? []).filter((k) => topicOf(k) && courseFor(apOf(k)) && statusAt(state, k) !== 'known' && !plannedFor(state, k))
+  return [...new Set(waiting.map(apOf))].reduce((s, ap) => {
+    const { plan, later } = planKeys(s, ap, waiting.filter((k) => apOf(k) === ap))
+    return { ...s, plan, later }
+  }, { ...state, later: waiting })
+}
 
 /** Reviews due by Sunday for topics the student answered questions on. Named by topic, not skill, so Practice does not claim them. */
 export function topicReviews(state: Snapshot, plan: readonly Study[], topics: Snapshot['topics'] = {}): Study[] {

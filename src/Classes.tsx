@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { ArrowUpRight, Check, ChevronRight, X } from 'lucide-react'
-import { planTopics } from './busy'
 import { channels } from './channels'
 import { dateOf, DAYS, dayOf, dot, fmtTime, isoOf, LAST_DATE_DAY, TODAY } from './data'
 import { TopicPage } from './TopicPage'
-import { classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, markKnown, pace, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
+import { classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, markKnown, pace, planKeys, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
 import { getState, update, useStudy } from './state'
 
 const quiet = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium'
@@ -198,10 +197,9 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
   const open = todo.filter((k) => !plannedFor(study, k))
   const plan = () => {
     const state = getState()
-    const test = testsFor(state, ap).find((t) => t.day > TODAY && t.day < DAYS.length && t.topics.some((k) => open.includes(k)))
-    const { plan, added } = planTopics(state, open.map((key) => ({ id: crypto.randomUUID(), title: sessionTitle(key), topic: key, course: courseFor(ap)!, day: -1, start: -1, dur: 30, ...(test?.topics.includes(key) && { beforeDay: test.day }) })))
-    if (added) update({ plan })
-    setNote(added === open.length ? `${s(added, 'session')} planned.` : added ? `${added} of ${open.length} fit this week. The rest can wait for the next one.` : 'This week is full. Nothing was moved.')
+    const { plan, later, added } = planKeys(state, ap, open)
+    update({ later, ...(added && { plan }) })
+    setNote(added === open.length ? `${s(added, 'session')} planned.` : added ? `${added} of ${open.length} fit this week. The rest wait for next week.` : 'This week is full. These wait for next week, and nothing was moved.')
   }
   return (
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-2">
@@ -223,7 +221,7 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
             <li key={t.n} className="flex items-center gap-4 px-6 py-3.5 phone:flex-wrap phone:gap-x-3 phone:gap-y-2 phone:px-4">
               <StatusDot status={statusAt(study, key)} />
               <a href={linkTo(key)} className="group flex min-w-0 flex-1 gap-3 phone:min-h-11 phone:items-center phone:gap-2"><span className="tnum w-9 shrink-0 text-muted phone:w-7">{t.n}</span><span className="font-medium group-hover:underline">{t.name}{study.markers?.[ap] === t.n && <span className="block text-sm font-normal text-accent">Your class is here</span>}</span></a>
-              <span className="tnum w-20 shrink-0 text-sm phone:order-last phone:w-full phone:pl-9 phone:empty:hidden">{session && <a href="#plan" className="text-accent hover:underline phone:inline-flex phone:min-h-11 phone:items-center">{DAYS[session.day]} {fmtTime(session.start)}</a>}</span>
+              <span className="tnum w-20 shrink-0 text-sm phone:order-last phone:w-full phone:pl-9 phone:empty:hidden">{session && <a href="#plan" className="text-accent hover:underline phone:inline-flex phone:min-h-11 phone:items-center">{DAYS[session.day]} {fmtTime(session.start)}</a>}{!session && statusAt(study, key) !== 'known' && study.later?.includes(key) && <span className="text-muted">Next week</span>}</span>
               <Watch topicKey={key} videos={t.videos} />
             </li>
           )

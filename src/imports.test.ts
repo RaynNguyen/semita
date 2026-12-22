@@ -56,3 +56,17 @@ test('a typed-in course is matched, and a known subject gets its own slot back',
   expect(() => addCourse(list, 'E')).toThrow('full')
   setCourses()
 })
+
+test('a new course never renames the sessions of a removed one, and gives its slot up only when nothing uses it', () => {
+  const off = (list: ReturnType<typeof takenCourses>, id: string) => list.map((c) => (c.id === id ? { ...c, off: true } : c))
+  const swapped = addCourse(off(takenCourses(), 'chem'), 'Organic Chemistry')
+  expect(swapped.find((c) => c.id === 'chem')).toMatchObject({ name: 'AP Chemistry', off: true })
+  expect(swapped.at(-1)).toEqual({ id: 'c1', name: 'Organic Chemistry' })
+  expect(addCourse(off(takenCourses(), 'stats'), 'Stats').at(-1)!.id).toBe('stats')
+  let full = takenCourses()
+  for (const name of ['A', 'B', 'C', 'D', 'E', 'F']) full = addCourse(full, name)
+  expect(() => addCourse(full, 'G', () => false)).toThrow('full')
+  expect(() => addCourse(off(full, 'c2'), 'G', (id) => id === 'c2')).toThrow('full')
+  const next = addCourse(off(full, 'c2'), 'G', () => false)
+  expect([next.at(-1), next.length]).toEqual([{ id: 'c2', name: 'G' }, full.length])
+})

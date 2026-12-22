@@ -12,7 +12,9 @@ export function Courses() {
     e.preventDefault()
     const form = e.currentTarget
     try {
-      update({ courses: addCourse(takenCourses(getState().courses), String(new FormData(form).get('name')).trim()) })
+      const { courses, plan, deadlines, picks, grades } = getState()
+      const used = (id: Course) => [...plan, ...deadlines].some((x) => x.course === id) || Object.values(picks ?? {}).includes(id) || !!grades?.[id]
+      update({ courses: addCourse(takenCourses(courses), String(new FormData(form).get('name')).trim(), used) })
       form.reset(); setError('')
       void reread()
     } catch (x) { setError(x instanceof Error ? x.message : String(x)) }

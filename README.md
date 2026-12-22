@@ -25,7 +25,7 @@ Semita is a free study planner for high school students: type "I'm busy the next
 - **Practice:** eight AP Statistics questions on standard error. Each wrong choice stands for a known mistake, such as dividing by n when the formula needs √n. Finishing a review shows your score and puts the next review in the plan.
 - **Inbox:** finds tests and deadlines in an email you paste, or in the samples, and highlights the sentence it used.
 - **Notes:** copies a photo of your notes into text you can correct, then drafts questions from it, marked "may be wrong".
-- **Classes:** AP Chemistry, Statistics, Microeconomics and Macroeconomics, unit by unit and topic by topic: 26 units and 224 official topics, each with at least one video that names it. Open a topic to watch, take notes beside the video and answer questions made from your notes. 44 calculation topics also have practice questions with new numbers each time, worked out by code, so they need no AI. A wrong answer sends you back to the video and brings the topic back for review. **Plan this unit** puts its topics into free time in order and says how many fit. You can also set where your class is, and make a test from a range of topics to see what is still weak. The other AP classes list YouTube channels from `src/channels.ts`.
+- **Classes:** AP Chemistry, Statistics, Microeconomics and Macroeconomics, unit by unit and topic by topic: 26 units and 224 official topics, each with at least one video that names it. Open a topic to watch, take notes beside the video and answer questions made from your notes. 44 calculation topics also have practice questions with new numbers each time, worked out by code, so they need no AI. A wrong answer sends you back to the video and brings the topic back for review. **Plan this unit** puts its topics into free time in order and says how many fit. The rest wait for next week. You can also set where your class is, and make a test from a range of topics to see what is still weak. The other AP classes list YouTube channels from `src/channels.ts`.
 - **Courses & accounts:** type in your courses and bring in a Schoology calendar file (`.ics`) or a CSV of assignments.
 - **Setup and Settings:** import files, back up, restore and delete. Setup offers a start sentence on Today. Evidence for start sentences is mixed for high schoolers, so it is off until you turn it on. You can also have mistakes explained by diagram or text. Semita never labels you as a type of learner.
 
@@ -98,7 +98,7 @@ npm test
 npm run build
 ```
 
-The first runs the unit tests: 171 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
+The first runs the unit tests: 173 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
 
 ## Run the optional local AI
 
@@ -167,7 +167,7 @@ The set is small. The notes used handwriting-style fonts, so real handwriting ma
 
 ## Limits
 
-- Semita plans one week at a time. The demo has one fixed week and one practice skill.
+- Semita shows and plans one week at a time. Topics that do not fit wait and are planned when the next week starts. The demo has one fixed week, so you cannot see that there, and one practice skill.
 - The Practice tab covers only AP Statistics. Topic pages have practice questions for 44 calculation topics out of 224, and each topic repeats one kind of question with new numbers.
 - The phone layout was tested in phone-sized browser windows, not on a real phone.
 - File import reads times in Vietnam's time zone.

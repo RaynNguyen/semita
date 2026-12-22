@@ -106,14 +106,15 @@ export const courseId = (text: string): Course | null => {
   return all.length === 1 ? all[0] : null
 }
 
-/** The list with one more course. Throws when it is already there or the list is full. */
-export function addCourse(list: Taken[], name: string): Taken[] {
+/** The list with one more course. Throws when it is already there or the list is full. `used` says whether saved work still names a removed course. */
+export function addCourse(list: Taken[], name: string, used: (id: Course) => boolean = () => true): Taken[] {
   const same = (c: Taken) => c.name.toLowerCase() === name.toLowerCase()
   if (list.some((c) => !c.off && same(c))) throw new Error(`${name} is already in your list.`)
-  // A subject Semita knows gets its own slot back, so Statistics keeps its practice questions.
-  const known = subjects.filter(([, re]) => re.test(name)).map(([id]) => id)
-  const id = list.find(same)?.id ?? (known.length === 1 && !list.some((c) => c.id === known[0] && !c.off) ? known[0] : own.find((o) => !list.some((c) => c.id === o)))
-  if (!id) throw new Error('Your list is full. Add back a course you removed, by the same name.')
+  // A subject Semita knows gets its own slot back, so Statistics keeps its practice questions. Organic Chemistry is not the Chemistry that was removed.
+  const known = subjects.filter(([, re]) => re.test(name)), rest = (text: string) => words(text).replace(known[0][1], '').trim()
+  const free = known.length === 1 && !list.some((c) => c.id === known[0][0] && (!c.off || rest(c.name) !== rest(name)))
+  const id = list.find(same)?.id ?? (free ? known[0][0] : own.find((o) => !list.some((c) => c.id === o)) ?? own.find((o) => list.some((c) => c.id === o && c.off) && !used(o)))
+  if (!id) throw new Error('Your list is full. Remove a course that has no sessions or due dates.')
   return [...list.filter((c) => c.id !== id), { id, name }]
 }
 
