@@ -186,8 +186,10 @@ export function Planner() {
   function squeezeNow() {
     if (!ask || !asked) return
     commit({ plan: asked.plan, ...(ask.hours ? { events: [...events, ask.hours] } : { blocked: ask.days, testDay: ask.testDay }) }, 'Undo squeeze')
-    setWave(plan.filter((s) => { const n = asked.plan.find((x) => x.id === s.id)!; return n.day !== s.day || n.start !== s.start })
-      .sort((a, b) => a.day - b.day || a.start - b.start).map((s) => s.id))
+    const went = plan.filter((s) => { const n = asked.plan.find((x) => x.id === s.id)!; return n.day !== s.day || n.start !== s.start }).sort((a, b) => a.day - b.day || a.start - b.start).map((s) => s.id)
+    setWave(went)
+    const landed = asked.plan.find((s) => s.day >= 0 && went.includes(s.id)) // a phone shows one day, and the busy one is empty now
+    if (landed) setShown(landed.day)
     setNotice(null)
     closeAsk()
   }
@@ -197,6 +199,7 @@ export function Planner() {
     undos.pop()
     setWave([])
     update(undo.before)
+    setShown(Math.max(0, TODAY))
     setOpen(null)
     setNotice(null)
     focus('[data-busy]')
@@ -281,7 +284,8 @@ export function Planner() {
               {over.length > 0 && <span className="text-miss"> · {over.join(' and ')} over {DAY_LIMIT} min</span>}
             </>}</span>
             {!squeezed.length && <>{blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : range} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}</>}
-            {testDay >= TODAY && ` · ${GOAL.test} ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
+            {squeezed.length > 0 && left.some((s) => now(s)!.why) && <> · <span className="inline-block size-2.5 rounded-full bg-why" /> Tap to see why</>}
+            {(!squeezed.length || undo?.before.testDay !== testDay) && testDay >= TODAY && ` · ${GOAL.test} ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
           </p>
         </div>
         <div className="flex items-center gap-2 phone:flex-wrap">
