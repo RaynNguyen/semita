@@ -54,7 +54,7 @@ test('busy days stay inside this week, otherwise null', async () => {
 
 test('keeps only questions with four distinct answers, named mistakes and a real quote', async () => {
   const notes = 'A bigger sample does not fix a biased method.'
-  const wrong = [{ text: 'It removes bias', mistake: 'Size fixes bias' }, { text: 'It adds bias', mistake: 'Size causes bias' }, { text: 'Bias is random', mistake: 'Bias is noise' }]
+  const wrong = [{ text: 'It removes bias', mistake: 'Size fixes bias' }, { text: 'It adds bias', mistake: 'size_causes_bias' }, { text: 'Bias is random', mistake: 'Bias is noise' }]
   const good = { quote: notes, prompt: 'What does a bigger sample do to bias?', answer: 'The bias stays', wrong }
   reply({ items: [good,
     { ...good, wrong: [wrong[0], wrong[1], { text: 'the bias  stays', mistake: 'Same' }] },
@@ -65,6 +65,7 @@ test('keeps only questions with four distinct answers, named mistakes and a real
     { ...good, quote: 'Bigger samples are always better.' }] })
   const questions = await draftQuestions(notes)
   expect(questions).toHaveLength(1)
+  expect(questions[0].choices.map((c) => c.mistake)).toContain('size causes bias')
   expect(questions[0].choices.map((c) => c.k)).toEqual(['A', 'B', 'C', 'D'])
   expect(questions[0].choices.find((c) => c.k === questions[0].correct)).toMatchObject({ text: 'The bias stays', mistake: '' })
 })

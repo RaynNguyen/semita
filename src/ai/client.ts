@@ -139,7 +139,7 @@ All 4 answers must differ and be about the same length. Write plain text: no ast
   notes, list({ quote: text, prompt: text, answer: text, wrong: { type: 'array', minItems: 3, maxItems: 3, items: object({ text, mistake: text }) } }, 4))
   return items(answer).flatMap((x) => {
     const prompt = flat(str(x.prompt)), quote = str(x.quote)
-    const wrong = (Array.isArray(x.wrong) ? x.wrong.filter(isObject) : []).map((w) => ({ text: flat(str(w.text)), mistake: flat(str(w.mistake)) }))
+    const wrong = (Array.isArray(x.wrong) ? x.wrong.filter(isObject) : []).map((w) => ({ text: flat(str(w.text)), mistake: flat(str(w.mistake).replaceAll('_', ' ')) }))
     // Sorted by text, so the right answer's place never depends on the order the model wrote them in.
     const all = [{ text: flat(str(x.answer)), mistake: '' }, ...wrong].sort((a, b) => (a.text < b.text ? -1 : 1))
     if (!prompt || /\b[A-D]\)/.test(prompt) || !quoted(quote, notes) || wrong.length !== 3 || wrong.some((w) => !w.mistake) ||
