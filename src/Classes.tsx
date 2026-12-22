@@ -3,7 +3,8 @@ import { ArrowUpRight, Check, ChevronDown, ChevronRight, ListVideo, X } from 'lu
 import { channels } from './channels'
 import { courseIds, courseName, dateOf, DAYS, dayOf, dot, fmtTime, isoOf, LAST_DATE_DAY, TODAY } from './data'
 import { TopicPage } from './TopicPage'
-import { classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, markKnown, markUnknown, pace, planKeys, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
+import { apClass, apsFor, classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, markKnown, markUnknown, pace, planKeys, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
+import { ACCOUNT } from './mode'
 import { getState, update, useStudy } from './state'
 import { playlistLink, Previews, VideoPopup } from './Videos'
 
@@ -41,7 +42,8 @@ function ClassList() {
   const study = useStudy()
   const aps = classes(study)
   const [gone, setGone] = useState<{ ap: string; before: string[] } | null>(null)
-  const others = courseIds.filter((id) => !aps.some((ap) => courseFor(ap) === id))
+  const others = courseIds.filter((id) => !apsFor(id).some((ap) => aps.includes(ap)))
+  const taken = ACCOUNT ? courseIds.flatMap(apClass) : [] // removed in Courses & accounts, not here
   return (
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <div className="flex items-center justify-between gap-6 phone:flex-wrap phone:gap-3">
@@ -65,12 +67,22 @@ function ClassList() {
                   <Blocks ap={ap} />
                 </> : <span className="mt-1 block text-sm text-muted">{channels[ap].length ? s(channels[ap].length, 'YouTube channel') : 'No channel worth recommending yet.'}</span>}
               </a>
-              <button aria-label={`Remove AP ${ap}`} onClick={() => { update({ aps: aps.filter((x) => x !== ap) }); setGone({ ap, before: aps }) }} className="absolute top-4 right-4 grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"><X size={16} /></button>
+              {!taken.includes(ap) && <button aria-label={`Remove AP ${ap}`} onClick={() => { update({ aps: aps.filter((x) => x !== ap) }); setGone({ ap, before: aps }) }} className="absolute top-4 right-4 grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"><X size={16} /></button>}
+            </li>
+          )
+        })}
+        {others.map((id) => {
+          const due = study.deadlines.filter((d) => d.course === id && !d.done).length
+          return (
+            <li key={id}>
+              <a href="#homework" className="block h-full rounded-2xl border border-line bg-surface p-6 hover:border-muted phone:p-4">
+                <span className="flex items-center gap-2.5 font-display text-2xl font-medium"><span className={`size-2.5 shrink-0 rounded-full ${dot[id]}`} /><span className="min-w-0 break-words">{courseName[id]}</span></span>
+                <span className="tnum mt-1 block text-sm text-muted">{due ? `${due} due in Homework` : 'Nothing due'}</span>
+              </a>
             </li>
           )
         })}
       </ul>
-      {others.length > 0 && <p className="mt-6 text-sm text-muted">Your other courses: <a href="#connections" className="font-medium text-accent hover:underline phone:inline-flex phone:min-h-11 phone:items-center">{others.map((id) => courseName[id]).join(', ')}</a></p>}
     </div>
   )
 }

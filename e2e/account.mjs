@@ -50,7 +50,8 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   ok(!(await text()).includes('Explain my mistakes'), 'explain toggle shown')
   await next.click(); await page.waitForTimeout(100)
   let s = await save()
-  ok(s.ready && s.courses.map((c) => c.name).join() === 'AP Chemistry,Ceramics,AP Biology' && s.aps.join() === 'Chemistry,Biology', 'setup save ' + JSON.stringify([s.ready, s.courses, s.aps]))
+  ok(s.ready && s.courses.map((c) => c.name).join() === 'AP Chemistry,Ceramics,AP Biology', 'setup save ' + JSON.stringify([s.ready, s.courses]))
+  await go('classes'); ok((await page.locator('main li').allInnerTexts()).map((t) => t.split('\n')[0]).join() === 'AP Chemistry,AP Biology,Ceramics', 'every course is on Classes: ' + await page.locator('main li').allInnerTexts()); await go('today')
   await shot('ready-today'); await clean('ready today')
   // A school file.
   await go('connections')

@@ -1,6 +1,6 @@
 import type { Card } from 'ts-fsrs'
 import { DAYS, ME, NOW, TODAY } from './data'
-import { REAL } from './mode'
+import { ACCOUNT, REAL } from './mode'
 import { catchUpScore, nextReview, updateMastery } from './engine/learning'
 import { reviewSessions } from './engine/planner'
 import type { Answer, History, Study } from './engine/types'
@@ -23,8 +23,8 @@ export const sessionAnswers = ({ answers }: Pick<Snapshot, 'answers'>, skill = S
   answers.filter((a) => a.skill === skill && a.at && sameDay(a.at, NOW))
 /** Questions in one session; a topic with few of its own has a shorter one. */
 export const totalFor = (skill: string) => ME ? Math.min(TOTAL, ME.items.filter((i) => i.skill === skill).length) : TOTAL
-/** What Practice opens: the next unfinished topic in the plan that was not already done today. */
-export const practiceSkill = (state: Snapshot) => !REAL ? SKILL : [...state.plan].sort((a, b) => a.day - b.day || a.start - b.start)
+/** What Practice opens: the next unfinished topic in the plan that was not already done today. An account has none: its questions belong to topics. */
+export const practiceSkill = (state: Snapshot) => ACCOUNT ? undefined : !REAL ? SKILL : [...state.plan].sort((a, b) => a.day - b.day || a.start - b.start)
   .find((s) => s.day >= 0 && s.skill && !isDone(state, s) && sessionAnswers(state, s.skill).length < totalFor(s.skill))?.skill
 
 /** Rebuilt from the answers, one rating per session by its worst answer, so 8 questions never count as 8 reviews. */

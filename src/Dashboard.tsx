@@ -5,7 +5,7 @@ import { ACCOUNT, REAL } from './mode'
 import { catchUpOrder, isDone, nextTest, practiceSkill, sessionAnswers, skillName, totalFor } from './progress'
 import { update, useStudy } from './state'
 import { sessionOf, testKind } from './due'
-import { classes, firstStep, keyOf, knownIn, linkTo, topicsOf } from './topics'
+import { classes, firstStep, keyOf, knownIn, linkTo, topicOfSkill, topicsOf } from './topics'
 
 const date = NOW.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' })
 
@@ -32,6 +32,8 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
   const H1 = Math.max(21, ...today.map((s) => Math.ceil((s.start + s.dur) / 60)))
   const pct = (minutes: number) => (minutes / 60 / (H1 - H0)) * 100
   const canStart = next?.day === TODAY && !!next.skill && next.skill === practiceSkill(state) && answered < total
+  // A session planned by skill, from an imported week, opens that skill's topic.
+  const topic = next?.topic ?? (ACCOUNT && next?.skill ? topicOfSkill(next.skill) : undefined)
   const step = firstStep(state)
   const due = REAL ? state.deadlines.filter((d) => !d.done && d.day <= TODAY && !testKind(d) && !sessionOf(state, d)).sort((a, b) => a.day - b.day) : []
   const testChip = <div className="grid h-14 w-9 shrink-0 place-items-center rounded bg-miss-wash text-xs font-medium text-miss">Test</div>
@@ -88,7 +90,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
               ) : <p className="font-display text-2xl font-medium">{ACCOUNT && !plan.length ? 'Nothing planned yet' : 'Nothing left this week'}</p>}
               {canStart
                 ? <button onClick={() => go('practice/review')} className="mt-auto flex w-fit items-center gap-2 phone:mt-4 phone:min-h-11 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> {answered ? 'Continue' : 'Start'} session</button>
-                : next?.topic ? <a href={linkTo(next.topic)} className="mt-auto flex w-fit items-center gap-2 phone:mt-4 phone:min-h-11 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> Open the videos</a>
+                : topic ? <a href={linkTo(topic)} className="mt-auto flex w-fit items-center gap-2 phone:mt-4 phone:min-h-11 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> Open the videos</a>
                 : ACCOUNT && !plan.length ? <a href={step.href} className="mt-auto flex w-fit items-center gap-2 phone:mt-4 phone:min-h-11 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">{step.text} <ArrowRight size={14} /></a>
                 : <button onClick={() => go('plan')} className="mt-auto w-fit phone:mt-4 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Open plan</button>}
             </div>

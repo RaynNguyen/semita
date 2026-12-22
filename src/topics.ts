@@ -41,8 +41,10 @@ const skillTopics: Record<string, string> = {
 export const topicOfSkill = (skill: string) => skillTopics[skill] && keyOf('Statistics', skillTopics[skill])
 
 export const apsFor = (id: Course) => { const ap = courseName[id].replace(/^AP /i, ''); return channels[ap] ? [ap] : apsOf[id] ?? [] }
-/** The AP classes on the Classes screen: the student's choice, or the ones among their courses. The demo adds economics so all four maps can be seen. */
-export const classes = ({ aps }: Snapshot) => (aps ?? [...new Set([...courseIds.flatMap(apsFor), ...(REAL ? [] : ['Microeconomics', 'Macroeconomics'])])]).filter((ap) => Object.hasOwn(channels, ap))
+/** The AP classes a course named "AP …" stands for. A plain "Pre-Calculus" is not one. */
+export const apClass = (id: Course) => /^AP\s/i.test(courseName[id]) ? apsFor(id) : []
+/** The AP classes on the Classes screen. An account always lists the ones among its courses, then any it added there. Elsewhere: the student's choice, or the ones among their courses. The demo adds economics so all four maps can be seen. */
+export const classes = ({ aps }: Snapshot) => (ACCOUNT ? [...new Set([...courseIds.flatMap(apClass), ...aps ?? []])] : aps ?? [...new Set([...courseIds.flatMap(apsFor), ...(REAL ? [] : ['Microeconomics', 'Macroeconomics'])])]).filter((ap) => Object.hasOwn(channels, ap))
 /** The course whose color and sessions an AP class uses. */
 export const courseFor = (ap: string) => courseIds.find((id) => apsFor(id).includes(ap)) ?? (Object.keys(apsOf) as Course[]).find((id) => apsOf[id]!.includes(ap))
 

@@ -77,7 +77,7 @@ npm run dev
 
 Open the address it prints, normally `http://localhost:5173`.
 
-**Test it:** `npm test` runs 267 unit tests in 31 files. Two browser tests in `e2e/` cover a new student's first weeks, and signing in, saving, two devices and deleting an account against a stand-in for Supabase. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
+**Test it:** `npm test` runs 268 unit tests in 31 files. Two browser tests in `e2e/` cover a new student's first weeks, and signing in, saving, two devices and deleting an account against a stand-in for Supabase. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
 
 **Add the AI (optional):** this needs an Apple silicon Mac, Python 3.12 and a download of several gigabytes. The model server listens only on your Mac and refuses other websites. Steps are in [ai/README.md](ai/README.md).
 

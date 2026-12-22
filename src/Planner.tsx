@@ -275,7 +275,7 @@ export function Planner() {
       onSave={(f) => { const refused = change(s, f); if (!refused) { setOpen(null); setShown(f.day >= 0 ? f.day : shown); focusSession(s.id) } return refused }}
       onClose={() => { setOpen(null); focusSession(s.id) }} onRemove={() => remove(s)}
       onMissed={s.day >= 0 && s.day <= TODAY ? () => missed(s) : undefined}
-      onDone={!s.skill && s.day >= 0 && s.day <= TODAY ? () => finish(s) : undefined} />
+      onDone={(ACCOUNT || !s.skill) && s.day >= 0 && s.day <= TODAY ? () => finish(s) : undefined} />
   )
 
   return (

@@ -15,8 +15,6 @@ export function Courses() {
     const used = (id: Course) => [...plan, ...deadlines].some((x) => x.course === id) || Object.values(picks ?? {}).includes(id) || !!grades?.[id]
     const next = addCourse(takenCourses(courses), name, used)
     update({ courses: next })
-    // An account's Classes screen lists the AP classes it was given, so an AP course brings its class along.
-    if (ACCOUNT && /^AP\s/i.test(name)) update({ aps: [...new Set([...getState().aps ?? [], ...apsFor(next.at(-1)!.id)])] })
     void reread()
   }
   const submit = (e: FormEvent<HTMLFormElement>) => {

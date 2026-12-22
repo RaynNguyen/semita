@@ -8,7 +8,7 @@ import { sessionOf } from './due'
 import type { Study } from './engine/types'
 import { nextTest, practiceSkill } from './progress'
 import type { Snapshot } from './store'
-import { classes, firstStep, makeTest, testsFor } from './topics'
+import { classes, firstStep, makeTest, testsFor, topicOfSkill } from './topics'
 
 const base = (patch: Partial<Snapshot> = {}): Snapshot => ({ plan: [], answers: [], cards: {}, history: [], blocked: [], deadlines: [], mastery: {}, courses: [], testDay: LAST_DATE_DAY, ready: true, startPlan: false, explain: 'text', ...patch })
 const topic = (id: string): Study => ({ id, title: id, topic: 'Statistics 1.1', course: 'stats', day: -1, start: -1, dur: 30 })
@@ -82,6 +82,15 @@ test('work due today or overdue is planned today when it fits, and still matches
     const state = base({ deadlines: [work], plan: [{ ...topic('a'), day: 0, start: 960, dur: 45 }] }), plan = planTime(state, work)!
     expect(sessionOf({ ...state, plan }, work)?.day).toBe(0)
   }
+})
+
+test('Classes lists every AP course, whatever class was added last, and an imported review opens its topic', () => {
+  setCourses([{ id: 'stats', name: 'AP Statistics' }, { id: 'chem', name: 'AP Chemistry' }, { id: 'lit', name: 'World Literature' }, { id: 'calc', name: 'Pre-Calculus' }, { id: 'c1', name: 'AP Macroeconomics' }])
+  expect(classes(base({ aps: ['Macroeconomics', 'Biology'] }))).toEqual(['Statistics', 'Chemistry', 'Macroeconomics', 'Biology'])
+  const state = base({ plan: [{ ...topic('a'), topic: undefined, skill: 'Probability', day: 0, start: 960 }] })
+  expect(practiceSkill(state), 'its questions are only in the private copy').toBeUndefined()
+  expect(topicOfSkill('Probability')).toBe('Statistics 2.4')
+  setCourses([])
 })
 
 test('a damaged class list shows no class instead of breaking the page', () => {
