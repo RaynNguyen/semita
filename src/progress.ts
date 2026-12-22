@@ -9,11 +9,14 @@ export const SKILL = 'SE' // what Practice drills; answers and cards are saved u
 /** The plan says "SE"; state.mastery and the screens say "Standard error". */
 export const skillName = (skill: string) => skill === SKILL ? 'Standard error' : skill
 
+// shortcut: history has no session id, so a finished session the planner later moves reads as not done; add an id when it can.
 export const isDone = ({ history }: Snapshot, s: Study) => history.some((h) => h.done && h.day === s.day && h.start === s.start)
+// shortcut: a session is every answer stamped NOW, so the fixed demo clock allows one; use real session ids with a real clock.
 export const sessionAnswers = ({ answers }: Pick<Snapshot, 'answers'>) =>
   answers.filter((a) => a.skill === SKILL && a.at?.getTime() === NOW.getTime())
 
 /** Rebuilt from the answers, one rating per session by its worst answer, so 8 questions never count as 8 reviews. */
+// shortcut: a saved card with no answers behind it is replaced; start from it if cards are ever imported.
 function reviewCard(answers: Snapshot['answers']) {
   const sessions = new Map<number, Answer[]>()
   for (const a of answers) if (a.skill === SKILL && a.at) sessions.set(a.at.getTime(), [...sessions.get(a.at.getTime()) ?? [], a])
