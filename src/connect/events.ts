@@ -10,7 +10,7 @@ export function parseEvents(text: string, from: string, to: string, zone = Tempo
   const zones = new Map(calendar.getAllSubcomponents('vtimezone').map((z) => [String(z.getFirstPropertyValue('tzid')), new ICAL.Timezone(z)]))
   const me = `mailto:${calendar.getFirstPropertyValue('x-wr-calname') ?? ''}`.toLowerCase()
   const events: CalendarEvent[] = []
-  let skipped = 0
+  let skipped = 0, repeats = 0
 
   const instant = (time: ICAL.Time, tzid?: string) => {
     if (time.zone === ICAL.Timezone.utcTimezone) return Temporal.Instant.fromEpochMilliseconds(time.toUnixTime() * 1000)
@@ -55,8 +55,10 @@ export function parseEvents(text: string, from: string, to: string, zone = Tempo
         return instant(p.getFirstValue() as ICAL.Time, p.getParameter('tzid') as string | undefined).epochMilliseconds
       }))
       const steps = event.iterator()
-      for (let n = 0, time = steps.next(); time; time = steps.next()) {
-        if (++n > 20_000) throw new Error('Repeats too often')
+      const soon = first.epochMilliseconds - length * 1000 - 2 * 86400_000 // two days cover any time zone
+      for (let time = steps.next(); time; time = steps.next()) {
+        if (++repeats > 60_000) throw new Error('Repeats too often') // for the whole file, so a hostile one cannot freeze the page
+        if (Date.UTC(time.year, time.month - 1, time.day) < soon) continue
         const begin = instant(time, tzid)
         if (Temporal.Instant.compare(begin, last.toInstant()) >= 0) break
         if (!own.has(begin.epochMilliseconds)) add(component, event.summary ?? '', begin, begin.add({ seconds: length }))

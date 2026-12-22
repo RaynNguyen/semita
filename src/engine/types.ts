@@ -8,7 +8,7 @@ export type Change = { type: 'block'; from: number; to: number } | { type: 'dead
 export type Slot = { day: number; start: number }
 export type Span = Slot & { dur: number }
 export type Event = Span & { title: string } // from the student's calendar; day may be past this week
-export type History = Slot & { done: boolean }
+export type History = Slot & { done: boolean; id?: string } // id: the session; saves from before Dec 22, 2026 have none
 export type RankedSlot = Slot & { hits: number; misses: number; rate: number }
 export type Options = {
   minSessionMin?: number

@@ -38,6 +38,9 @@ export function refusal(text: string, { type }: BusyChange): string | null {
   return /(?<!\bnot |n['’]t )(?<!n['’]t be )\bfree\b|(\bnot|n['’]t) busy\b/i.test(text) ? 'That sounds like free time. Pick the days you are busy.' : null
 }
 
+/** The day a session must come before: its own, or the test for stats work. */
+const limit = (s: Study, testDay: number) => s.course === 'stats' && testDay <= LAST ? Math.min(testDay, s.beforeDay ?? testDay) : s.beforeDay
+
 /** Runs a replan on what is still to do, with stats work due before the test and mastery as Practice last saved it. */
 function replan(state: Snapshot, blocked: readonly number[], testDay: number, run: (plan: Study[]) => Result) {
   const { plan, mastery } = state
@@ -46,7 +49,7 @@ function replan(state: Snapshot, blocked: readonly number[], testDay: number, ru
   const aside = plan.filter((s) => done.has(s.id) && (blocked.includes(s.day) || s.day < TODAY))
   const result = run(plan.filter((s) => !aside.includes(s)).map((s) => ({
     ...s, mastery: s.skill ? mastery[skillName(s.skill)] ?? s.mastery : s.mastery,
-    beforeDay: done.has(s.id) ? undefined : s.course === 'stats' && testDay <= LAST ? Math.min(testDay, s.beforeDay ?? testDay) : s.beforeDay,
+    beforeDay: done.has(s.id) ? undefined : limit(s, testDay),
   })))
   const old = new Map(plan.map((s) => [s.id, s]))
   return {
@@ -60,9 +63,13 @@ function replan(state: Snapshot, blocked: readonly number[], testDay: number, ru
 }
 
 /** The week with every day in `blocked` empty and stats work before the test. */
-export const squeezeWeek = (state: Snapshot, blocked: readonly number[], testDay: number) =>
+export const squeezeWeek = (state: Snapshot, blocked: readonly number[], testDay: number) => {
   // `blocked` says it all, so the engine's own range is one past Sunday.
-  replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, now: CLOCK, blocked, events: state.events }))
+  const result = replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, now: CLOCK, blocked, events: state.events }))
+  // Only among the topics that had to move: the ones on free days stay where they are.
+  const went = new Set(state.plan.filter((s) => result.plan.some((x) => x.id === s.id && (x.day !== s.day || x.start !== s.start))).map((s) => s.id))
+  return { ...result, plan: keepOrder(state, result.plan, testDay, (these) => these.filter((s) => went.has(s.id))) }
+}
 
 /** Moves one missed session to the next possible time; for one today, that is after it would have ended. */
 export function missSession(state: Snapshot, id: string) {
@@ -99,17 +106,28 @@ export function planTopics(state: Snapshot, sessions: readonly Study[]) {
     plan = next
     added.push(placed)
   }
-  return { plan: inOrder(plan, added.map((s) => s.id)), added: added.length }
+  return { plan: inOrder(plan, added, state.testDay), added: added.length }
 }
 
-/** The engine fills the lightest day first, so the times of these sessions are handed out again in the order of `ids`. */
-function inOrder(plan: Study[], ids: readonly string[]) {
-  const these = ids.map((id) => plan.find((s) => s.id === id)!)
-  // Not when some are longer or must come before a test: a swap could overlap another session or pass the test.
-  if (new Set(these.map((s) => `${s.beforeDay}/${s.dur}`)).size > 1) return plan
-  const slots = these.map(({ day, start, moved, why }) => ({ day, start, moved, why })).sort((a, b) => a.day - b.day || a.start - b.start)
-  const place = new Map(ids.map((id, i) => [id, slots[i]]))
+/** The engine fills the lightest day first, so the times of `these` are handed out again in their own order, or by deadline when that order would miss one. */
+function inOrder(plan: Study[], all: readonly Study[], testDay: number) {
+  const now = new Map(plan.map((s) => [s.id, s]))
+  const these = all.filter((s) => now.get(s.id)!.day >= 0) // one that found no slot has none to trade
+  // A session the student made longer keeps its own time: a swap could overlap another one.
+  if (new Set(these.map((s) => s.dur)).size > 1) return plan
+  const slots = these.map((s) => now.get(s.id)!).map(({ day, start, dur, moved, why }) => ({ day, start, dur, moved, why })).sort((a, b) => a.day - b.day || a.start - b.start)
+  const due = (s: Study) => limit(s, testDay) ?? Infinity
+  const order = these.every((s, i) => slots[i].day < due(s)) ? these : [...these].sort((a, b) => due(a) - due(b))
+  const place = new Map(order.map((s, i) => [s.id, slots[i]]))
   return plan.map((s) => ({ ...s, ...place.get(s.id) })).sort((a, b) => a.day - b.day || a.start - b.start)
+}
+
+/** Topics of a class keep their order: what was planned as 6.1, 6.2, 6.3 stays so after some of them move. `pick` says which of a class may trade times. */
+function keepOrder(state: Snapshot, plan: Study[], testDay: number, pick: (these: Study[]) => Study[]) {
+  const topics = state.plan.filter((s) => s.topic && !s.title.startsWith('Review') && !isDone(state, s) && (s.day > TODAY || (s.day === TODAY && s.start >= CLOCK)))
+    .sort((a, b) => a.day - b.day || a.start - b.start)
+  const className = (s: Study) => s.topic!.slice(0, s.topic!.lastIndexOf(' '))
+  return [...new Set(topics.map(className))].reduce((p, name) => inOrder(p, pick(topics.filter((s) => className(s) === name)), testDay), plan)
 }
 
 /** Moves the sessions still to come that a calendar event now covers. */
@@ -119,13 +137,5 @@ export function makeRoom(state: Snapshot) {
     events.some((e) => e.day === s.day && s.start < e.start + e.dur && s.start + s.dur > e.start)).map((s) => s.id)
   const result = replan(state, blocked, testDay, (p) => // without a skill the lightest day wins; a review would go to the first free day, piling them up
     rebuildMissed(p.map((s) => (ids.includes(s.id) ? { ...s, skill: undefined } : s)), ids, { day: TODAY, start: CLOCK }, blocked, events))
-  // Topics of a class keep their order: what was planned as 6.1, 6.2, 6.3 stays so after some of them move.
-  const upcoming = plan.filter((s) => s.topic && !s.title.startsWith('Review') && !isDone(state, s) && (s.day > TODAY || (s.day === TODAY && s.start >= CLOCK)))
-  const className = (s: Study) => s.topic!.slice(0, s.topic!.lastIndexOf(' '))
-  const classes = new Set(upcoming.filter((s) => ids.includes(s.id)).map(className))
-  const ordered = [...classes].reduce((p, name) => {
-    const these = upcoming.filter((s) => className(s) === name).map((s) => s.id)
-    return these.some((id) => p.find((s) => s.id === id)!.day < 0) ? p : inOrder(p, these)
-  }, result.plan)
-  return { ...result, plan: ordered }
+  return { ...result, plan: keepOrder(state, result.plan, testDay, (these) => these.some((s) => ids.includes(s.id)) ? these : []) }
 }

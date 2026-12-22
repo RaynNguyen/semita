@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { makeRoom, planTopics, squeezeWeek } from './busy'
 import { DAY_LIMIT, dayMinutes, deadlines, demoWeek, NOW, type Session } from './data'
 import type { Snapshot } from './store'
-import { answerTopic, classes, courseFor, keyOf, makeTest, maps, pace, plannedFor, statusAt, testsFor, topicsOf, type Video } from './topics'
+import { addToTopic, answerTopic, classes, courseFor, discardQuestion, keyOf, makeTest, maps, markKnown, pace, plannedFor, statusAt, testsFor, topicsOf, type Video } from './topics'
 
 const words = (s: string) => new Set((s.toLowerCase().replace(/’|'/g, '').normalize('NFD').replace(/\p{M}/gu, '').match(/[a-z]{3,}/g) ?? []).map((w) => w.replace(/(ies|s|ic|al)$/, ''))
   .filter((w) => !/^(the|and|for|with|from|what|you|need|know|chem|chemistry|topic|unit|micro|macro|microeconomic|macroeconomic|introduction|propert|practice|statistic|lesson|complete|guided|note|problem|test|ap)$/.test(w)))
@@ -98,7 +98,7 @@ test('answers decide a topic’s status, and the last one plans its review and f
   expect([state.history.length, state.topics![key].card]).toEqual([0, undefined])
   state = { ...state, ...answerTopic(state, key, 1, false) }
   expect(statusAt(state, key)).toBe('started')
-  expect(state.history).toEqual([{ day: 0, start: 1020, done: true }])
+  expect(state.history).toEqual([{ id: '6.4', day: 0, start: 1020, done: true }])
   expect(plannedFor(state, key)).toMatchObject({ title: 'Review · 6.4 Heat Capacity and Calorimetry', course: 'chem', day: 1 })
   expect(clash(state.plan)).toBe(false)
   const reviews = state.plan.length
@@ -122,4 +122,50 @@ test('pace, tests and class names', () => {
   expect(testsFor(base, 'Statistics').map((t) => [t.title, t.topics.length])).toEqual([['Unit 4 test', 10]])
   expect(classes(base)).toEqual(['Statistics', 'Chemistry', 'Microeconomics', 'Macroeconomics'])
   expect([courseFor('Macroeconomics'), courseFor('Chemistry'), courseFor('Latin')]).toEqual(['econ', 'chem', undefined])
+})
+
+const lesson = (n: string, extra = {}) => ({ id: n, title: n, topic: `Chemistry ${n}`, course: 'chem' as const, day: -1, start: -1, dur: 30, ...extra })
+const orderOf = (plan: Snapshot['plan']) => plan.filter((s) => s.topic?.startsWith('Chemistry') && s.day >= 0).sort((a, b) => a.day - b.day || a.start - b.start).map((s) => s.id)
+
+test('a unit keeps its order around a test on some of its topics, and after a squeeze', () => {
+  const unit = (extra: (n: string) => object = () => ({})) => planTopics(base, topicsOf('Chemistry').filter((t) => t.n.startsWith('6.')).map((t) => lesson(t.n, extra(t.n)))).plan
+  // Plain order would put 6.4 on the day of its test, so the tested topics go first, still in order.
+  expect(orderOf(unit((n) => (n === '6.3' || n === '6.4' ? { beforeDay: 6 } : {})))).toEqual(['6.3', '6.4', '6.1', '6.2', '6.5'])
+  // Whatever days are lost, free days stay as they were and the topics that had to move keep their order.
+  const plan = unit(), was = new Map(plan.map((s) => [s.id, s]))
+  for (let mask = 1; mask < 128; mask++) {
+    const blocked = [0, 1, 2, 3, 4, 5, 6].filter((d) => mask & (1 << d)), after = squeezeWeek({ ...base, plan }, blocked, 7).plan
+    for (const s of plan) if (!blocked.includes(s.day)) expect(after.find((x) => x.id === s.id)).toEqual(s)
+    const went = orderOf(after).filter((id) => blocked.includes(was.get(id)!.day))
+    expect(went, `busy ${blocked}`).toEqual([...went].sort())
+  }
+  const near = planTopics({ ...base, plan: [] }, [lesson('6.1'), lesson('6.2'), lesson('6.3', { beforeDay: 1 }), lesson('6.4', { beforeDay: 2 })])
+  expect(near.plan.every((s) => s.beforeDay === undefined || s.day < s.beforeDay)).toBe(true)
+})
+
+test('saving a page twice updates it, and another page is added below', () => {
+  const once = { ...base, ...addToTopic(base, 'Chemistry 6.1', 'page one', [q('1')]) }
+  const twice = { ...base, ...addToTopic(once, 'Chemistry 6.1', 'page one, longer', [q('1'), q('2')], 'page one') }
+  expect(twice.topics['Chemistry 6.1']).toMatchObject({ notes: 'page one, longer', questions: [{ prompt: '1' }, { prompt: '2' }] })
+  expect(addToTopic(twice, 'Chemistry 6.1', 'page one, longer', []).topics['Chemistry 6.1'].notes).toBe('page one, longer')
+  expect(addToTopic(twice, 'Chemistry 6.1', 'page two', [], 'page one, longer').topics['Chemistry 6.1'].notes).toBe('page one, longer\n\npage two')
+})
+
+test('discarding the last open question still plans the review', () => {
+  const key = 'Chemistry 6.4'
+  let state: Snapshot = { ...base, topics: { [key]: { questions: [q('1'), q('2')] } } }
+  state = { ...state, ...answerTopic(state, key, 0, true) }
+  expect(state.topics![key].card).toBeUndefined()
+  state = { ...state, ...discardQuestion(state, key, 1) }
+  expect([statusAt(state, key), state.topics![key].card !== undefined]).toEqual(['known', true])
+  expect({ ...state, ...discardQuestion(state, key, 0) }.topics![key].questions).toEqual([])
+})
+
+test('a known topic gives its time back, but keeps its review', () => {
+  const plan = [lesson('6.4', { day: 2, start: 960 }), lesson('6.5', { day: 2, start: 1000 }), lesson('6.4', { id: 'r', title: 'Review · 6.4', day: 4, start: 960 })]
+  expect(markKnown({ ...base, plan }, ['Chemistry 6.4']).plan.map((s) => s.id)).toEqual(['6.5', 'r'])
+})
+
+test('a test on a topic that does not exist is left out', () => {
+  expect(testsFor({ ...base, deadlines: [{ day: 9, title: 'T', course: 'chem', topics: ['Chemistry 99.9', 'Chemistry 6.4'] }] }, 'Chemistry')[0].topics).toEqual(['Chemistry 6.4'])
 })

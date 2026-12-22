@@ -6,15 +6,17 @@ import { sampleNotes } from './demoTopics'
 import { DAYS, fmtTime, ME } from './data'
 import { Question } from './Notes'
 import { getState, update, useStudy } from './state'
-import { answerTopic, keyOf, linkTo, plannedFor, saveTopic, statusOf, topicOfSkill, topicsOf, type Asked, type Topic, type Unit, type Video } from './topics'
+import { answerTopic, discardQuestion, keyOf, linkTo, markKnown, plannedFor, saveTopic, statusOf, topicOfSkill, topicsOf, type Asked, type Topic, type Unit, type Video } from './topics'
 
 const quiet = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium'
 const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
 
 /** Nothing loads from YouTube until the student presses play. */
 function Player({ videos, start }: { videos: Video[]; start?: string }) {
-  const [on, setOn] = useState<Video | undefined>(() => videos.find((v) => v.id === start && !v.away))
-  const first = videos.find((v) => !v.away) ?? videos[0]
+  const asked = videos.find((v) => v.id === start && !v.away)
+  // A link followed inside the app was a click. An address that was pasted or reloaded was not, so it waits.
+  const [on, setOn] = useState(() => (navigator.userActivation?.hasBeenActive ? asked : undefined))
+  const first = asked ?? videos.find((v) => !v.away) ?? videos[0]
   const row = 'flex w-full items-center gap-3 py-2.5 text-left text-sm'
   const text = (v: Video) => <><span className="min-w-0 flex-1"><span className={`block truncate ${v === on ? 'font-medium text-accent' : 'font-medium'}`}>{v.title}</span><span className="tnum block text-muted">{v.by} · {v.min} min</span></span></>
   return (
@@ -22,7 +24,7 @@ function Player({ videos, start }: { videos: Video[]; start?: string }) {
       <div className="aspect-video bg-surface-2">
         {on ? <iframe key={on.id} src={`https://www.youtube-nocookie.com/embed/${on.id}?autoplay=1&rel=0`} title={on.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="size-full" />
           : first.away ? null : (
-            <button onClick={() => setOn(first)} className="group grid size-full place-items-center" aria-label={`Play ${first.title}`}>
+            <button onClick={() => setOn(first)} className="group grid size-full place-items-center" aria-label={`${first.by} · ${first.min} min: play ${first.title}`}>
               <span className="flex flex-col items-center gap-3"><span className="grid size-16 place-items-center rounded-full bg-accent text-on-accent"><Play size={26} fill="currentColor" className="ml-1" /></span><span className="tnum text-sm text-muted">{first.by} · {first.min} min</span></span>
             </button>
           )}
@@ -71,7 +73,7 @@ export function TopicPage({ ap, unit, topic, video }: { ap: string; unit: Unit; 
             {session && <span className="tnum ml-3 flex items-center gap-1.5"><CalendarClock size={16} />{session.title.startsWith('Review') ? 'Back' : 'Planned'} {DAYS[session.day]} {fmtTime(session.start)}</span>}</p>
         </div>
         <div className="flex shrink-0 gap-2">
-          {status !== 'known' ? <button onClick={() => save({ known: true })} className={quiet}>I know this</button> : saved.known && <button onClick={() => save({ known: false })} className={quiet}>I don’t know this yet</button>}
+          {status !== 'known' ? <button onClick={() => update(markKnown(getState(), [key]))} className={quiet}>I know this</button> : saved.known && <button onClick={() => save({ known: false })} className={quiet}>I don’t know this yet</button>}
           {step(all[at - 1], 'Previous topic', ChevronLeft)}{step(all[at + 1], 'Next topic', ChevronRight)}
         </div>
       </div>
@@ -91,8 +93,8 @@ export function TopicPage({ ap, unit, topic, video }: { ap: string; unit: Unit; 
       </div>
       {questions.length > 0 && (
         <section aria-label="Questions from your notes" className="mx-auto mt-10 max-w-[720px]">
-          {replayed.has(notes) && <p role="status" className="mb-4 text-sm text-muted">Recorded answer from the same AI.</p>}
-          <ol className="space-y-6">{questions.map((q, i) => <Question key={`${round}/${q.prompt}`} q={q} n={i + 1} discard={() => save({ questions: questions.filter((x) => x !== q) })}
+          {(replayed.has(notes) || (ai === false && notes === sample)) && <p role="status" className="mb-4 text-sm text-muted">Recorded answer from the same AI.</p>}
+          <ol className="space-y-6">{questions.map((q, i) => <Question key={`${round}/${q.prompt}`} q={q} n={i + 1} discard={() => update(discardQuestion(getState(), key, i))}
             onCheck={(right) => update(answerTopic(getState(), key, i, right))}
             again={<button onClick={() => document.querySelector('[aria-label="Watch"]')?.scrollIntoView({ block: 'center' })} className="flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"><Play size={14} />Watch {topic.n} again</button>} />)}</ol>
           <p role="status" className="tnum mt-6 flex items-center justify-between text-sm text-muted"><span>{questions.filter((q) => q.right).length} of {questions.length} right{saved.card && session && ` · Back ${DAYS[session.day]} ${fmtTime(session.start)}`}</span>

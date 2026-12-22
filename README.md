@@ -45,7 +45,7 @@ I wanted to rely on AI as little as possible. One open model, Ministral 3 14B (A
 | Mastery score and late-work order | Code (`src/engine/learning.ts`) |
 | Review dates | [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), through the `ts-fsrs` library |
 
-In a squeeze, sessions on free days stay put. For the ones that must move, deadline work goes first, then reviews by weakest skill, then the rest on the lightest day. A day above 100 minutes gets a warning. A session that cannot fit stays on the list with a warning.
+In a squeeze, sessions on free days stay put. For the ones that must move, deadline work goes first, then reviews by weakest skill, then the rest on the lightest day. Topics of one class that move stay in teaching order. A day above 100 minutes gets a warning. A session that cannot fit stays on the list with a warning.
 
 ## Architecture
 
@@ -98,7 +98,7 @@ npm test
 npm run build
 ```
 
-The first runs the unit tests: 112 in 23 files. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
+The first runs the unit tests: 123 in 25 files. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
 
 ## Run the optional local AI
 
@@ -173,10 +173,11 @@ The set is small. The notes used handwriting-style fonts, so real handwriting ma
 - When a test moves earlier, sessions can get shorter to fit. In the sample email, the practice test drops from 90 to 40 minutes.
 - The AI misses some plain deadlines, mostly in one-line messages. You can always add one by hand.
 - A session shortened by a squeeze does not grow back when you free the day.
+- A later topic on a free day stays there, even when an earlier one has to move behind it.
 - The mastery percentage comes from a simple formula that has not been tested with students.
-- Nobody besides me has used Semita, and I have not measured whether it helps anyone learn.
+- No student has used Semita for real studying yet, and I have not measured whether it helps anyone learn.
 - Not built: Gmail reading, a phone layout, accounts, sync between devices and a hosted AI.
-- Not tested: screen readers.
+- Not tested: screen readers. An automatic check with axe-core found no unnamed buttons and no contrast problems on 11 screens, in light and dark.
 
 **Privacy:** your week, answers and settings stay in this browser's storage. Emails, messages and photos go only to the model on your own computer. On the website they go nowhere. A video loads from YouTube (youtube-nocookie.com) only when you press play, and YouTube then sees that visit like any other.
 
@@ -186,7 +187,7 @@ The set is small. The notes used handwriting-style fonts, so real handwriting ma
 
 **Made before the event:** I already had tools that collect my own Schoology and PowerSchool data. My private copy of Semita uses them, and they are not in this repo. I also had a private AP practice site.
 
-**Who did what:** I built Semita with Claude Code. I chose the idea, features, look and rules, tested it, and rejected versions I did not like. Claude wrote most of the code. OpenAI Codex wrote much of the first planning engine, the first file parsers and the first storage code, and did some of the research. [BUILD-LOG.md](BUILD-LOG.md) marks who wrote each commit.
+**Who did what:** I built Semita with Claude Code. I chose the idea, features, look and rules, and rejected versions I did not like. Most of the testing was done by Claude and Codex. Claude wrote most of the code. OpenAI Codex wrote much of the first planning engine, the first file parsers and the first storage code, and did some of the research. [BUILD-LOG.md](BUILD-LOG.md) marks who wrote each commit.
 
 **Libraries and model:** React, Vite, Tailwind CSS, ts-fsrs, ical.js, csv-parse, the Temporal polyfill, Lucide icons, the Newsreader and Geist fonts, Vitest, mlx-vlm and Ministral 3 14B.
 

@@ -82,7 +82,7 @@ function decode(raw: string): Snapshot {
         (a.at === undefined || a.at instanceof Date) && (a.q === undefined || typeof a.q === 'string')) ||
       !record(cards) || !Object.values(cards).every(validCard) ||
       !Array.isArray(history) || !history.every(h => record(h) && Number.isInteger(h.day) &&
-        integer(h.start, 0, 1439) && typeof h.done === 'boolean') ||
+        integer(h.start, 0, 1439) && typeof h.done === 'boolean' && (h.id === undefined || typeof h.id === 'string')) ||
       !Array.isArray(blocked) || !blocked.every(d => integer(d, 0, 6)) ||
       !Array.isArray(deadlines) || !deadlines.every(d => record(d) && Number.isInteger(d.day) &&
         typeof d.title === 'string' && courses.includes(d.course as string) &&
@@ -115,7 +115,11 @@ export function save(snapshot: Snapshot) {
   load()
   const raw = JSON.stringify({ ...snapshot, version })
   decode(raw)
-  localStorage.setItem(key, raw)
+  write(raw)
+}
+
+function write(raw: string) {
+  try { localStorage.setItem(key, raw) } catch { throw new Error('This browser’s storage is full or turned off.') }
 }
 
 export function exportAll() {
@@ -128,7 +132,7 @@ export function exportAll() {
 /** Replaces everything with an exported file. Throws before touching the save if the file is not valid. */
 export function importAll(raw: string) {
   decode(raw)
-  localStorage.setItem(key, raw)
+  write(raw)
 }
 
 export function deleteAll() {

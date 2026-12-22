@@ -2,7 +2,7 @@ import type { Card } from 'ts-fsrs'
 import { DAYS, ME, NOW, TODAY } from './data'
 import { catchUpScore, nextReview, updateMastery } from './engine/learning'
 import { reviewSessions } from './engine/planner'
-import type { Answer, Study } from './engine/types'
+import type { Answer, History, Study } from './engine/types'
 import type { Snapshot } from './store'
 
 export const TOTAL = 8 // questions in a practice session
@@ -10,8 +10,11 @@ export const SKILL = 'SE' // what the demo drills; answers and cards are saved u
 /** The plan says "SE"; state.mastery and the screens say "Standard error". */
 export const skillName = (skill: string) => skill === SKILL ? 'Standard error' : skill
 
-// shortcut: history has no session id, so a finished session the planner later moves reads as not done; add an id when it can.
-export const isDone = ({ history }: Snapshot, s: Study) => history.some((h) => h.done && h.day === s.day && h.start === s.start)
+const finishes = (h: History, s: Study) => h.done && (h.id === undefined ? h.day === s.day && h.start === s.start : h.id === s.id)
+export const isDone = ({ history }: Snapshot, s: Study) => history.some((h) => finishes(h, s))
+/** Marks a session finished, or takes that back. */
+export const toggleDone = (state: Snapshot, s: Study) =>
+  isDone(state, s) ? state.history.filter((h) => !finishes(h, s)) : [...state.history, { id: s.id, day: s.day, start: s.start, done: true }]
 const dayKey = (at: Date) => Math.floor(at.getTime() / 86400000)
 export const sameDay = (a: Date, b: Date) => dayKey(a) === dayKey(b)
 /** A session is a skill's answers on one day, so each skill has at most one session a day. */
@@ -46,7 +49,7 @@ export function recordAnswer(state: Snapshot, answer: Answer & { q?: string }, s
     answers,
     mastery: { ...state.mastery, [skillName(skill)]: mastery },
     cards: { ...state.cards, [skill]: card },
-    history: finished ? [...state.history, { day: review.day, start: review.start, done: true }] : state.history,
+    history: finished ? toggleDone(state, review) : state.history,
     plan: finished ? [...state.plan, ...next.map((s) => (state.plan.some((x) => x.id === s.id) ? { ...s, id: `${s.id}-${NOW.getTime()}` } : s))] : state.plan,
   }
 }

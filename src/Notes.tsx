@@ -4,7 +4,7 @@ import { aiReady, draftQuestions, readNotes, replayed, SAMPLE_PAGE } from './ai/
 import type { ConceptQuestion } from './ai/types'
 import { ME } from './data'
 import { getState, update, useStudy } from './state'
-import { classes, keyOf, linkTo, maps, saveTopic, sessionTitle } from './topics'
+import { addToTopic, classes, keyOf, linkTo, maps, sessionTitle } from './topics'
 
 const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium'
 const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
@@ -48,6 +48,7 @@ export function Question({ q, n, discard, onCheck, again }: { q: ConceptQuestion
 
 export function Notes() {
   const study = useStudy()
+  const [pages, setPages] = useState<Record<string, string>>({}) // what was last saved to each topic
   const [kept, setKept] = useState('') // the topic these notes were saved to
   const [photo, setPhoto] = useState<{ file: Blob; url: string; sample?: boolean } | null>(null)
   const [text, setText] = useState('')
@@ -83,8 +84,8 @@ export function Notes() {
 
   // Added below what the topic already has, so nothing written there is lost.
   const keep = (key: string) => {
-    const old = getState().topics?.[key]
-    update(saveTopic(getState(), key, { notes: [old?.notes?.trimEnd(), text.trim()].filter(Boolean).join('\n\n'), questions: [...old?.questions ?? [], ...(questions ?? []).map((x) => x.q)] }))
+    update(addToTopic(getState(), key, text, (questions ?? []).map((x) => x.q), pages[key]))
+    setPages({ ...pages, [key]: text.trim() })
     setKept(key)
   }
 

@@ -4,7 +4,7 @@ import { planTopics } from './busy'
 import { channels } from './channels'
 import { dateOf, DAYS, dayOf, dot, fmtTime, isoOf, LAST_DATE_DAY, TODAY } from './data'
 import { TopicPage } from './TopicPage'
-import { classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, pace, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
+import { classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, markKnown, pace, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
 import { getState, update, useStudy } from './state'
 
 const quiet = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium'
@@ -185,7 +185,7 @@ function Watch({ topicKey, videos }: { topicKey: string; videos: Video[] }) {
   const teachers = [...new Set(videos.map((v) => v.by))]
   return <div className="flex w-[400px] shrink-0 flex-wrap gap-2">{teachers.map((by) => {
     const own = videos.filter((v) => v.by === by), [first] = own
-    return <a key={by} href={first.away ? `https://www.youtube.com/watch?v=${first.id}` : `${linkTo(topicKey)}/${first.id}`} {...(first.away && outside)} title={first.title} aria-label={`Watch ${by} on ${topicOf(topicKey)!.name}`}
+    return <a key={by} href={first.away ? `https://www.youtube.com/watch?v=${first.id}` : `${linkTo(topicKey)}/${first.id}`} {...(first.away && outside)} title={first.title} aria-label={`${by} ${own.reduce((sum, v) => sum + v.min, 0)} min: watch ${topicOf(topicKey)!.name}`}
       className="tnum rounded-full border border-line px-3 py-1 text-sm whitespace-nowrap hover:border-accent hover:text-accent">{by} <span className="text-muted">{own.reduce((sum, v) => sum + v.min, 0)} min{first.away && ' ↗'}</span></a>
   })}</div>
 }
@@ -212,7 +212,7 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
           <p role="status" className="tnum text-sm text-muted">{knownIn(study, all)} of {all.length} known{note && ` · ${note}`}</p>
         </div>
         <div className="flex shrink-0 gap-2">
-          {todo.length > 0 && <button onClick={() => update({ topics: { ...study.topics, ...Object.fromEntries(todo.map((k) => [k, { ...study.topics?.[k], known: true }])) } })} className={quiet}>I know this unit</button>}
+          {todo.length > 0 && <button onClick={() => { const next = markKnown(getState(), todo), freed = study.plan.length - next.plan.length; update(next); setNote(freed ? `${s(freed, 'session')} removed from your week.` : '') }} className={quiet}>I know this unit</button>}
           <button disabled={!open.length} onClick={plan} className={primary}>{todo.length && !open.length ? 'Unit planned' : 'Plan this unit'}</button>
         </div>
       </div>

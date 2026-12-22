@@ -7,7 +7,7 @@ import { addSession, type EditResult, moveSession, removeSession } from './engin
 import type { History, Study } from './engine/types'
 import { type Ask, PlannerBusyBar } from './PlannerBusyBar'
 import { type Fields, PlannerPopover, type Slot } from './PlannerPopover'
-import { isDone } from './progress'
+import { isDone, toggleDone } from './progress'
 import { update, useStudy } from './state'
 
 const H0 = Math.min(...DAYS.map((_, d) => Math.floor(opens(d) / 60)), 14), H1 = 22, GUT = 56, HEAD = 104
@@ -31,7 +31,7 @@ const beside = ({ day, start }: Slot) =>
 type Week = { plan: Study[]; blocked: number[]; testDay: number }
 type Gesture = { mode: 'move' | 'resize' | 'new'; id: string; x: number; y: number; from: Slot; moved: boolean }
 // Kept outside the component so Undo survives a visit to another screen. An entry only applies while its result is still the saved week,
-// and only until another session is finished: history finds a session by its time, so undoing past that would reopen it.
+// and only until another session is finished: undoing past that would put a finished session back at another time.
 const undos: { label: string; before: Week; after: Week; history: History[] }[] = []
 
 export function Planner() {
@@ -155,8 +155,7 @@ export function Planner() {
 
   /** Practice marks its own sessions; the student marks everything else, and can take it back. */
   function finish(s: Study) {
-    const same = (h: History) => h.done && h.day === s.day && h.start === s.start
-    update({ history: isDone(state, s) ? history.filter((h) => !same(h)) : [...history, { day: s.day, start: s.start, done: true }] })
+    update({ history: toggleDone(state, s) })
     focusSession(s.id)
   }
 

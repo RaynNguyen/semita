@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { before, deadlines, demoWeek, mastery, NOW } from './data'
-import { catchUpOrder, recordAnswer, sessionAnswers, TOTAL } from './progress'
+import { catchUpOrder, isDone, recordAnswer, sessionAnswers, toggleDone, TOTAL } from './progress'
 import type { Snapshot } from './store'
 
 const fresh = (): Snapshot => ({ plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: { [mastery[3][0]]: 0.41 }, testDay: 7, ready: true, startPlan: false, explain: 'diagram' })
@@ -24,7 +24,7 @@ test('an earlier session’s card is kept and moved on once', () => {
 test('only the last answer marks today’s review done, and other skills do not count', () => {
   const seven = run(Array(TOTAL - 1).fill(sure), { ...fresh(), answers: [{ ...sure, skill: 'Other', at: NOW }] })
   expect(seven.history).toEqual([])
-  expect(run([wrong], seven).history).toEqual([{ day: 0, start: 960, done: true }])
+  expect(run([wrong], seven).history).toEqual([{ id: 'se', day: 0, start: 960, done: true }])
   expect(run(Array(TOTAL).fill(sure), { ...fresh(), plan: before.slice(1) }).history).toEqual([])
 })
 
@@ -38,10 +38,19 @@ test('catch-up puts Lab 3 first, follows a moved deadline and drops finished wor
 test('a finished review is marked done wherever a squeeze put it, and the next one joins the plan', () => {
   const all = Array(TOTAL).fill(sure)
   const moved = demoWeek.map((s) => (s.id === 'se' ? { ...s, day: 3, start: 1000 } : s))
-  expect(run(all, { ...fresh(), plan: moved }).history).toEqual([{ day: 3, start: 1000, done: true }])
+  expect(run(all, { ...fresh(), plan: moved }).history).toEqual([{ id: 'se', day: 3, start: 1000, done: true }])
   const back = (s: Snapshot) => s.plan.filter((x) => x.skill === 'SE' && x.id !== 'se').map((x) => [x.day, x.start])
   expect(back(run(all))).toEqual([[3, 1000]]) // due Thu 4:00, after Binomial
   expect(back(run([wrong, ...all.slice(1)]))).toEqual([[1, 1015]])
   expect(back(run(all, { ...fresh(), blocked: [3] }))[0][0]).toBe(4)
   expect(back(run(all.slice(1)))).toEqual([])
+})
+
+test('a new session in the place of a deleted finished one is not done', () => {
+  const [first] = demoWeek
+  const state = { ...fresh(), history: toggleDone(fresh(), first) }
+  expect(isDone(state, first)).toBe(true)
+  expect(isDone(state, { ...first, id: 'other' })).toBe(false)
+  expect(toggleDone(state, first)).toEqual([])
+  expect(isDone({ ...fresh(), history: [{ day: first.day, start: first.start, done: true }] }, first)).toBe(true) // a save from before sessions had ids
 })

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BookOpen, CalendarDays, House, Link2, Lock, Mail, NotebookText, PencilLine, SlidersHorizontal } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
@@ -37,6 +37,13 @@ export default function App() {
   const [path, setPath] = useState(() => location.hash.slice(1)) // like "classes/Chemistry/6.4"
   const screen = screenOf(path)
   const storageError = useStorageError()
+  const main = useRef<HTMLElement>(null)
+  // A new page removes the link that was used, so the keyboard goes on from the page and not from the top.
+  const shown = useRef(path)
+  useEffect(() => {
+    if (shown.current !== path && document.activeElement === document.body) main.current?.focus({ preventScroll: true })
+    shown.current = path
+  }, [path])
   const go = (s: Screen) => { setPath(s); location.hash = s; if (stale(s)) location.reload() }
   useEffect(() => {
     const follow = () => setPath(location.hash.slice(1))
@@ -64,7 +71,7 @@ export default function App() {
         </nav>
         <p className="mt-3 flex gap-2.5 border-t border-line px-2.5 pt-4 text-xs text-muted"><Lock size={17} strokeWidth={1.75} className="shrink-0" /> Your school data stays on this device.</p>
       </aside>
-      <main key={path} className="flex-1 overflow-auto">
+      <main key={path} ref={main} tabIndex={-1} className="flex-1 overflow-auto outline-none">
         {storageError && <p role="alert" className="bg-miss-wash px-8 py-2 text-sm text-miss">{storageError} Changes are not being saved.</p>}
         {screen === 'today' && <Dashboard go={go} />}
         {screen === 'plan' && <Planner />}

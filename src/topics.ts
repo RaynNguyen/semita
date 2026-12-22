@@ -5,7 +5,7 @@ import { courseIds, courseName, GOAL, isoOf, LAST_DATE_DAY, ME, NOW, TODAY, type
 import { nextReview } from './engine/learning'
 import { reviewSessions } from './engine/planner'
 import type { Study } from './engine/types'
-import { isDone, sameDay, SKILL } from './progress'
+import { isDone, sameDay, SKILL, toggleDone } from './progress'
 import type { Snapshot } from './store'
 import data from './topics.json'
 
@@ -55,7 +55,7 @@ export function pace(state: Snapshot, ap: string) {
 
 /** The topics a test covers: the ones the student chose, or the whole unit when its title says "Unit 6 test". */
 function covers(d: Deadline, ap: string) {
-  if (d.topics) return d.topics.filter((k) => apOf(k) === ap)
+  if (d.topics) return d.topics.filter((k) => apOf(k) === ap && topicOf(k)) // a backup can name a topic that is not there
   const unit = /\b(test|exam|quiz)\b/i.test(d.title) && /\bunit (\d)\b/i.exec(d.title)?.[1]
   // "AP Economics" is two classes with their own Unit 6, so the title has to say which.
   const clear = apsFor(d.course).length === 1 ? apsFor(d.course)[0] === ap : d.title.toLowerCase().includes(ap.slice(0, 5).toLowerCase())
@@ -88,15 +88,35 @@ export function topicReviews(state: Snapshot, plan: readonly Study[], topics: Sn
     .map(({ skill, day, start, dur, course }) => ({ id: `review-${skill}-${NOW.getTime()}`, title: `Review · ${sessionTitle(skill!)}`, topic: skill, course, day, start, dur }))
 }
 
-/** What one checked answer changes. The last question of the day sets the topic's next review and finishes its session. */
+/** What one checked answer changes. */
 export function answerTopic(state: Snapshot, key: string, index: number, right: boolean): Partial<Snapshot> {
   const saved = state.topics![key]
-  const questions = saved.questions!.map((q, i) => (i === index ? { ...q, right, at: NOW } : q))
-  const next: Saved = { ...saved, questions, ...(!right && { known: false }) }
-  const finished = questions.every((q) => q.at && sameDay(q.at, NOW)) && !(saved.card?.last_review && sameDay(saved.card.last_review, NOW))
+  return settle(state, key, { ...saved, questions: saved.questions!.map((q, i) => (i === index ? { ...q, right, at: NOW } : q)), ...(!right && { known: false }) })
+}
+export const discardQuestion = (state: Snapshot, key: string, index: number) =>
+  settle(state, key, { ...state.topics![key], questions: state.topics![key].questions!.filter((_q, i) => i !== index) })
+
+/** When every question was answered today, that sets the topic's next review and finishes its session. */
+function settle(state: Snapshot, key: string, next: Saved): Partial<Snapshot> {
+  const questions = next.questions!
+  const finished = questions.length > 0 && questions.every((q) => q.at && sameDay(q.at, NOW)) && !(next.card?.last_review && sameDay(next.card.last_review, NOW))
   if (!finished) return saveTopic(state, key, next)
-  next.card = nextReview({ correct: questions.every((q) => q.right), sure: true }, NOW, saved.card)
+  const topic = { ...next, card: nextReview({ correct: questions.every((q) => q.right), sure: true }, NOW, next.card) }
   const session = plannedFor(state, key)
-  const history = session ? [...state.history, { day: session.day, start: session.start, done: true }] : state.history
-  return { ...saveTopic(state, key, next), history, plan: [...state.plan, ...topicReviews({ ...state, history }, state.plan, { [key]: next })] }
+  const history = session ? toggleDone(state, session) : state.history
+  return { ...saveTopic(state, key, topic), history, plan: [...state.plan, ...topicReviews({ ...state, history }, state.plan, { [key]: topic })] }
+}
+
+/** Marks topics known and frees the time planned for them. Reviews stay: they are for what is known. */
+export function markKnown(state: Snapshot, keys: readonly string[]) {
+  const plan = state.plan.filter((s) => !(s.topic && keys.includes(s.topic) && !s.title.startsWith('Review') && !isDone(state, s)))
+  return { topics: { ...state.topics, ...Object.fromEntries(keys.map((k) => [k, { ...state.topics?.[k], known: true }])) }, plan }
+}
+
+/** Adds a page of notes below what the topic has. `before` is what this page said when it was last saved there: when it only grew, the second save replaces the first. */
+export function addToTopic(state: Snapshot, key: string, text: string, questions: readonly Asked[], before?: string) {
+  const old = state.topics?.[key], notes = old?.notes?.trimEnd() ?? '', asked = old?.questions ?? []
+  const last = before && text.trim().startsWith(before) ? before : text.trim()
+  const rest = last && notes.endsWith(last) ? notes.slice(0, -last.length).trimEnd() : notes
+  return saveTopic(state, key, { notes: [rest, text.trim()].filter(Boolean).join('\n\n'), questions: [...asked, ...questions.filter((q) => !asked.some((x) => x.prompt === q.prompt))] })
 }
