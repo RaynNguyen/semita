@@ -1,6 +1,6 @@
 # Semita design
 
-The source of truth for how Semita looks. It is taken from the browser mockups Ryan approved on 2026-12-22 (commit 2b47c63). The values live in `src/index.css`; this file explains them.
+The source of truth for how Semita looks. The values live in `src/index.css`; this file explains them.
 
 ## Direction
 - **Calm study desk.** A warm paper background, one deep green accent, and color only where it carries meaning (course, warning, why).
@@ -23,7 +23,7 @@ Each course color is used as text on its own wash. Never put white text on a cou
 ## Type
 - **Newsreader** (variable) for headings, the question text and answer values. **Geist** (variable) for everything else. Both are self-hosted through Fontsource.
 - Weights 400 and 500 only. Sentence case everywhere. Numbers use `tabular-nums`.
-- **Banned:** handwriting fonts and monospace used for decoration. Ryan rejected both in round 2.
+- **Banned:** handwriting fonts and monospace used for decoration.
 
 ## Texture
 - **Paper grain:** a fixed SVG noise layer over the whole app (`body::after`), at opacity 0.13 in light and 0.08 in dark. It never sits on top of text in a way that hurts contrast.
@@ -43,12 +43,11 @@ Each course color is used as text on its own wash. Never put white text on a cou
   - the feedback column (the mistake, the number line showing how far off the answer was, the mastery change and the next review) appears only after Check. No diagram before the student answers.
 - **Cards:** 16px radius, 1px line border, never one card inside another. Floating things (popover, glass bar) use a soft two-layer shadow instead of a border.
 - **Icons:** lucide at 16–18px with a 1.75 stroke, colored like their text.
-- **Illustration:** isometric line drawings in Hairline's style (one ink stroke weight, the page color as fill, one accent stroke). Ryan liked the one on setup. Use them for empty and onboarding moments only, never on working screens.
+- **Illustration:** isometric line drawings in Hairline's style (one ink stroke weight, the page color as fill, one accent stroke). Use them for empty and onboarding moments only, never on working screens.
 
 ## Motion
-- Blocks slide to their new place during the squeeze (500ms, `cubic-bezier(.2,0,0,1)`, with a fade instead when the device asks for reduced motion). The real squeeze moment uses GSAP and stays the only big animation.
+- Blocks slide to their new place during the squeeze (500ms, `cubic-bezier(.2,0,0,1)`, with a fade instead when the device asks for reduced motion). The squeeze is the only big animation.
 - Hover and press: color changes only. Nothing loops.
 
 ## Not yet decided
 - Phone layout (the week view drops to 3 days?).
-- The shadcn/ui swap-in for buttons, inputs and popovers: it has to keep these tokens.
