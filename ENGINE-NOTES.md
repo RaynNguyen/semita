@@ -1,6 +1,6 @@
 # Semita engine
 
-All functions live in `src/engine/`. Shared types are in `types.ts`. No network, AI, storage or UI calls. The existing demo arrays illustrate one fixed week. They cannot respond to changed availability, so the engine computes a new plan from `before`. The UI remains separate.
+Planning and learning functions live in `src/engine/`, school imports in `src/connect/`, and device persistence in `src/store/`. The engine is deterministic and makes no network or AI calls. The six tasks leave the UI unchanged.
 
 ## Planner contract and defaults
 
@@ -20,7 +20,7 @@ With Monday and Tuesday blocked, all 11 sessions fit without warnings. **Bold se
 | Mon | Blocked | 0 |
 | Tue | Blocked | 0 |
 | Wed | 4:00–4:20 Preview: Unit 5 · 5:00–5:40 Catch-up: Unit 5 HW · **5:50–6:30 Catch-up: Lab 3** | 100 |
-| Thu | 4:00–4:30 Review · Binomial · **4:40–5:20 Spaced review · SE** · 8:00–8:20 Vocab review | 90 |
+| Thu | 4:00–4:30 Review · Binomial · **4:40–5:20 Review · SE** · 8:00–8:20 Vocab review | 90 |
 | Fri | 4:00–4:45 Mixed practice · **4:55–5:40 Essay outline** | 90 |
 | Sat | 2:00–3:30 Practice test | 90 |
 | Sun | **2:00–2:45 Practice set** · 5:00–5:30 Light review | 75 |
@@ -43,7 +43,7 @@ Blocking Sunday alone moves only Light review, to Friday from 4:55 to 5:25 pm.
 - The seeded generator uses multiplier 1664525 and increment 1013904223 modulo 2^32. `pickPretest(templates, beforeDay, seed)` cycles through distinct supplied templates, stepping the seed by 0x9e3779b9. Pass its 15-minute, 3-question session to squeeze. No unit curriculum is inferred.
 - Open questions for future evaluation include whether to group nearby times, how to calibrate mastery by skill, and which templates belong to each unit. No research calibration, UI integration, merge or deployment was performed.
 
-## Verification
+## Earlier planner verification
 
 On the old planner at `3310eb6`, both new regression tests failed. It reported 11 moves in both cases.
 
@@ -116,3 +116,24 @@ The mock CSV yields Chemistry 92, “Literature, AP” with no grade, and Spanis
 
 - `src/connect/imports.ts` accepts a complete VEVENT snapshot. Select revisions by UID, SEQUENCE, then LAST-MODIFIED or DTSTAMP. This does not expand recurrences or synchronize separate snapshots. Use DUE or DTSTART and take the course from X-COURSE, CATEGORIES or a leading [Course] in SUMMARY. Floating times use X-WR-TIMEZONE, then the caller's zone or UTC. All-day dates have no invented time.
 - The mock CSV requires Course and numeric or blank Grade. Assignment and DueDate (YYYY-MM-DD) are optional. Merge equal course, title and local due date ignoring outer whitespace and case. Preserve the first timed value. Different spellings or dates remain separate.
+
+## Task 6. Device storage
+
+Use the browser's localStorage and built-in JSON parser for one versioned snapshot. Validate the saved shape and reconstruct dates only in date fields. A single setItem replaces the snapshot after checking both the old contents and the replacement.
+
+All four new tests failed before their fixes. A version 1 export contains 11 sessions, one answer, one SE card and one history entry. On load the answer and last review are Date objects for 2027-01-11T16:00:00.000Z. The next review is 2027-01-14T16:00:00.000Z. Invalid JSON, invalid records and unknown versions prevent overwrites. Deletion removes only the Semita key. A second round trip using Node's file-backed Web Storage also passed.
+
+### Open questions
+
+- `save(snapshot)` stores one profile in `semita.study`. Use a record of cards keyed by skill, an array of answers with optional skill and timestamp `at`, a plan and a history array. `load()` returns null before the first save or after `deleteAll()`. `exportAll()` returns the validated JSON string, or the JSON literal `null` when empty. Recovery from a corrupt save requires explicit deletion or manual repair. No migration or cloud sync is included.
+
+## Final verification for the six tasks
+
+```text
+npm test
+ Test Files  8 passed (8)
+      Tests  36 passed (36)
+npx tsc -b     passed
+npm run lint   passed
+npm run build  passed
+```

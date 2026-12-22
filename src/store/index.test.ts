@@ -1,0 +1,71 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { demoWeek } from '../data'
+import { nextReview } from '../engine/learning'
+import { deleteAll, exportAll, load, save } from './index'
+
+const at = new Date('2027-01-11T16:00:00Z')
+const answer = { correct: true, sure: true, skill: 'SE', at }
+const snapshot = {
+  plan: demoWeek, answers: [answer], cards: { SE: nextReview(answer, at) },
+  history: [{ day: 0, start: 960, done: true }],
+}
+const data = new Map<string, string>()
+beforeEach(() => {
+  data.clear()
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => data.set(key, value),
+    removeItem: (key: string) => data.delete(key),
+  })
+})
+afterEach(() => vi.unstubAllGlobals())
+
+test('version 1 restores plan, answers, FSRS dates and history and exports JSON', () => {
+  expect(load()).toBeNull()
+  save(snapshot)
+  const restored = load()
+  expect(restored).toEqual(snapshot)
+  expect(restored?.cards.SE.due).toEqual(new Date('2027-01-14T16:00:00Z'))
+  expect(restored?.cards.SE.last_review).toEqual(at)
+  expect(restored?.answers[0].at).toBeInstanceOf(Date)
+  expect(JSON.parse(exportAll())).toEqual({ version: 1, ...JSON.parse(JSON.stringify(snapshot)) })
+})
+
+test('corrupt or unsupported snapshots survive both load and attempted save', () => {
+  save(snapshot)
+  const [key] = data.keys()
+  const json = exportAll()
+  for (const raw of ['{', '{}', json.replace('"version":1', '"version":2'),
+    json.replace('2027-01-14T16:00:00.000Z', 'bad date'), json.replace('"dur":40', '"dur":-1'),
+    json.replace('"done":true', '"done":12'), json.replace('"sure":true', '"sure":null')]) {
+    data.set(key, raw)
+    expect(() => load()).toThrow(/Semita/)
+    expect(() => save(snapshot)).toThrow(/Semita/)
+    expect(data.get(key)).toBe(raw)
+  }
+})
+
+test('invalid replacements preserve the last good save and deletion is scoped', () => {
+  save(snapshot)
+  const raw = exportAll()
+  expect(() => save({ ...snapshot, answers: [{ ...answer, at: new Date(NaN) }] })).toThrow(/Semita/)
+  expect(exportAll()).toBe(raw)
+  data.set('other', 'keep')
+  deleteAll()
+  expect(load()).toBeNull()
+  expect(data).toEqual(new Map([['other', 'keep']]))
+})
+
+test('a damaged course, card or answer cannot replace a valid snapshot', () => {
+  save(snapshot)
+  const raw = exportAll()
+  for (const change of [
+    { plan: [{ ...snapshot.plan[0], course: ['stats'] }] },
+    { cards: { SE: { ...snapshot.cards.SE, stability: -1 } } },
+    { answers: [{ ...answer, skill: 42 }] },
+  ]) {
+    const invalid = JSON.parse(JSON.stringify({ ...snapshot, ...change }))
+    expect(() => save(invalid)).toThrow(/Semita/)
+    expect(exportAll()).toBe(raw)
+  }
+})
