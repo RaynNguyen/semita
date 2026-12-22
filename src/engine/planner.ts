@@ -61,10 +61,10 @@ export function squeeze(plan: readonly Study[], change: Change, opts: Options = 
   return schedule(plan, change, opts)
 }
 
-export function rebuildMissed(plan: readonly Study[], missedIds: readonly string[], now: Slot) {
+export function rebuildMissed(plan: readonly Study[], missedIds: readonly string[], now: Slot, blocked: readonly number[] = []) {
   if (!Number.isInteger(now.day) || !DAYS[now.day] || !Number.isInteger(now.start) || now.start < 0 || now.start >= 1440)
     throw new RangeError('Expected a weekday and minute in this week')
-  return schedule(plan, { type: 'missed', ids: new Set(missedIds), now }, { today: now.day })
+  return schedule(plan, { type: 'missed', ids: new Set(missedIds), now }, { today: now.day, blocked })
 }
 
 export function catchUpPlan(tasks: readonly CatchUpTask[], plan: readonly Study[], now: Slot) {
@@ -83,7 +83,7 @@ function schedule(plan: readonly Study[], change: Change | Recovery, opts: Optio
   const { today = 0, minSessionMin = minimum, dayLimitMin = DAY_LIMIT } = opts
   const window = windowFor(opts)
   const ranks = rankSlots(opts.history ?? [])
-  const days = DAYS.map((_, i) => i).filter(d => d >= today && (change.type === 'block'
+  const days = DAYS.map((_, i) => i).filter(d => d >= today && !opts.blocked?.includes(d) && (change.type === 'block'
     ? d < change.from || d > change.to : change.type === 'missed' || d < change.date))
   if (!Number.isInteger(dayLimitMin) || dayLimitMin < 0) throw new RangeError('Invalid daily limit')
   if (!Number.isInteger(minSessionMin) || minSessionMin < 1 || plan.some(s => !Number.isInteger(s.dur) || s.dur <= 0))
