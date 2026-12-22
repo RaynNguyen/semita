@@ -5,10 +5,29 @@ All functions live in `src/engine/`. Shared types are in `types.ts`. No network,
 ## Planner contract and defaults
 
 - `squeeze(plan, change, opts)` uses Monday 0 through Sunday 6, today 0 by default. Blocks include both endpoints. Deadlines and per-session `beforeDay` exclude the specified day. Linh's Jan 18 test is day 7. Times are minutes from midnight. Supply mastery as a fraction and task metadata on each session. Missing mastery sorts as 1 and missing task scores 0. Ties preserve input order.
-- The default window is 840–1320 (2–10 pm). Weekdays start no earlier than 910 (3:10 pm). The gap is 10 minutes. Above 100 minutes per day (`DAY_LIMIT` in `data.ts`), warn and keep the work. Blocking Mon and Tue keeps all 11 sessions and flags Wednesday. The schedule can differ from the hand-authored `after` fixture.
-- Try full duration, then a 15-minute floor and 20 binary-search steps for a shared factor between 0 and 1. Round down to whole minutes and enforce the floor. If even the floor fails, retain unplaced IDs with day and start −1 and a warning. Check these before indexing DAYS. Placement is greedy and can miss a feasible packing. The daily warning alone never triggers shortening.
+- Keep every session on an allowed day unchanged, including its duration. Order only displaced sessions by mastery and catch-up score. The default window is 2–10 pm with 10-minute gaps. Weekday placements prefer 4 pm or later and can start as early as 3:10 pm after school.
+- Prefer days that can stay within the 100-minute limit. Avoid a second review with the same course and skill, prefer full duration, then choose the lightest eligible day. Learned slots break ties. If necessary, shorten the incoming session first, then other displaced work on that day, down to 15 minutes each. Warn if the day still exceeds the limit.
+- Placement is greedy. If no eligible gap can accommodate the minimum, keep the session with day and start −1 and a warning. Check these before indexing DAYS.
 - `rankSlots` groups by weekday modulo 7 and exact start minute. Prefer completion fraction, then hits, then earlier day and time. Demote at 3 misses. Search by single minutes when preferred times fail. A neighboring minute counts as a different slot. Preferences can yield to capacity.
 - Research candidates in `planner.ts` and `data.ts` include the floor, daily limit, gap, miss threshold and slot granularity. School and study hours come from the demo.
+
+## Demo week of Jan 11–17, 2027
+
+With Monday and Tuesday blocked, all 11 sessions fit without warnings. **Bold sessions moved**. Times are local, all pm. This is the output of `squeeze` on `before` with Lab 3 given `beforeDay: 3` in the test fixture.
+
+| Day | Sessions | Minutes |
+| --- | --- | ---: |
+| Mon | Blocked | 0 |
+| Tue | Blocked | 0 |
+| Wed | 4:00–4:20 Preview: Unit 5 · 5:00–5:40 Catch-up: Unit 5 HW · **5:50–6:30 Catch-up: Lab 3** | 100 |
+| Thu | 4:00–4:30 Review · Binomial · **4:40–5:25 Essay outline** · 8:00–8:20 Vocab review | 95 |
+| Fri | 4:00–4:45 Mixed practice · **4:55–5:40 Practice set** | 90 |
+| Sat | 2:00–3:30 Practice test | 90 |
+| Sun | **2:00–2:40 Spaced review · SE** · 5:00–5:30 Light review | 70 |
+
+Wednesday was the only day available before Lab 3's Thursday deadline. Its two fixed sessions already took 60 minutes, so Lab 3 went from 45 to 40 minutes. The other three moves each landed on the lightest day available at placement time.
+
+Blocking Sunday alone moves only Light review, to Friday from 4:55 to 5:25 pm.
 
 ## Learning and reviews
 
@@ -26,58 +45,30 @@ All functions live in `src/engine/`. Shared types are in `types.ts`. No network,
 
 ## Verification
 
-Temporarily returned `result.slice(1).sort(...)` from squeeze. The focused test failed as expected.
+On the old planner at `3310eb6`, both new regression tests failed. It reported 11 moves in both cases.
 
 ```text
-npm notice run semita@0.0.0 test
-npm notice run vitest run -t demo keeps
-
- RUN  v5.1.2 /Users/student/code/semita-engine
-
- ❯ src/engine/planner.test.ts (6 tests | 1 failed | 5 skipped) 4ms
-   × demo keeps all 11 sessions after Mon and Tue are blocked 4ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  src/engine/planner.test.ts > demo keeps all 11 sessions after Mon and Tue are blocked
-AssertionError: expected [ { id: 'lab', day: 2, …(6) }, …(9) ] to have a length of 11 but got 10
-
-- Expected
-+ Received
-
-- 11
-+ 10
-
- ❯ src/engine/planner.test.ts:10:16
-      8|   const result = squeeze(before, block)
-      9|   const { plan, warnings } = result
-     10|   expect(plan).toHaveLength(11)
-       |                ^
-     11|   expect(plan.map(s => s.id).sort()).toEqual(before.map(s => s.id).sor…
-     12|   expect(result).toEqual(squeeze(before, block))
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 2 skipped (3)
-      Tests  1 failed | 10 skipped (11)
-   Start at  11:11:23
-   Duration  92ms (transform 47%, import 39%, tests 7%, worker 7%)
-
+npm test -- -t blocking
+ FAIL  src/engine/planner.test.ts > blocking Sunday moves only the Sunday session
+AssertionError: expected [ 'se', 'lab', 'set', 'essay', …(7) ] to deeply equal [ 'light' ]
+ FAIL  src/engine/planner.test.ts > blocking Mon and Tue moves only four sessions across four days within budget
+AssertionError: expected [ 'binom', 'essay', 'hw', 'lab', …(7) ] to deeply equal [ 'essay', 'lab', 'se', 'set' ]
+      Tests  2 failed | 10 skipped (12)
 ```
 
-Restored the original file and verified a clean planner diff. The full suite includes 600 seeded questions and the last available pre-exam slot regression. TypeScript and the production build passed.
+After the fix, TypeScript and the production build passed. The full suite includes the demo, tight-window and overflow tests, plus 600 seeded questions.
 
 ```text
-npm notice run semita@0.0.0 test
-npm notice run vitest run
-
- RUN  v5.1.2 /Users/student/code/semita-engine
-
-
+npm test
  Test Files  3 passed (3)
-      Tests  11 passed (11)
-   Start at  11:11:24
-   Duration  110ms (tests 53%, import 30%, transform 11%, worker 6%)
+      Tests  16 passed (16)
+```
 
+### Earlier session-loss check
+
+Before changing the scheduling rules, the original test caught a deliberate session drop. The original implementation was restored after this check.
+
+```text
+ FAIL  src/engine/planner.test.ts > demo keeps all 11 sessions after Mon and Tue are blocked
+AssertionError: expected [ { id: 'lab', day: 2, …(6) }, …(9) ] to have a length of 11 but got 10
 ```

@@ -5,6 +5,7 @@ import type { Change, History, Options, RankedSlot, Result, Skill, Slot, Study }
 const gap = 10
 const minimum = 15
 const schoolEnd = 15 * 60 + 10
+const preferredStart = 16 * 60
 const missed = 3
 const weekday = (day: number) => ((day % 7) + 7) % 7
 
@@ -61,55 +62,97 @@ export function squeeze(plan: readonly Study[], change: Change, opts: Options = 
   const ranks = rankSlots(opts.history ?? [])
   const days = DAYS.map((_, i) => i).filter(d => d >= today && (change.type === 'block'
     ? d < change.from || d > change.to : d < change.date))
+  if (!Number.isInteger(dayLimitMin) || dayLimitMin < 0) throw new RangeError('Invalid daily limit')
   if (!Number.isInteger(minSessionMin) || minSessionMin < 1 || plan.some(s => !Number.isInteger(s.dur) || s.dur <= 0))
     throw new RangeError('Expected positive whole minutes')
+  const allowed = (s: Study) => days.includes(s.day) && s.day < (s.beforeDay ?? Infinity)
+  const fixed = plan.filter(allowed)
   const score = (s: Study) => s.task ? catchUpScore(s.task, today).score : 0
-  const ordered = [...plan].sort((a, b) => (a.mastery ?? 1) - (b.mastery ?? 1) || score(b) - score(a))
+  const displaced = plan.filter(s => !allowed(s)).sort((a, b) =>
+    (a.mastery ?? 1) - (b.mastery ?? 1) || score(b) - score(a))
+  const placed: (Study & { why: string })[] = []
+  const warnings: string[] = []
 
-  function pack(factor: number, preferences: RankedSlot[]) {
-    const placed: Study[] = []
-    for (const s of ordered) {
-      const dur = Math.max(minSessionMin, Math.floor(s.dur * factor))
-      const slot = findSlot(placed, days.filter(d => d < (s.beforeDay ?? Infinity)), dur, preferences, window)
-      placed.push({ ...s, dur, ...(slot ?? { day: -1, start: -1 }) })
-    }
-    return placed
-  }
-  function attempt(factor: number) {
-    const preferred = pack(factor, ranks)
-    return ranks.length && preferred.some(s => s.day < 0) ? pack(factor, []) : preferred
-  }
-  let result = attempt(1)
-  if (result.some(s => s.day < 0)) {
-    result = attempt(0)
-    if (result.every(s => s.day >= 0)) {
-      let low = 0, high = 1
-      for (let i = 0; i < 20; i++) {
-        const mid = (low + high) / 2
-        const trial = attempt(mid)
-        if (trial.some(s => s.day < 0)) high = mid
-        else { low = mid; result = trial }
+  function candidate(s: Study, day: number) {
+    const busy = [...fixed, ...placed].filter(item => item.day === day).sort((a, b) => a.start - b.start)
+    const load = busy.reduce((sum, item) => sum + item.dur, 0)
+    const repeat = !!s.skill && busy.some(item => item.course === s.course && item.skill === s.skill)
+    const open = Math.max(window[0], day < 5 ? schoolEnd : 0)
+    const cuts = new Map<Study, number>()
+    const room = dayLimitMin - load
+    let excess = Math.max(0, minSessionMin - room)
+
+    // Find the widest gap, or the smallest cut that would open a minimum-length gap.
+    let space = 0
+    let trim: Study | undefined
+    let needed = Infinity
+    for (let i = 0; i <= busy.length; i++) {
+      const item = busy[i - 1]
+      const next = busy[i]
+      const start = item ? Math.max(open, item.start + item.dur + gap) : open
+      const end = next ? Math.min(next.start - gap, window[1]) : window[1]
+      const free = end - start
+      space = Math.max(space, free)
+      if (!item || space >= minSessionMin || fixed.includes(item)) continue
+      const cut = minSessionMin - free
+      if (cut < needed && item.dur - cut >= minSessionMin) {
+        trim = item
+        needed = cut
       }
     }
+    if (space < minSessionMin) {
+      if (!trim) return
+      cuts.set(trim, needed)
+      excess = Math.max(0, excess - needed)
+    }
+
+    const dur = Math.max(minSessionMin, Math.min(s.dur, room, space))
+    for (const item of placed) {
+      if (!excess) break
+      if (item.day !== day) continue
+      const prior = cuts.get(item) ?? 0
+      const cut = Math.min(excess, item.dur - prior - minSessionMin)
+      if (cut > 0) cuts.set(item, prior + cut)
+      excess -= cut
+    }
+    const occupied = busy.map(item => ({ ...item, dur: item.dur - (cuts.get(item) ?? 0) }))
+    const slot = findSlot(occupied, [day], dur, ranks, window, day < 5 ? preferredStart : 0) ??
+      (day < 5 ? findSlot(occupied, [day], dur, ranks, window) : undefined)
+    if (!slot) return
+    const rank = ranks.findIndex(r => r.day === day && r.start === slot.start && r.hits && r.misses < missed)
+    return { day, start: slot.start, dur, cuts, load, repeat, excess,
+      shortened: dur < s.dur || cuts.size > 0, rank: rank < 0 ? Infinity : rank }
   }
 
-  const moved: Result['moved'] = []
-  const warnings: string[] = []
-  const cause = change.type === 'deadline' ? 'The deadline changed.' :
-    change.from === change.to ? DAYS[change.from] + ' is blocked.' :
-      DAYS.slice(change.from, change.to + 1).join(' and ') + ' are blocked.'
-  result.forEach((s, i) => {
-    const old = ordered[i]
-    if (s.day === old.day && s.start === old.start && s.dur === old.dur) return
-    const reason = cause + ' ' + (s.day < 0 ? 'No free slot remains.' :
-      s.dur < old.dur ? 'We shortened this session to fit.' :
-      i === 0 && s.mastery !== undefined ? 'Your weakest skill moves first.' :
-      'This slot fits around school and other sessions.')
-    s.moved = true
-    s.why = reason
-    moved.push({ id: s.id, fromDay: old.day, toDay: s.day, reason })
+  for (const s of displaced) {
+    const options = days.filter(day => day < (s.beforeDay ?? Infinity))
+      .map(day => candidate(s, day)).filter(option => option !== undefined)
+    const best = options.sort((a, b) => a.excess - b.excess ||
+      Number(a.repeat) - Number(b.repeat) || Number(a.shortened) - Number(b.shortened) ||
+      a.load - b.load || a.rank - b.rank || a.day - b.day)[0]
+    const deadline = Math.min(s.beforeDay ?? Infinity, change.type === 'deadline' ? change.date : Infinity)
+    if (!best) {
+      const why = deadline < Infinity ? 'No free slot remains before the deadline.' : 'No free slot remains.'
+      placed.push({ ...s, day: -1, start: -1, moved: true, why })
+      warnings.push(s.title + ' needs a free slot.')
+      continue
+    }
+    const { day, start, dur, cuts, rank } = best
+    for (const [item, cut] of cuts) item.dur -= cut
+    let why = DAYS[day] + ' is the lightest available day.'
+    if (deadline < Infinity) why = DAYS[day] + ' fits before the ' + (DAYS[deadline] ?? 'new') + ' deadline.'
+    if (!best.repeat && options.some(o => o.repeat && o.load < best.load))
+      why += ' This keeps reviews of the same skill on separate days.'
+    if (rank < Infinity) why += ' This is a learned slot from your study history.'
+    placed.push({ ...s, day, start, dur, moved: true, why })
+  }
+
+  const moved = placed.map((s, i) => {
+    const old = displaced[i]
+    if (s.dur < old.dur) s.why += ' Shortened to fit.'
+    return { id: s.id, fromDay: old.day, toDay: s.day, reason: s.why }
   })
-  for (const s of result) if (s.day < 0) warnings.push(s.title + ' needs a free slot.')
+  const result = [...fixed, ...placed]
   for (const d of days) {
     const total = result.reduce((sum, s) => sum + (s.day === d ? s.dur : 0), 0)
     if (total > dayLimitMin) warnings.push(DAYS[d] + ' has ' + total + ' minutes, above your ' + dayLimitMin + '-minute limit.')
