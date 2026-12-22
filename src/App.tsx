@@ -37,7 +37,7 @@ export default function App() {
       <main className="flex-1 overflow-auto">
         {screen === 'today' && <Dashboard go={go} />}
         {screen === 'plan' && <Planner />}
-        {screen === 'practice' && <Practice />}
+        {screen === 'practice' && <Practice done={() => go('today')} />}
       </main>
     </div>
   )
