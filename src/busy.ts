@@ -2,6 +2,8 @@ import type { BusyChange } from './ai/types'
 import { DAYS, NOW, TODAY } from './data'
 import { rebuildMissed, squeeze } from './engine/planner'
 import type { Result, Study } from './engine/types'
+import { isDone, skillName } from './progress'
+import type { Snapshot } from './store'
 
 const LAST = DAYS.length - 1
 
@@ -22,31 +24,36 @@ export function checkBusy(change: unknown): BusyChange | null {
   return from <= to ? { type: 'block', from, to } : null
 }
 
-// The engine takes one block range and no list of blocked days, so a fixed session that fills
-// the study hours stands in for each blocked day. Stats work gets an earlier test as its deadline.
-function around(plan: readonly Study[], blocked: readonly number[], testDay: number, run: (plan: Study[]) => Result) {
-  const walls = blocked.map((day): Study => ({ id: `wall-${day}`, title: '', course: 'stats', day, start: 840, dur: 480 }))
-  const result = run([...plan.map((s) => s.course === 'stats' && testDay <= LAST
-    ? { ...s, beforeDay: Math.min(testDay, s.beforeDay ?? testDay) } : s), ...walls])
-  const beforeDay = new Map(plan.map((s) => [s.id, s.beforeDay]))
+/** Runs a replan on what is still to do, with stats work due before the test and mastery as Practice last saved it. */
+function replan(state: Snapshot, blocked: readonly number[], testDay: number, run: (plan: Study[]) => Result) {
+  const { plan, mastery } = state
+  // Finished work keeps its place: with no deadline the engine leaves it alone, and on a busy day it stays out of the replan.
+  const done = new Set(plan.filter((s) => isDone(state, s)).map((s) => s.id))
+  const aside = plan.filter((s) => done.has(s.id) && blocked.includes(s.day))
+  const result = run(plan.filter((s) => !aside.includes(s)).map((s) => ({
+    ...s, mastery: s.skill ? mastery[skillName(s.skill)] ?? s.mastery : s.mastery,
+    beforeDay: done.has(s.id) ? undefined : s.course === 'stats' && testDay <= LAST ? Math.min(testDay, s.beforeDay ?? testDay) : s.beforeDay,
+  })))
+  const old = new Map(plan.map((s) => [s.id, s]))
   return {
-    plan: result.plan.filter((s) => beforeDay.has(s.id)).map((s) => ({ ...s, beforeDay: beforeDay.get(s.id) })),
+    plan: [...aside, ...result.plan.map(({ id, day, start, dur, moved, why }): Study => ({ ...old.get(id)!, day, start, dur, moved, why }))]
+      .sort((a, b) => a.day - b.day || a.start - b.start),
     moved: result.moved.filter((m) => m.toDay >= 0).length,
     unplaced: result.moved.filter((m) => m.toDay < 0).length,
-    warnings: result.warnings.filter((w) => !blocked.some((d) => w.startsWith(DAYS[d] + ' has '))),
+    warnings: result.warnings,
   }
 }
 
 /** The week with every day in `blocked` empty and stats work before the test. */
-export const squeezeWeek = (plan: readonly Study[], blocked: readonly number[], testDay: number) =>
-  // Day -1 is the engine's "not placed", so any set of days can be cleared in one call; the range itself is past Sunday.
-  around(plan.map((s) => (blocked.includes(s.day) ? { ...s, day: -1 } : s)), blocked, testDay,
-    (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY }))
+export const squeezeWeek = (state: Snapshot, blocked: readonly number[], testDay: number) =>
+  // `blocked` says it all, so the engine's own range is one past Sunday.
+  replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, blocked }))
 
 /** Moves one missed session to the next possible time; for one today, that is after it would have ended. */
-export function missSession(plan: readonly Study[], id: string, blocked: readonly number[], testDay: number) {
+export function missSession(state: Snapshot, id: string) {
+  const { plan, blocked, testDay } = state
   const clock = NOW.getUTCHours() * 60 + NOW.getUTCMinutes()
   const s = plan.find((x) => x.id === id)!
   const start = s.day === TODAY ? Math.max(clock, s.start + s.dur) : clock
-  return around(plan, blocked, testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start }))
+  return replan(state, blocked, testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start }, blocked))
 }

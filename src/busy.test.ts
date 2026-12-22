@@ -1,7 +1,12 @@
 import { expect, test } from 'vitest'
-import { demoWeek } from './data'
+import { deadlines, demoWeek } from './data'
 import { squeeze } from './engine/planner'
 import { checkBusy, missSession, parseBusy, squeezeWeek } from './busy'
+import type { Snapshot } from './store'
+
+const week = (patch: Partial<Snapshot> = {}): Snapshot => ({
+  plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: { 'Standard error': 0.41 }, testDay: 7, ready: true, ...patch,
+})
 
 test('only plain "next N days", today and tomorrow are read without the model', () => {
   expect(parseBusy("I'm busy the next 2 days")).toEqual({ type: 'block', from: 0, to: 1 })
@@ -18,35 +23,57 @@ test('model answers outside the week or malformed are dropped', () => {
 })
 
 test('blocking Mon and Tue gives exactly the engine’s own squeeze', () => {
-  const ours = squeezeWeek(demoWeek, [0, 1], 7)
+  const ours = squeezeWeek(week(), [0, 1], 7)
   expect(ours).toEqual({ plan: squeeze(demoWeek, { type: 'block', from: 0, to: 1 }).plan, moved: 4, unplaced: 0, warnings: [] })
 })
 
 test('a second squeeze never uses a day blocked earlier, even when the days are not adjacent', () => {
-  const first = squeezeWeek(demoWeek, [0, 1], 7)
-  const second = squeezeWeek(first.plan, [0, 1, 4], 7)
+  const first = squeezeWeek(week(), [0, 1], 7)
+  const second = squeezeWeek(week({ plan: first.plan }), [0, 1, 4], 7)
   expect(second.plan).toHaveLength(11)
   expect(second.plan.filter(s => [0, 1, 4].includes(s.day))).toEqual([])
   expect(second.moved).toBe(2)
-  const split = squeezeWeek(demoWeek, [1, 3], 7)
+  const split = squeezeWeek(week(), [1, 3], 7)
   expect(split.plan.filter(s => [1, 3].includes(s.day))).toEqual([])
   expect(split.moved).toBe(4)
 })
 
 test('an earlier test pulls only stats work before it, and a full week reports what does not fit', () => {
-  const early = squeezeWeek(demoWeek, [], 5)
+  const early = squeezeWeek(week(), [], 5)
   expect(early.plan.filter(s => s.course === 'stats').every(s => s.day < 5)).toBe(true)
   expect(early.moved).toBe(2)
   expect(early.plan.find(s => s.id === 'mixed')).toEqual(demoWeek.find(s => s.id === 'mixed'))
   expect(early.plan.find(s => s.id === 'light')).not.toHaveProperty('beforeDay', 5)
-  expect(squeezeWeek(demoWeek, [0, 1, 2, 3, 4, 5, 6], 7)).toMatchObject({ moved: 0, unplaced: 11 })
+  expect(squeezeWeek(week(), [0, 1, 2, 3, 4, 5, 6], 7)).toMatchObject({ moved: 0, unplaced: 11 })
 })
 
 test('a missed session moves alone, later than itself and off blocked days', () => {
-  const today = missSession(demoWeek, 'se', [], 7)
+  const today = missSession(week(), 'se')
   expect(today.plan.find(s => s.id === 'se')).toMatchObject({ day: 0, start: 1000 })
   expect(today.plan.filter(s => s.id !== 'se')).toEqual(demoWeek.filter(s => s.id !== 'se'))
-  const blocked = missSession(demoWeek, 'se', [0, 1, 2], 7)
+  const blocked = missSession(week({ blocked: [0, 1, 2] }), 'se')
   expect(blocked.plan.find(s => s.id === 'se')!.day).toBeGreaterThan(2)
   expect(blocked.warnings).toEqual([])
+})
+
+test('a finished session never moves, and nothing is placed over it', () => {
+  // Finished: SE on Monday (then marked busy) and Mixed practice on Friday, past the new Friday test.
+  const history = [{ day: 0, start: 960, done: true }, { day: 4, start: 960, done: true }]
+  const at = (plan: typeof demoWeek, id: string) => plan.find(s => s.id === id)
+  const { plan, moved } = squeezeWeek(week({ history }), [0, 1], 4)
+  expect(plan).toHaveLength(11)
+  expect(at(plan, 'se')).toEqual(at(demoWeek, 'se'))
+  expect(at(plan, 'mixed')).toEqual(at(demoWeek, 'mixed'))
+  expect(moved).toBe(plan.filter(s => s.day !== at(demoWeek, s.id)!.day).length)
+  const missed = missSession(week({ history, blocked: [0, 1, 2, 3, 5, 6], plan: demoWeek.map(s => s.id === 'lab' ? { ...s, beforeDay: undefined } : s) }), 'lab').plan
+  expect(at(missed, 'se')).toEqual(at(demoWeek, 'se'))
+  expect(at(missed, 'lab')).toMatchObject({ day: 4, start: 1015 })
+})
+
+test('replanning ranks reviews by the mastery Practice saved, not the one on the session', () => {
+  const [se] = demoWeek
+  const plan = [se, { ...se, id: 'b', skill: 'Binomial probability', start: 1020, mastery: 0.67 }]
+  const order = (mastery: Snapshot['mastery']) => [...squeezeWeek(week({ plan, mastery }), [0], 7).plan].sort((a, b) => a.day - b.day || a.start - b.start).map(s => s.id)
+  expect(order({ 'Standard error': 0.41, 'Binomial probability': 0.67 })).toEqual(['se', 'b'])
+  expect(order({ 'Standard error': 0.9, 'Binomial probability': 0.67 })).toEqual(['b', 'se'])
 })

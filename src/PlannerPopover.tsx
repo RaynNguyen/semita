@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Trash2, X } from 'lucide-react'
+import { Check, Trash2, X } from 'lucide-react'
 import { type Course, courseName, DAYS, FIRST_DATE, fmtDur, fmtTime } from './data'
 
 export type Slot = { day: number; start: number; dur: number }
@@ -10,11 +10,12 @@ const steps = (from: number, to: number, current: number) =>
 const field = 'min-w-0 rounded-lg border border-line bg-surface px-1.5 py-1.5 text-sm'
 
 /** Names a new session, or changes the time of an existing one. `onSave` returns the reason when it is refused. */
-export function PlannerPopover({ session, slot, blocked, place, onSave, onChange, onClose, onRemove, onMissed }: {
+export function PlannerPopover({ session, slot, blocked, place, done, onSave, onChange, onClose, onRemove, onMissed }: {
   session?: { title: string; why?: string }
   slot: Slot
   blocked: number[]
   place: string
+  done?: boolean // finished work is a record: it can be read, not moved or deleted
   onSave: (f: Fields) => string | undefined
   onChange?: (slot: Slot) => void
   onClose: () => void
@@ -37,15 +38,16 @@ export function PlannerPopover({ session, slot, blocked, place, onSave, onChange
       <div className="flex items-center gap-1">
         {session ? <p className="flex-1 truncate text-sm font-medium">{session.title}</p>
           : <input name="title" autoFocus required pattern=".*\S.*" maxLength={80} aria-label="Session name" placeholder="Session name" className={`${field} flex-1`} />}
-        {onRemove && <button type="button" onClick={onRemove} aria-label="Delete session" className="grid size-7 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-miss"><Trash2 size={16} strokeWidth={1.75} /></button>}
+        {onRemove && !done && <button type="button" onClick={onRemove} aria-label="Delete session" className="grid size-7 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-miss"><Trash2 size={16} strokeWidth={1.75} /></button>}
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-7 place-items-center rounded-lg text-muted hover:bg-surface-2"><X size={16} strokeWidth={1.75} /></button>
       </div>
-      {session?.why && (
+      {session?.why && !done && (
         <div className="mt-2">
           <p className="flex items-center gap-1.5 text-[13px] font-medium text-why"><span className="size-[7px] rounded-full bg-why" />Why here?</p>
           <p className="mt-1 text-sm leading-[1.45]">{session.why}</p>
         </div>
       )}
+      {done ? <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-accent"><Check size={16} strokeWidth={1.75} />Done</p> : <>
       {!session && (
         <select name="course" aria-label="Course" className={`${field} mt-2 w-full`}>
           {Object.entries(courseName).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
@@ -67,6 +69,7 @@ export function PlannerPopover({ session, slot, blocked, place, onSave, onChange
         <button className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">Save</button>
         {onMissed && <button type="button" onClick={onMissed} className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium">I missed this</button>}
       </div>
+      </>}
     </form>
   )
 }

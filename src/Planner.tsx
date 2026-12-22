@@ -1,10 +1,12 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
+import { Check } from 'lucide-react'
 import { missSession, squeezeWeek } from './busy'
 import { DAY_LIMIT, dayMinutes, DAYS, FIRST_DATE, fmtDur, fmtTime, TODAY } from './data'
 import { addSession, type EditResult, moveSession, removeSession } from './engine/edits'
-import type { Study } from './engine/types'
+import type { History, Study } from './engine/types'
 import { type Ask, PlannerBusyBar } from './PlannerBusyBar'
 import { type Fields, PlannerPopover, type Slot } from './PlannerPopover'
+import { isDone } from './progress'
 import { update, useStudy } from './state'
 
 const H0 = 14, H1 = 22, PXH = 68, GUT = 56
@@ -25,11 +27,13 @@ const beside = ({ day, start }: Slot) =>
 
 type Week = { plan: Study[]; blocked: number[]; testDay: number }
 type Gesture = { mode: 'move' | 'resize' | 'new'; id: string; x: number; y: number; from: Slot; moved: boolean }
-// Kept outside the component so Undo survives a visit to another screen. An entry only applies while its result is still the saved week.
-const undos: { label: string; before: Week; after: Week }[] = []
+// Kept outside the component so Undo survives a visit to another screen. An entry only applies while its result is still the saved week,
+// and only until another session is finished: history finds a session by its time, so undoing past that would reopen it.
+const undos: { label: string; before: Week; after: Week; history: History[] }[] = []
 
 export function Planner() {
-  const { plan, blocked, deadlines, testDay } = useStudy()
+  const state = useStudy()
+  const { plan, blocked, deadlines, testDay, history } = state
   // Blocks keep one DOM order for the whole visit, so a plan sorted by time still slides instead of jumping.
   const [order] = useState(() => plan.map((s) => s.id))
   const rank = (s: Study) => { const i = order.indexOf(s.id); return i < 0 ? order.length : i }
@@ -47,17 +51,17 @@ export function Planner() {
   const swallow = useRef(false) // the click that follows a drag must not open the popover
 
   const asked = ask && (ask.testDay !== testDay || DAYS.some((_, d) => ask.days.includes(d) !== blocked.includes(d)))
-    ? squeezeWeek(plan, ask.days, ask.testDay) : null
+    ? squeezeWeek(state, ask.days, ask.testDay) : null
   const mins = dayMinutes(plan)
   const last = undos.at(-1)
-  const undo = last && last.after.plan === plan && last.after.blocked === blocked && last.after.testDay === testDay ? last : undefined
+  const undo = last && last.after.plan === plan && last.after.blocked === blocked && last.after.testDay === testDay && last.history === history ? last : undefined
 
   const focus = (selector: string) => requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(selector)?.focus())
   const focusSession = (id: string) => focus(`[data-id="${CSS.escape(id)}"]`)
   const say = (warnings: string[]) => setNotice(warnings.length ? { text: warnings.join(' ') } : null)
   const commit = (patch: Partial<Week>, name = 'Undo') => {
     const before = { plan, blocked, testDay }
-    undos.push({ label: name, before, after: { ...before, ...patch } })
+    undos.push({ label: name, before, after: { ...before, ...patch }, history })
     update(patch)
   }
   const startDraft = (slot: Slot) => { setAsk(null); setDraft({ ...slot, ready: true }) }
@@ -117,7 +121,7 @@ export function Planner() {
   }
 
   function missed(s: Study) {
-    const result = missSession(plan, s.id, blocked, testDay)
+    const result = missSession(state, s.id)
     commit({ plan: result.plan })
     say(result.warnings)
     focusSession(s.id)
@@ -202,7 +206,7 @@ export function Planner() {
   })
 
   const popover = (s: Study, slot: Slot, place: string) => (
-    <PlannerPopover key={`${s.day}/${s.start}/${s.dur}`} session={s} slot={slot} blocked={blocked} place={place}
+    <PlannerPopover key={`${s.day}/${s.start}/${s.dur}`} session={s} slot={slot} blocked={blocked} place={place} done={isDone(state, s)}
       onSave={(f) => { const refused = change(s, f); if (!refused) { setOpen(null); focusSession(s.id) } return refused }}
       onClose={() => { setOpen(null); focusSession(s.id) }} onRemove={() => remove(s)}
       onMissed={s.day >= 0 && s.day <= TODAY ? () => missed(s) : undefined} />
@@ -288,20 +292,22 @@ export function Planner() {
           })}
 
           {sessions.filter((s) => s.day >= 0).map((s) => {
+            const done = isDone(state, s)
             const dragging = preview?.id === s.id
             const at = dragging ? preview : s
             const b = box(at)
             return (
               <div key={s.id} className={`ev absolute ${dragging ? 'z-30 rounded-md shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)]' : ''}`} style={{ ...b, ...(dragging && { transition: 'none' }) }}>
-                <button data-id={s.id} aria-expanded={open === s.id} {...track('move', s.id, s)}
-                  aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)} PM`}
+                <button data-id={s.id} aria-expanded={open === s.id} {...(!done && track('move', s.id, s))}
+                  aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)} PM${done ? ', done' : ''}`}
                   onClick={(e) => { if (swallow.current && e.detail) { swallow.current = false; return } setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }}
                   className={`flex size-full touch-none flex-col items-start overflow-hidden rounded-md px-2 text-left ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
-                  <span className={`block w-full shrink-0 truncate text-xs font-medium ${s.why ? 'pr-3' : ''}`}>{s.title}</span>
+                  <span className={`block w-full shrink-0 truncate text-xs font-medium ${s.why || done ? 'pr-3' : ''}`}>{s.title}</span>
                   {b.height >= 36 && <span className="tnum block text-[11px] opacity-75">{fmtTime(at.start)} – {fmtTime(at.start + at.dur)}</span>}
-                  {s.why && <span className="absolute top-1.5 right-1.5 size-[7px] rounded-full bg-why" />}
+                  {done ? <Check size={14} className="absolute top-1 right-1" />
+                    : s.why && <span className="absolute top-1.5 right-1.5 size-[7px] rounded-full bg-why" />}
                 </button>
-                <div data-resize className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize touch-none" {...track('resize', s.id, s)} />
+                {!done && <div data-resize className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize touch-none" {...track('resize', s.id, s)} />}
                 {open === s.id && popover(s, s, beside(s))}
               </div>
             )
