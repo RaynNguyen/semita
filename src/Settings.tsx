@@ -1,10 +1,17 @@
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { disconnectAll } from './links'
 import { ME } from './data'
 import { reset, restore } from './state'
 import { exportAll } from './store'
 
 const button = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium'
+
+const Row = ({ title, text, children }: { title: string; text: string; children: ReactNode }) => (
+  <div className="flex items-center justify-between gap-6 py-5">
+    <div><h2 className="font-medium">{title}</h2><p className="text-sm text-muted">{text}</p></div>
+    {children}
+  </div>
+)
 
 export function Settings() {
   const confirm = useRef<HTMLDialogElement>(null)
@@ -32,15 +39,23 @@ export function Settings() {
   }
 
   return (
-    <div className="px-8 pt-6">
+    <div className="mx-auto max-w-[820px] px-8 pt-6">
       <h1 className="font-display text-[30px] font-medium">Settings</h1>
-      <div className="mt-6 flex gap-2">
-        <button onClick={() => { location.hash = 'setup' }} className={button}>Redo setup</button>
-        <button onClick={download} className={button}>Export my data</button>
-        <label className={`${button} cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`}>Import my data
-          <input type="file" accept=".json" className="sr-only" onChange={(e) => { void bring(e.target.files?.[0]); e.target.value = '' }} />
-        </label>
-        <button onClick={() => confirm.current?.showModal()} className={`${button} text-miss`}>Delete everything</button>
+      <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface px-6">
+        <Row title="Setup" text="Your courses, schoolwork and how you study">
+          <button onClick={() => { location.hash = 'setup' }} className={button}>Redo setup</button>
+        </Row>
+        <Row title="Back up" text="Save everything to a file">
+          <button onClick={download} className={button}>Export my data</button>
+        </Row>
+        <Row title="Restore" text="Replaces what is here, and saves a copy of it first">
+          <label className={`${button} cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`}>Import my data
+            <input type="file" accept=".json" className="sr-only" onChange={(e) => { void bring(e.target.files?.[0]); e.target.value = '' }} />
+          </label>
+        </Row>
+        <Row title="Start over" text="Removes all your data from this device">
+          <button onClick={() => confirm.current?.showModal()} className={`${button} text-miss`}>Delete everything</button>
+        </Row>
       </div>
       <p role="status" className="mt-4 text-sm text-muted">{note}</p>
       {error && <p role="alert" className="text-sm text-miss">{error}</p>}

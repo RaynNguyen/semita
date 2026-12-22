@@ -34,10 +34,10 @@ function NumberLine({ picked, correct, all }: { picked: number; correct: number;
     <svg viewBox="0 0 320 64" className="w-full" role="img" aria-label={`Your answer is ${away} away from the correct answer`}>
       <line x1="12" y1="36" x2="308" y2="36" stroke="var(--line)" strokeWidth="1.5" />
       {[0, 1, 2, 3, 4].map((i) => (i * max) / 4).map((t) => (
-        <g key={t}><line x1={X(t)} y1="32" x2={X(t)} y2="40" stroke="var(--line)" /><text x={X(t)} y="56" textAnchor="middle" fontSize="10" fill="var(--muted)">{t}</text></g>
+        <g key={t}><line x1={X(t)} y1="32" x2={X(t)} y2="40" stroke="var(--line)" /><text x={X(t)} y="58" textAnchor="middle" fontSize="13" fill="var(--muted)">{t}</text></g>
       ))}
       <path d={`M${X(picked)} 28 Q ${mid} 10 ${X(correct)} 28`} fill="none" stroke="var(--miss)" strokeWidth="1.5" strokeLinecap="round" />
-      <text x={Math.max(30, mid)} y="11" textAnchor="middle" fontSize="11" fontWeight="500" fill="var(--miss)">{away} away</text>
+      <text x={Math.max(30, mid)} y="11" textAnchor="middle" fontSize="13" fontWeight="500" fill="var(--miss)">{away} away</text>
       {all.filter((v) => v !== correct && v !== picked).map((v) => <circle key={v} cx={X(v)} cy="36" r="4" fill="var(--surface)" stroke="var(--muted)" strokeWidth="1.5" />)}
       <circle cx={X(correct)} cy="36" r="6" fill="var(--accent)" />
       <circle cx={X(picked)} cy="36" r="5.5" fill="var(--miss)" />
@@ -101,15 +101,15 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex items-center justify-between border-b border-line px-8 py-4">
-        <h1 className="font-display text-2xl font-medium">{skillName(skill)} review</h1>
+      <header className="flex items-center justify-between px-8 pt-6">
+        <h1 className="font-display text-[30px] font-medium">{skillName(skill)} review</h1>
         <div className="flex items-center gap-3" aria-label={`Question ${index + 1} of ${TOTAL}`}>
-          <div className="flex gap-1">{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={`h-1 w-4 rounded-full ${i < index ? 'bg-accent' : i === index ? 'bg-ink' : 'bg-surface-2'}`} />)}</div>
+          <div className="flex gap-1">{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={`h-1.5 w-5 rounded-full ${i < index ? 'bg-accent' : i === index ? 'bg-ink' : 'bg-surface-2'}`} />)}</div>
           <span className="tnum text-sm text-muted">{index + 1} of {TOTAL}</span>
         </div>
       </header>
 
-      <div className={`mx-auto flex w-full flex-1 items-start gap-6 px-8 py-8 transition-[max-width] duration-500 ${checked ? 'max-w-[1040px]' : 'max-w-[720px]'}`}>
+      <div className={`mx-auto mt-[5vh] flex w-full items-start gap-6 px-8 pb-8 ${checked ? 'max-w-[1040px]' : 'max-w-[720px]'}`}>
         <section className="flex-1 rounded-2xl border border-line bg-surface p-7">
           <div className="flex items-center gap-3 border-b border-dashed border-line pb-3">
             <span className="tnum grid size-7 place-items-center rounded bg-ink text-sm font-medium text-bg">{index + 1}</span>

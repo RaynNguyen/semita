@@ -123,11 +123,11 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
     setBusy(false); onRead()
   }
   return (
-    <div className="flex items-start gap-6">
-      <section className="min-w-0 flex-1 rounded-2xl border border-line bg-surface p-6">
+    <div className="flex h-full items-stretch gap-6">
+      <section className="min-w-0 flex-1 rounded-2xl border border-line bg-surface p-8">
         <h2 className="font-display text-2xl font-medium">{email.subject}</h2>
         {!own && <p className="mt-1 text-sm text-muted">{email.from}</p>}
-        <div className="mt-5">
+        <div className="mt-6 max-w-[680px]">
           {own && !changes?.length
             ? <textarea aria-label="Email text" rows={12} disabled={busy} value={body} onChange={(e) => { setBody(e.target.value); setChanges(null) }} className="w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-[15px] leading-relaxed" />
             : <Marked text={body} quotes={changes?.map((c) => c.quote) ?? []} />}
@@ -158,12 +158,12 @@ export function Inbox() {
   const check = () => { aiReady().then(setAi, () => setAi(false)) }
   useEffect(check, [])
   return (
-    <div className="px-8 pt-6 pb-10">
+    <div className="flex min-h-full flex-col px-8 pt-6 pb-8">
       <h1 className="font-display text-[30px] font-medium">Inbox</h1>
       <p className="mt-1 text-sm text-muted">{ME ? 'Paste a school email.' : 'Sample emails.'} Gmail is not connected.</p>
       {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">The AI on this Mac is off, so it cannot read emails now. You can still add a change yourself.</p>}
-      <div className="mt-6 flex items-start gap-6">
-        <ul className="w-[210px] shrink-0 space-y-1">
+      <div className="mt-6 flex flex-1 items-stretch gap-6">
+        <ul className="w-[240px] shrink-0 space-y-1">
           {[...emails, pasted].map((e) => (
             <li key={e.id}>
               <button onClick={() => setOpen(e.id)} aria-current={open === e.id || undefined} className={`flex w-full gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm ${open === e.id ? 'bg-accent-wash text-accent' : 'hover:bg-surface-2'}`}>

@@ -69,17 +69,17 @@ export function Notes() {
   const draft = () => run('questions', async () => { const made = await draftQuestions(text); setQuestions(made.map((q) => ({ q, id: crypto.randomUUID() }))) })
 
   return (
-    <div className="px-8 pt-6 pb-10">
+    <div className="flex min-h-full flex-col px-8 pt-6 pb-8">
       <h1 className="font-display text-[30px] font-medium">Notes</h1>
       {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">The AI on this Mac is off, so it cannot read photos or write questions now. You can still type your notes.</p>}
       {error && <p role="alert" className="mt-4 rounded-lg bg-miss-wash px-4 py-2.5 text-sm text-miss">{error}</p>}
-      <div className="mt-6 grid grid-cols-2 gap-6">
-        <section aria-label="Photo of your notes" onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
+      <div className="mt-6 grid flex-1 grid-cols-2 gap-6">
+        <section aria-label="Photo of your notes" className="flex flex-col" onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files[0]) }}>
-          <label className={`relative grid h-[400px] cursor-pointer place-items-center overflow-hidden rounded-2xl border bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${over ? 'border-accent bg-accent-wash' : photo ? 'border-line' : 'border-dashed border-muted'}`}>
+          <label className={`relative grid min-h-[400px] flex-1 cursor-pointer place-items-center overflow-hidden rounded-2xl border bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${over ? 'border-accent bg-accent-wash' : photo ? 'border-line' : 'border-dashed border-muted'}`}>
             <input type="file" accept="image/*" disabled={!!busy} aria-label={photo ? 'Choose another photo' : 'Add a photo of your notes'} className="absolute inset-0 cursor-pointer opacity-0"
               onChange={(e) => { choose(e.target.files?.[0]); e.target.value = '' }} />
-            {photo ? <img src={photo.url} alt="Your page of notes" className="max-h-[398px] max-w-full object-contain" onError={() => { setPhoto(null); setError('This photo cannot be opened here. Try a JPEG or PNG.') }} />
+            {photo ? <img src={photo.url} alt="Your page of notes" className="pointer-events-none absolute inset-0 size-full object-contain" onError={() => { setPhoto(null); setError('This photo cannot be opened here. Try a JPEG or PNG.') }} />
               : <span className="flex flex-col items-center gap-3 font-medium"><ImagePlus size={28} strokeWidth={1.75} className="text-accent" />Add a photo of your notes</span>}
           </label>
           <div className="mt-4 flex gap-2">
@@ -87,10 +87,10 @@ export function Notes() {
             {photo && !busy && <button onClick={() => setPhoto(null)} className={quiet}>Remove</button>}
           </div>
         </section>
-        <section>
+        <section className="flex flex-col">
           <textarea aria-label="Your notes as text" placeholder="Your notes as text" disabled={!!busy} value={text} onChange={(e) => setText(e.target.value)}
-            className="block h-[400px] w-full resize-none rounded-2xl border border-line bg-surface p-5 leading-relaxed placeholder:text-muted" />
-          <button disabled={!text.trim() || !!busy} onClick={draft} className={`${primary} mt-4`}>{busy === 'questions' ? 'Writing questions…' : questions ? 'Write new questions' : 'Make questions'}</button>
+            className="block min-h-[400px] w-full flex-1 resize-none rounded-2xl border border-line bg-surface p-5 leading-relaxed placeholder:text-muted" />
+          <button disabled={!text.trim() || !!busy} onClick={draft} className={`${primary} mt-4 self-start`}>{busy === 'questions' ? 'Writing questions…' : questions ? 'Write new questions' : 'Make questions'}</button>
         </section>
       </div>
       {questions && (

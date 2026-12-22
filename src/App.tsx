@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, CirclePlay, House, Link2, Lock, Mail, NotebookText, PencilLine } from 'lucide-react'
+import { CalendarDays, CirclePlay, House, Link2, Lock, Mail, NotebookText, PencilLine, SlidersHorizontal } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
 import { Practice } from './Practice'
@@ -25,6 +25,7 @@ const nav = [
   { id: 'notes', label: 'Notes', icon: NotebookText },
   { id: 'videos', label: 'Videos', icon: CirclePlay },
   ...(ME ? [{ id: 'connections', label: 'Connections', icon: Link2 } as const] : []),
+  { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
 ] as const
 
 // A real day moves on while the page is open. Only screens with nothing half-typed reload.
@@ -49,18 +50,15 @@ export default function App() {
     <div className="flex h-screen min-w-[1180px]">
       <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface/60 px-4 py-6">
         <p className="px-2"><Logo size={24} /></p>
-        <nav className="mt-8 space-y-1">
+        <nav className="mt-8 flex flex-1 flex-col gap-1">
           {nav.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => go(id)} aria-current={screen === id ? 'page' : undefined}
-              className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm ${screen === id ? 'bg-accent-wash font-medium text-accent' : 'text-muted hover:bg-surface-2 hover:text-ink'}`}>
+              className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm last:mt-auto ${screen === id ? 'bg-accent-wash font-medium text-accent' : 'text-muted hover:bg-surface-2 hover:text-ink'}`}>
               <Icon size={17} strokeWidth={1.75} /> {label}
             </button>
           ))}
         </nav>
-        <div className="mt-auto space-y-3 px-2 text-xs text-muted">
-          <button onClick={() => go('settings')} aria-current={screen === 'settings' ? 'page' : undefined} className="hover:text-ink hover:underline">Settings</button>
-          <p className="flex gap-2"><Lock size={14} className="mt-px shrink-0" /> Your school data stays on this device.</p>
-        </div>
+        <p className="mt-3 flex gap-2.5 border-t border-line px-2.5 pt-4 text-xs text-muted"><Lock size={17} strokeWidth={1.75} className="shrink-0" /> Your school data stays on this device.</p>
       </aside>
       <main className="flex-1 overflow-auto">
         {storageError && <p role="alert" className="bg-miss-wash px-8 py-2 text-sm text-miss">{storageError} Changes are not being saved.</p>}

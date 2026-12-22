@@ -9,11 +9,13 @@ import { type Fields, PlannerPopover, type Slot } from './PlannerPopover'
 import { isDone } from './progress'
 import { update, useStudy } from './state'
 
-const H0 = Math.min(...DAYS.map((_, d) => Math.floor(opens(d) / 60)), 14), H1 = 22, PXH = H0 < 14 ? 48 : 68, GUT = 56
+const H0 = Math.min(...DAYS.map((_, d) => Math.floor(opens(d) / 60)), 14), H1 = 22, GUT = 56, HEAD = 104
 const OPEN = DAYS.map((_, d) => Math.ceil(opens(d) / 15) * 15)
 const col = (d: number) => `calc(${GUT}px + (100% - ${GUT}px) * ${d} / 7)`
 const colW = `calc((100% - ${GUT}px) / 7)`
-const box = ({ day, start, dur }: Slot) => ({
+/** Pixels per hour, so the calendar fills the window (226px is everything above and below the hours). */
+const fit = () => clamp(Math.floor((innerHeight - 226) / (H1 - H0)), H0 < 14 ? 48 : 68, 96)
+const place = (PXH: number, { day, start, dur }: Slot) => ({
   top: ((start - H0 * 60) / 60) * PXH + 1, height: (dur / 60) * PXH - 2, left: `calc(${col(day)} + 3px)`, width: `calc(${colW} - 6px)`,
 })
 const label = (d: number) => `${DAYS[d]} ${dateNum(d)}`
@@ -40,6 +42,9 @@ export function Planner() {
   const sessions = [...plan].sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1))
   const loose = sessions.filter((s) => s.day < 0)
 
+  const [PXH, setPXH] = useState(fit)
+  const box = (slot: Slot) => place(PXH, slot)
+  const [wave, setWave] = useState<string[]>([]) // sessions still sliding after a squeeze, in the order they leave
   const [ask, setAsk] = useState<Ask | null>(null)
   const [open, setOpen] = useState<string | null>(null)
   const [draft, setDraft] = useState<(Slot & { ready: boolean }) | null>(null)
@@ -56,15 +61,35 @@ export function Planner() {
   const last = undos.at(-1)
   const undo = last && last.after.plan === plan && last.after.blocked === blocked && last.after.testDay === testDay && last.history === history ? last : undefined
 
+  // A squeeze stays readable for as long as it can be undone: where each session was, and what happened to it.
+  const squeezed = undo?.label === 'Undo squeeze' ? undo.before.plan : []
+  const now = (s: Study) => plan.find((x) => x.id === s.id)
+  const left = squeezed.filter((s) => { const n = now(s); return s.day >= 0 && n && (n.day !== s.day || n.start !== s.start) })
+  const shorter = squeezed.filter((s) => (now(s)?.dur ?? s.dur) < s.dur).length
+  const over = DAYS.filter((_, d) => mins[d] > DAY_LIMIT)
+
   const focus = (selector: string) => requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(selector)?.focus())
   const focusSession = (id: string) => focus(`[data-id="${CSS.escape(id)}"]`)
   const say = (warnings: string[]) => setNotice(warnings.length ? { text: warnings.join(' ') } : null)
   const commit = (patch: Partial<Week>, name = 'Undo') => {
     const before = { plan, blocked, testDay }
+    setWave([])
     undos.push({ label: name, before, after: { ...before, ...patch }, history })
     update(patch)
   }
   const startDraft = (slot: Slot) => { setAsk(null); setDraft({ ...slot, ready: true }) }
+
+  useEffect(() => {
+    const resize = () => setPXH(fit())
+    addEventListener('resize', resize)
+    return () => removeEventListener('resize', resize)
+  }, [])
+
+  useEffect(() => {
+    if (!wave.length) return
+    const timer = setTimeout(() => setWave([]), 700 + wave.length * 80)
+    return () => clearTimeout(timer)
+  }, [wave])
 
   useEffect(() => {
     if (!notice) return
@@ -137,8 +162,8 @@ export function Planner() {
   function squeezeNow() {
     if (!ask || !asked) return
     commit({ plan: asked.plan, blocked: ask.days, testDay: ask.testDay }, 'Undo squeeze')
-    const changed = asked.plan.filter((s) => s.day >= 0 && plan.find((x) => x.id === s.id)!.day !== s.day)
-    setOpen((changed.find((s) => s.id === 'se') ?? changed[0])?.id ?? null)
+    setWave(plan.filter((s) => { const n = asked.plan.find((x) => x.id === s.id)!; return n.day !== s.day || n.start !== s.start })
+      .sort((a, b) => a.day - b.day || a.start - b.start).map((s) => s.id))
     setNotice(null)
     closeAsk()
   }
@@ -146,6 +171,7 @@ export function Planner() {
   function takeBack() {
     if (!undo) return
     undos.pop()
+    setWave([])
     update(undo.before)
     setOpen(null)
     setNotice(null)
@@ -212,8 +238,8 @@ export function Planner() {
     onPointerCancel: cancel,
   })
 
-  const popover = (s: Study, slot: Slot, place: string) => (
-    <PlannerPopover key={`${s.day}/${s.start}/${s.dur}`} session={s} slot={slot} blocked={blocked} place={place} done={isDone(state, s)}
+  const popover = (s: Study, slot: Slot, where: string) => (
+    <PlannerPopover key={`${s.day}/${s.start}/${s.dur}`} session={s} slot={slot} blocked={blocked} place={where} done={isDone(state, s)}
       onSave={(f) => { const refused = change(s, f); if (!refused) { setOpen(null); focusSession(s.id) } return refused }}
       onClose={() => { setOpen(null); focusSession(s.id) }} onRemove={() => remove(s)}
       onMissed={s.day >= 0 && s.day <= TODAY ? () => missed(s) : undefined}
@@ -224,9 +250,13 @@ export function Planner() {
     <div ref={root} className="flex h-full flex-col px-8 pt-6 pb-4">
       <header className="flex items-start justify-between">
         <div>
-          <h1 className="font-display text-[28px] font-medium">{month(TODAY, 'long')} {dateOf(TODAY).getUTCFullYear()}</h1>
+          <h1 className="font-display text-[30px] font-medium">{month(TODAY, 'long')} {dateOf(TODAY).getUTCFullYear()}</h1>
           <p className="tnum mt-1 text-sm text-muted">
-            {blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : range} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}
+            <span aria-live="polite" className="text-ink">{squeezed.length > 0 && <>
+              {left.filter((s) => now(s)!.day >= 0).length} moved{shorter > 0 && ` · ${shorter} shorter`} · {loose.length ? <span className="text-miss">{loose.length} without a slot</span> : `all ${plan.length} kept`}
+              {over.length > 0 && <span className="text-miss"> · {over.join(' and ')} over {DAY_LIMIT} min</span>}
+            </>}</span>
+            {!squeezed.length && <>{blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : range} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}</>}
             {testDay >= TODAY && ` · ${GOAL.test} ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
           </p>
         </div>
@@ -251,15 +281,15 @@ export function Planner() {
 
       <div className="relative mt-5 flex-1">
         {/* day headers */}
-        <div className="relative h-[92px]">
+        <div className="relative" style={{ height: HEAD }}>
           {DAYS.map((d, i) => (
             <div key={d} className="absolute top-0 flex flex-col items-center" style={{ left: col(i), width: colW }}>
               <span className="text-xs text-muted">{d}</span>
-              <span className={`tnum mt-1 grid size-9 place-items-center rounded-full text-[22px] ${i === TODAY ? 'bg-accent text-on-accent' : ''}`}>{dateNum(i)}</span>
+              <span className={`tnum mt-1 grid size-9 place-items-center rounded-full text-xl ${i === TODAY ? 'bg-accent text-on-accent' : ''}`}>{dateNum(i)}</span>
               <span className="mt-2 h-1 w-[calc(100%-28px)] overflow-hidden rounded-full bg-surface-2" title={`${mins[i]} min planned`}>
                 <span className={`block h-full rounded-full transition-[width] duration-500 ${mins[i] > DAY_LIMIT ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${Math.min(100, (mins[i] / 120) * 100)}%` }} />
               </span>
-              <div className="mt-1.5 flex w-full gap-0.5 px-[3px] text-[11px] font-medium">
+              <div className="mt-2 flex w-full gap-0.5 px-[3px] text-xs font-medium">
                 {i === testDay && <span title={GOAL.test} className="min-w-0 truncate rounded bg-miss-wash px-1.5 py-0.5 text-miss">{GOAL.test}</span>}
                 {deadlines.filter((x) => x.day === i).map((x, n) => <span key={n} title={x.title} className={`min-w-0 truncate rounded px-1.5 py-0.5 ${tone[x.course]}`}>{x.title}</span>)}
               </div>
@@ -271,17 +301,17 @@ export function Planner() {
         <div ref={grid} className="relative" style={{ height: (H1 - H0) * PXH }}>
           {Array.from({ length: H1 - H0 + 1 }, (_, i) => (
             <div key={i} className="absolute right-0 border-t border-line" style={{ top: i * PXH, left: GUT }}>
-              {i < H1 - H0 && <span className="absolute -top-2 -left-[52px] w-11 text-right text-[11px] text-muted">{(H0 + i) % 12 || 12} {H0 + i < 12 ? 'AM' : 'PM'}</span>}
+              {i < H1 - H0 && <span className="absolute -top-2 -left-[52px] w-11 text-right text-xs text-muted">{(H0 + i) % 12 || 12} {H0 + i < 12 ? 'AM' : 'PM'}</span>}
             </div>
           ))}
-          {Array.from({ length: 8 }, (_, i) => <div key={i} className="absolute top-[-92px] bottom-0 border-l border-line" style={{ left: col(i) }} />)}
+          {Array.from({ length: 8 }, (_, i) => <div key={i} className="absolute bottom-0 border-l border-line" style={{ left: col(i), top: -HEAD }} />)}
           {[0, 1, 2, 3, 4].filter((d) => !blocked.includes(d) && !noSchool(d)).map((d, i) => (
             <div key={d} className="hatch absolute top-0" style={{ left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)`, height: ((opens(d) - H0 * 60) / 60) * PXH }}>
-              {i === 0 && <span className="ml-2 text-[11px] text-muted">School</span>}
+              {i === 0 && <span className="mt-1 ml-2 inline-block text-xs text-muted">School</span>}
             </div>
           ))}
           {blocked.map((d) => (
-            <div key={d} className="hatch absolute inset-y-0 grid place-items-center" style={{ left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)` }}>
+            <div key={d} className={`hatch absolute inset-y-0 grid place-items-center ${wave.length ? 'transition-opacity duration-200 starting:opacity-0' : ''}`} style={{ left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)` }}>
               <span className="rounded bg-bg px-2 py-0.5 text-sm font-medium text-muted">Busy</span>
             </div>
           ))}
@@ -300,28 +330,30 @@ export function Planner() {
           ))}
           {ask && DAYS.map((d, i) => {
             const on = ask.days.includes(i)
-            const look = `absolute top-[-96px] bottom-0 rounded-md ${on ? 'border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]' : ''}`
-            const style = { left: col(i), width: colW }
+            const look = `absolute bottom-0 rounded-md ${on ? 'border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]' : ''}`
+            const style = { left: col(i), width: colW, top: -HEAD - 4 }
             if (!ask.pick) return on && !blocked.includes(i) && <div key={d} className={`${look} pointer-events-none`} style={style} />
             return <button key={d} aria-label={`Busy on ${label(i)}`} aria-pressed={on} className={`${look} z-20 hover:bg-accent/[.07]`} style={style}
               onClick={() => setAsk({ ...ask, days: DAYS.map((_, x) => x).filter((x) => ask.days.includes(x) !== (x === i)) })} />
           })}
 
+          {left.map((s) => <div key={s.id} aria-hidden className="pointer-events-none absolute rounded-md border-[1.5px] border-dashed opacity-60" style={{ ...box(s), borderColor: `var(--${s.course})` }} />)}
           {sessions.filter((s) => s.day >= 0).map((s) => {
             const done = isDone(state, s)
             const dragging = preview?.id === s.id
+            const turn = wave.indexOf(s.id)
             const at = dragging ? preview : s
             const b = box(at)
             return (
-              <div key={s.id} className={`ev absolute ${dragging ? 'z-30 rounded-md shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)]' : ''}`} style={{ ...b, ...(dragging && { transition: 'none' }) }}>
+              <div key={s.id} className={`ev absolute ${turn < 0 ? '' : 'moved z-10'} ${dragging ? 'z-30 rounded-md shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)]' : ''}`} style={{ ...b, ...(turn >= 0 && { transitionDelay: `${200 + turn * 80}ms` }), ...(dragging && { transition: 'none' }) }}>
                 <button data-id={s.id} aria-expanded={open === s.id} {...(!done && track('move', s.id, s))}
                   aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)}${s.start + s.dur < 720 ? '' : ' PM'}${done ? ', done' : ''}`}
                   onClick={(e) => { if (swallow.current && e.detail) { swallow.current = false; return } setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }}
                   className={`flex size-full touch-none flex-col items-start overflow-hidden rounded-md px-2 text-left ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
-                  <span className={`block w-full shrink-0 truncate text-xs font-medium ${s.why || done ? 'pr-3' : ''}`}>{s.title}</span>
-                  {b.height >= 36 && <span className="tnum block text-[11px]">{fmtTime(at.start)} – {fmtTime(at.start + at.dur)}</span>}
+                  <span className={`block w-full shrink-0 truncate text-[13px] leading-4 font-medium ${s.why || done ? 'pr-4' : ''}`}>{s.title}</span>
+                  {b.height >= 36 && <span className="tnum block text-xs">{fmtTime(at.start)} – {fmtTime(at.start + at.dur)}</span>}
                   {done ? <Check size={14} className="absolute top-1 right-1" />
-                    : s.why && <span className="absolute top-1.5 right-1.5 size-[7px] rounded-full bg-why" />}
+                    : s.why && <span className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-why ring-2 ring-surface" />}
                 </button>
                 {!done && <div data-resize className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize touch-none" {...track('resize', s.id, s)} />}
                 {open === s.id && popover(s, s, beside(s))}
@@ -331,7 +363,7 @@ export function Planner() {
 
           {draft && (
             <div className="absolute rounded-md border-[1.5px] border-accent bg-accent-wash" style={box(draft)}>
-              <span className="tnum block truncate px-2 text-[11px] text-accent">{fmtTime(draft.start)} – {fmtTime(draft.start + draft.dur)}</span>
+              <span className="tnum block truncate px-2 text-xs text-accent">{fmtTime(draft.start)} – {fmtTime(draft.start + draft.dur)}</span>
               {draft.ready && <PlannerPopover slot={draft} blocked={blocked} place={beside(draft)} onSave={add} onChange={startDraft}
                 onClose={() => { setDraft(null); focus(`[data-day="${draft.day}"]`) }} />}
             </div>

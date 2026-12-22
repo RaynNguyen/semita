@@ -109,7 +109,7 @@ function Grades() {
 
 export function Connections() {
   return (
-    <div className="max-w-[820px] px-8 pt-6 pb-10">
+    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8">
       <h1 className="font-display text-[30px] font-medium">Connections</h1>
       <div className="mt-4 divide-y divide-line">
         <School kind="schoology" icon={NotebookPen} name="Schoology"><Work /></School>

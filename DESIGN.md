@@ -25,17 +25,23 @@ Each course color is used as text on its own wash. Never put white text on a cou
 - Weights 400 and 500 only. Sentence case everywhere. Numbers use `tabular-nums`.
 - **Banned:** handwriting fonts and monospace used for decoration.
 
+## Layout
+- Every screen starts with a 30px Newsreader title at the same place, 32px from the sidebar.
+- Working screens (Today, Plan, Inbox, Notes) fill the window. Lists of settings sit in a centered 820px column, and one question sits in a centered card.
+- Cards use 24px of padding. No text is smaller than 12px.
+
 ## Texture
 - **Paper grain:** a fixed SVG noise layer over the whole app (`body::after`), at opacity 0.13 in light and 0.08 in dark. It never sits on top of text in a way that hurts contrast.
 - **Hatching** (`.hatch`, 135° lines 7px apart) marks time you cannot use: school hours, and days the student marked busy. Hatching always means unavailable time, never decoration.
 
 ## Components
 - **Week grid** (Google Calendar):
-  - a 56px hour gutter, an hour grid from 2 to 10 PM at 68px per hour, and a block height equal to the session length
+  - a 56px hour gutter, an hour grid from 2 to 10 PM at 68px per hour, and a block height equal to the session length. The hour height grows from 68px up to 96px so the grid fills the window
   - each day header shows the weekday, the date (today in an accent circle) and a 4px load bar, which turns miss-red over the 100-minute daily limit
   - deadlines sit as chips in an all-day row
   - events are rounded 6px course-wash blocks with the title, plus the time when the block is 36px or taller
-- **Why:** a 7px amber dot on every changed block. Clicking it opens one popover ("Why here?" plus one sentence). There is never a permanent row of notes.
+  - after a squeeze, each old place keeps a dashed course-color outline and the line under the title says what happened ("4 moved · 1 shorter · all 11 kept"), for as long as Undo squeeze is offered
+- **Why:** a 10px amber dot with a 2px surface ring on every changed block. The popover never opens by itself. Clicking the block opens one popover ("Why here?" plus one sentence). There is never a permanent row of notes.
 - **"Did you mean?" bar:** the one glass element (blur 18px over 74% surface), which falls back to solid when the device asks for reduced transparency. It holds the typed text, the plain-words reading of it, and "Pick dates" / "Squeeze my week". The days it would block get a dashed accent outline on the grid.
 - **Practice:**
   - the question card follows Bluebook: a number box, a "Mark for review" bookmark, an ABC button for crossing out choices, and 4 choices with circled letters
@@ -47,7 +53,7 @@ Each course color is used as text on its own wash. Never put white text on a cou
 - **Illustration:** isometric line drawings in Hairline's style (one ink stroke weight, the page color as fill, one accent stroke). Use them for empty and onboarding moments only, never on working screens.
 
 ## Motion
-- Blocks slide to their new place during the squeeze (500ms, `cubic-bezier(.2,0,0,1)`, with a fade instead when the device asks for reduced motion). The squeeze is the only big animation.
+- During the squeeze the busy hatch fades in (200ms), then the moved blocks slide one after another, 80ms apart (500ms each, `cubic-bezier(.2,0,0,1)`). With reduced motion there is no slide: moved blocks fade in over 200ms. The squeeze is the only big animation.
 - Hover and press: color changes only. Nothing loops.
 
 ## Not yet decided
