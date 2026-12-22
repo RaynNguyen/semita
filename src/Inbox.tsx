@@ -3,7 +3,7 @@ import { ArrowRight, Check, Mail, Plus } from 'lucide-react'
 import { aiReady, readEmail } from './ai/client'
 import type { EmailChange } from './ai/types'
 import { applyEmail, findDeadline, isUnit4Test, problems } from './applyEmail'
-import { courseName, dayOf, DAYS, FIRST_DATE, TODAY, type Course } from './data'
+import { courseId, courseName, dayOf, DAYS, FIRST_DATE, TODAY, type Course } from './data'
 import { emails, type Email } from './emails'
 import { update, useStudy } from './state'
 import type { Snapshot } from './store'
@@ -119,7 +119,7 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
   const show = (c: EmailChange[] | null) => { setChanges(c); setRead(read + 1) }
   const run = async () => {
     setBusy(true); setError(''); show(null)
-    try { show(await readEmail(body)) } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+    try { show((await readEmail(body)).map((c) => ({ ...c, course: c.course ?? courseId(email.from) }))) } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
     setBusy(false); onRead()
   }
   return (

@@ -10,7 +10,7 @@ ai/.venv/bin/pip install -r ai/requirements.txt
 ai/.venv/bin/hf download mlx-community/Ministral-3-14B-Instruct-2512-4bit
 ```
 
-Run `ai/serve.sh` next to `npm run dev`. It listens on 127.0.0.1:8010 only and runs offline; the app reaches it at `/ai`. Set `SEMITA_PYTHON` to use another Python. Stop it with Ctrl+C when you finish: while it runs, any web page open in your browser could send it requests, because mlx-vlm allows every origin.
+Run `ai/serve.sh` next to `npm run dev`. It listens on 127.0.0.1:8010 only and runs offline; the app reaches it at `/ai`. Set `SEMITA_PYTHON` to use another Python. Stop it with Ctrl+C when you finish. mlx-vlm on its own lets any website call it and reads image files by path, so `serve.py` refuses requests from pages that are not on this Mac.
 
 The model only suggests. `src/ai/client.ts` checks its answers, and the student confirms before anything changes.
 
