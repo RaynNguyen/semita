@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import type { EmailChange } from './ai/types'
 import { applyEmail, problems } from './applyEmail'
+import { squeezeWeek } from './busy'
 import { deadlines, demoWeek } from './data'
 import { squeeze } from './engine/planner'
 import type { Snapshot } from './store'
@@ -25,7 +26,8 @@ test('busy days stay free, and crowded or unplaced sessions are reported', () =>
   const next = { ...busy, ...applyEmail(busy, email({})) }
   expect(next.plan).toHaveLength(11)
   expect(next.plan.some((s) => s.day < 2)).toBe(false)
-  expect(problems(next)).toEqual([expect.stringMatching(/^Wed has 130 minutes/), expect.stringMatching(/^Thu has 135 minutes/)])
+  expect(problems(next)).toEqual([expect.stringMatching(/^Wed has 130 minutes/), expect.stringMatching(/^Thu has 120 minutes/)])
+  expect(next.plan.find((s) => s.id === 'essay')).toEqual(plan.find((s) => s.id === 'essay')) // Literature can stay on the test day
   const full = { ...state, blocked: [0, 1, 2, 3] }
   const none = { ...full, ...applyEmail(full, email({})) }
   expect(problems(none)).toContain('Mixed practice has no free slot.')
@@ -47,4 +49,19 @@ test('ordinary deadlines are added, moved and cancelled without duplicates', () 
   expect(applyEmail(state, email({ kind: 'cancelled', title: 'Lab 4 report', course: 'chem', date: null }))).toEqual({})
   expect(applyEmail(state, email({ kind: 'new', title: 'Essay', course: null }))).toEqual({})
   expect(applyEmail(state, email({ title: 'Unit 5 test' })).testDay).toBeUndefined()
+})
+
+test('Inbox and Plan give the same week for the same test date, and only stats work moves', () => {
+  const plan = demoWeek.map((s) => (s.id === 'vocab' ? { ...s, day: 5, start: 1080 } : s))
+  const own = { ...state, plan }
+  const patch = applyEmail(own, email({}))
+  expect(patch.plan).toEqual(squeezeWeek(own, [], 4).plan)
+  expect(patch.plan!.find((s) => s.id === 'vocab')).toMatchObject({ day: 5, start: 1080 })
+})
+
+test('an email never moves finished work or calls it a problem', () => {
+  const done = { ...state, blocked: [0], history: [{ day: 0, start: 960, done: true }, { day: 4, start: 960, done: true }] }
+  const next = { ...done, ...applyEmail(done, email({})) }
+  for (const id of ['se', 'mixed']) expect(next.plan.find((s) => s.id === id)).toEqual(demoWeek.find((s) => s.id === id))
+  expect(problems(next).filter((x) => /SE|Mixed/.test(x))).toEqual([])
 })

@@ -1,7 +1,7 @@
 import type { EmailChange } from './ai/types'
-import { DAY_LIMIT, DAYS, dayMinutes, dayOf, TODAY } from './data'
-import { squeeze } from './engine/planner'
-import type { Study } from './engine/types'
+import { squeezeWeek } from './busy'
+import { DAY_LIMIT, DAYS, dayMinutes, dayOf } from './data'
+import { isDone } from './progress'
 import type { Snapshot } from './store'
 
 const words = (title: string) => title.toLowerCase().match(/[a-z]{3,}|\d+/g)?.filter((w) => !['due', 'the', 'and', 'for'].includes(w)) ?? []
@@ -23,9 +23,6 @@ export function findDeadline(state: Snapshot, { kind, title, course }: EmailChan
     .sort((a, b) => shared(b.title) - shared(a.title))[0]
 }
 
-const replan = ({ blocked }: Snapshot, plan: Study[], testDay: number) =>
-  squeeze(plan, { type: 'deadline', date: testDay }, { today: TODAY, blocked }).plan
-
 /** What a confirmed email changes. Empty when a detail is missing or the week already matches. */
 export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapshot> {
   const { kind, title, course, date } = change
@@ -36,17 +33,18 @@ export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapsh
   const day = date ? dayOf(date) : NaN
   if (!course || !title.trim() || Number.isNaN(day)) return {}
   const patch: Partial<Snapshot> = old?.day === day || (test && !old) ? {} : { deadlines: [...rest, { title: old?.title ?? title.trim(), course, day }] }
-  if (test) return day === state.testDay ? patch : { ...patch, testDay: day, plan: replan(state, state.plan, day) }
+  if (test) return day === state.testDay ? patch : { ...patch, testDay: day, plan: squeezeWeek(state, state.blocked, day).plan }
   if (!old || old.day === day || !state.plan.some((s) => s.course === course && s.beforeDay === old.day)) return patch
   const plan = state.plan.map((s) => (s.course === course && s.beforeDay === old.day ? { ...s, beforeDay: day } : s))
-  return { ...patch, plan: plan.some((s) => s.day >= (s.beforeDay ?? Infinity)) ? replan(state, plan, state.testDay) : plan }
+  return { ...patch, plan: squeezeWeek({ ...state, plan }, state.blocked, state.testDay).plan }
 }
 
 /** Everything the student should see before saving this week. */
-export function problems({ plan, blocked }: Snapshot) {
+export function problems(state: Snapshot) {
+  const { plan, blocked } = state
   return [
     ...plan.filter((s) => s.day < 0).map((s) => `${s.title} has no free slot.`),
-    ...plan.filter((s) => blocked.includes(s.day)).map((s) => `${s.title} is on ${DAYS[s.day]}, a day you marked busy.`),
+    ...plan.filter((s) => blocked.includes(s.day) && !isDone(state, s)).map((s) => `${s.title} is on ${DAYS[s.day]}, a day you marked busy.`),
     ...dayMinutes(plan).flatMap((min, d) => (min > DAY_LIMIT ? [`${DAYS[d]} has ${min} minutes, above your ${DAY_LIMIT}-minute limit.`] : [])),
   ]
 }
