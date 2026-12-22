@@ -4,9 +4,14 @@ import type { Asked } from './topics'
 type Drill = { ask: string; answer: string; how: string; wrong: [string, string][] }
 type Draw = <T>(from: readonly T[]) => T
 
-/** Exact short numbers as they are, the rest to three significant digits, so 2.299 shows as 2.30. */
+const UP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+/** Exact short numbers as they are, the rest to three significant digits, so 2.299 shows as 2.30. Under 0.001 it is 2.44 × 10⁻⁴. */
 function show(x: number) {
   const r = Math.abs(x - Math.round(x)) < 1e-9 ? Math.round(x) : Number(x.toPrecision(3))
+  if (r && Math.abs(r) < 0.001) {
+    const [m, e] = Math.abs(r).toExponential(2).split('e-')
+    return `${r < 0 ? '−' : ''}${m} × 10⁻${[...e].map((n) => UP[+n]).join('')}`
+  }
   const zeros = Math.abs(x - r) < 1e-9 ? 0 : Math.max(0, 2 - Math.floor(Math.log10(Math.abs(r))))
   return (r < 0 ? '−' : '') + Math.abs(r).toLocaleString('en-US', { minimumFractionDigits: zeros, maximumFractionDigits: 8 })
 }
@@ -19,7 +24,10 @@ const pct = (x: number) => `${show(x)}%`
 const signed = (x: number) => (x > 0 ? '+' : '') + show(x)
 const billion = (x: number) => `$${x.toLocaleString('en-US', { maximumFractionDigits: 1 })} billion`
 /** The number in a choice, such as −1.5 in "t = −1.5". */
-const value = (text: string) => Number(text.replace(/[^\d.−]/g, '').replace('−', '-'))
+const value = (text: string) => {
+  const [m, power] = text.split(' × 10⁻')
+  return Number(m.replace(/[^\d.−]/g, '').replace('−', '-')) * 10 ** -(power ? UP.indexOf(power[0]) : 0)
+}
 
 function perHour(d: Draw, [a, b]: readonly [string, string]): Drill {
   const x = d(range(2, 12)), y = d(range(2, 24))
@@ -80,7 +88,7 @@ const drills: Record<string, (d: Draw) => Drill> = {
   },
   'Chemistry 8.2': (d) => {
     const a = d(range(1.5, 9.5, 0.5)), c = Number((a * 10 ** -d([2, 3, 4])).toPrecision(2)), pH = -Math.log10(c), two = (x: number) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(2)
-    return { ask: `What is the pH of ${c} M HCl at 25 °C?`, answer: two(pH), how: `HCl is a strong acid, so [H⁺] = ${c} M. pH = −log(${c}) = ${two(pH)}`,
+    return { ask: `What is the pH of ${c.toPrecision(2)} M HCl at 25 °C?`, answer: two(pH), how: `HCl is a strong acid, so [H⁺] = ${c.toPrecision(2)} M. pH = −log(${c.toPrecision(2)}) = ${two(pH)}`,
       wrong: [[two(14 - pH), 'That is the pOH.'], [two(-pH), 'You left out the minus sign.'], [two(-Math.log(c)), 'You used ln instead of log base 10.']] }
   },
   'Chemistry 8.9': (d) => {
@@ -91,7 +99,7 @@ const drills: Record<string, (d: Draw) => Drill> = {
   'Chemistry 9.3': (d) => {
     const H = d(range(-200, 200, 10)), S = d([...range(-250, -50, 10), ...range(50, 250, 10)]), T = 298, G = H - (T * S) / 1000
     return { ask: `At 298 K a reaction has ΔH = ${signed(H)} kJ and ΔS = ${signed(S)} J/K. What is ΔG?`, answer: `${signed(G)} kJ`, how: `ΔG = ΔH − TΔS = ${show(H)} − 298 × (${show(S / 1000)} kJ/K) = ${signed(G)} kJ`,
-      wrong: [[`${signed(H + (T * S) / 1000)} kJ`, 'You added TΔS instead of subtracting it.'], [`${signed(H - T * S)} kJ`, 'ΔS is in joules. Change it to kilojoules first.'], [`${signed(H - S / 1000)} kJ`, 'You left out TΔS, or only its temperature.']] }
+      wrong: [[`${signed(H + (T * S) / 1000)} kJ`, 'You added TΔS instead of subtracting it.'], [`${signed(H - T * S)} kJ`, 'ΔS is in joules. Change it to kilojoules first.'], [`${signed(H - S / 1000)} kJ`, 'You left out the temperature. Multiply ΔS by 298 first.']] }
   },
   'Chemistry 9.9': (d) => {
     const n = d([1, 2, 3]), E = d(range(0.34, 1.98, 0.04)), G = (-n * 96485 * E) / 1000

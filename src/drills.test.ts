@@ -53,7 +53,8 @@ const again: Record<string, (...n: number[]) => number> = {
   'Macroeconomics 6.2': (_one, r, x) => x / r,
 }
 /** Numbers as a reader sees them. Digits inside a name or a formula, such as CO₂, 2NO₂ or 3H₂, do not count. */
-const numbers = (text: string) => [...text.replace(/N₂.*?NH₃\. |N₂O₄ ⇌ 2NO₂\. |Q[13] = /g, '').matchAll(/(−?)\$?(\d[\d,]*(?:\.\d+)?)/g)].map((m) => Number(m[2].replaceAll(',', '')) * (m[1] ? -1 : 1))
+const plain = (text: string) => text.replace(/([\d.]+) × 10⁻([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_all, m, e) => (Number(m) * 10 ** -[...e].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')).toFixed(12))
+const numbers = (text: string) => [...plain(text).replace(/N₂.*?NH₃\. |N₂O₄ ⇌ 2NO₂\. |Q[13] = /g, '').matchAll(/(−?)\$?(\d[\d,]*(?:\.\d+)?)/g)].map((m) => Number(m[2].replaceAll(',', '')) * (m[1] ? -1 : 1))
 
 test.each(drillTopics)('%s: 400 sets of questions have one right answer, checked a second way', (key) => {
   expect(topicOf(key), 'a real topic').toBeDefined()
