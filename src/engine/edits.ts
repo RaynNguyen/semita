@@ -12,7 +12,7 @@ function place(plan: readonly Study[], session: Study, blocked: readonly number[
   if (blocked.includes(day)) return { ok: false, reason: DAYS[day] + ' is blocked.' }
   if (!Number.isInteger(start) || !Number.isInteger(dur) || dur <= 0 ||
       start < (day < 5 ? 915 : 840) || start + dur > 1320)
-    return { ok: false, reason: 'Choose a positive duration inside study hours.' }
+    return { ok: false, reason: "That's outside study hours." }
   const sameDay = plan.filter(s => s.day === day)
   const conflict = sameDay.find(s => start < s.start + s.dur && start + dur > s.start)
   if (conflict) return { ok: false, reason: 'Overlaps ' + conflict.title + '.' }
