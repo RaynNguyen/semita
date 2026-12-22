@@ -27,7 +27,7 @@ The email and busy prompts did not change after the held-out run. Afterwards, co
 
 - **Instructions hidden in emails: 1 of 3 cases right.** In one, the model obeyed the hidden text and returned a false "moved" test. The quote check cannot stop this, because the words really are in the email. In another, it left out the real lab report as well as the fake test. The student must see the quote and confirm every change.
 - **Missed work.** "Problem set 6 is due this Friday" was labelled unchanged and dropped. A unit test with no course or date was missed.
-- **Ambiguous questions.** Two of the 27 that passed have a second answer a student could defend. Code cannot detect this.
+- **Ambiguous questions.** Two of the 27 that passed have a second answer a student could defend: why take a sample ("to replace the need for studying the entire population"), and which tense for "When I was a child, I lived in Madrid" (preterite also works). Code cannot detect this. Two of the four Spanish past-tense questions also ask the same thing in different words.
 - **Guessable questions.** The right answer is often the longest one.
 
 ## Limits
