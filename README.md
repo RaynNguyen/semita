@@ -28,6 +28,8 @@ It reads `private/me.json`, which git ignores and no build includes:
 }
 ```
 
+**Videos** lists YouTube channels for each AP class (`src/channels.ts`). Every channel page was opened on December 22, 2026; classes with no channel worth recommending say so. Semita is not affiliated with these channels or with College Board, which owns the AP trademark.
+
 Your own copy also has a **Connections** tab:
 
 - **Schoology** and **Google Calendar** use the private calendar link from each site. Semita reads due dates and plans around events; it cannot change either one. The links are kept in `~/.config/semita/connections.json`, outside this project, and are sent only to the site they came from.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, House, Link2, Lock, Mail, NotebookText, PencilLine } from 'lucide-react'
+import { CalendarDays, CirclePlay, House, Link2, Lock, Mail, NotebookText, PencilLine } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
 import { Practice } from './Practice'
@@ -8,12 +8,13 @@ import { Inbox } from './Inbox'
 import { Notes } from './Notes'
 import { Settings } from './Settings'
 import { Connections } from './Connections'
+import { Videos } from './Videos'
 import { Logo } from './Logo'
 import { start } from './links'
 import { ME } from './data'
 import { update, useStorageError } from './state'
 
-const screens = ['today', 'plan', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup'] as const
+const screens = ['today', 'plan', 'practice', 'inbox', 'notes', 'videos', 'connections', 'settings', 'setup'] as const
 export type Screen = (typeof screens)[number]
 const current = () => screens.find((s) => s === location.hash.slice(1) && (ME || s !== 'connections')) ?? 'today'
 const nav = [
@@ -22,6 +23,7 @@ const nav = [
   { id: 'practice', label: 'Practice', icon: PencilLine },
   { id: 'inbox', label: 'Inbox', icon: Mail },
   { id: 'notes', label: 'Notes', icon: NotebookText },
+  { id: 'videos', label: 'Videos', icon: CirclePlay },
   ...(ME ? [{ id: 'connections', label: 'Connections', icon: Link2 } as const] : []),
 ] as const
 
@@ -66,6 +68,7 @@ export default function App() {
         {screen === 'plan' && <Planner />}
         {screen === 'inbox' && <Inbox />}
         {screen === 'notes' && <Notes />}
+        {screen === 'videos' && <Videos />}
         {screen === 'connections' && <Connections />}
         {screen === 'settings' && <Settings />}
         {screen === 'practice' && <Practice done={() => go('today')} />}

@@ -17,6 +17,7 @@ export type Snapshot = {
   events?: Event[] // from Google Calendar
   picks?: Record<string, Course | 'skip'> // the course the student chose for Schoology work that names none
   grades?: Partial<Record<Course, string>> // from PowerSchool
+  aps?: string[] // AP classes on the Videos screen
   weekStart?: string // the Monday that day 0 stands for
 }
 
@@ -61,7 +62,7 @@ function decode(raw: string): Snapshot {
     throw new Error('Semita save contains invalid JSON or dates.')
   }
   if (!record(value) || value.version !== version) throw new Error('Unsupported Semita save version.')
-  const { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan = false, explain = 'diagram', weekStart, events, picks, grades } = value
+  const { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan = false, explain = 'diagram', weekStart, events, picks, grades, aps } = value
   if (!Array.isArray(plan) || !plan.every(validSession) ||
       !Array.isArray(answers) || !answers.every(a => record(a) && typeof a.correct === 'boolean' &&
         typeof a.sure === 'boolean' && (a.skill === undefined || typeof a.skill === 'string') &&
@@ -77,12 +78,13 @@ function decode(raw: string): Snapshot {
         integer(e.day, 0) && integer(e.start, 0, 1439) && integer(e.dur, 1, 1440)))) ||
       (picks !== undefined && !(record(picks) && Object.values(picks).every(c => c === 'skip' || courses.includes(c as string)))) ||
       (grades !== undefined && !(record(grades) && Object.entries(grades).every(([c, g]) => courses.includes(c) && typeof g === 'string'))) ||
+      (aps !== undefined && !(Array.isArray(aps) && aps.every(a => typeof a === 'string'))) ||
       !record(mastery) || !Object.values(mastery).every(m => typeof m === 'number' && m >= 0 && m <= 1) ||
       !Number.isInteger(testDay) || typeof ready !== 'boolean' ||
       typeof startPlan !== 'boolean' || (explain !== 'diagram' && explain !== 'text') ||
       (weekStart !== undefined && (typeof weekStart !== 'string' || Number.isNaN(Date.parse(weekStart)))))
     throw new Error('Corrupt Semita save. Check every field.')
-  return { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan, explain, events, picks, grades, ...(weekStart !== undefined && { weekStart }) } as Snapshot
+  return { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan, explain, events, picks, grades, aps, ...(weekStart !== undefined && { weekStart }) } as Snapshot
 }
 
 export function load(): Snapshot | null {
