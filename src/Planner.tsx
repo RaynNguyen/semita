@@ -261,7 +261,7 @@ export function Planner() {
   })
 
   const popover = (s: Study, slot: Slot, where: string) => (
-    <PlannerPopover key={`${s.day}/${s.start}/${s.dur}`} session={s} slot={slot} blocked={blocked} place={where} done={isDone(state, s)}
+    <PlannerPopover key={`${s.day}/${s.start}/${s.dur}`} session={s} was={squeezed.find((x) => x.id === s.id && x.day >= 0 && (x.day !== s.day || x.start !== s.start || x.dur !== s.dur))} slot={slot} blocked={blocked} place={where} done={isDone(state, s)}
       onSave={(f) => { const refused = change(s, f); if (!refused) { setOpen(null); setShown(f.day >= 0 ? f.day : shown); focusSession(s.id) } return refused }}
       onClose={() => { setOpen(null); focusSession(s.id) }} onRemove={() => remove(s)}
       onMissed={s.day >= 0 && s.day <= TODAY ? () => missed(s) : undefined}

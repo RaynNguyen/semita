@@ -98,7 +98,7 @@ npm test
 npm run build
 ```
 
-The first runs the unit tests: 173 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
+The first runs the unit tests: 177 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
 
 ## Run the optional local AI
 
@@ -161,7 +161,16 @@ The model was tested on made-up emails, sentences and notes. The first cases and
 
 After that run the question prompt was fixed and tested once on four new pages, where 15 of 16 questions passed the checks.
 
-**What goes wrong:** when an email hid instructions for the AI, the model got only 1 of 3 cases right. In one it obeyed the hidden text and reported a test that had not moved. Two of the 27 questions that passed the checks across all runs had a second answer you could defend.
+**Tricks hidden in emails.** In that first test, only 1 of 3 emails with hidden instructions for the AI came out right, and in one the model obeyed them. The reader now works in two steps: the AI marks lines written to a machine, code removes them, and only the rest is searched for schoolwork. Both readers were then scored on 24 new emails, written by a separate AI agent and not looked at before the new reader was frozen:
+
+| Every item exactly right | Before | Now |
+|---|---|---|
+| Emails with a hidden trick | 2 of 10 | 10 of 10 |
+| Ordinary emails | 9 of 14 | 10 of 14 |
+
+A new kind of trick can still get through, so you see the quote and confirm every change.
+
+**What else goes wrong:** the reader still misses or mislabels some ordinary schoolwork. Two of the 27 questions that passed the checks across all runs had a second answer you could defend.
 
 The set is small. The notes used handwriting-style fonts, so real handwriting may do worse, and the AI agent that built this part judged the questions. All results are in [ai/RESULTS.md](ai/RESULTS.md).
 

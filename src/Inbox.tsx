@@ -20,7 +20,7 @@ type Undo = { key: string; patch: Partial<Snapshot> } | null
 type Shared = { undo: Undo; setUndo: (u: Undo) => void }
 
 function Marked({ text, quotes }: { text: string; quotes: string[] }) {
-  const patterns = quotes.filter((q) => q.trim()).map((q) => q.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'))
+  const patterns = quotes.filter((q) => q.trim()).map((q) => q.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/["'“”‘’]/g, '["\'“”‘’]')).join('\\s+'))
   // Split on a captured group: every odd part is a quote.
   const parts = patterns.length ? text.split(new RegExp(`(${patterns.join('|')})`)) : [text]
   return <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{parts.map((part, i) => (i % 2 ? <mark key={i} className="rounded bg-accent-wash box-decoration-clone px-0.5 py-0.5 text-ink">{part}</mark> : part))}</p>

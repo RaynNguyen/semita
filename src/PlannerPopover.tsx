@@ -11,8 +11,9 @@ const steps = (from: number, to: number, current: number) =>
 const field = 'min-w-0 rounded-lg border border-line bg-surface px-1.5 py-1.5 text-sm'
 
 /** Names a new session, or changes the time of an existing one. `onSave` returns the reason when it is refused. */
-export function PlannerPopover({ session, slot, blocked, place, done, onSave, onChange, onClose, onRemove, onMissed, onDone }: {
+export function PlannerPopover({ session, was, slot, blocked, place, done, onSave, onChange, onClose, onRemove, onMissed, onDone }: {
   session?: { title: string; why?: string; topic?: string }
+  was?: Slot // where a squeeze that can still be undone took it from
   slot: Slot
   blocked: number[]
   place: string
@@ -47,6 +48,7 @@ export function PlannerPopover({ session, slot, blocked, place, done, onSave, on
         <div className="mt-2">
           <p className="flex items-center gap-1.5 text-[13px] font-medium text-why"><span className="size-[7px] rounded-full bg-why" />Why here?</p>
           <p className="mt-1 text-sm leading-[1.45]">{session.why}</p>
+          {was && <p className="tnum mt-1 text-sm text-muted">Before: {DAYS[was.day]} {fmtTime(was.start)}, {fmtDur(was.dur)}</p>}
         </div>
       )}
       {session?.topic && <a href={linkTo(session.topic)} className="mt-2 block w-fit text-sm font-medium text-accent hover:underline phone:flex phone:min-h-11 phone:items-center">Open the videos</a>}
