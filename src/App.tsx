@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CalendarDays, House, Lock, Mail, NotebookText, PencilLine } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
@@ -21,7 +21,12 @@ const nav = [
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() => (location.hash.slice(1) as Screen) || 'today')
   const storageError = useStorageError()
-  const go = (s: Screen) => { setScreen(s); history.replaceState(null, '', '#' + s) }
+  const go = (s: Screen) => { setScreen(s); location.hash = s }
+  useEffect(() => {
+    const follow = () => setScreen((location.hash.slice(1) as Screen) || 'today')
+    addEventListener('hashchange', follow)
+    return () => removeEventListener('hashchange', follow)
+  }, [])
 
   if (screen === 'setup') return <Onboarding done={() => { update({ ready: true }); go('today') }} />
   return (

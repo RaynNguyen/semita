@@ -1,3 +1,181 @@
+import { useEffect, useState } from 'react'
+import { ArrowRight, Check, Mail, Plus } from 'lucide-react'
+import { aiReady, readEmail } from './ai/client'
+import type { EmailChange } from './ai/types'
+import { applyEmail, findDeadline, isUnit4Test, problems } from './applyEmail'
+import { courseName, dayOf, DAYS, FIRST_DATE, TODAY, type Course } from './data'
+import { emails, type Email } from './emails'
+import { update, useStudy } from './state'
+import type { Snapshot } from './store'
+
+const dot: Record<Course, string> = { stats: 'bg-stats', chem: 'bg-chem', lit: 'bg-lit', span: 'bg-span' }
+const field = 'mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm'
+const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium disabled:opacity-40'
+const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
+const dateName = (day: number) => new Date(Date.UTC(2027, 0, FIRST_DATE + day)).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+const blank: EmailChange = { kind: 'new', title: '', course: null, date: null, quote: '' }
+type Undo = { key: string; patch: Partial<Snapshot> } | null
+type Shared = { undo: Undo; setUndo: (u: Undo) => void }
+
+function Marked({ text, quotes }: { text: string; quotes: string[] }) {
+  const patterns = quotes.filter((q) => q.trim()).map((q) => q.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'))
+  // Split on a captured group: every odd part is a quote.
+  const parts = patterns.length ? text.split(new RegExp(`(${patterns.join('|')})`)) : [text]
+  return <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{parts.map((part, i) => (i % 2 ? <mark key={i} className="rounded bg-accent-wash box-decoration-clone px-0.5 py-0.5 text-ink">{part}</mark> : part))}</p>
+}
+
+function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: (c: EmailChange) => void; id: string } & Shared) {
+  const study = useStudy()
+  const [applied, setApplied] = useState('')
+  const { kind, course, date } = change
+  const test = isUnit4Test(change)
+  const old = findDeadline(study, change)
+  const title = test ? 'Unit 4 test' : (kind !== 'new' && old?.title) || change.title
+  const day = date ? dayOf(date) : NaN
+  const past = day < TODAY
+  const patch = past ? {} : applyEmail(study, change)
+  const next = { ...study, ...patch }
+  const moves = next.plan.flatMap((s) => {
+    const was = study.plan.find((x) => x.id === s.id)!
+    return s.day !== was.day || s.start !== was.start || s.dur !== was.dur ? [{ ...s, was }] : []
+  })
+  const issues = patch.plan ? problems(next) : []
+  const from = test ? study.testDay : old?.day
+  const missing = !course || !change.title.trim() || (kind !== 'cancelled' && Number.isNaN(day))
+  const nothing = !missing && !past && !Object.keys(patch).length
+  const sentence = kind === 'cancelled' ? `${title} is cancelled` : Number.isNaN(day) ? title : `${title} ${kind === 'moved' || test ? 'moves to' : 'is due'} ${dateName(day)}`
+
+  if (applied) return (
+    <div className="rounded-2xl bg-accent-wash p-5" role="status">
+      <p className="flex items-center gap-2 font-medium text-accent"><Check size={17} strokeWidth={1.75} /> {applied}</p>
+      <div className="mt-4 flex gap-2">
+        <button className={primary} onClick={() => { location.hash = '#plan' }}>See your week</button>
+        {undo?.key === id && <button className={quiet} onClick={() => { update(undo.patch); setUndo(null); setApplied('') }}>Undo</button>}
+      </div>
+    </div>
+  )
+
+  const confirm = () => {
+    const { plan, deadlines, testDay } = study
+    setUndo({ key: id, patch: { plan, deadlines, testDay } })
+    setApplied(sentence)
+    update(patch)
+  }
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-5">
+      {change.quote ? <h3 className="font-display text-xl leading-snug font-medium">{sentence}</h3> : (
+        <label className="block text-sm text-muted">What is due?<input autoFocus value={change.title} onChange={(e) => set({ ...change, title: e.target.value })} className={`${field} text-ink`} /></label>
+      )}
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <label className="text-sm text-muted">Course
+          <select value={course ?? ''} onChange={(e) => set({ ...change, course: (e.target.value || null) as Course | null })} className={`${field} ${course ? 'text-ink' : 'border-accent'}`}>
+            <option value="">Choose</option>
+            {Object.entries(courseName).map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+          </select>
+        </label>
+        {kind !== 'cancelled' && (
+          <label className="text-sm text-muted">Date
+            <input type="date" min="2027-01-11" value={date ?? ''} onChange={(e) => set({ ...change, date: e.target.value || null })} className={`${field} ${date ? 'text-ink' : 'border-accent'}`} />
+          </label>
+        )}
+      </div>
+
+      {past && <p role="alert" className="mt-4 text-sm text-miss">That date has already passed.</p>}
+      {nothing && <p role="status" className="mt-4 text-sm text-muted">{kind !== 'cancelled' ? 'Your week already has this.' : test ? 'Semita plans around this test, so it cannot be removed. Give it a new date when you know it.' : 'Nothing in your week matches this.'}</p>}
+      {!missing && !past && !nothing && from !== undefined && kind !== 'cancelled' && (
+        <p className="tnum mt-4 flex items-center gap-2 text-sm"><span className="text-muted line-through">{dateName(from)}</span><ArrowRight size={16} strokeWidth={1.75} aria-label="to" className="text-muted" />{dateName(day)}</p>
+      )}
+      {!missing && kind === 'moved' && !nothing && from === undefined && <p className="mt-4 text-sm text-muted">This was not in your week yet, so it is added.</p>}
+
+      {patch.plan && (
+        <div className="mt-4 border-t border-line pt-4">
+          <p className="tnum text-sm font-medium">{moves.length === 1 ? '1 session changes' : `${moves.length} sessions change`}</p>
+          <ul className="mt-2 space-y-1.5">
+            {moves.map((s) => (
+              <li key={s.id} className="tnum flex items-center gap-2 text-sm">
+                <span className={`size-2 shrink-0 rounded-full ${dot[s.course]}`} />
+                <span className="min-w-0 flex-1">{s.title}{s.dur !== s.was.dur && <span className="text-muted"> · {s.was.dur} to {s.dur} min</span>}</span>
+                <span className="flex items-center gap-1 text-muted">{DAYS[s.was.day] ?? 'No slot'}<ArrowRight size={14} strokeWidth={1.75} aria-label="to" /><span className="text-ink">{DAYS[s.day] ?? 'No slot'}</span></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {issues.length > 0 && <ul role="alert" className="mt-4 space-y-1 rounded-lg bg-miss-wash px-3 py-2.5 text-sm text-miss">{issues.map((x) => <li key={x}>{x}</li>)}</ul>}
+      <button disabled={missing || past || nothing} onClick={confirm} className={`${primary} mt-5 w-full`}>
+        {kind === 'cancelled' ? 'Remove it' : test ? 'Move the test' : kind === 'moved' && old ? 'Move it' : 'Add to my week'}{issues.length > 0 && ' anyway'}
+      </button>
+    </div>
+  )
+}
+
+function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void } & Shared) {
+  const own = !email.body
+  const [body, setBody] = useState(email.body)
+  const [changes, setChanges] = useState<EmailChange[] | null>(null)
+  const [read, setRead] = useState(0) // a new reading starts fresh cards
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const show = (c: EmailChange[] | null) => { setChanges(c); setRead(read + 1) }
+  const run = async () => {
+    setBusy(true); setError(''); show(null)
+    try { show(await readEmail(body)) } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+    setBusy(false); onRead()
+  }
+  return (
+    <div className="flex items-start gap-6">
+      <section className="min-w-0 flex-1 rounded-2xl border border-line bg-surface p-6">
+        <h2 className="font-display text-2xl font-medium">{email.subject}</h2>
+        {!own && <p className="mt-1 text-sm text-muted">{email.from}</p>}
+        <div className="mt-5">
+          {own && !changes?.length
+            ? <textarea aria-label="Email text" rows={12} disabled={busy} value={body} onChange={(e) => { setBody(e.target.value); setChanges(null) }} className="w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-[15px] leading-relaxed" />
+            : <Marked text={body} quotes={changes?.map((c) => c.quote) ?? []} />}
+        </div>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <button disabled={busy || !body.trim()} onClick={run} className={changes ? quiet : primary}>{busy ? 'Reading…' : changes ? 'Read again' : 'Read this email'}</button>
+          {own && !!changes?.length && <button onClick={() => show(null)} className={quiet}>Edit text</button>}
+          <button disabled={busy} onClick={() => show([blank])} className={quiet}>Add it myself</button>
+        </div>
+        {error && <p role="alert" className="mt-4 text-sm text-miss">{error} You can still add it yourself.</p>}
+      </section>
+      {changes && (
+        <section aria-label="What this email changes" aria-live="polite" className="w-[330px] shrink-0 space-y-4">
+          {!changes.length && <p className="rounded-2xl border border-line bg-surface p-5 font-display text-xl font-medium">Nothing to schedule</p>}
+          {changes.map((c, i) => <Change key={`${read}-${i}`} id={`${email.id}-${read}-${i}`} change={c} set={(n) => setChanges(changes.map((x, j) => (j === i ? n : x)))} {...shared} />)}
+        </section>
+      )}
+    </div>
+  )
+}
+
+const pasted: Email = { id: 'own', from: 'Paste an email', subject: 'Your own email', body: '' }
+
 export function Inbox() {
-  return <h1 className="px-8 pt-6 font-display text-[30px] font-medium">Inbox</h1>
+  const [open, setOpen] = useState(emails[0].id)
+  const [undo, setUndo] = useState<Undo>(null)
+  const [ai, setAi] = useState<boolean | null>(null)
+  const check = () => { aiReady().then(setAi, () => setAi(false)) }
+  useEffect(check, [])
+  return (
+    <div className="px-8 pt-6 pb-10">
+      <h1 className="font-display text-[30px] font-medium">Inbox</h1>
+      <p className="mt-1 text-sm text-muted">Sample emails. Gmail is not connected.</p>
+      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">The AI on this Mac is off, so it cannot read emails now. You can still add a change yourself.</p>}
+      <div className="mt-6 flex items-start gap-6">
+        <ul className="w-[210px] shrink-0 space-y-1">
+          {[...emails, pasted].map((e) => (
+            <li key={e.id}>
+              <button onClick={() => setOpen(e.id)} aria-current={open === e.id || undefined} className={`flex w-full gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm ${open === e.id ? 'bg-accent-wash text-accent' : 'hover:bg-surface-2'}`}>
+                {e.body ? <Mail size={17} strokeWidth={1.75} className="mt-px shrink-0" /> : <Plus size={17} strokeWidth={1.75} className="mt-px shrink-0" />}
+                <span className="min-w-0"><span className="block font-medium">{e.from}</span>{e.body && <span className={`block truncate ${open === e.id ? '' : 'text-muted'}`}>{e.subject}</span>}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {/* Every email stays mounted, so a slow reading survives opening another one. */}
+        {[...emails, pasted].map((e) => <div key={e.id} hidden={open !== e.id} className="min-w-0 flex-1"><Reader email={e} onRead={check} undo={undo} setUndo={setUndo} /></div>)}
+      </div>
+    </div>
+  )
 }

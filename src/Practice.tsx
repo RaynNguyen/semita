@@ -1,22 +1,23 @@
 import { useState } from 'react'
 import { Bookmark, CalendarClock, Check, X } from 'lucide-react'
-import { DAYS, demoWeek, FIRST_DATE, fmtTime, TODAY } from './data'
-import { nextReview, updateMastery } from './engine/learning'
+import { fmtTime, NOW } from './data'
 import { generateQuestion } from './engine/questions'
 import { toView } from './engine/view'
+import { recordAnswer, sessionAnswers, SKILL, skillName, TOTAL } from './progress'
+import { update, useStudy } from './state'
 
-const TOTAL = 8
 const FIRST_SEED = 2380164672 // shuffles the approved first question into A 12, B 2, C 0.33, D 2.03
-const NOW = new Date(2027, 0, FIRST_DATE + TODAY, 16) // the demo's fixed clock
-const startMastery = demoWeek.find((s) => s.skill === 'SE')!.mastery!
 
 const questions = Array.from({ length: TOTAL }, (_, i) => {
   const seed = (FIRST_SEED + Math.imul(i, 0x9e3779b9)) >>> 0
   return toView(generateQuestion('se', seed, i === 0 ? { n: 36, s: 12 } : undefined))
 })
 const pct = (p: number) => Math.round(p * 100)
-const daysUntil = (due: Date) => Math.round((due.getTime() - NOW.getTime()) / 86400000)
-const when = (due: Date) => daysUntil(due) === 1 ? `tomorrow at ${fmtTime(due.getHours() * 60)}` : `on ${DAYS[(TODAY + daysUntil(due)) % 7]}`
+const when = (due: Date) => {
+  const days = Math.round((due.getTime() - NOW.getTime()) / 86400000)
+  if (days === 1) return `tomorrow at ${fmtTime(due.getUTCHours() * 60 + due.getUTCMinutes())}`
+  return `on ${due.toLocaleDateString('en-US', { timeZone: 'UTC', ...(days < 7 ? { weekday: 'short' } : { month: 'short', day: 'numeric' }) })}`
+}
 
 function NumberLine({ picked, correct, all }: { picked: number; correct: number; all: number[] }) {
   const max = Math.ceil(Math.max(...all) / 4) * 4
@@ -39,30 +40,41 @@ function NumberLine({ picked, correct, all }: { picked: number; correct: number;
 }
 
 export function Practice({ done }: { done: () => void }) {
-  const [index, setIndex] = useState(0)
-  const [mastery, setMastery] = useState(startMastery)
+  const study = useStudy()
+  const [index, setIndex] = useState(() => sessionAnswers(study).length) // pick up after the last saved answer
   const [picked, setPicked] = useState<string | null>(null)
   const [sure, setSure] = useState<boolean | null>(null)
-  const [checked, setChecked] = useState(false)
+  const [result, setResult] = useState<{ from: number; to: number; due: Date } | null>(null)
   const [marked, setMarked] = useState(false)
   const [elim, setElim] = useState(false)
   const [crossed, setCrossed] = useState<string[]>([])
+  if (index >= TOTAL) return (
+    <div className="px-8 pt-6">
+      <h1 className="font-display text-[30px] font-medium">Review done</h1>
+      <p className="mt-6 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {when(study.cards[SKILL].due)}</p>
+      <button onClick={done} className="mt-6 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Back to Today</button>
+    </div>
+  )
   const { prompt, worked, choices, correct } = questions[index]
+  const checked = result !== null
   const wrong = checked && picked !== correct
   const pick = choices.find((c) => c.k === picked)
-  const answer = { correct: picked === correct, sure: sure === true }
-  const after = updateMastery(answer, mastery)
   const last = index === TOTAL - 1
+  const check = () => {
+    const patch = recordAnswer(study, { correct: picked === correct, sure: sure === true })
+    update(patch)
+    setResult({ from: study.mastery[skillName(SKILL)], to: patch.mastery[skillName(SKILL)], due: patch.cards[SKILL].due })
+  }
   const next = () => {
     if (last) return done()
-    setMastery(after); setIndex(index + 1)
-    setPicked(null); setSure(null); setChecked(false); setMarked(false); setElim(false); setCrossed([])
+    setIndex(index + 1)
+    setPicked(null); setSure(null); setResult(null); setMarked(false); setElim(false); setCrossed([])
   }
 
   return (
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between border-b border-line px-8 py-4">
-        <h1 className="font-display text-2xl font-medium">Standard error review</h1>
+        <h1 className="font-display text-2xl font-medium">{skillName(SKILL)} review</h1>
         <div className="flex items-center gap-3" aria-label={`Question ${index + 1} of ${TOTAL}`}>
           <div className="flex gap-1">{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={`h-1 w-4 rounded-full ${i < index ? 'bg-accent' : i === index ? 'bg-ink' : 'bg-surface-2'}`} />)}</div>
           <span className="tnum text-sm text-muted">{index + 1} of {TOTAL}</span>
@@ -73,10 +85,10 @@ export function Practice({ done }: { done: () => void }) {
         <section className="flex-1 rounded-2xl border border-line bg-surface p-7">
           <div className="flex items-center gap-3 border-b border-dashed border-line pb-3">
             <span className="tnum grid size-7 place-items-center rounded bg-ink text-sm font-medium text-bg">{index + 1}</span>
-            <button onClick={() => setMarked(!marked)} className={`flex items-center gap-1.5 text-sm ${marked ? 'text-ink' : 'text-muted'}`}>
+            <button onClick={() => setMarked(!marked)} aria-pressed={marked} className={`flex items-center gap-1.5 text-sm ${marked ? 'text-ink' : 'text-muted'}`}>
               <Bookmark size={16} fill={marked ? 'currentColor' : 'none'} /> Mark for review
             </button>
-            <button onClick={() => setElim(!elim)} aria-pressed={elim} className={`ml-auto rounded-md border px-2 py-0.5 text-xs font-medium line-through ${elim ? 'border-ink text-ink' : 'border-line text-muted'}`}>ABC</button>
+            <button onClick={() => setElim(!elim)} aria-pressed={elim} aria-label="Cross out choices" className={`ml-auto rounded-md border px-2 py-0.5 text-xs font-medium line-through ${elim ? 'border-ink text-ink' : 'border-line text-muted'}`}>ABC</button>
           </div>
 
           <p className="mt-5 font-display text-[21px] leading-[1.45]">
@@ -92,6 +104,7 @@ export function Practice({ done }: { done: () => void }) {
                   <button
                     disabled={checked || out}
                     onClick={() => setPicked(c.k)}
+                    aria-pressed={isPick}
                     className={`flex flex-1 items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors ${
                       isRight ? 'border-accent bg-accent-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-muted'
                     } ${out ? 'opacity-45' : ''}`}
@@ -102,7 +115,7 @@ export function Practice({ done }: { done: () => void }) {
                     {isWrong && <span className="ml-auto flex items-center gap-1 text-sm font-medium text-miss"><X size={16} /> Your answer</span>}
                   </button>
                   {elim && !checked && (
-                    <button onClick={() => setCrossed(out ? crossed.filter((x) => x !== c.k) : [...crossed, c.k])} className="w-12 text-xs text-muted underline-offset-2 hover:underline">{out ? 'Undo' : <span className="line-through">{c.k}</span>}</button>
+                    <button onClick={() => setCrossed(out ? crossed.filter((x) => x !== c.k) : [...crossed, c.k])} aria-label={out ? `Undo crossing out ${c.k}` : `Cross out ${c.k}`} className="w-12 text-xs text-muted underline-offset-2 hover:underline">{out ? 'Undo' : <span className="line-through">{c.k}</span>}</button>
                   )}
                 </div>
               )
@@ -114,9 +127,9 @@ export function Practice({ done }: { done: () => void }) {
               <>
                 <span className="text-sm text-muted">How sure are you?</span>
                 {[['Not sure', false], ['Sure', true]].map(([label, v]) => (
-                  <button key={String(label)} onClick={() => setSure(v as boolean)} className={`rounded-full border px-3 py-1 text-sm ${sure === v ? 'border-ink bg-ink text-bg' : 'border-line'}`}>{label}</button>
+                  <button key={String(label)} onClick={() => setSure(v as boolean)} aria-pressed={sure === v} className={`rounded-full border px-3 py-1 text-sm ${sure === v ? 'border-ink bg-ink text-bg' : 'border-line'}`}>{label}</button>
                 ))}
-                <button disabled={!picked || sure === null} onClick={() => setChecked(true)} className="ml-auto rounded-lg bg-accent px-5 py-2 text-sm font-medium text-on-accent disabled:opacity-40">Check</button>
+                <button disabled={!picked || sure === null} onClick={check} className="ml-auto rounded-lg bg-accent px-5 py-2 text-sm font-medium text-on-accent disabled:opacity-40">Check</button>
               </>
             ) : (
               <span className="text-xs text-muted">Made by Semita. The answer is computed, not written by AI.</span>
@@ -124,7 +137,7 @@ export function Practice({ done }: { done: () => void }) {
           </div>
         </section>
 
-        {checked && (
+        {result && (
           <aside className="w-[340px] shrink-0 space-y-4">
             {wrong && pick ? (
               <div className="rounded-2xl bg-miss-wash p-5">
@@ -135,18 +148,18 @@ export function Practice({ done }: { done: () => void }) {
             ) : (
               <div className="rounded-2xl bg-accent-wash p-5">
                 <p className="font-medium text-accent">{sure === false ? 'Right, but you were not sure' : 'Right'}</p>
-                <p className="mt-1 text-sm">{sure === false ? 'It still comes back soon, so a lucky guess does not count as mastered.' : 'This skill moves further out in your plan.'}</p>
+                {sure === false && <p className="mt-1 text-sm">It still comes back soon, so a lucky guess does not count as mastered.</p>}
               </div>
             )}
             <div className="rounded-2xl border border-line bg-surface p-5">
-              <div className="flex justify-between text-sm"><span>Standard error</span><span className="tnum">{pct(mastery)} → {pct(after)}%</span></div>
+              <div className="flex justify-between text-sm"><span>{skillName(SKILL)}</span><span className="tnum">{pct(result.from)} → {pct(result.to)}%</span></div>
               <div className="relative mt-2 h-1.5 rounded-full bg-surface-2">
-                <span className="absolute inset-y-0 left-0 rounded-full bg-muted/30" style={{ width: `${pct(mastery)}%` }} />
-                <span className={`absolute inset-y-0 left-0 rounded-full ${wrong ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${pct(after)}%` }} />
+                <span className="absolute inset-y-0 left-0 rounded-full bg-muted/30" style={{ width: `${pct(result.from)}%` }} />
+                <span className={`absolute inset-y-0 left-0 rounded-full ${wrong ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${pct(result.to)}%` }} />
               </div>
-              <p className="mt-4 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {when(nextReview(answer, NOW).due)}</p>
+              <p className="mt-4 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {when(result.due)}</p>
             </div>
-            <button onClick={next} className="w-full rounded-lg bg-accent py-2.5 text-sm font-medium text-on-accent">{last ? 'Finish' : 'Next question'}</button>
+            <button autoFocus onClick={next} className="w-full rounded-lg bg-accent py-2.5 text-sm font-medium text-on-accent">{last ? 'Finish' : 'Next question'}</button>
           </aside>
         )}
       </div>

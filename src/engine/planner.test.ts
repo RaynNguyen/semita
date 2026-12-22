@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { createEmptyCard } from 'ts-fsrs'
 import { before, dayMinutes } from '../data'
-import { squeeze, reviewSessions } from './planner'
+import { rebuildMissed, squeeze, reviewSessions } from './planner'
 
 const block = { type: 'block', from: 0, to: 1 } as const
 const demo = before.map(s => s.id === 'lab' ? { ...s, beforeDay: 3 } : s)
@@ -47,6 +47,17 @@ test('a displaced review takes the earliest day with room, after deadline work',
   expect(plan).toHaveLength(11)
   expect(dayMinutes(plan).every(total => total <= 100)).toBe(true)
   expect(warnings).toEqual([])
+})
+
+test('days blocked earlier stay empty in every kind of replan', () => {
+  const blocked = [2]
+  const first = squeeze(demo.map(s => s.id === 'lab' ? { ...s, beforeDay: undefined } : s), block, { blocked })
+  expect(first.plan).toHaveLength(11)
+  expect(first.plan.every(s => s.day > 2)).toBe(true)
+  const moved = squeeze(demo, { type: 'deadline', date: 4 }, { blocked: [1] })
+  expect(moved.plan.every(s => s.day < 4 && s.day !== 1)).toBe(true)
+  const missed = rebuildMissed(demo, ['se'], { day: 1, start: 900 }, [3])
+  expect(missed.plan.find(s => s.id === 'se')?.day).not.toBe(3)
 })
 
 test('earlier deadline compresses review spacing without dropping sessions', () => {
