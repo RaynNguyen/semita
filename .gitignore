@@ -5,3 +5,6 @@ dist
 .DS_Store
 *.local
 ai/.venv
+
+# Real courses and teacher questions. Never commit or publish.
+/private/

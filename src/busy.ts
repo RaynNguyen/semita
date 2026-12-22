@@ -1,12 +1,11 @@
 import type { BusyChange } from './ai/types'
-import { DAYS, LAST_DATE_DAY, NOW, TODAY } from './data'
+import { DAYS, CLOCK, GOAL, LAST_DATE_DAY, ME, TODAY } from './data'
 import { rebuildMissed, squeeze } from './engine/planner'
 import type { Result, Study } from './engine/types'
 import { isDone, skillName } from './progress'
 import type { Snapshot } from './store'
 
 const LAST = DAYS.length - 1
-const clock = NOW.getUTCHours() * 60 + NOW.getUTCMinutes()
 
 /** Reads only a whole sentence like "I'm busy the next 2 days". Anything with more meaning goes to the model. */
 export function parseBusy(text: string): BusyChange | null {
@@ -27,7 +26,7 @@ export function checkBusy(change: unknown): BusyChange | null {
 
 /** Why a sentence the model understood must not change the plan: only the Unit 4 test moves here, and free time is not busy time. */
 export function refusal(text: string, { type }: BusyChange): string | null {
-  if (type === 'deadline') return /\bunit (4|four)\b|\bstat(s|istics)?\b|^\s*((my|the) )?(test|exam)\b/i.test(text) ? null : 'Only the Unit 4 test moves here. Use Inbox for other work.'
+  if (type === 'deadline') return !ME && /\bunit (4|four)\b|\bstat(s|istics)?\b|^\s*((my|the) )?(test|exam)\b/i.test(text) ? null : ME ? 'Add tests and due dates in Inbox.' : `Only the ${GOAL.test} moves here. Use Inbox for other work.`
   return /(?<!\bnot |n['’]t )(?<!n['’]t be )\bfree\b|(\bnot|n['’]t) busy\b/i.test(text) ? 'That sounds like free time. Pick the days you are busy.' : null
 }
 
@@ -55,12 +54,12 @@ function replan(state: Snapshot, blocked: readonly number[], testDay: number, ru
 /** The week with every day in `blocked` empty and stats work before the test. */
 export const squeezeWeek = (state: Snapshot, blocked: readonly number[], testDay: number) =>
   // `blocked` says it all, so the engine's own range is one past Sunday.
-  replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, now: clock, blocked }))
+  replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, now: CLOCK, blocked }))
 
 /** Moves one missed session to the next possible time; for one today, that is after it would have ended. */
 export function missSession(state: Snapshot, id: string) {
   const { plan, blocked, testDay } = state
   const s = plan.find((x) => x.id === id)!
-  const start = s.day === TODAY ? Math.max(clock, s.start + s.dur) : clock
+  const start = s.day === TODAY ? Math.max(CLOCK, s.start + s.dur) : CLOCK
   return replan(state, blocked, testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start }, blocked))
 }

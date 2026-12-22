@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, Trash2, X } from 'lucide-react'
-import { type Course, courseName, DAYS, FIRST_DATE, fmtDur, fmtTime } from './data'
+import { type Course, courseIds, courseName, dateNum, DAYS, fmtDur, fmtTime } from './data'
 
 export type Slot = { day: number; start: number; dur: number }
 export type Fields = Slot & { title: string; course: Course }
@@ -10,7 +10,7 @@ const steps = (from: number, to: number, current: number) =>
 const field = 'min-w-0 rounded-lg border border-line bg-surface px-1.5 py-1.5 text-sm'
 
 /** Names a new session, or changes the time of an existing one. `onSave` returns the reason when it is refused. */
-export function PlannerPopover({ session, slot, blocked, place, done, onSave, onChange, onClose, onRemove, onMissed }: {
+export function PlannerPopover({ session, slot, blocked, place, done, onSave, onChange, onClose, onRemove, onMissed, onDone }: {
   session?: { title: string; why?: string }
   slot: Slot
   blocked: number[]
@@ -21,6 +21,7 @@ export function PlannerPopover({ session, slot, blocked, place, done, onSave, on
   onClose: () => void
   onRemove?: () => void
   onMissed?: () => void
+  onDone?: () => void // toggles; absent when Practice decides
 }) {
   const [error, setError] = useState<string>()
   const read = (form: HTMLFormElement): Fields => {
@@ -47,15 +48,15 @@ export function PlannerPopover({ session, slot, blocked, place, done, onSave, on
           <p className="mt-1 text-sm leading-[1.45]">{session.why}</p>
         </div>
       )}
-      {done ? <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-accent"><Check size={16} strokeWidth={1.75} />Done</p> : <>
+      {done ? <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-accent"><Check size={16} strokeWidth={1.75} />Done{onDone && <button type="button" onClick={onDone} className="ml-auto text-muted hover:text-ink hover:underline">Not done</button>}</p> : <>
       {!session && (
         <select name="course" aria-label="Course" className={`${field} mt-2 w-full`}>
-          {Object.entries(courseName).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          {courseIds.map((id) => <option key={id} value={id}>{courseName[id]}</option>)}
         </select>
       )}
       <div className="tnum mt-2.5 grid grid-cols-[1.2fr_1fr_1.2fr] gap-1.5">
         <select name="day" aria-label="Day" defaultValue={slot.day} className={field}>
-          {DAYS.map((d, i) => <option key={d} value={i} disabled={blocked.includes(i)}>{d} {FIRST_DATE + i}</option>)}
+          {DAYS.map((d, i) => <option key={d} value={i} disabled={blocked.includes(i)}>{d} {dateNum(i)}</option>)}
         </select>
         <select name="start" aria-label="Start" defaultValue={slot.start} className={field}>
           {steps(840, 1305, slot.start).map((m) => <option key={m} value={m}>{fmtTime(m)}</option>)}
@@ -68,6 +69,7 @@ export function PlannerPopover({ session, slot, blocked, place, done, onSave, on
       <div className="mt-3 flex items-center gap-2">
         <button className="rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-on-accent">Save</button>
         {onMissed && <button type="button" onClick={onMissed} className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium">I missed this</button>}
+        {onDone && <button type="button" onClick={onDone} className="rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium">Done</button>}
       </div>
       </>}
     </form>

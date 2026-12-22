@@ -1,45 +1,53 @@
 import type { Card } from 'ts-fsrs'
-import { DAYS, NOW, TODAY } from './data'
+import { DAYS, ME, NOW, TODAY } from './data'
 import { catchUpScore, nextReview, updateMastery } from './engine/learning'
 import { reviewSessions } from './engine/planner'
 import type { Answer, Study } from './engine/types'
 import type { Snapshot } from './store'
 
 export const TOTAL = 8 // questions in a practice session
-export const SKILL = 'SE' // what Practice drills; answers and cards are saved under the plan's name
+export const SKILL = 'SE' // what the demo drills; answers and cards are saved under the plan's name
 /** The plan says "SE"; state.mastery and the screens say "Standard error". */
 export const skillName = (skill: string) => skill === SKILL ? 'Standard error' : skill
 
 // shortcut: history has no session id, so a finished session the planner later moves reads as not done; add an id when it can.
 export const isDone = ({ history }: Snapshot, s: Study) => history.some((h) => h.done && h.day === s.day && h.start === s.start)
-// shortcut: a session is every answer stamped NOW, so the fixed demo clock allows one; use real session ids with a real clock.
-export const sessionAnswers = ({ answers }: Pick<Snapshot, 'answers'>) =>
-  answers.filter((a) => a.skill === SKILL && a.at?.getTime() === NOW.getTime())
+const dayKey = (at: Date) => Math.floor(at.getTime() / 86400000)
+export const sameDay = (a: Date, b: Date) => dayKey(a) === dayKey(b)
+/** A session is a skill's answers on one day, so each skill has at most one session a day. */
+export const sessionAnswers = ({ answers }: Pick<Snapshot, 'answers'>, skill = SKILL) =>
+  answers.filter((a) => a.skill === skill && a.at && sameDay(a.at, NOW))
+/** Questions in one session; a topic with few of its own has a shorter one. */
+export const totalFor = (skill: string) => ME ? Math.min(TOTAL, ME.items.filter((i) => i.skill === skill).length) : TOTAL
+/** What Practice opens: the next unfinished topic in the plan that was not already done today. */
+export const practiceSkill = (state: Snapshot) => !ME ? SKILL : [...state.plan].sort((a, b) => a.day - b.day || a.start - b.start)
+  .find((s) => s.day >= 0 && s.skill && !isDone(state, s) && sessionAnswers(state, s.skill).length < totalFor(s.skill))?.skill
 
 /** Rebuilt from the answers, one rating per session by its worst answer, so 8 questions never count as 8 reviews. */
 // shortcut: a saved card with no answers behind it is replaced; start from it if cards are ever imported.
-function reviewCard(answers: Snapshot['answers']) {
-  const sessions = new Map<number, Answer[]>()
-  for (const a of answers) if (a.skill === SKILL && a.at) sessions.set(a.at.getTime(), [...sessions.get(a.at.getTime()) ?? [], a])
+function reviewCard(answers: Snapshot['answers'], skill: string) {
+  const sessions = new Map<number, Snapshot['answers']>()
+  for (const a of answers) if (a.skill === skill && a.at) sessions.set(dayKey(a.at), [...sessions.get(dayKey(a.at)) ?? [], a])
   let card: Card | undefined
-  for (const [at, all] of sessions)
-    card = nextReview({ correct: all.every((a) => a.correct), sure: all.every((a) => a.sure) }, new Date(at), card)
+  for (const all of sessions.values())
+    card = nextReview({ correct: all.every((a) => a.correct), sure: all.every((a) => a.sure) }, all[0].at!, card)
   return card!
 }
 
 /** What one checked answer changes. The last answer also marks the review done, wherever a squeeze put it, and plans the next one. */
-export function recordAnswer(state: Snapshot, answer: Answer) {
-  const answers = [...state.answers, { ...answer, skill: SKILL, at: NOW }]
-  const card = reviewCard(answers)
-  const skill = updateMastery(answer, state.mastery[skillName(SKILL)])
-  const review = state.plan.filter((s) => s.skill === SKILL && s.day >= TODAY && !isDone(state, s)).sort((a, b) => a.day - b.day)[0]
-  const finished = sessionAnswers({ answers }).length === TOTAL && review
+export function recordAnswer(state: Snapshot, answer: Answer & { q?: string }, skill = SKILL) {
+  const answers = [...state.answers, { ...answer, skill, at: NOW }]
+  const card = reviewCard(answers, skill)
+  const mastery = updateMastery(answer, state.mastery[skillName(skill)])
+  const review = state.plan.filter((s) => s.skill === skill && s.day >= 0 && !isDone(state, s)).sort((a, b) => a.day - b.day)[0]
+  const finished = sessionAnswers({ answers }, skill).length === totalFor(skill) && review
+  const next = finished ? reviewSessions([{ skill, course: 'stats', mastery, card }], NOW, state.plan, { examDay: state.testDay, blocked: state.blocked, ...(ME && { minSessionMin: 20 }) }).plan : []
   return {
     answers,
-    mastery: { ...state.mastery, [skillName(SKILL)]: skill },
-    cards: { ...state.cards, [SKILL]: card },
+    mastery: { ...state.mastery, [skillName(skill)]: mastery },
+    cards: { ...state.cards, [skill]: card },
     history: finished ? [...state.history, { day: review.day, start: review.start, done: true }] : state.history,
-    plan: finished ? [...state.plan, ...reviewSessions([{ skill: SKILL, course: 'stats', mastery: skill, card }], NOW, state.plan, { examDay: state.testDay, blocked: state.blocked }).plan] : state.plan,
+    plan: finished ? [...state.plan, ...next.map((s) => (state.plan.some((x) => x.id === s.id) ? { ...s, id: `${s.id}-${NOW.getTime()}` } : s))] : state.plan,
   }
 }
 

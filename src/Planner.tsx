@@ -1,7 +1,7 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { missSession, squeezeWeek } from './busy'
-import { DAY_LIMIT, dayMinutes, DAYS, FIRST_DATE, fmtDur, fmtTime, TODAY } from './data'
+import { dateNum, dateOf, DAY_LIMIT, dayMinutes, DAYS, fmtDur, fmtTime, GOAL, noSchool, TODAY, tone } from './data'
 import { addSession, type EditResult, moveSession, removeSession } from './engine/edits'
 import type { History, Study } from './engine/types'
 import { type Ask, PlannerBusyBar } from './PlannerBusyBar'
@@ -10,15 +10,14 @@ import { isDone } from './progress'
 import { update, useStudy } from './state'
 
 const H0 = 14, H1 = 22, PXH = 68, GUT = 56
-const tone: Record<string, string> = {
-  stats: 'bg-stats-wash text-stats', chem: 'bg-chem-wash text-chem', lit: 'bg-lit-wash text-lit', span: 'bg-span-wash text-span',
-}
 const col = (d: number) => `calc(${GUT}px + (100% - ${GUT}px) * ${d} / 7)`
 const colW = `calc((100% - ${GUT}px) / 7)`
 const box = ({ day, start, dur }: Slot) => ({
   top: ((start - H0 * 60) / 60) * PXH + 1, height: (dur / 60) * PXH - 2, left: `calc(${col(day)} + 3px)`, width: `calc(${colW} - 6px)`,
 })
-const label = (d: number) => `${DAYS[d]} ${FIRST_DATE + d}`
+const label = (d: number) => `${DAYS[d]} ${dateNum(d)}`
+const month = (d: number, style: 'short' | 'long') => dateOf(d).toLocaleDateString('en-US', { month: style, timeZone: 'UTC' })
+const range = `${month(0, 'short')} ${dateNum(0)} – ${month(0, 'short') === month(6, 'short') ? '' : `${month(6, 'short')} `}${dateNum(6)}`
 const down15 = (m: number) => Math.floor(m / 15) * 15
 const snap = (m: number) => Math.round(m / 15) * 15
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
@@ -127,6 +126,13 @@ export function Planner() {
     focusSession(s.id)
   }
 
+  /** Practice marks its own sessions; the student marks everything else, and can take it back. */
+  function finish(s: Study) {
+    const same = (h: History) => h.done && h.day === s.day && h.start === s.start
+    update({ history: isDone(state, s) ? history.filter((h) => !same(h)) : [...history, { day: s.day, start: s.start, done: true }] })
+    focusSession(s.id)
+  }
+
   function squeezeNow() {
     if (!ask || !asked) return
     commit({ plan: asked.plan, blocked: ask.days, testDay: ask.testDay }, 'Undo squeeze')
@@ -209,22 +215,23 @@ export function Planner() {
     <PlannerPopover key={`${s.day}/${s.start}/${s.dur}`} session={s} slot={slot} blocked={blocked} place={place} done={isDone(state, s)}
       onSave={(f) => { const refused = change(s, f); if (!refused) { setOpen(null); focusSession(s.id) } return refused }}
       onClose={() => { setOpen(null); focusSession(s.id) }} onRemove={() => remove(s)}
-      onMissed={s.day >= 0 && s.day <= TODAY ? () => missed(s) : undefined} />
+      onMissed={s.day >= 0 && s.day <= TODAY ? () => missed(s) : undefined}
+      onDone={!s.skill && s.day >= 0 && s.day <= TODAY ? () => finish(s) : undefined} />
   )
 
   return (
     <div ref={root} className="flex h-full flex-col px-8 pt-6 pb-4">
       <header className="flex items-start justify-between">
         <div>
-          <h1 className="font-display text-[28px] font-medium">January 2027</h1>
+          <h1 className="font-display text-[28px] font-medium">{month(TODAY, 'long')} {dateOf(TODAY).getUTCFullYear()}</h1>
           <p className="tnum mt-1 text-sm text-muted">
-            {blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : 'Jan 11 – 17'} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}
-            {testDay >= TODAY && ` · Unit 4 test ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
+            {blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : range} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}
+            {testDay >= TODAY && ` · ${GOAL.test} ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
           </p>
         </div>
         <div className="flex items-center gap-2">
           {undo && <button data-undo onClick={takeBack} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">{undo.label}</button>}
-          <button data-busy onClick={() => { setAsk({ text: '', pick: false, days: blocked, testDay, ...(!blocked.length && { text: "I'm busy the next 2 days", days: [TODAY, TODAY + 1] }) }); setOpen(null); setDraft(null); setNotice(null) }}
+          <button data-busy onClick={() => { setAsk({ text: '', pick: false, days: blocked, testDay, ...(!blocked.length && { text: "I'm busy the next 2 days", days: [TODAY, TODAY + 1].filter((d) => DAYS[d]) }) }); setOpen(null); setDraft(null); setNotice(null) }}
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">I'm busy…</button>
         </div>
       </header>
@@ -247,12 +254,12 @@ export function Planner() {
           {DAYS.map((d, i) => (
             <div key={d} className="absolute top-0 flex flex-col items-center" style={{ left: col(i), width: colW }}>
               <span className="text-xs text-muted">{d}</span>
-              <span className={`tnum mt-1 grid size-9 place-items-center rounded-full text-[22px] ${i === TODAY ? 'bg-accent text-on-accent' : ''}`}>{FIRST_DATE + i}</span>
+              <span className={`tnum mt-1 grid size-9 place-items-center rounded-full text-[22px] ${i === TODAY ? 'bg-accent text-on-accent' : ''}`}>{dateNum(i)}</span>
               <span className="mt-2 h-1 w-[calc(100%-28px)] overflow-hidden rounded-full bg-surface-2" title={`${mins[i]} min planned`}>
                 <span className={`block h-full rounded-full transition-[width] duration-500 ${mins[i] > DAY_LIMIT ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${Math.min(100, (mins[i] / 120) * 100)}%` }} />
               </span>
               <div className="mt-1.5 flex w-full gap-0.5 px-[3px] text-[11px] font-medium">
-                {i === testDay && <span title="Unit 4 test" className="min-w-0 truncate rounded bg-miss-wash px-1.5 py-0.5 text-miss">Unit 4 test</span>}
+                {i === testDay && <span title={GOAL.test} className="min-w-0 truncate rounded bg-miss-wash px-1.5 py-0.5 text-miss">{GOAL.test}</span>}
                 {deadlines.filter((x) => x.day === i).map((x, n) => <span key={n} title={x.title} className={`min-w-0 truncate rounded px-1.5 py-0.5 ${tone[x.course]}`}>{x.title}</span>)}
               </div>
             </div>
@@ -267,9 +274,9 @@ export function Planner() {
             </div>
           ))}
           {Array.from({ length: 8 }, (_, i) => <div key={i} className="absolute top-[-92px] bottom-0 border-l border-line" style={{ left: col(i) }} />)}
-          {[0, 1, 2, 3, 4].filter((d) => !blocked.includes(d)).map((d) => (
+          {[0, 1, 2, 3, 4].filter((d) => !blocked.includes(d) && !noSchool(d)).map((d, i) => (
             <div key={d} className="hatch absolute top-0" style={{ left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)`, height: (70 / 60) * PXH }}>
-              {d === 0 && <span className="ml-2 text-[11px] text-muted">School</span>}
+              {i === 0 && <span className="ml-2 text-[11px] text-muted">School</span>}
             </div>
           ))}
           {blocked.map((d) => (

@@ -1,6 +1,6 @@
 import type { EmailChange } from './ai/types'
 import { squeezeWeek } from './busy'
-import { DAY_LIMIT, DAYS, dayMinutes, dayOf, LAST_DATE_DAY } from './data'
+import { DAY_LIMIT, DAYS, dayMinutes, dayOf, LAST_DATE_DAY, ME } from './data'
 import { isDone } from './progress'
 import type { Snapshot } from './store'
 
@@ -10,7 +10,7 @@ const numbers = (title: string) => (title.match(/\d+/g) ?? []).join()
 /** The Unit 4 test is the plan's target date, not an ordinary deadline. */
 export function isUnit4Test({ kind, title, course }: EmailChange) {
   const unit = title.match(/unit\s*(\d+|four)/i)?.[1].toLowerCase()
-  return course === 'stats' && /\b(test|exam)\b/i.test(title) && (unit === '4' || unit === 'four' || (!unit && kind === 'moved'))
+  return !ME && course === 'stats' && /\b(test|exam)\b/i.test(title) && (unit === '4' || unit === 'four' || (!unit && kind === 'moved'))
 }
 
 /** The saved deadline an email is about: same course, no conflicting number, most words in common. */

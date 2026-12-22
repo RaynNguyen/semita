@@ -1,19 +1,29 @@
 import { useSyncExternalStore } from 'react'
-import { deadlines, demoWeek, mastery } from './data'
-import { deleteAll, load, save, type Snapshot } from './store'
+import { dayOf, deadlines, demoWeek, isoOf, mastery, ME } from './data'
+import { rollWeek, starterWeek } from './mine'
+import { deleteAll, key, load, save, type Snapshot } from './store'
 
-const demo = (): Snapshot => ({
+const demo = (): Snapshot => ME ? {
+  plan: starterWeek(ME.skills), answers: [], cards: {}, history: [], blocked: [], deadlines: [], mastery: {},
+  testDay: dayOf(ME.exam), ready: false, startPlan: false, explain: 'text', weekStart: isoOf(0),
+} : {
   plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines,
   mastery: Object.fromEntries(mastery.map(([skill, percent]) => [skill, percent / 100])),
   testDay: 7, ready: false, startPlan: false, explain: 'diagram',
-})
+}
 
 let error: string | null = null
 let state = demo()
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((f) => f())
 const attempt = (f: () => void) => { try { f(); error = null } catch (e) { error = e instanceof Error ? e.message : String(e) } }
-attempt(() => { state = load() ?? state })
+attempt(() => {
+  state = load() ?? state
+  const weeks = ME && state.weekStart ? Math.round(-dayOf(state.weekStart) / 7) : 0
+  if (weeks > 0) { state = { ...rollWeek(state, weeks), weekStart: isoOf(0) }; save(state) }
+})
+// Another window saved: take its version, so this one cannot write old data over it.
+globalThis.addEventListener?.('storage', (e) => { if (e.key === key || e.key === null) { attempt(() => { state = load() ?? demo() }); emit() } })
 
 const subscribe = (f: () => void) => { listeners.add(f); return () => listeners.delete(f) }
 /** The student's saved week. Every screen reads this; none keeps its own copy. */
@@ -22,5 +32,5 @@ export const useStudy = () => useSyncExternalStore(subscribe, () => state)
 export const useStorageError = () => useSyncExternalStore(subscribe, () => error)
 /** Merge a change, save it on this device and redraw. */
 export function update(patch: Partial<Snapshot>) { state = { ...state, ...patch }; attempt(() => save(state)); emit() }
-/** Delete everything saved and go back to the demo week. */
+/** Delete everything saved and go back to the first week. */
 export function reset() { attempt(deleteAll); state = demo(); emit() }

@@ -1,16 +1,22 @@
 import { useState } from 'react'
 import { Bookmark, CalendarClock, Check, X } from 'lucide-react'
-import { NOW, TODAY } from './data'
+import { ME, NOW, TODAY, type Item } from './data'
 import { generateQuestion } from './engine/questions'
 import { toView } from './engine/view'
-import { isDone, recordAnswer, sessionAnswers, SKILL, skillName, TOTAL } from './progress'
+import { pickQuestions } from './mine'
+import { isDone, practiceSkill, recordAnswer, sessionAnswers, SKILL, skillName, totalFor } from './progress'
 import { update, useStudy } from './state'
 
 const FIRST_SEED = 2380164672 // shuffles the approved first question into A 12, B 2, C 0.33, D 2.03
 
-const questions = Array.from({ length: TOTAL }, (_, i) => {
+type View = { id?: string; prompt: string; html?: boolean; worked: string; source?: string; correct: string; choices: { k: string; v: number | string; rule: string }[] }
+const made: View[] = Array.from({ length: totalFor(SKILL) }, (_, i) => {
   const seed = (FIRST_SEED + Math.imul(i, 0x9e3779b9)) >>> 0
   return toView(generateQuestion('se', seed, i === 0 ? { n: 36, s: 12 } : undefined))
+})
+const own = (q: Item): View => ({
+  id: q.id, prompt: q.stem, html: true, worked: q.explain, source: [q.source + '.', q.note].join(' '), correct: q.answer,
+  choices: q.choices.map((v, i) => ({ k: 'ABCDE'[i], v, rule: 'Not quite' })),
 })
 const pct = (p: number) => Math.round(p * 100)
 const when = (due: Date) => {
@@ -39,35 +45,53 @@ function NumberLine({ picked, correct, all }: { picked: number; correct: number;
   )
 }
 
+const Numbers = ({ pick, answer, all, text }: { pick: number; answer: number; all: number[]; text: boolean }) => text
+  ? <p className="tnum mt-3 text-sm">You chose {pick}. The answer is {answer}, so you were {Math.abs(pick - answer).toFixed(2)} away.</p>
+  : <div className="mt-3"><NumberLine picked={pick} correct={answer} all={all} /></div>
+
 export function Practice({ done }: { done: () => void }) {
   const study = useStudy()
-  const [index, setIndex] = useState(() => sessionAnswers(study).length) // pick up after the last saved answer
+  const [skill] = useState(() => practiceSkill(study)) // held for the visit: finishing a topic makes the next one current
+  if (!skill) return (
+    <div className="px-8 pt-6">
+      <h1 className="font-display text-[30px] font-medium">Nothing left to practice this week</h1>
+      <button onClick={done} className="mt-6 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Back to Today</button>
+    </div>
+  )
+  return <Session skill={skill} done={done} />
+}
+
+function Session({ skill, done }: { skill: string; done: () => void }) {
+  const study = useStudy()
+  const TOTAL = totalFor(skill)
+  const [questions] = useState(() => ME ? pickQuestions(ME.items, study.answers, skill).slice(0, TOTAL).map(own) : made)
+  const [index, setIndex] = useState(() => sessionAnswers(study, skill).length) // pick up after the last saved answer
   const [picked, setPicked] = useState<string | null>(null)
   const [sure, setSure] = useState<boolean | null>(null)
-  const [result, setResult] = useState<{ from: number; to: number; due: Date } | null>(null)
+  const [result, setResult] = useState<{ from?: number; to: number; due: Date } | null>(null)
   const [marked, setMarked] = useState(false)
   const [elim, setElim] = useState(false)
   const [crossed, setCrossed] = useState<string[]>([])
   // Once the session is over, the plan says when the review comes back; until then, the spacing formula does.
-  const planned = sessionAnswers(study).length === TOTAL && study.plan.find((s) => s.skill === SKILL && s.day >= 0 && !isDone(study, s))
+  const planned = sessionAnswers(study, skill).length === TOTAL && study.plan.find((s) => s.skill === skill && s.day >= 0 && !isDone(study, s))
   const back = (due: Date) => when(planned ? new Date(NOW.getTime() + (planned.day - TODAY) * 86400000) : due)
   if (index >= TOTAL) return (
     <div className="px-8 pt-6">
       <h1 className="font-display text-[30px] font-medium">Review done</h1>
-      <p className="mt-6 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(study.cards[SKILL].due)}</p>
+      <p className="mt-6 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(study.cards[skill].due)}</p>
       <button onClick={done} className="mt-6 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Back to Today</button>
     </div>
   )
-  const { prompt, worked, choices, correct } = questions[index]
+  const { id, prompt, html, worked, source, choices, correct } = questions[index]
   const checked = result !== null
   const wrong = checked && picked !== correct
   const pick = choices.find((c) => c.k === picked)
   const answer = choices.find((c) => c.k === correct)!.v
   const last = index === TOTAL - 1
   const check = () => {
-    const patch = recordAnswer(study, { correct: picked === correct, sure: sure === true })
+    const patch = recordAnswer(study, { correct: picked === correct, sure: sure === true, ...(id && { q: id }) }, skill)
     update(patch)
-    setResult({ from: study.mastery[skillName(SKILL)], to: patch.mastery[skillName(SKILL)], due: patch.cards[SKILL].due })
+    setResult({ from: study.mastery[skillName(skill)], to: patch.mastery[skillName(skill)], due: patch.cards[skill].due })
   }
   const next = () => {
     if (last) return done()
@@ -78,7 +102,7 @@ export function Practice({ done }: { done: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between border-b border-line px-8 py-4">
-        <h1 className="font-display text-2xl font-medium">{skillName(SKILL)} review</h1>
+        <h1 className="font-display text-2xl font-medium">{skillName(skill)} review</h1>
         <div className="flex items-center gap-3" aria-label={`Question ${index + 1} of ${TOTAL}`}>
           <div className="flex gap-1">{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={`h-1 w-4 rounded-full ${i < index ? 'bg-accent' : i === index ? 'bg-ink' : 'bg-surface-2'}`} />)}</div>
           <span className="tnum text-sm text-muted">{index + 1} of {TOTAL}</span>
@@ -95,9 +119,9 @@ export function Practice({ done }: { done: () => void }) {
             <button onClick={() => setElim(!elim)} aria-pressed={elim} aria-label="Cross out choices" className={`ml-auto rounded-md border px-2 py-0.5 text-xs font-medium line-through ${elim ? 'border-ink text-ink' : 'border-line text-muted'}`}>ABC</button>
           </div>
 
-          <p className="mt-5 font-display text-[21px] leading-[1.45]">
-            {prompt}
-          </p>
+          {/* The HTML comes only from the student's own file, checked for scripts when it is built. */}
+          {html ? <div className="q mt-5 font-display text-[21px] leading-[1.45]" dangerouslySetInnerHTML={{ __html: prompt }} />
+            : <p className="mt-5 font-display text-[21px] leading-[1.45]">{prompt}</p>}
 
           <div className="mt-6 space-y-2.5">
             {choices.map((c) => {
@@ -113,10 +137,11 @@ export function Practice({ done }: { done: () => void }) {
                       isRight ? 'border-accent bg-accent-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-muted'
                     } ${out ? 'opacity-45' : ''}`}
                   >
-                    <span className={`grid size-7 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'border-ink bg-ink text-bg' : isRight ? 'border-accent bg-accent text-on-accent' : isWrong ? 'border-miss bg-miss text-surface' : 'border-muted'}`}>{c.k}</span>
-                    <span className={`tnum font-display text-xl ${out ? 'line-through' : ''}`}>{c.v}</span>
-                    {isRight && <span className="ml-auto flex items-center gap-1 text-sm font-medium text-accent"><Check size={16} /> Correct</span>}
-                    {isWrong && <span className="ml-auto flex items-center gap-1 text-sm font-medium text-miss"><X size={16} /> Your answer</span>}
+                    <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'border-ink bg-ink text-bg' : isRight ? 'border-accent bg-accent text-on-accent' : isWrong ? 'border-miss bg-miss text-surface' : 'border-muted'}`}>{c.k}</span>
+                    {html ? <span className={`font-display text-lg leading-snug ${out ? 'line-through' : ''}`} dangerouslySetInnerHTML={{ __html: c.v }} />
+                      : <span className={`tnum font-display text-xl ${out ? 'line-through' : ''}`}>{c.v}</span>}
+                    {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-accent"><Check size={16} /> Correct</span>}
+                    {isWrong && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-miss"><X size={16} /> Your answer</span>}
                   </button>
                   {elim && !checked && (
                     <button onClick={() => setCrossed(out ? crossed.filter((x) => x !== c.k) : [...crossed, c.k])} aria-label={out ? `Undo crossing out ${c.k}` : `Cross out ${c.k}`} className="w-12 text-xs text-muted underline-offset-2 hover:underline">{out ? 'Undo' : <span className="line-through">{c.k}</span>}</button>
@@ -136,31 +161,30 @@ export function Practice({ done }: { done: () => void }) {
                 <button disabled={!picked || sure === null} onClick={check} className="ml-auto rounded-lg bg-accent px-5 py-2 text-sm font-medium text-on-accent disabled:opacity-40">Check</button>
               </>
             ) : (
-              <span className="text-xs text-muted">Made by Semita. The answer is computed, not written by AI.</span>
+              <span className="text-xs text-muted">{source ?? 'Made by Semita. The answer is computed, not written by AI.'}</span>
             )}
           </div>
         </section>
 
         {result && (
-          <aside className="w-[340px] shrink-0 space-y-4">
+          <aside className="sticky top-6 w-[340px] shrink-0 space-y-4">
             {wrong && pick ? (
               <div className="rounded-2xl bg-miss-wash p-5">
                 <p className="font-medium text-miss">{pick.rule}</p>
-                {study.explain === 'text'
-                  ? <p className="tnum mt-3 text-sm">You chose {pick.v}. The answer is {answer}, so you were {Math.abs(pick.v - answer).toFixed(2)} away.</p>
-                  : <div className="mt-3"><NumberLine picked={pick.v} correct={answer} all={choices.map((c) => c.v)} /></div>}
-                <p className="tnum mt-2 text-sm">{worked}</p>
+                {html ? <div className="q mt-3 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: worked }} /> : <Numbers pick={+pick.v} answer={+answer} all={choices.map((c) => +c.v)} text={study.explain === 'text'} />}
+                {!html && <p className="tnum mt-2 text-sm">{worked}</p>}
               </div>
             ) : (
               <div className="rounded-2xl bg-accent-wash p-5">
                 <p className="font-medium text-accent">{sure === false ? 'Right, but you were not sure' : 'Right'}</p>
                 {sure === false && <p className="mt-1 text-sm">It still comes back soon, so a lucky guess does not count as mastered.</p>}
+                {html && <div className="q mt-3 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: worked }} />}
               </div>
             )}
             <div className="rounded-2xl border border-line bg-surface p-5">
-              <div className="flex justify-between text-sm"><span>{skillName(SKILL)}</span><span className="tnum">{pct(result.from)} → {pct(result.to)}%</span></div>
+              <div className="flex justify-between text-sm"><span>{skillName(skill)}</span><span className="tnum">{result.from === undefined ? 'New' : pct(result.from)} → {pct(result.to)}%</span></div>
               <div className="relative mt-2 h-1.5 rounded-full bg-surface-2">
-                <span className="absolute inset-y-0 left-0 rounded-full bg-muted/30" style={{ width: `${pct(result.from)}%` }} />
+                <span className="absolute inset-y-0 left-0 rounded-full bg-muted/30" style={{ width: `${pct(result.from ?? 0)}%` }} />
                 <span className={`absolute inset-y-0 left-0 rounded-full ${wrong ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${pct(result.to)}%` }} />
               </div>
               <p className="mt-4 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(result.due)}</p>

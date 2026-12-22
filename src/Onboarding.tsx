@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { courseName, type Course } from './data'
+import { courseIds as courses, courseName, dot, type Course } from './data'
 import { addSchoolwork, readFiles, type SchoolFile } from './imports'
 import { SetupSchoolwork } from './SetupSchoolwork'
 import { update, useStudy } from './state'
@@ -34,8 +34,6 @@ function Desk() {
 }
 
 const steps = ['Your courses', 'Bring in your schoolwork', 'How can Semita help?']
-const courses = Object.keys(courseName) as Course[]
-const dot: Record<Course, string> = { stats: 'bg-stats', chem: 'bg-chem', lit: 'bg-lit', span: 'bg-span' }
 
 function Seg({ label, opts, val, set }: { label: string; opts: string[]; val: string; set: (v: string) => void }) {
   return (

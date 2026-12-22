@@ -3,16 +3,16 @@ import { ArrowRight, Check, Mail, Plus } from 'lucide-react'
 import { aiReady, readEmail } from './ai/client'
 import type { EmailChange } from './ai/types'
 import { applyEmail, findDeadline, isUnit4Test, problems } from './applyEmail'
-import { courseId, courseName, dayOf, DAYS, FIRST_DATE, LAST_DATE_DAY, TODAY, type Course } from './data'
-import { emails, type Email } from './emails'
+import { courseId, courseIds, courseName, dateOf, dayOf, DAYS, dot, GOAL, isoOf, LAST_DATE_DAY, ME, TODAY, type Course } from './data'
+import { emails as samples, type Email } from './emails'
 import { update, useStudy } from './state'
 import type { Snapshot } from './store'
 
-const dot: Record<Course, string> = { stats: 'bg-stats', chem: 'bg-chem', lit: 'bg-lit', span: 'bg-span' }
+const emails = ME ? [] : samples
 const field = 'mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm'
 const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium disabled:opacity-40'
 const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
-const dateName = (day: number) => new Date(Date.UTC(2027, 0, FIRST_DATE + day)).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+const dateName = (day: number) => dateOf(day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
 const blank: EmailChange = { kind: 'new', title: '', course: null, date: null, quote: '' }
 type Undo = { key: string; patch: Partial<Snapshot> } | null
 type Shared = { undo: Undo; setUndo: (u: Undo) => void }
@@ -30,7 +30,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
   const { kind, course, date } = change
   const test = isUnit4Test(change)
   const old = findDeadline(study, change)
-  const title = test ? 'Unit 4 test' : (kind !== 'new' && old?.title) || change.title
+  const title = test ? GOAL.test : (kind !== 'new' && old?.title) || change.title
   const day = date ? dayOf(date) : NaN
   const past = day < TODAY || day > LAST_DATE_DAY
   const patch = past ? {} : applyEmail(study, change)
@@ -70,12 +70,12 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
         <label className="text-sm text-muted">Course
           <select value={course ?? ''} onChange={(e) => set({ ...change, course: (e.target.value || null) as Course | null })} className={`${field} ${course ? 'text-ink' : 'border-accent'}`}>
             <option value="">Choose</option>
-            {Object.entries(courseName).map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+            {courseIds.map((k) => <option key={k} value={k}>{courseName[k]}</option>)}
           </select>
         </label>
         {kind !== 'cancelled' && (
           <label className="text-sm text-muted">Date
-            <input type="date" min="2027-01-11" value={date ?? ''} onChange={(e) => set({ ...change, date: e.target.value || null })} className={`${field} ${date ? 'text-ink' : 'border-accent'}`} />
+            <input type="date" min={isoOf(TODAY)} value={date ?? ''} onChange={(e) => set({ ...change, date: e.target.value || null })} className={`${field} ${date ? 'text-ink' : 'border-accent'}`} />
           </label>
         )}
       </div>
@@ -152,7 +152,7 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
 const pasted: Email = { id: 'own', from: 'Paste an email', subject: 'Your own email', body: '' }
 
 export function Inbox() {
-  const [open, setOpen] = useState(emails[0].id)
+  const [open, setOpen] = useState((emails[0] ?? pasted).id)
   const [undo, setUndo] = useState<Undo>(null)
   const [ai, setAi] = useState<boolean | null>(null)
   const check = () => { aiReady().then(setAi, () => setAi(false)) }
@@ -160,7 +160,7 @@ export function Inbox() {
   return (
     <div className="px-8 pt-6 pb-10">
       <h1 className="font-display text-[30px] font-medium">Inbox</h1>
-      <p className="mt-1 text-sm text-muted">Sample emails. Gmail is not connected.</p>
+      <p className="mt-1 text-sm text-muted">{ME ? 'Paste a school email.' : 'Sample emails.'} Gmail is not connected.</p>
       {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">The AI on this Mac is off, so it cannot read emails now. You can still add a change yourself.</p>}
       <div className="mt-6 flex items-start gap-6">
         <ul className="w-[210px] shrink-0 space-y-1">

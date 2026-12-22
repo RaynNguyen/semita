@@ -4,7 +4,7 @@ import type { Answer, History, Study } from '../engine/types'
 
 export type Snapshot = {
   plan: Study[]
-  answers: (Answer & { skill?: string; at?: Date })[]
+  answers: (Answer & { skill?: string; at?: Date; q?: string })[]
   cards: Record<string, Card>
   history: History[]
   blocked: number[] // days marked busy, 0 = Mon
@@ -14,11 +14,12 @@ export type Snapshot = {
   ready: boolean // setup finished
   startPlan: boolean // Today shows a sentence for getting started
   explain: 'diagram' | 'text' // how Practice shows a mistake
+  weekStart?: string // the Monday that day 0 stands for
 }
 
-const key = 'semita.study'
+export const key = 'semita.study'
 const version = 1
-const courses = ['stats', 'chem', 'lit', 'span']
+const courses = ['stats', 'chem', 'lit', 'span', 'calc', 'econ']
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const integer = (value: unknown, min: number, max = Number.MAX_SAFE_INTEGER) =>
@@ -57,11 +58,11 @@ function decode(raw: string): Snapshot {
     throw new Error('Semita save contains invalid JSON or dates.')
   }
   if (!record(value) || value.version !== version) throw new Error('Unsupported Semita save version.')
-  const { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan = false, explain = 'diagram' } = value
+  const { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan = false, explain = 'diagram', weekStart } = value
   if (!Array.isArray(plan) || !plan.every(validSession) ||
       !Array.isArray(answers) || !answers.every(a => record(a) && typeof a.correct === 'boolean' &&
         typeof a.sure === 'boolean' && (a.skill === undefined || typeof a.skill === 'string') &&
-        (a.at === undefined || a.at instanceof Date)) ||
+        (a.at === undefined || a.at instanceof Date) && (a.q === undefined || typeof a.q === 'string')) ||
       !record(cards) || !Object.values(cards).every(validCard) ||
       !Array.isArray(history) || !history.every(h => record(h) && Number.isInteger(h.day) &&
         integer(h.start, 0, 1439) && typeof h.done === 'boolean') ||
@@ -70,9 +71,10 @@ function decode(raw: string): Snapshot {
         typeof d.title === 'string' && courses.includes(d.course as string)) ||
       !record(mastery) || !Object.values(mastery).every(m => typeof m === 'number' && m >= 0 && m <= 1) ||
       !Number.isInteger(testDay) || typeof ready !== 'boolean' ||
-      typeof startPlan !== 'boolean' || (explain !== 'diagram' && explain !== 'text'))
+      typeof startPlan !== 'boolean' || (explain !== 'diagram' && explain !== 'text') ||
+      (weekStart !== undefined && (typeof weekStart !== 'string' || Number.isNaN(Date.parse(weekStart)))))
     throw new Error('Corrupt Semita save. Check every field.')
-  return { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan, explain } as Snapshot
+  return { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan, explain, ...(weekStart !== undefined && { weekStart }) } as Snapshot
 }
 
 export function load(): Snapshot | null {
@@ -92,6 +94,12 @@ export function exportAll() {
   if (raw === null) return 'null'
   decode(raw)
   return raw
+}
+
+/** Replaces everything with an exported file. Throws before touching the save if the file is not valid. */
+export function importAll(raw: string) {
+  decode(raw)
+  localStorage.setItem(key, raw)
 }
 
 export function deleteAll() {

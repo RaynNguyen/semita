@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { ArrowRight, Check, Play } from 'lucide-react'
-import { courseName, DAY_LIMIT, dayMinutes, DAYS, fmtTime, NOW, TODAY } from './data'
-import { catchUpOrder, isDone, sessionAnswers, SKILL, skillName, TOTAL } from './progress'
-import { useStudy } from './state'
+import { missSession } from './busy'
+import { CLOCK as minute, courseName, DAY_LIMIT, dayMinutes, DAYS, fmtTime, GOAL, ME, NOW, TODAY, tone } from './data'
+import { catchUpOrder, isDone, practiceSkill, sessionAnswers, skillName, totalFor } from './progress'
+import { update, useStudy } from './state'
 
-const tone: Record<string, string> = { stats: 'bg-stats-wash text-stats', chem: 'bg-chem-wash text-chem', lit: 'bg-lit-wash text-lit', span: 'bg-span-wash text-span' }
-const minute = NOW.getUTCHours() * 60 + NOW.getUTCMinutes()
 const date = NOW.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' })
 
 export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
@@ -17,14 +16,16 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
     .sort((a, b) => a.day - b.day || a.start - b.start)[0]
   const week = dayMinutes(plan)
   const left = testDay - TODAY
-  const skills = Object.entries(state.mastery)
-  const weakest = [...skills].sort((a, b) => a[1] - b[1])[0]?.[0]
-  const late = catchUpOrder(state)
-  const answered = sessionAnswers(state).length
+  const skills: [string, number | undefined][] = ME ? ME.skills.map((k) => [k, state.mastery[k]]) : Object.entries(state.mastery)
+  const weakest = Object.entries(state.mastery).sort((a, b) => a[1] - b[1])[0]?.[0]
+  const late = ME ? [] : catchUpOrder(state)
+  const missed = ME ? plan.filter((s) => s.day >= 0 && (s.day < TODAY || (s.day === TODAY && s.start + s.dur <= minute)) && !isDone(state, s)) : []
+  const answered = next?.skill ? sessionAnswers(state, next.skill).length : 0
+  const total = next?.skill ? totalFor(next.skill) : 0
   const H0 = Math.min(15, ...today.map((s) => Math.floor(s.start / 60)))
   const H1 = Math.max(21, ...today.map((s) => Math.ceil((s.start + s.dur) / 60)))
   const PX = 204 / (H1 - H0)
-  const canStart = next?.day === TODAY && next.skill === SKILL && answered < TOTAL
+  const canStart = next?.day === TODAY && !!next.skill && next.skill === practiceSkill(state) && answered < total
   const testChip = <div className="grid h-14 w-7 place-items-center rounded bg-miss-wash text-[11px] font-medium text-miss">Test</div>
 
   return (
@@ -62,8 +63,8 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
                   <p className="tnum text-sm text-muted">Next up · {next.day === TODAY ? '' : `${DAYS[next.day]} `}{fmtTime(next.start)}</p>
                   <p className="mt-1 font-display text-2xl font-medium">{next.skill ? `${skillName(next.skill)} review` : next.title}</p>
                   <p className="tnum mt-2 text-sm leading-[1.45]">
-                    {next.skill && skillName(next.skill) === weakest && 'Your weakest Unit 4 skill. '}
-                    {canStart ? answered ? `${TOTAL - answered} of ${TOTAL} questions left.` : `${TOTAL} questions, about ${next.dur} minutes.` : `${courseName[next.course]} · ${next.dur} min`}
+                    {next.skill && skillName(next.skill) === weakest && `Your weakest ${ME ? 'topic so far' : 'Unit 4 skill'}. `}
+                    {canStart ? answered ? `${total - answered} of ${total} questions left.` : `${total} questions, about ${next.dur} minutes.` : `${courseName[next.course]} · ${next.dur} min`}
                   </p>
                   {state.startPlan && (
                     <p className="tnum mt-3 border-l-2 border-accent pl-3 text-sm leading-[1.45]">
@@ -80,9 +81,9 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
         </section>
 
         <section className="flex flex-col rounded-2xl border border-line bg-surface p-5">
-          <p className="text-sm text-muted">AP Statistics · Unit 4 test</p>
+          <p className="text-sm text-muted">AP Statistics · {ME ? 'AP exam' : GOAL.test}</p>
           <p className="font-display text-[44px] leading-none font-medium tnum mt-2">{left > 0 ? <>{left} <span className="text-2xl text-muted">{left === 1 ? 'day' : 'days'}</span></> : left === 0 ? 'Today' : 'Done'}</p>
-          <div className="mt-auto flex items-end gap-2 pt-5" role="img" aria-label={`Planned study minutes: ${DAYS.map((d, i) => `${d} ${week[i]}`).join(', ')}. Test on ${DAYS[testDay % 7]}.`}>
+          <div className="mt-auto flex items-end gap-2 pt-5" role="img" aria-label={`Planned study minutes: ${DAYS.map((d, i) => `${d} ${week[i]}`).join(', ')}. ${testDay < 14 ? `Test on ${DAYS[testDay % 7]}.` : `${GOAL.test} in ${left} days.`}`}>
             {week.map((m, i) => (
               <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
                 {i === testDay && testChip}
@@ -90,23 +91,29 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
                 <span className={`text-[11px] ${i === TODAY ? 'font-medium text-ink' : 'text-muted'}`}>{DAYS[i][0]}</span>
               </div>
             ))}
-            {testDay > 6 && <div className="flex flex-col items-center gap-1.5">{testChip}<span className="text-[11px] text-muted">{DAYS[testDay % 7][0]}</span></div>}
+            {testDay > 6 && testDay < 14 && <div className="flex flex-col items-center gap-1.5">{testChip}<span className="text-[11px] text-muted">{DAYS[testDay % 7][0]}</span></div>}
           </div>
         </section>
 
         <section className="rounded-2xl border border-line bg-surface p-5">
-          <p className="text-sm text-muted">Unit 4 skills</p>
+          <p className="text-sm text-muted">{GOAL.skills}</p>
           <ul className="mt-3 space-y-3">
-            {skills.map(([k, p]) => [k, Math.round(p * 100)] as const).map(([k, v]) => (
+            {skills.map(([k, p]) => [k, p === undefined ? null : Math.round(p * 100)] as const).map(([k, v]) => (
               <li key={k}>
-                <div className="flex justify-between text-sm"><span>{k}</span><span className={`tnum ${v < 50 ? 'text-miss' : 'text-muted'}`}>{v}%</span></div>
-                <div className="mt-1.5 h-1.5 rounded-full bg-surface-2"><div className={`h-full rounded-full ${v < 50 ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${v}%` }} /></div>
+                <div className="flex justify-between text-sm"><span>{k}</span><span className={`tnum ${v !== null && v < 50 ? 'text-miss' : 'text-muted'}`}>{v === null ? 'New' : `${v}%`}</span></div>
+                <div className="mt-1.5 h-1.5 rounded-full bg-surface-2"><div className={`h-full rounded-full ${v !== null && v < 50 ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${v ?? 0}%` }} /></div>
               </li>
             ))}
           </ul>
         </section>
 
-        {late.length ? (
+        {missed.length ? (
+          <section className="flex flex-col rounded-2xl bg-miss-wash p-5">
+            <p className="text-sm text-miss">Missed this week</p>
+            <ul className="mt-3 space-y-2">{missed.map((s) => <li key={s.id} className="flex justify-between gap-3 rounded-lg bg-surface px-3 py-2 text-sm"><span className="font-medium">{s.title}</span><span className="tnum shrink-0 text-muted">{DAYS[s.day]} {fmtTime(s.start)}</span></li>)}</ul>
+            <button onClick={() => update({ plan: missed.reduce((p, s) => missSession({ ...state, plan: p }, s.id).plan, plan) })} className="mt-auto flex w-fit items-center gap-2 pt-4 text-sm font-medium text-miss hover:underline">Find new times <ArrowRight size={14} /></button>
+          </section>
+        ) : late.length ? (
           <section className="flex flex-col rounded-2xl bg-miss-wash p-5">
             <p className="text-sm text-miss">Falling behind</p>
             <p className="mt-1 font-display text-2xl font-medium">{courseName[late[0].session.course]}</p>
@@ -126,7 +133,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
             <button onClick={() => ranked ? go('plan') : setRanked(true)} className="mt-auto flex w-fit items-center gap-2 pt-4 text-sm font-medium text-miss hover:underline">{ranked ? 'Open plan' : 'Make a catch-up plan'} <ArrowRight size={14} /></button>
           </section>
         ) : (
-          <section className="rounded-2xl bg-accent-wash p-5"><p className="font-display text-2xl font-medium">All caught up</p></section>
+          <section className={`rounded-2xl bg-accent-wash p-5 ${ME ? 'self-start' : ''}`}><p className="font-display text-2xl font-medium">All caught up</p></section>
         )}
       </div>
     </div>

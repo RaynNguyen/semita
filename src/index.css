@@ -6,6 +6,7 @@
   --why: #7e5310; --why-wash: #fbf0da; --miss: #a23e2d; --miss-wash: #f8e4df;
   --stats: #2f6b5c; --stats-wash: #ddebe6; --chem: #3b5a86; --chem-wash: #e1e8f3;
   --lit: #74507a; --lit-wash: #eee3ef; --span: #8a5e14; --span-wash: #f5ead6;
+  --calc: #9a4560; --calc-wash: #f8e3ea; --econ: #55632a; --econ-wash: #eaeed8;
   --grain: 0.13;
   color-scheme: light dark;
 }
@@ -16,6 +17,7 @@
     --why: #e0b26a; --why-wash: #3a2f1c; --miss: #e58b78; --miss-wash: #3d2420;
     --stats: #8cc7b2; --stats-wash: #1f3530; --chem: #9db6dd; --chem-wash: #1f2939;
     --lit: #c8a6cc; --lit-wash: #33243a; --span: #ddb774; --span-wash: #382c17;
+    --calc: #e3a0b4; --calc-wash: #3c222b; --econ: #b9c987; --econ-wash: #2b311b;
     --grain: 0.08;
   }
 }
@@ -27,6 +29,7 @@
   --color-why: var(--why); --color-why-wash: var(--why-wash); --color-miss: var(--miss); --color-miss-wash: var(--miss-wash);
   --color-stats: var(--stats); --color-stats-wash: var(--stats-wash); --color-chem: var(--chem); --color-chem-wash: var(--chem-wash);
   --color-lit: var(--lit); --color-lit-wash: var(--lit-wash); --color-span: var(--span); --color-span-wash: var(--span-wash);
+  --color-calc: var(--calc); --color-calc-wash: var(--calc-wash); --color-econ: var(--econ); --color-econ-wash: var(--econ-wash);
   --font-display: "Newsreader Variable", Georgia, serif;
   --font-sans: "Geist Variable", system-ui, sans-serif;
 }
@@ -40,6 +43,11 @@ body::after {
 @media (prefers-color-scheme: dark) { body::after { mix-blend-mode: screen; } }
 ::selection { background: var(--accent-wash); color: var(--ink); }
 .hatch { background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--muted) 22%, transparent) 0 1px, transparent 1px 7px); }
+.q p + p, .q table, .q figure, .q ul { margin-top: .75em; }
+.q table { font-size: .8em; border-collapse: collapse; }
+.q td, .q th { border: 1px solid var(--line); padding: .3em .8em; text-align: left; }
+.q img { margin-top: .75em; max-width: 100%; border-radius: 8px; background: #fff; }
+.q ul { list-style: disc; padding-left: 1.2em; }
 .tnum { font-variant-numeric: tabular-nums; }
 .glass { background: color-mix(in oklab, var(--surface) 74%, transparent); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
 @media (prefers-reduced-transparency: reduce) { .glass { background: var(--surface); backdrop-filter: none; } }

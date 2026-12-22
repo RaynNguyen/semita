@@ -9,7 +9,7 @@ type Json = Record<string, unknown>
 const iso = (offset: number) => new Date(NOW.getTime() + offset * 86400000).toISOString().slice(0, 10)
 const weekday = (offset: number) => new Date(NOW.getTime() + offset * 86400000).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' })
 const calendar = `Today is ${weekday(0)} ${iso(0)}. Use this calendar for dates:\n` +
-  Array.from({ length: 14 }, (_, i) => `${weekday(i)}${i === 0 ? ' (today)' : i === 1 ? ' (tomorrow)' : i < 7 ? '' : ' of next week'} = ${iso(i)}`).join('\n')
+  Array.from({ length: 14 }, (_, i) => `${weekday(i)}${i === 0 ? ' (today)' : i === 1 ? ' (tomorrow)' : i + TODAY < 7 ? '' : i + TODAY < 14 ? ' of next week' : ' in two weeks'} = ${iso(i)}`).join('\n')
 
 const text = { type: 'string' }
 const object = (properties: Json) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false })

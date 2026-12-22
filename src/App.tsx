@@ -7,6 +7,7 @@ import { Onboarding } from './Onboarding'
 import { Inbox } from './Inbox'
 import { Notes } from './Notes'
 import { Settings } from './Settings'
+import { ME } from './data'
 import { update, useStorageError } from './state'
 
 const screens = ['today', 'plan', 'practice', 'inbox', 'notes', 'settings', 'setup'] as const
@@ -20,14 +21,20 @@ const nav = [
   { id: 'notes', label: 'Notes', icon: NotebookText },
 ] as const
 
+// A real day moves on while the page is open. Only screens with nothing half-typed reload.
+const stale = (s: Screen) => ME && (s === 'today' || s === 'plan') && Date.now() - loaded > 15 * 60000
+const loaded = Date.now()
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>(current)
   const storageError = useStorageError()
-  const go = (s: Screen) => { setScreen(s); location.hash = s }
+  const go = (s: Screen) => { setScreen(s); location.hash = s; if (stale(s)) location.reload() }
   useEffect(() => {
     const follow = () => setScreen(current())
+    const wake = () => { if (document.visibilityState === 'visible' && stale(current())) location.reload() }
     addEventListener('hashchange', follow)
-    return () => removeEventListener('hashchange', follow)
+    document.addEventListener('visibilitychange', wake)
+    return () => { removeEventListener('hashchange', follow); document.removeEventListener('visibilitychange', wake) }
   }, [])
 
   if (screen === 'setup') return <Onboarding done={() => { update({ ready: true }); go('today') }} />

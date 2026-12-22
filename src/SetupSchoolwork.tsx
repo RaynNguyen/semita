@@ -1,10 +1,7 @@
 import { Upload, X } from 'lucide-react'
-import { courseId, courseName, type Course } from './data'
+import { courseId, courseIds, courseName, ME, tone, type Course } from './data'
 import type { Row, SchoolFile } from './imports'
 
-const tone: Record<Course, string> = {
-  stats: 'bg-stats-wash text-stats', chem: 'bg-chem-wash text-chem', lit: 'bg-lit-wash text-lit', span: 'bg-span-wash text-span',
-}
 const status: Record<Row['status'], string> = {
   new: 'New', known: 'Already in your week', outside: 'Outside this week', off: 'Course is off', choose: 'Needs a course',
 }
@@ -25,7 +22,7 @@ export function SetupSchoolwork({ files, rows, errors, picks, pick, add, remove,
           <input type="file" multiple accept=".ics,.csv" className="sr-only"
             onChange={(e) => { add([...e.target.files ?? []]); e.target.value = '' }} />
         </label>
-        <button onClick={sample} className="shrink-0 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Use sample files</button>
+        {!ME && <button onClick={sample} className="shrink-0 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Use sample files</button>}
       </div>
       {files.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2">
@@ -58,7 +55,7 @@ export function SetupSchoolwork({ files, rows, errors, picks, pick, add, remove,
                       <select aria-label={`Course for ${r.title}`} value={course ?? ''} onChange={(e) => pick(r.course, (e.target.value || undefined) as Course | undefined)}
                         className="rounded border border-line bg-surface px-1.5 py-0.5 text-ink">
                         <option value="">Choose a course</option>
-                        {Object.entries(courseName).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                        {courseIds.map((id) => <option key={id} value={id}>{courseName[id]}</option>)}
                       </select>
                     </>
                   )}
