@@ -32,8 +32,8 @@ Blocking Sunday alone moves only Light review, to Friday from 4:55 to 5:25 pm.
 ## Learning and reviews
 
 - `learning.ts` holds provisional `weights`. Catch-up score multiplies grade weight by urgency and by (1 + 0.5 × dependent topics). Urgency is 1 / (1 + days left), or 1.5 overdue. Revisit these weights with evidence.
-- `updateMastery` takes the previous probability for one skill. BKT starts at 0.3, learning 0.1, slip 0.1, guess 0.25 for four options. An unsure correct answer uses 0.5 guess. A single such answer from the initial prior stays below 0.6. Repeated evidence can cross that threshold. Calibrate priors, confidence and the weak cutoff against student data.
-- Keep one card per skill. `nextReview` uses ts-fsrs defaults with fuzz disabled. Wrong maps to Again, unsure correct to Hard, sure correct to Good. No custom review intervals. Confidence affects the rating and mastery, with no separate confidence sort.
+- `updateMastery` starts at 0.3. Move toward the observed outcome by 20% of the error for wrong, 14% for sure correct and 3.5% for unsure correct. Round to hundredths. Unsure gains stop at 0.59 and preserve an already higher score. The weak threshold is 0.6.
+- Keep one card per skill. `nextReview` disables fuzz and short-term learning in ts-fsrs. Wrong maps to Again, unsure correct to Hard, sure correct to Good.
 - `reviewSessions` takes student-local wall time encoded in UTC fields, including card dates. It plans this week only. Weak skills below 0.6 get priority before an exam this week or next Monday, even if due later. Supply busy sessions. An impossible required review produces a warning. Ordinary reviews without room stay on their cards for the next run.
 
 ## Questions and pretests
@@ -72,3 +72,7 @@ Before changing the scheduling rules, the original test caught a deliberate sess
  FAIL  src/engine/planner.test.ts > demo keeps all 11 sessions after Mon and Tue are blocked
 AssertionError: expected [ { id: 'lab', day: 2, …(6) }, …(9) ] to have a length of 11 but got 10
 ```
+
+## Task 1. Mastery and timing
+
+All three replacement tests failed before the change. Starting at 0.41, wrong now gives 0.33, sure correct 0.49 and unsure correct 0.43. After 100 unsure correct answers the score is 0.59. A new card reviewed Jan 11 at 4 pm returns at 4 pm on Jan 12, 13 or 14 for Again, Hard or Good respectively.
