@@ -44,46 +44,46 @@ At 01:26 I wrote that relying on AI to come up with ideas felt "really bad", and
 
 1. **First look, rejected.** Claude drew six screens in Figma. About the practice question I wrote: "It looks so AI. It's screaming AI."
 2. **Second look, rejected.** Claude redrew it as a marked-up worksheet with graph paper and red pen. I did not like the font, or a diagram that appears before you answer. I asked for the old question design moved closer to the AP test app, a calendar like Google Calendar, more visuals, less small text and some texture. I also asked for "guessing" to be removed, because it means the same as "unsure".
-3. **Figma dropped.** The Figma connection stopped being usable partway through, and three new calendar screens had a colour bug. Claude rebuilt every screen as a clickable page in the browser (`2b47c63`), which is the first commit of the app.
+3. **Figma dropped.** The Figma connection stopped being usable partway through, and three new calendar screens had a colour bug. Claude rebuilt every screen as a clickable page in the browser (`928c1d6`), which is the first commit of the app.
 
-I accepted the browser version as a mockup. Its rules were written down in `DESIGN.md` (`334e646`).
+I accepted the browser version as a mockup. Its rules were written down in `DESIGN.md` (`404b88d`).
 
 ## 4. The engine (03:30 to 11:47)
 
 **What I asked for.** Split the work between Claude and Codex and keep going while I slept. The next morning I asked for the engine to be checked before building on it.
 
-**What changed.** Codex worked from written specifications in a separate copy of the code. It made the planner, the mastery score, FSRS review dates, the question generator, calendar edits, file import and saving (14 commits, from `75d676f` to `d0d3044`). It stopped soon after 03:32 and sat idle until 11:10, so most of the engine was made in the morning.
+**What changed.** Codex worked from written specifications in a separate copy of the code. It made the planner, the mastery score, FSRS review dates, the question generator, calendar edits, file import and saving (14 commits, from `2a148b9` to `18d6e84`). It stopped soon after 03:32 and sat idle until 11:10, so most of the engine was made in the morning.
 
 **What was rejected, and why.**
 
-- **The first squeeze.** With Monday and Tuesday blocked it put 330 minutes on Wednesday and moved all 11 sessions, even those on free days. Codex rewrote it so that only sessions on lost days move (`1a53968`).
-- **Reviews on the lightest day.** That rule sent the weakest skill's review to the day before the test. Claude changed it to the earliest day with room (`b1f9281`).
-- **The first mastery and review numbers.** One right answer moved a skill from 41% to 74%, and new cards came back within minutes. Smaller steps and whole-day gaps replaced them (`522e2ad`).
+- **The first squeeze.** With Monday and Tuesday blocked it put 330 minutes on Wednesday and moved all 11 sessions, even those on free days. Codex rewrote it so that only sessions on lost days move (`02aee59`).
+- **Reviews on the lightest day.** That rule sent the weakest skill's review to the day before the test. Claude changed it to the earliest day with room (`6559929`).
+- **The first mastery and review numbers.** One right answer moved a skill from 41% to 74%, and new cards came back within minutes. Smaller steps and whole-day gaps replaced them (`41c60cb`).
 - **OpenStax pages.** The plan was to use the open textbook with the AI. Its notice asks for written permission first, so that was dropped.
 
-Claude then connected the Plan and Practice screens to the engine (`0605c31`, `84b919b`).
+Claude then connected the Plan and Practice screens to the engine (`ab339e9`, `5ad6a68`).
 
 ## 5. Five agents in parallel, and the local AI (12:00 to 12:30)
 
 **What I asked for.** "Follow the plan. Start building", with many agents at once.
 
-**What changed.** Claude first fixed the shared data shape (`237523a`). Then five Claude agents worked in separate copies: Planner, Today, Setup, Inbox and AI. A lead session merged each one after running its tests.
+**What changed.** Claude first fixed the shared data shape (`bae48e4`). Then five Claude agents worked in separate copies: Planner, Today, Setup, Inbox and AI. A lead session merged each one after running its tests.
 
 **The local AI and its test.**
 
 - The planned model, Mistral Small 3.2, turned out to be text-only in the Mac version. Ministral 3 14B replaced it because it also reads photos.
-- The first test cases and expected answers were committed before any scored run (`d84b874`). Prompts were tuned on half of the cases and then frozen (`6c1f8c4`). The other half was run once.
-- On the unseen half the model read 10 of 12 emails exactly. One notes page gave no usable questions, so the question prompt was fixed and tested on four new pages (`f765303`).
+- The first test cases and expected answers were committed before any scored run (`39671c5`). Prompts were tuned on half of the cases and then frozen (`4c7777c`). The other half was run once.
+- On the unseen half the model read 10 of 12 emails exactly. One notes page gave no usable questions, so the question prompt was fixed and tested on four new pages (`e8cbf23`).
 - Hidden instructions fooled it: only 1 of 3 such emails came out right. This is why Semita shows the quote and changes nothing until you confirm.
-- The lead session found that any website could have asked the model server to read an image on the Mac, if it knew the file's path. The server now refuses other websites (`c2087cf`).
+- The lead session found that any website could have asked the model server to read an image on the Mac, if it knew the file's path. The server now refuses other websites (`fbd5c66`).
 
 **What was rejected, and why.** Live Google Calendar and Gmail connections were cut from the demo at this stage, because made-up data shows the same thing without a sign-in.
 
 ## 6. Review and fixes (12:30 to 12:56)
 
-A new agent that had not built any of it reviewed the whole app and reported 12 problems. Most were fixed in `da98045`, `df14bed` and `6ae636f`. Examples: a review practised after a squeeze was never marked done, "I'm free tomorrow" was read as busy, and "United States History" was read as Statistics.
+A new agent that had not built any of it reviewed the whole app and reported 12 problems. Most were fixed in `53b43ed`, `5edcda6` and `60f0327`. Examples: a review practised after a squeeze was never marked done, "I'm free tomorrow" was read as busy, and "United States History" was read as Statistics.
 
-**What was rejected, and why.** Setup asked four questions about how you work, and the answers changed nothing. Claude suggested two choices that do something, I agreed, and they replaced the questions (`ac4d1c6`): a start sentence, and mistakes shown as a diagram or text.
+**What was rejected, and why.** Setup asked four questions about how you work, and the answers changed nothing. Claude suggested two choices that do something, I agreed, and they replaced the questions (`3fa9be8`): a start sentence, and mistakes shown as a diagram or text.
 
 ## 7. A copy I can use myself (12:57 to 14:34)
 
@@ -91,10 +91,10 @@ A new agent that had not built any of it reviewed the whole app and reported 12 
 
 **What changed.**
 
-- A private mode with the real date and my own questions, which stay out of the repo (`a14f54e`). A gap that let other websites read those questions was closed (`bbf5564`).
-- The connections (`8a20b95`, `903f502`), the logo of a path bending around a busy day (`e373509`), and the Videos page (`a0cce7a`).
+- A private mode with the real date and my own questions, which stay out of the repo (`f62ff01`). A gap that let other websites read those questions was closed (`9ee2d23`).
+- The connections (`dc3c6a5`, `0707e2e`), the logo of a path bending around a busy day (`7bd913a`), and the Videos page (`e9e228e`).
 
-**What was rejected, and why.** The first version asked me to paste a Schoology link and PowerSchool grades. I already had my own school tools, so I asked for those to be used (`e63a19a`). Reading Schoology course files was looked into outside the app and is not part of Semita.
+**What was rejected, and why.** The first version asked me to paste a Schoology link and PowerSchool grades. I already had my own school tools, so I asked for those to be used (`ffac01b`). Reading Schoology course files was looked into outside the app and is not part of Semita.
 
 ## 8. Design review and four redesigns (14:58 to 15:45)
 
@@ -113,15 +113,15 @@ A new agent that had not built any of it reviewed the whole app and reported 12 
 
 Claude recommended Tray. I rejected all four: "none of these design actually work as a product". I also liked the old colours more. I asked for the original design to be improved, starting with empty space, spacing, structure and centering.
 
-At 15:25 I also gave Claude my own guide to AP YouTube channels, and my picks replaced Claude's in the courses it covers (`8b2eb7d`).
+At 15:25 I also gave Claude my own guide to AP YouTube channels, and my picks replaced Claude's in the courses it covers (`30287ce`).
 
 ## 9. Spacing pass (15:45 to 15:50)
 
-`b2fd382` kept the colours and fonts. Today, Plan, Inbox and Notes now fill the window, titles line up, Settings is centered and calendar text is larger. It also built the agreed fixes: sessions slide one after another, dashed outlines stay at the old places, a line says "4 moved · 1 shorter · all 11 kept", and the "Why?" note opens only on a click.
+`2ce6f9d` kept the colours and fonts. Today, Plan, Inbox and Notes now fill the window, titles line up, Settings is centered and calendar text is larger. It also built the agreed fixes: sessions slide one after another, dashed outlines stay at the old places, a line says "4 moved · 1 shorter · all 11 kept", and the "Why?" note opens only on a click.
 
 ## 10. Courses & accounts (16:10 to 16:15)
 
-I asked for a place to enter all my courses and connect my accounts: "shouldn't there be a page for us to add those connections". Connections had existed only in the private copy, and courses only in setup. `734e81b` put both on one page in the sidebar. You can type any course name. The demo reads files there and connects to nothing.
+I asked for a place to enter all my courses and connect my accounts: "shouldn't there be a page for us to add those connections". Connections had existed only in the private copy, and courses only in setup. `66e06f4` put both on one page in the sidebar. You can type any course name. The demo reads files there and connects to nothing.
 
 ## 11. Harsh reviews and fixes (16:22 to 16:50)
 
@@ -176,25 +176,25 @@ Each row is one request, or several sent together.
 | 02:41 | Can we use Rattle and Rune? | Not used in Semita |
 | 02:46 and 02:50 | Make the mockups in Figma | Six screens drawn |
 | 02:57 | It looks AI-made. Use the design skills and list them all | Practice question redrawn, skills listed |
-| 03:06 | Go back to the old question design, closer to AP. Make the plan like Google Calendar. Diagram only after answering. Drop "guessing". More visuals and texture | All screens rebuilt in the browser, `2b47c63` |
-| 03:21 | Good as a mockup. Add and remove events, and note every design skill | Skills noted then. Event editing built in `3cc438b` |
+| 03:06 | Go back to the old question design, closer to AP. Make the plan like Google Calendar. Diagram only after answering. Drop "guessing". More visuals and texture | All screens rebuilt in the browser, `928c1d6` |
+| 03:21 | Good as a mockup. Add and remove events, and note every design skill | Skills noted then. Event editing built in `12cb015` |
 | 03:23 and 03:25 | Decide what Claude and Codex should each do overnight | Split agreed |
-| 03:28 | Approve | `334e646`, and Codex started the engine |
+| 03:28 | Approve | `404b88d`, and Codex started the engine |
 | 03:31 to 03:34 | Is that all? Let Codex work without stopping to ask, and check both | Codex restarted. It stalled soon after |
 | 11:07 | Check on them | Research finished. Engine half done, then resumed |
-| 11:26 | Check the engine | Bad squeeze found and fixed, `1a53968` |
-| 11:32 | Is everything complete? Can we start? | Last rule fixed, `b1f9281` |
-| 11:34 | Split the tasks by which model suits them, and build | `3ccc368`, `0605c31`, `9f80465`, then six Codex tasks |
-| 11:46 | Check | All six tasks merged. Practice connected, `84b919b` |
-| 12:00 | Keep solutions small, and build the plan with many agents | Five agents, `237523a` to `2b2adb6` |
+| 11:26 | Check the engine | Bad squeeze found and fixed, `02aee59` |
+| 11:32 | Is everything complete? Can we start? | Last rule fixed, `6559929` |
+| 11:34 | Split the tasks by which model suits them, and build | removed, `ab339e9`, `bd291df`, then six Codex tasks |
+| 11:46 | Check | All six tasks merged. Practice connected, `5ad6a68` |
+| 12:00 | Keep solutions small, and build the plan with many agents | Five agents, `bae48e4` to `1e48124` |
 | 12:46 | What is left? | List given. The reviewer's findings were then fixed |
-| 12:55 | Do it (replace the setup questions) | `ac4d1c6` |
-| 12:57 | Make it launchable, and use my own material so I can study with it | `a14f54e`, `bbf5564` |
+| 12:55 | Do it (replace the setup questions) | `3fa9be8` |
+| 12:57 | Make it launchable, and use my own material so I can study with it | `f62ff01`, `9ee2d23` |
 | 13:24 and 14:26 | Resume after a dropped connection | Work continued |
-| 13:55 | A tab to connect PowerSchool, Schoology and Google | `8a20b95`, `903f502` |
-| 14:12 | Design a logo with a design skill | `e373509` |
-| 14:12 | Recommend YouTubers for each AP class | `a0cce7a` |
-| 14:22 | Use the school tools I already have | `e63a19a`, `cf6ee81` |
+| 13:55 | A tab to connect PowerSchool, Schoology and Google | `dc3c6a5`, `0707e2e` |
+| 14:12 | Design a logo with a design skill | `7bd913a` |
+| 14:12 | Recommend YouTubers for each AP class | `e9e228e` |
+| 14:22 | Use the school tools I already have | `ffac01b`, `54a1c30` |
 | 14:28 and 14:36 | Do PowerSchool and Schoology have an API, and can one be made for me? | Looked into. Nothing added to Semita |
 | 14:47 | Can we reach all three services now? | In my private copy, yes for the two school tools. Google needed my link |
 | 14:50 | Reach Schoology materials as well as the calendar | Possible by hand, outside Semita. Not built into the app |
@@ -203,9 +203,9 @@ Each row is one request, or several sent together.
 | 15:13 | Is the plan unique, or only fixes? I want unique designs | Four concepts, `feca081` |
 | 15:14 | What should Codex do meanwhile? | A submission-prep prompt was written. No sign that it was started |
 | 15:16 | What is left before submission? | List given |
-| 15:25 | Here is my own guide to AP YouTubers | `8b2eb7d` |
-| 15:45 | Use none of the four. Keep the old colours and improve spacing, structure and centering. What is left? | `b2fd382`, and a checklist |
-| 16:10 | A page to enter all courses and connect accounts | `734e81b` |
+| 15:25 | Here is my own guide to AP YouTubers | `30287ce` |
+| 15:45 | Use none of the four. Keep the old colours and improve spacing, structure and centering. What is left? | `2ce6f9d`, and a checklist |
+| 16:10 | A page to enter all courses and connect accounts | `66e06f4` |
 | 16:15 | Where are we, apart from the video? | List given |
 | 16:22 | Finish and submit today: README, a log of every comment and change, write-up, demo link, screenshots and harsh reviews | Section 11 |
 
@@ -217,79 +217,79 @@ Each row is one request, or several sent together.
 
 | Time (Dec 22) | Commit | Written by | Change |
 |---|---|---|---|
-| 03:18 | `2b47c63` | Claude | Semita browser mockups: Google Calendar planner with squeeze, AP-style practice, dashboard, onboarding |
-| 03:29 | `334e646` | Claude | Add DESIGN.md from approved mockups and morning handoff |
-| 03:30 | `75d676f` | Codex | Install Vitest and ts-fsrs for the planner |
-| 03:31 | `3134592` | Codex | Score catch-up tasks, update skill mastery and rate FSRS cards |
-| 03:32 | `e07de3c` | Codex | Schedule sessions and weak-skill reviews around school and learned slots |
-| 11:10 | `0962f3b` | Codex | Generate seeded AP Statistics questions and diagnose tagged mistakes |
-| 11:11 | `c037432` | Codex | Pick three next-unit questions as a deadline-constrained pretest |
-| 11:11 | `69f22a9` | Codex | Reserve scarce pre-exam slots for required weak-skill reviews |
-| 11:11 | `3310eb6` | Codex | Document engine defaults, limits and verified failure and recovery |
-| 11:26 | `1a53968` | Codex | Keep allowed sessions fixed and balance displaced work within daily limits |
-| 11:33 | `b1f9281` | Claude | Place displaced reviews on the earliest day with room, after deadline work |
-| 11:36 | `3ccc368` | Claude | Add Codex task list with exact expected results |
-| 11:37 | `0605c31` | Claude | Run the Plan screen's squeeze on the real engine |
-| 11:38 | `9f80465` | Claude | Shorten the SE review title so it fits its calendar block |
-| 11:39 | `522e2ad` | Codex | Use small mastery updates and schedule FSRS reviews in whole days |
-| 11:40 | `6d2ab5d` | Codex | Expose keyed practice choices and worked solutions for seeded and fixed questions |
-| 11:41 | `60a9b60` | Codex | Add immutable calendar edits with quarter-hour snapping and conflict checks |
-| 11:42 | `4e2395b` | Codex | Recover only missed sessions and schedule ranked catch-up work from the current minute |
-| 11:44 | `39dc8b3` | Codex | Import fictional Schoology calendars and mock grade CSVs and merge matching work |
-| 11:46 | `d0d3044` | Codex | Save versioned study snapshots locally and reject corrupt reads and replacements |
-| 11:47 | `84b919b` | Claude | Run the Practice screen on the real question, mastery and review engine |
-| 12:03 | `237523a` | Claude | Freeze the shared state, AI types and routes before parallel work |
-| 12:05 | `f31750c` | Claude | Keep earlier blocked days empty in every replan, and follow hash links |
-| 12:08 | `4ba0803` | Claude | Read emails into confirmed plan changes and notes photos into questions |
-| 12:08 | `9b3feb5` | Claude | Read school files and add only new work to the week |
-| 12:09 | `b39481e` | Claude | Make setup work from courses to imported schoolwork |
-| 12:09 | `d84b874` | Claude | Read emails, busy text and notes with a local model, with fixed test cases written before any run |
-| 12:09 | `de4426e` | Merge | Merge branch 'swarm/setup' |
-| 12:09 | `72b967b` | Claude | Quiet the reread button and name unplaced sessions plainly |
-| 12:10 | `3c72554` | Merge | Merge branch 'main' into swarm/inbox |
-| 12:10 | `7f79023` | Claude | Use the engine's blocked days in Inbox and say the accounts are not connected |
-| 12:10 | `08ab715` | Claude | Use the engine's blocked days when an email moves the test |
-| 12:11 | `b8875df` | Merge | Merge branch 'swarm/inbox' |
-| 12:11 | `3449808` | Claude | Run Today, Practice and Settings on the saved study state |
-| 12:12 | `48675ef` | Claude | Read simple busy phrases and squeeze around every blocked day |
-| 12:13 | `3cc438b` | Claude | Make the Plan screen an editable calendar on the shared week |
-| 12:14 | `0e64482` | Claude | Note the limits of session and done matching |
-| 12:15 | `b3fdda3` | Merge | Merge branch 'main' into swarm/today |
-| 12:15 | `bae84dd` | Claude | Fit the day field and keep one floating panel open at a time |
-| 12:16 | `2b306ae` | Claude | Switch screens instantly on sidebar clicks |
-| 12:17 | `6c1f8c4` | Claude | Freeze the AI prompts after tuning on half of the test cases |
-| 12:19 | `f765303` | Claude | Keep question text plain, and add four unseen notes pages to test that fix |
-| 12:20 | `efc81a4` | Claude | Refuse a test date more than a year away |
-| 12:21 | `0a97f36` | Merge | Merge branch 'main' into swarm/planner |
-| 12:21 | `2e11ed7` | Claude | Let a squeeze skip time already past today, and reword the study-hours refusal |
-| 12:22 | `2873b67` | Claude | Record the AI accuracy results and setup steps |
-| 12:23 | `bafb769` | Claude | Keep finished sessions in place and replan with the mastery Practice saved |
-| 12:23 | `821d540` | Merge | Merge branch 'main' into swarm/planner |
-| 12:24 | `52327e7` | Claude | Name the ambiguous questions in the AI results |
-| 12:24 | `73a063c` | Merge | Merge branch 'swarm/ai' |
-| 12:25 | `915678e` | Claude | Keep a squeeze out of the part of today that has passed |
-| 12:25 | `2e26f7c` | Merge | Merge branch 'main' into swarm/planner |
-| 12:27 | `c2087cf` | Claude | Refuse model requests from other websites, and take the course from the sender when the email does not name it |
-| 12:27 | `6fc9e40` | Merge | Merge branch 'swarm/planner' |
-| 12:29 | `2b2adb6` | Claude | Replan Inbox changes through the same squeeze as the Plan screen |
-| 12:52 | `da98045` | Claude | Finish a moved review, plan the next one, and stop misreading other courses and free time |
-| 12:52 | `df14bed` | Claude | Describe the finished app in the README, and drop internal handoff files |
-| 12:54 | `6ae636f` | Claude | Warn about shortened, late and out-of-week work, and tighten date and file limits |
-| 12:56 | `ac4d1c6` | Claude | Replace the unused trait questions with two choices that work |
-| 13:08 | `a14f54e` | Claude | Add a private mode with the real date and your own questions |
-| 13:30 | `bbf5564` | Claude | Refuse requests from other websites and save the first week at once |
-| 14:09 | `8a20b95` | Claude | Connect Schoology and Google Calendar, paste PowerSchool grades, and plan around events |
-| 14:14 | `903f502` | Claude | Keep due days and cancellations right after a sync, and refuse other local apps |
-| 14:15 | `e373509` | Claude | Add the Semita logo: a path that bends around a busy day |
-| 14:18 | `a0cce7a` | Claude | Recommend YouTube channels for each AP class |
-| 14:28 | `e63a19a` | Claude | Use the student's own school tools for Schoology and PowerSchool |
-| 14:34 | `cf6ee81` | Claude | Keep a restored backup when a school update lands at the same time |
-| 15:26 | `8b2eb7d` | Claude | Use Ryan's own YouTube picks for eight AP courses |
-| 15:50 | `b2fd382` | Claude | Fill the window, align every screen and make the squeeze readable |
-| 16:15 | `734e81b` | Claude | Add a Courses & accounts page with typed-in courses |
-| 16:43 | `5d64cc1` | Claude | Keep edited dates, finished work and later due dates, and read more busy phrases |
-| 16:43 | `4410243` | Claude | List every due date, plan time for each one, and show a score after practice |
-| 16:43 | `63e5bb8` | Claude | Answer the samples with recorded AI on the website, send nothing to a host, and refuse framing |
+| 03:18 | `928c1d6` | Claude | Semita browser mockups: Google Calendar planner with squeeze, AP-style practice, dashboard, onboarding |
+| 03:29 | `404b88d` | Claude | Add DESIGN.md from approved mockups and morning handoff |
+| 03:30 | `2a148b9` | Codex | Install Vitest and ts-fsrs for the planner |
+| 03:31 | `f622542` | Codex | Score catch-up tasks, update skill mastery and rate FSRS cards |
+| 03:32 | `2cdfc7a` | Codex | Schedule sessions and weak-skill reviews around school and learned slots |
+| 11:10 | `51094f3` | Codex | Generate seeded AP Statistics questions and diagnose tagged mistakes |
+| 11:11 | `5d4a7b4` | Codex | Pick three next-unit questions as a deadline-constrained pretest |
+| 11:11 | `27813d6` | Codex | Reserve scarce pre-exam slots for required weak-skill reviews |
+| 11:11 | `7f18bd7` | Codex | Document engine defaults, limits and verified failure and recovery |
+| 11:26 | `02aee59` | Codex | Keep allowed sessions fixed and balance displaced work within daily limits |
+| 11:33 | `6559929` | Claude | Place displaced reviews on the earliest day with room, after deadline work |
+| 11:36 | removed | Claude | Add Codex task list with exact expected results (hand-off file, not public) |
+| 11:37 | `ab339e9` | Claude | Run the Plan screen's squeeze on the real engine |
+| 11:38 | `bd291df` | Claude | Shorten the SE review title so it fits its calendar block |
+| 11:39 | `41c60cb` | Codex | Use small mastery updates and schedule FSRS reviews in whole days |
+| 11:40 | `5616208` | Codex | Expose keyed practice choices and worked solutions for seeded and fixed questions |
+| 11:41 | `2925db6` | Codex | Add immutable calendar edits with quarter-hour snapping and conflict checks |
+| 11:42 | `564fc04` | Codex | Recover only missed sessions and schedule ranked catch-up work from the current minute |
+| 11:44 | `f68d608` | Codex | Import fictional Schoology calendars and mock grade CSVs and merge matching work |
+| 11:46 | `18d6e84` | Codex | Save versioned study snapshots locally and reject corrupt reads and replacements |
+| 11:47 | `5ad6a68` | Claude | Run the Practice screen on the real question, mastery and review engine |
+| 12:03 | `bae48e4` | Claude | Freeze the shared state, AI types and routes before parallel work |
+| 12:05 | `c3f6ccf` | Claude | Keep earlier blocked days empty in every replan, and follow hash links |
+| 12:08 | `4ecffc2` | Claude | Read emails into confirmed plan changes and notes photos into questions |
+| 12:08 | `e6ed001` | Claude | Read school files and add only new work to the week |
+| 12:09 | `b2e9434` | Claude | Make setup work from courses to imported schoolwork |
+| 12:09 | `39671c5` | Claude | Read emails, busy text and notes with a local model, with fixed test cases written before any run |
+| 12:09 | `d03d0e2` | Merge | Merge branch 'swarm/setup' |
+| 12:09 | `e1a02be` | Claude | Quiet the reread button and name unplaced sessions plainly |
+| 12:10 | `9662711` | Merge | Merge branch 'main' into swarm/inbox |
+| 12:10 | `8c40676` | Claude | Use the engine's blocked days in Inbox and say the accounts are not connected |
+| 12:10 | `830a2fd` | Claude | Use the engine's blocked days when an email moves the test |
+| 12:11 | `3a211af` | Merge | Merge branch 'swarm/inbox' |
+| 12:11 | `54d273a` | Claude | Run Today, Practice and Settings on the saved study state |
+| 12:12 | `2f1edb9` | Claude | Read simple busy phrases and squeeze around every blocked day |
+| 12:13 | `12cb015` | Claude | Make the Plan screen an editable calendar on the shared week |
+| 12:14 | `9a3c58e` | Claude | Note the limits of session and done matching |
+| 12:15 | `c563c94` | Merge | Merge branch 'main' into swarm/today |
+| 12:15 | `174124c` | Claude | Fit the day field and keep one floating panel open at a time |
+| 12:16 | `b23e619` | Claude | Switch screens instantly on sidebar clicks |
+| 12:17 | `4c7777c` | Claude | Freeze the AI prompts after tuning on half of the test cases |
+| 12:19 | `e8cbf23` | Claude | Keep question text plain, and add four unseen notes pages to test that fix |
+| 12:20 | `ac7104a` | Claude | Refuse a test date more than a year away |
+| 12:21 | `87cd48e` | Merge | Merge branch 'main' into swarm/planner |
+| 12:21 | `e458c24` | Claude | Let a squeeze skip time already past today, and reword the study-hours refusal |
+| 12:22 | `e5895f4` | Claude | Record the AI accuracy results and setup steps |
+| 12:23 | `6a4dba3` | Claude | Keep finished sessions in place and replan with the mastery Practice saved |
+| 12:23 | `3915488` | Merge | Merge branch 'main' into swarm/planner |
+| 12:24 | `54f390b` | Claude | Name the ambiguous questions in the AI results |
+| 12:24 | `fab8f18` | Merge | Merge branch 'swarm/ai' |
+| 12:25 | `b8fe7d4` | Claude | Keep a squeeze out of the part of today that has passed |
+| 12:25 | `ebc2a73` | Merge | Merge branch 'main' into swarm/planner |
+| 12:27 | `fbd5c66` | Claude | Refuse model requests from other websites, and take the course from the sender when the email does not name it |
+| 12:27 | `91993d9` | Merge | Merge branch 'swarm/planner' |
+| 12:29 | `1e48124` | Claude | Replan Inbox changes through the same squeeze as the Plan screen |
+| 12:52 | `53b43ed` | Claude | Finish a moved review, plan the next one, and stop misreading other courses and free time |
+| 12:52 | `5edcda6` | Claude | Describe the finished app in the README, and drop internal handoff files |
+| 12:54 | `60f0327` | Claude | Warn about shortened, late and out-of-week work, and tighten date and file limits |
+| 12:56 | `3fa9be8` | Claude | Replace the unused trait questions with two choices that work |
+| 13:08 | `f62ff01` | Claude | Add a private mode with the real date and your own questions |
+| 13:30 | `9ee2d23` | Claude | Refuse requests from other websites and save the first week at once |
+| 14:09 | `dc3c6a5` | Claude | Connect Schoology and Google Calendar, paste PowerSchool grades, and plan around events |
+| 14:14 | `0707e2e` | Claude | Keep due days and cancellations right after a sync, and refuse other local apps |
+| 14:15 | `7bd913a` | Claude | Add the Semita logo: a path that bends around a busy day |
+| 14:18 | `e9e228e` | Claude | Recommend YouTube channels for each AP class |
+| 14:28 | `ffac01b` | Claude | Use the student's own school tools for Schoology and PowerSchool |
+| 14:34 | `54a1c30` | Claude | Keep a restored backup when a school update lands at the same time |
+| 15:26 | `30287ce` | Claude | Use Ryan's own YouTube picks for eight AP courses |
+| 15:50 | `2ce6f9d` | Claude | Fill the window, align every screen and make the squeeze readable |
+| 16:15 | `66e06f4` | Claude | Add a Courses & accounts page with typed-in courses |
+| 16:43 | `5d6fdb6` | Claude | Keep edited dates, finished work and later due dates, and read more busy phrases |
+| 16:43 | `0535d50` | Claude | List every due date, plan time for each one, and show a score after practice |
+| 16:43 | `be3559d` | Claude | Answer the samples with recorded AI on the website, send nothing to a host, and refuse framing |
 
 ### The planning folder
 
