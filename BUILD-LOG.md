@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-90 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+91 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -346,6 +346,7 @@ Each row is one request, or several sent together.
 | 19:53 | `5b0db64` | Claude | Read emails in two steps, tested on 72 new emails, and show where a moved session was before |
 | 19:59 | `e352e67` | Claude | A cancelled email removes the right due date and says which one, and phone fixes |
 | 20:06 | `0b44139` | Claude | Keep the light review last when a test moves up, and fix rounding and late work |
+| 20:09 | `5845ed0` | Claude | After a squeeze, say what the dots are, and show a phone the first day something moved to |
 
 ### The planning folder
 
