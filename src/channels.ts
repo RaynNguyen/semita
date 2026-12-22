@@ -1,6 +1,7 @@
 import type { Course } from './data'
 
-/** [name, YouTube handle, what it is good for]. Best first. Each page was opened on 2026-12-22 and showed videos for that course. */
+/** [name, YouTube handle, what it is good for]. Best first. Each page was opened on 2026-12-22 and showed videos for that course.
+    Biology, Calculus, Chemistry, Economics, Physics C and Statistics are Ryan's own picks, his starting teacher first. */
 type Channel = readonly [name: string, handle: string, good: string]
 const clifford = (good: string): Channel => ['Jacob Clifford (ACDC Econ)', 'JacobAClifford', good]
 const heimler = (good: string): Channel => ["Heimler's History", 'heimlershistory', good]
@@ -9,7 +10,11 @@ const algebros: Channel = ['The Algebros', 'TheAlgebros', 'A lesson for every to
 const porinchak = (good: string): Channel => ['Michael Porinchak', 'mporinchak', good]
 const richey: Channel = ['Tom Richey', 'tomrichey', 'Live exam review']
 const sinn: Channel = ['Mr. Sinn', 'MrSinn', 'Unit reviews and exam prep']
-const calculus: Channel[] = [['turksvids', 'turksvids', 'Unit review and free-response solutions'], ['Krista King', 'kristakingmath', 'Concepts and exam tips'], algebros]
+const calculus: Channel[] = [['Tony Record', 'TonyRecord', 'Guided practice, topic by topic'], ['Professor Leonard', 'ProfessorLeonard', 'Full lectures for deeper understanding'], ['turksvids', 'turksvids', 'Problem solving and free-response solutions']]
+const economics: Channel[] = [clifford('Fast explanations and graphs'), ['Khan Academy', 'khanacademy', 'The basics'], ['ReviewEcon', 'ReviewEcon', 'Graph practice and exam prep']]
+const flipping: Channel = ['Flipping Physics', 'FlippingPhysics', 'Demonstrations and intuition']
+const lasse: Channel = ['LasseViren1', 'lasseviren1', 'Short calculus-based lectures']
+const showboat: Channel = ['We Are Showboat', 'WeAreShowboat', 'Full exam reviews']
 const capstone: Channel = ['AP Capstone Corner', 'APCapstoneCorner', 'Papers, methods and the exam']
 
 export const channels: Record<string, readonly Channel[]> = {
@@ -17,11 +22,11 @@ export const channels: Record<string, readonly Channel[]> = {
   '3-D Art and Design': [],
   'African American Studies': [["A Griot's History Channel", 'agriotshistory', 'Unit lessons and sources']],
   'Art History': [['Denise Laurin', 'Deniselaurin', 'One artwork at a time, Units 1 and 2 so far']],
-  Biology: [['AP Bio Penguins Insta-Review', 'apbiopenguinsinstareview', 'Unit reviews and free-response practice'], ['Amoeba Sisters', 'AmoebaSisters', 'Short animated explanations']],
+  Biology: [['sciencemusicvideos (Mr. W)', 'sciencemusicvideos', 'Detailed lessons and review'], ['Amoeba Sisters', 'AmoebaSisters', 'Animated explanations of hard ideas'], ['AP Bio Penguins Insta-Review', 'apbiopenguinsinstareview', 'Revision and exam prep']],
   'Business with Personal Finance': [clifford('Topic-by-topic lessons')],
   'Calculus AB': calculus,
   'Calculus BC': calculus,
-  Chemistry: [['Jeremy Krug', 'JeremyKrug', 'Full course and unit reviews'], ['Michael Farabaugh', 'mrfarabaugh', 'Unit review and practice'], ['Abigail Giordano', 'GiordanoAPChemistry', 'Detailed lessons, some older']],
+  Chemistry: [['Jeremy Krug', 'JeremyKrug', 'Lessons and unit reviews'], ['The Organic Chemistry Tutor', 'TheOrganicChemistryTutor', 'Calculations and worked examples'], ['Abigail Giordano', 'GiordanoAPChemistry', 'Lessons and free-response walkthroughs']],
   'Chinese Language and Culture': [],
   'Comparative Government and Politics': [["Mr. J's Comp Gov", 'CompGovMrJ', 'Topic lessons, Units 1 and 2 so far'], ['The AP Guy Tim', 'TimtheAPguy', 'Country overviews']],
   'Computer Science A': [['Tim Gallagher Computer Science', 'TimGallagherComputerScience', 'Lessons for the new units'], ['AP CS Exam Prep', 'APCSExamPrep', 'Free-response walkthroughs']],
@@ -38,20 +43,20 @@ export const channels: Record<string, readonly Channel[]> = {
   'Italian Language and Culture': [],
   'Japanese Language and Culture': [['Elena Yoo', 'realyoosensei', 'The new exam and practice']],
   Latin: [['Eric Adams', 'ericadams7312', 'Required passages'], ['latintutorial', 'latintutorial', 'Grammar and vocabulary']],
-  Macroeconomics: [clifford('Unit videos and review'), ['ReviewEcon', 'ReviewEcon', 'Last-minute review']],
-  Microeconomics: [clifford('Unit videos and review'), ['ReviewEcon', 'ReviewEcon', 'Unit review and free-response help']],
+  Macroeconomics: economics,
+  Microeconomics: economics,
   'Music Theory': [['Jocelyn Neal', 'jocelynnealmusic', 'Dictation, sight-singing and part-writing'], ["Dr. Fromm's Music Lab", 'DrFrommsMusicLab', 'Ear training and chords']],
   'Physics 1': [['Flipping Physics', 'FlippingPhysics', 'Unit reviews'], tsao],
   'Physics 2': [tsao],
-  'Physics C: Electricity and Magnetism': [tsao],
-  'Physics C: Mechanics': [tsao],
+  'Physics C: Electricity and Magnetism': [lasse, flipping, showboat],
+  'Physics C: Mechanics': [flipping, lasse, showboat],
   Precalculus: [algebros, ['turksvids', 'turksvids', 'Free-response solutions'], porinchak('Unit summaries')],
   Psychology: [sinn, ['Maximum Insight', 'maximuminsight1', 'Full unit reviews']],
   Research: [capstone],
   Seminar: [capstone, ['Coach Hall Writes', 'CoachHallWrites', 'End-of-course exam tips']],
   'Spanish Language and Culture': [['Diego Ojeda', 'DiegoOjedaEDU', 'The new exam and essays']],
   'Spanish Literature and Culture': [['Learning Spanish with Dr. L.', 'LearningSpanishwithDrL', 'Required works']],
-  Statistics: [porinchak('Full course and walkthroughs'), ['Skew The Script', 'SkewTheScript', 'Lessons with real-world topics']],
+  Statistics: [porinchak('Full course and walkthroughs'), ['PrepWorks Education', 'PrepworksEducation', 'Full exam reviews'], ['Skew The Script', 'SkewTheScript', 'Intuition from real-world topics']],
   'United States Government and Politics': [heimler('Unit reviews'), ['Carey LaManna', 'CareyLaManna', 'Documents and court cases']],
   'United States History': [heimler('Unit reviews and essays'), richey],
   'World History: Modern': [heimler('Unit reviews and essays')],
