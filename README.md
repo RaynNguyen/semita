@@ -11,7 +11,7 @@
 1. On **Today**, press **I'm busy…**. The sentence "I'm busy the next 2 days" is already typed.
 2. Press **Squeeze my week**. Four sessions move, one gets five minutes shorter, and all 11 stay.
 3. Click a session with an amber dot to read "Why here?".
-4. Open **Practice** and pick a wrong answer to see which mistake it stands for.
+4. Open **Practice**, start the planned review and pick a wrong answer to see which mistake it stands for.
 5. Open **Inbox** and press **Read this email** to see a test date found in an email.
 
 Everything in the demo is made up: Linh, the emails, the grades and the school files. Its clock is fixed at Monday, January 11, 2027, 4:00 PM. No accounts are connected, and nothing you type or upload is sent to a server. The website has no AI running, so the sample emails and notes replay answers recorded from the real model.
@@ -24,11 +24,11 @@ Everything in the demo is made up: Linh, the emails, the grades and the school f
 
 - **Today:** what is next, how close the test is, and late work in order of importance.
 - **Plan:** a week you can add to, drag, resize, squeeze and undo. **Due dates** lists every deadline, and one click plans up to 45 minutes for it.
-- **Practice:** eight AP Statistics questions on standard error. Each wrong choice stands for a known mistake, such as dividing by n when the formula needs √n. Finishing a review plans the next one.
-- **Classes:** AP Chemistry, Statistics, Microeconomics and Macroeconomics, with 26 units and 224 official topics. Every topic has at least one video, and 44 calculation topics have questions with new numbers each time. One click plans a whole unit in order.
+- **Practice:** choose a course and a topic, or start the planned review: eight AP Statistics questions on standard error. Each wrong choice stands for a known mistake, such as dividing by n when the formula needs √n. Finishing a review plans the next one.
+- **Classes:** AP Chemistry, Statistics, Microeconomics and Macroeconomics, with 26 units and 224 official topics. Every topic has at least one video, and 44 calculation topics have questions with new numbers each time. Preview a video for five seconds, watch it in a pop-up, or open a unit as a YouTube playlist. Tick the units and topics you have finished, and one click plans the rest of a unit in order.
 - **Inbox:** finds tests and deadlines in an email and highlights the sentence it used.
 - **Notes:** copies a photo of your notes into text you can correct, then drafts questions marked "may be wrong".
-- **Courses & accounts** and **Settings:** add courses, import a Schoology calendar (`.ics`) or a CSV of assignments, back up, restore and delete.
+- **Courses & accounts** and **Settings:** add courses, import a Schoology calendar (`.ics`) or a CSV of assignments, back up, restore and delete. Switch between light and dark at any time.
 
 ## How it works
 
@@ -75,7 +75,7 @@ npm run dev
 
 Open the address it prints, normally `http://localhost:5173`.
 
-**Test it:** `npm test` runs 186 unit tests in 26 files. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
+**Test it:** `npm test` runs 190 unit tests in 26 files. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
 
 **Add the AI (optional):** this needs an Apple silicon Mac, Python 3.12 and a download of several gigabytes. The model server listens only on your Mac and refuses other websites. Steps are in [ai/README.md](ai/README.md).
 
@@ -102,13 +102,13 @@ It still makes mistakes. The reader misses or mislabels some ordinary schoolwork
 
 - **Not tested with students.** No student has used Semita for real studying yet, and I have not measured whether it helps anyone learn. The mastery score is a simple formula.
 - **One week at a time.** Topics that do not fit wait for next week. The demo has one fixed week, so you cannot see that there.
-- **Practice is narrow.** The Practice tab covers one AP Statistics skill, and each of the 44 topics with questions repeats one kind with new numbers.
+- **Practice is narrow.** Only 44 of the 224 topics have questions, and each of those repeats one kind with new numbers. The planned review covers one AP Statistics skill.
 - **Sessions can shrink.** When a test moves earlier, sessions can get shorter to fit, and one shortened by a squeeze does not grow back when you free the day.
 - **Order can slip.** A later topic on a free day stays there, even when an earlier one has to move behind it.
 - **Devices.** The phone layout was tested in phone-sized browser windows, not on a real phone. Screen readers are not tested; an automatic axe-core check of 11 screens found no unnamed buttons or contrast problems.
 - **Not built:** Gmail reading, accounts, sync between devices and a hosted AI.
 
-**Privacy:** your week, answers and settings stay in this browser. With the local AI, emails and photos go only to the model on your own computer. A YouTube video loads only when you press play, and YouTube then sees that visit like any other.
+**Privacy:** your week, answers and settings stay in this browser. With the local AI, emails and photos go only to the model on your own computer. Nothing loads from YouTube until you open a topic’s previews or press play. YouTube then sees that visit like any other.
 
 ## Prior work and AI assistance
 

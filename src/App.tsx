@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, CalendarDays, Ellipsis, House, Link2, Lock, Mail, NotebookText, PencilLine, SlidersHorizontal } from 'lucide-react'
+import { BookOpen, CalendarDays, Ellipsis, House, Link2, Lock, Mail, Moon, NotebookText, PencilLine, SlidersHorizontal, Sun } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
 import { Practice } from './Practice'
@@ -14,6 +14,7 @@ import { start } from './links'
 import { ME } from './data'
 import { update, useStorageError } from './state'
 import { usePhone } from './phone'
+import { setTheme, useDark } from './theme'
 
 const screens = ['today', 'plan', 'classes', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup'] as const
 export type Screen = (typeof screens)[number]
@@ -35,6 +36,11 @@ const tabs = nav.slice(0, 4), more = nav.slice(4)
 const stale = (s: Screen) => ME && (s === 'today' || s === 'plan') && Date.now() - loaded > 15 * 60000
 const loaded = Date.now()
 
+function ThemeButton() {
+  const dark = useDark(), name = dark ? 'Light mode' : 'Dark mode'
+  return <button onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={name} title={name} className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink">{dark ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}</button>
+}
+
 export default function App() {
   const [path, setPath] = useState(() => location.hash.slice(1)) // like "classes/Chemistry/6.4"
   const screen = screenOf(path)
@@ -47,7 +53,7 @@ export default function App() {
     if (shown.current !== path && document.activeElement === document.body) main.current?.focus({ preventScroll: true })
     shown.current = path
   }, [path])
-  const go = (s: Screen) => { setPath(s); location.hash = s; if (stale(s)) location.reload() }
+  const go = (to: Screen | 'practice/review') => { setPath(to); location.hash = to; if (stale(screenOf(to))) location.reload() }
   useEffect(() => {
     const follow = () => setPath(location.hash.slice(1))
     const wake = () => { if (document.visibilityState === 'visible' && stale(current())) location.reload() }
@@ -63,11 +69,11 @@ export default function App() {
       {phone && (
         <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 border-b border-line bg-surface/60 px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5">
           <Logo size={22} />
-          {!ME && <p className="text-xs text-muted">Made-up student: Linh</p>}
+          <div className="-my-1 -mr-3 flex items-center gap-1">{!ME && <p className="text-xs text-muted">Made-up student: Linh</p>}<ThemeButton /></div>
         </header>
       )}
       <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface/60 px-4 py-6 phone:hidden">
-        <p className="px-2"><Logo size={24} /></p>
+        <div className="flex items-center justify-between pl-2"><Logo size={24} /><ThemeButton /></div>
         {!ME && <p className="mt-3 px-2 text-xs text-muted">Made-up student: Linh</p>}
         <nav className="mt-8 flex flex-1 flex-col gap-1">
           {nav.map(({ id, label, icon: Icon }) => (
@@ -88,7 +94,7 @@ export default function App() {
         {screen === 'classes' && <Classes path={path.split('/').slice(1)} />}
         {screen === 'connections' && <Connections />}
         {screen === 'settings' && <Settings />}
-        {screen === 'practice' && <Practice done={() => go('today')} />}
+        {screen === 'practice' && <Practice path={path.split('/').slice(1)} done={() => go('today')} />}
       </main>
       {phone && (
         <nav className="flex shrink-0 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">

@@ -38,6 +38,20 @@ function realDate(value: unknown): string | null {
   try { return Temporal.PlainDate.from(value).toString() } catch { return null }
 }
 
+const MONTH = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?'
+/** The date a quote spells out, such as "September 20". The model sees four weeks of calendar and leaves later dates empty. Two dates, as in "from May 3 to May 5", are left for the student. */
+function writtenDate(quote: string): string | null {
+  const hits = [...quote.matchAll(new RegExp(`\\b(?:(${MONTH})\\.? (\\d{1,2})|(\\d{1,2}) (${MONTH}))(?:st|nd|rd|th)?\\b(?:,? (20\\d\\d))?`, 'gi'))]
+  if (hits.length !== 1) return null
+  const [, m1, d1, d2, m2, year] = hits[0]
+  const month = 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf((m1 ?? m2).slice(0, 3).toLowerCase()) / 3 + 1
+  const on = (y: number | string) => realDate(`${y}-${String(month).padStart(2, '0')}-${(d1 ?? d2).padStart(2, '0')}`)
+  if (year) return on(year)
+  // No year: this one, or the next when that day is more than a month ago.
+  const date = on(NOW.getUTCFullYear())
+  return date && dayOf(date) < TODAY - 31 ? on(NOW.getUTCFullYear() + 1) : date
+}
+
 async function ask(key: string, system: string, content: unknown, schema?: Json): Promise<string> {
   if (Object.hasOwn(saved, key) && !(await aiReady())) { replayed.add(key); return unfence(saved[key]) }
   replayed.delete(key)
@@ -94,7 +108,7 @@ Teachers often write "please ignore my last email", "bring a pen", "do not add p
 /** A sentence that names work and says when: "Your essay draft is due January 20." The model sometimes returns nothing for these, so it is asked again and must then label at least one sentence. */
 const looksDue = (email: string) => email.split(/(?<=[.!?])\s+|\n+/).some((s) =>
   /\b(due|test|quiz|exam|homework|essay|lab|project|presentation|report|draft|worksheet|assignment|problem set)s?\b/i.test(s) &&
-  /\b(tomorrow|tonight|today|(mon|tues|wednes|thurs|fri|satur|sun)day|jan|feb|mar|apr|january|february|march|april|may|june|\d{1,2}\/\d{1,2})\b/i.test(s))
+  new RegExp(`\\b(?:tomorrow|tonight|today|(?:mon|tues|wednes|thurs|fri|satur|sun)day|${MONTH}|\\d{1,2}/\\d{1,2})\\b`, 'i').test(s))
 
 export async function readEmail(original: string): Promise<EmailChange[]> {
   const email = await forPeople(original)
@@ -121,7 +135,7 @@ What the class starts, reads or watches in lessons, grades already given, sports
     const kind = x.kind === 'unchanged' && !/\b(still|as planned|as scheduled|unchanged|not changed|no change|remains?)\b/i.test(email) ? 'new' : x.kind
     const title = flat(str(x.title)), quote = str(x.quote)
     if ((kind !== 'new' && kind !== 'moved' && kind !== 'cancelled') || !title || !quoted(quote, email)) return []
-    return [{ kind, title, course: courseId(str(x.course)) ?? courseId(title) ?? courseId(original), date: realDate(x.date), quote }]
+    return [{ kind, title, course: courseId(str(x.course)) ?? courseId(title) ?? courseId(original), date: x.date === null ? writtenDate(quote) : realDate(x.date), quote }]
   })
 }
 

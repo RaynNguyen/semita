@@ -94,7 +94,23 @@ export const squeezeWeek = (state: Snapshot, blocked: readonly number[], testDay
   const result = replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, now: CLOCK, blocked, events: state.events }))
   // Only among the topics that had to move: the ones on free days stay where they are.
   const went = new Set(state.plan.filter((s) => result.plan.some((x) => x.id === s.id && (x.day !== s.day || x.start !== s.start))).map((s) => s.id))
-  return { ...result, plan: keepOrder(state, result.plan, testDay, (these) => these.filter((s) => went.has(s.id))) }
+  const plan = keepOrder(state, result.plan, testDay, (these) => these.filter((s) => went.has(s.id)))
+  return { ...result, plan: testDay < state.testDay ? lastStaysLast(state.plan, plan, state.events) : plan }
+}
+
+/** When a test moves up, sessions that were after it can land side by side in the wrong order. Two next to each other trade places, so the light review stays last. */
+function lastStaysLast(before: readonly Study[], plan: readonly Study[], events: readonly Event[] = []) {
+  const was = new Map(before.map((s) => [s.id, s])), at = (s: Study) => s.day * 1440 + s.start
+  const out = [...plan].sort((a, b) => at(a) - at(b))
+  out.forEach((b, i) => {
+    const a = out[i - 1]
+    if (!a || a.day < 0 || a.day !== b.day || a.course !== b.course || [a, b].some((s) => s.skill || s.topic || s.task || at(was.get(s.id)!) === at(s)) || at(was.get(a.id)!) <= at(was.get(b.id)!)) return
+    const end = b.start + b.dur
+    if (events.some((e) => e.day === a.day && e.start < end && e.start + e.dur > a.start)) return
+    out[i - 1] = { ...b, start: a.start }
+    out[i] = { ...a, start: end - a.dur }
+  })
+  return out
 }
 
 /** Moves one missed session to the next possible time; for one today, that is after it would have ended. */

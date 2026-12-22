@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { ArrowUpRight, CalendarClock, ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { Crumbs, classLink, StatusDot } from './Classes'
-import { drill, drillTopics } from './drills'
+import { drillTopics } from './drills'
 import { DAYS, fmtTime, ME } from './data'
 import { Question } from './Notes'
 import { getState, update, useStudy } from './state'
-import { answerTopic, discardQuestion, keyOf, linkTo, markKnown, plannedFor, saveTopic, statusOf, topicOfSkill, topicsOf, type Topic, type Unit, type Video } from './topics'
+import { answerTopic, discardQuestion, keyOf, linkTo, markKnown, newNumbers, plannedFor, saveTopic, statusOf, topicOfSkill, topicsOf, type Topic, type Unit, type Video } from './topics'
 
 const quiet = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium'
 const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
@@ -40,17 +40,34 @@ function Player({ videos, start, children }: { videos: Video[]; start?: string; 
   )
 }
 
+/** A topic's saved questions, each with its own check. `more` joins the last line when all are answered. */
+export function TopicQuestions({ ap, topic, again, more }: { ap: string; topic: Topic; again: ReactNode; more?: ReactNode }) {
+  const key = keyOf(ap, topic.n)
+  const study = useStudy()
+  const [round, setRound] = useState(0) // a new number shows the questions unanswered again
+  const { questions = [], card } = study.topics?.[key] ?? {}, session = plannedFor(study, key)
+  if (!questions.length) return null
+  return (
+    <section aria-label="Questions" className="mx-auto mt-10 max-w-[720px] scroll-mt-6 phone:mt-6">
+      <ol className="space-y-6">{questions.map((q, i) => <Question key={`${round}/${q.prompt}`} q={q} n={i + 1} discard={() => update(discardQuestion(getState(), key, i))}
+        onCheck={(right) => update(answerTopic(getState(), key, i, right))} again={again} />)}</ol>
+      <div className="mt-6 flex items-center justify-between gap-3 text-sm text-muted phone:flex-wrap"><p role="status" className="tnum">{questions.filter((q) => q.right).length} right of {questions.filter((q) => q.at).length} answered{card && session && ` · Back ${DAYS[session.day]} ${fmtTime(session.start)}`}</p>
+        {questions.every((q) => q.at) && <span className="flex gap-2"><button onClick={() => setRound(round + 1)} className={quiet}>Try them again</button>{more}</span>}</div>
+    </section>
+  )
+}
+
 export function TopicPage({ ap, unit, topic, video }: { ap: string; unit: Unit; topic: Topic; video?: string }) {
   const key = keyOf(ap, topic.n)
   const study = useStudy()
   const saved = study.topics?.[key] ?? {}
   const notes = saved.notes ?? '', questions = saved.questions ?? []
-  const [round, setRound] = useState(0) // a new number draws the questions unanswered again
+  const [draws, setDraws] = useState(0)
   const status = statusOf(saved), session = plannedFor(study, key)
   const all = topicsOf(ap), at = all.findIndex((t) => t.n === topic.n)
   const save = (patch: Parameters<typeof saveTopic>[2]) => update(saveTopic(getState(), key, patch))
   const practise = () => {
-    save({ questions: drill(key) }); setRound(round + 1)
+    update(newNumbers(getState(), key)); setDraws(draws + 1)
     requestAnimationFrame(() => document.querySelector('[aria-label="Questions"]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
   }
   const step = (t: Topic | undefined, name: string, Icon: typeof ChevronLeft) => t
@@ -72,7 +89,7 @@ export function TopicPage({ ap, unit, topic, video }: { ap: string; unit: Unit; 
       </div>
       <Player videos={topic.videos} start={video}>
         {drillTopics.includes(key) && <button onClick={practise} className={primary}>{questions[0]?.by === 'code' ? 'New numbers' : 'Practice questions'}</button>}
-        {!ME && key === topicOfSkill('SE') && <a href="#practice" className={`${quiet} py-2 phone:flex phone:min-h-11 phone:items-center`}>Practise standard error</a>}
+        {!ME && key === topicOfSkill('SE') && <a href="#practice/review" className={`${quiet} py-2 phone:flex phone:min-h-11 phone:items-center`}>Practise standard error</a>}
       </Player>
       {notes.trim() && (
         <section aria-label="Your notes" className="mt-6 rounded-2xl border border-line bg-surface p-5 phone:mt-4 phone:p-4">
@@ -80,15 +97,8 @@ export function TopicPage({ ap, unit, topic, video }: { ap: string; unit: Unit; 
           <p className="mt-2 max-w-[70ch] leading-relaxed break-words whitespace-pre-wrap">{notes}</p>
         </section>
       )}
-      {questions.length > 0 && (
-        <section aria-label="Questions" className="mx-auto mt-10 max-w-[720px] scroll-mt-6">
-          <ol className="space-y-6">{questions.map((q, i) => <Question key={`${round}/${q.prompt}`} q={q} n={i + 1} discard={() => update(discardQuestion(getState(), key, i))}
-            onCheck={(right) => update(answerTopic(getState(), key, i, right))}
-            again={<button onClick={() => document.querySelector('[aria-label="Watch"]')?.scrollIntoView({ block: 'center' })} className="flex items-center gap-1.5 text-sm font-medium text-accent hover:underline phone:min-h-11"><Play size={14} />Watch {topic.n} again</button>} />)}</ol>
-          <p role="status" className="tnum mt-6 flex items-center justify-between text-sm text-muted"><span>{questions.filter((q) => q.right).length} right of {questions.filter((q) => q.at).length} answered{saved.card && session && ` · Back ${DAYS[session.day]} ${fmtTime(session.start)}`}</span>
-            {questions.every((q) => q.at) && <button onClick={() => setRound(round + 1)} className={quiet}>Try them again</button>}</p>
-        </section>
-      )}
+      <TopicQuestions key={draws} ap={ap} topic={topic}
+        again={<button onClick={() => document.querySelector('[aria-label="Watch"]')?.scrollIntoView({ block: 'center' })} className="flex items-center gap-1.5 text-sm font-medium text-accent hover:underline phone:min-h-11"><Play size={14} />Watch {topic.n} again</button>} />
     </div>
   )
 }

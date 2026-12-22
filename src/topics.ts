@@ -3,6 +3,7 @@ import type { ConceptQuestion } from './ai/types'
 import { planTopics } from './busy'
 import { apsOf, channels } from './channels'
 import { courseIds, courseName, DAYS, GOAL, isoOf, LAST_DATE_DAY, ME, NOW, TODAY, type Course, type Deadline } from './data'
+import { drill, drillTopics } from './drills'
 import { nextReview } from './engine/learning'
 import { reviewSessions } from './engine/planner'
 import type { Study } from './engine/types'
@@ -109,6 +110,12 @@ export function answerTopic(state: Snapshot, key: string, index: number, right: 
   const saved = state.topics![key]
   return settle(state, key, { ...saved, questions: saved.questions!.map((q, i) => (i === index ? { ...q, right, at: NOW } : q)), ...(!right && { known: false }) })
 }
+/** Draws new numbers. Questions made from the student's own notes stay. */
+export const newNumbers = (state: Snapshot, key: string) =>
+  saveTopic(state, key, { questions: [...drill(key), ...(state.topics?.[key]?.questions ?? []).filter((q) => q.by !== 'code')] })
+/** The topics of a class that have questions: worked out by code, or saved from notes. */
+export const askable = (state: Snapshot, ap: string) =>
+  topicsOf(ap).filter((t) => drillTopics.includes(keyOf(ap, t.n)) || state.topics?.[keyOf(ap, t.n)]?.questions?.length)
 export const discardQuestion = (state: Snapshot, key: string, index: number) =>
   settle(state, key, { ...state.topics![key], questions: state.topics![key].questions!.filter((_q, i) => i !== index) })
 
@@ -128,6 +135,12 @@ export function markKnown(state: Snapshot, keys: readonly string[]) {
   const plan = state.plan.filter((s) => !(s.topic && keys.includes(s.topic) && !s.title.startsWith('Review') && !isDone(state, s)))
   return { topics: { ...state.topics, ...Object.fromEntries(keys.map((k) => [k, { ...state.topics?.[k], known: true }])) }, plan }
 }
+
+/** Takes "known" back. A topic known from its answers also has to be answered again. */
+export const markUnknown = (state: Snapshot, keys: readonly string[]) => ({ topics: { ...state.topics, ...Object.fromEntries(keys.map((k) => {
+  const saved = { ...state.topics?.[k], known: false }
+  return [k, statusOf(saved) === 'known' ? { ...saved, questions: saved.questions!.map(({ right: _r, at: _a, ...q }) => q) } : saved]
+})) } })
 
 /** Adds a page of notes below what the topic has. `before` is what this page said when it was last saved there: when it only grew, the second save replaces the first. */
 export function addToTopic(state: Snapshot, key: string, text: string, questions: readonly Asked[], before?: string) {

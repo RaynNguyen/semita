@@ -56,6 +56,12 @@ A separate AI agent wrote 60 emails, mostly one to three sentences. 20 were read
 
 These emails are plainer than sets 1 to 3, so this score does not mean the reader is always right. Sets 2 and 3 were run again to check for harm. All 22 trick emails still came out right, and ordinary ones went from 19 to 22 of 26. Those sets were already known, so that is not a new result.
 
+### Dates later in the year
+
+A reviewer then found that the second look only knew the months January to June, so "Your essay draft is due September 20." still came back empty. The model also left the date empty for anything beyond the four weeks of calendar it is given. Now all twelve months count, and when the model gives no date but its quote spells out exactly one, code works it out.
+
+On 16 short emails with dates from July to December, the reader went from 5 right to **16 of 16**. The AI agent that made the fix wrote these emails and had read them, so this shows the fault is gone, not how the reader does on new emails. Repeat it with `node ai/eval/run.mjs months`.
+
 ## A question prompt that was not kept
 
 The questions name a mistake with a short label, such as "Reaction rate". A new prompt asked for a sentence instead: why is this answer wrong, according to the notes? On the two tune pages it was better, and the ambiguous sampling question lost its second right answer. Both prompts were then run once on four new pages (cell membranes, demand, causes of World War I, Java arrays), 16 questions each. In our reading:

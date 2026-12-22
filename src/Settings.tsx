@@ -3,6 +3,7 @@ import { disconnectAll } from './links'
 import { ME } from './data'
 import { reset, restore } from './state'
 import { exportAll } from './store'
+import { setTheme, useTheme } from './theme'
 
 const button = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium'
 
@@ -15,6 +16,7 @@ const Row = ({ title, text, children }: { title: string; text: string; children:
 
 export function Settings() {
   const confirm = useRef<HTMLDialogElement>(null)
+  const theme = useTheme()
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const download = () => {
@@ -35,13 +37,17 @@ export function Settings() {
   const remove = async () => {
     // The links go first: if that fails, nothing is reported as deleted.
     try { if (ME) await disconnectAll() } catch (e) { confirm.current?.close(); return setError(`Nothing was deleted. ${e instanceof Error ? e.message : ''}`) }
-    reset(); setError(''); setNote(exportAll() === 'null' ? 'Everything deleted.' : ''); confirm.current?.close()
+    reset(); setTheme('device'); setError(''); setNote(exportAll() === 'null' ? 'Everything deleted.' : ''); confirm.current?.close()
   }
 
   return (
     <div className="mx-auto max-w-[820px] px-8 pt-6 phone:px-4 phone:pt-4 phone:pb-6">
       <h1 className="font-display text-[30px] font-medium">Settings</h1>
       <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface px-6 phone:px-4">
+        <Row title="Appearance" text="Light, dark or the same as your device">
+          <div role="group" aria-label="Appearance" className="flex gap-1 rounded-lg bg-surface-2 p-1">{([['device', 'Device'], ['light', 'Light'], ['dark', 'Dark']] as const).map(([id, name]) => (
+            <button key={id} aria-pressed={theme === id} onClick={() => setTheme(id)} className={`rounded-md px-3 py-1.5 text-sm font-medium ${theme === id ? 'bg-surface text-ink' : 'text-muted hover:text-ink'}`}>{name}</button>))}</div>
+        </Row>
         <Row title="Setup" text="Your courses, schoolwork and how you study">
           <button onClick={() => { location.hash = 'setup' }} className={button}>Redo setup</button>
         </Row>

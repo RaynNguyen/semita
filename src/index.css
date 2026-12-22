@@ -1,5 +1,10 @@
 @import "tailwindcss";
 @custom-variant phone (@media (width < 1000px));
+/* Dark when the device is, unless the student chose. theme.ts sets data-theme. */
+@custom-variant night {
+  @media (prefers-color-scheme: dark) { &:not([data-theme="light"]) { @slot; } }
+  &[data-theme="dark"] { @slot; }
+}
 
 :root {
   --bg: #f5f2ec; --surface: #ffffff; --surface-2: #efebe3; --ink: #1e2226; --muted: #5e636a; --line: #e2ddd3;
@@ -8,18 +13,19 @@
   --stats: #2f6b5c; --stats-wash: #ddebe6; --chem: #3b5a86; --chem-wash: #e1e8f3;
   --lit: #74507a; --lit-wash: #eee3ef; --span: #8a5e14; --span-wash: #f5ead6;
   --calc: #9a4560; --calc-wash: #f8e3ea; --econ: #55632a; --econ-wash: #eaeed8;
-  --grain: 0.13;
-  color-scheme: light dark;
+  --grain: 0.13; --grain-blend: multiply;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+:root {
+  @variant night {
+    color-scheme: dark;
     --bg: #161816; --surface: #1e211f; --surface-2: #272b28; --ink: #ece8e1; --muted: #a3a29c; --line: #313531;
     --accent: #7fb59e; --on-accent: #10140f; --accent-wash: #233630;
     --why: #e0b26a; --why-wash: #3a2f1c; --miss: #e58b78; --miss-wash: #3d2420;
     --stats: #8cc7b2; --stats-wash: #1f3530; --chem: #9db6dd; --chem-wash: #1f2939;
     --lit: #c8a6cc; --lit-wash: #33243a; --span: #ddb774; --span-wash: #382c17;
     --calc: #e3a0b4; --calc-wash: #3c222b; --econ: #b9c987; --econ-wash: #2b311b;
-    --grain: 0.08;
+    --grain: 0.08; --grain-blend: screen;
   }
 }
 
@@ -38,10 +44,9 @@
 body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 /* Paper grain: fixed noise layer over the whole app */
 body::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: var(--grain); mix-blend-mode: multiply;
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: var(--grain); mix-blend-mode: var(--grain-blend);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-@media (prefers-color-scheme: dark) { body::after { mix-blend-mode: screen; } }
 ::selection { background: var(--accent-wash); color: var(--ink); }
 .hatch { background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--muted) 22%, transparent) 0 1px, transparent 1px 7px); }
 .q p + p, .q table, .q figure, .q ul { margin-top: .75em; }

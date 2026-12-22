@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { ArrowUpRight, Check, ChevronRight, X } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ArrowUpRight, Check, ChevronDown, ChevronRight, ListVideo, X } from 'lucide-react'
 import { channels } from './channels'
 import { courseIds, courseName, dateOf, DAYS, dayOf, dot, fmtTime, isoOf, LAST_DATE_DAY, TODAY } from './data'
 import { TopicPage } from './TopicPage'
-import { classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, markKnown, pace, planKeys, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
+import { classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, markKnown, markUnknown, pace, planKeys, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
 import { getState, update, useStudy } from './state'
+import { playlistLink, Previews, VideoPopup } from './Videos'
 
 const quiet = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium'
 const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
@@ -138,8 +139,50 @@ function Channels({ ap }: { ap: string }) {
   )
 }
 
+/** Units and topics to tick. Nothing changes until Save, because a finished topic gives its planned time back. */
+function Finished({ ap, close }: { ap: string; close: (note?: string) => void }) {
+  const [ticked, setTicked] = useState(() => new Set(keys(ap).filter((k) => statusAt(getState(), k) === 'known')))
+  const [open, setOpen] = useState<number | null>(null)
+  const tick = (own: string[], on: boolean) => { const next = new Set(ticked); for (const k of own) { if (on) next.add(k); else next.delete(k) } setTicked(next) }
+  const save = () => {
+    const before = getState(), was = (k: string) => statusAt(before, k) === 'known'
+    const added = keys(ap).filter((k) => ticked.has(k) && !was(k)), removed = keys(ap).filter((k) => !ticked.has(k) && was(k))
+    const known = { ...before, ...markKnown(before, added) }, freed = before.plan.length - known.plan.length
+    update({ plan: known.plan, ...markUnknown(known, removed) })
+    close(`Saved${freed ? `. ${s(freed, 'session')} removed from your week` : ''}`)
+  }
+  const box = 'size-5 shrink-0 accent-accent'
+  return (
+    <form aria-label="What have you finished?" onSubmit={(e) => { e.preventDefault(); save() }} className="rounded-2xl border border-line bg-surface">
+      <h2 className="px-6 pt-5 pb-3 font-display text-xl font-medium phone:px-4">What have you finished?</h2>
+      <ol className="divide-y divide-line border-y border-line">
+        {maps[ap]!.map((u) => {
+          const own = keys(ap, u), n = own.filter((k) => ticked.has(k)).length
+          return (
+            <li key={u.n}>
+              <div className="flex items-center gap-3 px-6 phone:px-4">
+                <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3.5">
+                  <input type="checkbox" autoFocus={u.n === 1} className={box} checked={n === own.length} ref={(el) => { if (el) el.indeterminate = n > 0 && n < own.length }} onChange={(e) => tick(own, e.target.checked)} />
+                  <span className="font-medium"><span className="tnum text-muted">Unit {u.n}</span> {u.name}</span>
+                </label>
+                <button type="button" aria-expanded={open === u.n} aria-label={`Topics in unit ${u.n}`} onClick={() => setOpen(open === u.n ? null : u.n)} className="tnum flex min-h-11 shrink-0 items-center gap-1.5 text-sm text-muted hover:text-ink">{n} of {own.length}<ChevronDown size={16} className={open === u.n ? 'rotate-180' : ''} /></button>
+              </div>
+              {open === u.n && <ul className="pb-3 pl-14 phone:pl-12">{u.topics.map((t) => { const k = keyOf(ap, t.n); return (
+                <li key={k}><label className="flex cursor-pointer items-center gap-3 py-2 pr-6 text-sm phone:min-h-11"><input type="checkbox" className={box} checked={ticked.has(k)} onChange={(e) => tick([k], e.target.checked)} /><span className="tnum w-8 shrink-0 text-muted">{t.n}</span>{t.name}</label></li>) })}</ul>}
+            </li>
+          )
+        })}
+      </ol>
+      <div className="sticky bottom-0 flex justify-end gap-2 rounded-b-2xl bg-surface px-6 py-4 phone:px-4"><button type="button" onClick={() => close()} className={`${quiet} phone:min-h-11`}>Cancel</button><button className={`${primary} phone:min-h-11`}>Save</button></div>
+    </form>
+  )
+}
+
 function ClassPage({ ap }: { ap: string }) {
   const study = useStudy()
+  const [ticking, setTicking] = useState(false)
+  const [note, setNote] = useState('')
+  const opener = useRef<HTMLButtonElement>(null)
   const units = maps[ap]
   const where = pace(study, ap)
   const here = study.markers?.[ap]
@@ -152,16 +195,19 @@ function ClassPage({ ap }: { ap: string }) {
       <div className="mt-1 flex items-end justify-between gap-6 phone:flex-col phone:items-stretch phone:gap-3">
         <div>
           <h1 className="font-display text-[30px] font-medium">AP {ap}</h1>
-          <p role="status" className="tnum text-sm text-muted">{where ? [where.behind && `${s(where.behind, 'topic')} to catch up`, where.ahead && `${s(where.ahead, 'topic')} ahead of class`].filter(Boolean).join(' · ') || 'Level with your class' : 'Choose where your class is to see if you are ahead.'}</p>
+          <p role="status" className="tnum text-sm text-muted">{where ? [where.behind && `${s(where.behind, 'topic')} to catch up`, where.ahead && `${s(where.ahead, 'topic')} ahead of class`].filter(Boolean).join(' · ') || 'Level with your class' : 'Choose where your class is to see if you are ahead.'}{note && ` · ${note}`}</p>
         </div>
-        <label className="flex shrink-0 items-center gap-2 text-sm phone:flex-col phone:items-stretch phone:gap-1">My class is on
-          <select value={here ?? ''} onChange={(e) => update({ markers: { ...study.markers, [ap]: e.target.value } })} className="w-[320px] phone:w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
+        <div className="flex shrink-0 items-center gap-4 phone:flex-col phone:items-stretch phone:gap-3">
+        <button ref={opener} aria-expanded={ticking} onClick={() => { setTicking(!ticking); setNote('') }} className={`${quiet} py-2 phone:min-h-11`}>Add what I’ve finished</button>
+        <label className="flex items-center gap-2 text-sm phone:flex-col phone:items-stretch phone:gap-1">My class is on
+          <select value={here ?? ''} onChange={(e) => update({ markers: { ...study.markers, [ap]: e.target.value } })} className="w-[280px] phone:w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
             <option value="" disabled>Choose a topic</option><TopicOptions ap={ap} />
           </select>
         </label>
+        </div>
       </div>
       <div className="mt-6 grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-start gap-5 phone:grid-cols-[minmax(0,1fr)]">
-        <ol className="divide-y divide-line rounded-2xl border border-line bg-surface">
+        {ticking ? <Finished ap={ap} close={(said = '') => { setTicking(false); setNote(said); opener.current?.focus() }} /> : <ol className="divide-y divide-line rounded-2xl border border-line bg-surface">
           {units.map((u) => (
             <li key={u.n}>
               <a href={classLink(ap, `/${u.n}`)} className="group grid grid-cols-[36px_1fr_190px_16px] min-[1000px]:max-[1180px]:grid-cols-[36px_minmax(0,1fr)_110px_16px] items-center gap-4 px-6 py-4 phone:grid-cols-[28px_minmax(0,1fr)_16px] phone:gap-x-3 phone:gap-y-2 phone:px-4">
@@ -172,7 +218,7 @@ function ClassPage({ ap }: { ap: string }) {
               </a>
             </li>
           ))}
-        </ol>
+        </ol>}
         <div className="space-y-5">
           <Tests ap={ap} />
           <Channels ap={ap} />
@@ -183,19 +229,23 @@ function ClassPage({ ap }: { ap: string }) {
   )
 }
 
-/** One link for each teacher; a topic split into parts opens at the first. */
-function Watch({ topicKey, videos }: { topicKey: string; videos: Video[] }) {
-  const teachers = [...new Set(videos.map((v) => v.by))]
-  return <div className="flex w-[400px] shrink-0 flex-wrap gap-2 min-[1000px]:max-[1180px]:w-52 phone:w-full">{teachers.map((by) => {
-    const own = videos.filter((v) => v.by === by), [first] = own
-    return <a key={by} href={first.away ? `https://www.youtube.com/watch?v=${first.id}` : `${linkTo(topicKey)}/${first.id}`} {...(first.away && outside)} title={first.title} aria-label={`${by} ${own.reduce((sum, v) => sum + v.min, 0)} min: watch ${topicOf(topicKey)!.name}`}
-      className="tnum rounded-full border border-line px-3 py-1 text-sm whitespace-nowrap hover:border-accent hover:text-accent phone:flex phone:min-h-11 phone:items-center phone:gap-1 phone:px-2.5 phone:text-xs">{by} <span className="text-muted">{own.reduce((sum, v) => sum + v.min, 0)} min{first.away && ' ↗'}</span></a>
+/** One button for each teacher; a topic split into parts opens at the first. */
+function Watch({ topicKey, videos, play }: { topicKey: string; videos: Video[]; play: (v: Video) => void }) {
+  const chip = 'tnum rounded-full border border-line px-3 py-1 text-sm whitespace-nowrap hover:border-accent hover:text-accent phone:flex phone:min-h-11 phone:items-center phone:gap-1 phone:px-2.5 phone:text-xs'
+  return <div className="flex w-[400px] shrink-0 flex-wrap gap-2 min-[1000px]:max-[1180px]:w-52 phone:order-1 phone:w-full">{[...new Set(videos.map((v) => v.by))].map((by) => {
+    const own = videos.filter((v) => v.by === by), [first] = own, min = own.reduce((sum, v) => sum + v.min, 0)
+    const props = { title: first.title, className: chip, 'aria-label': `${by} ${min} min: watch ${topicOf(topicKey)!.name}` }
+    const text = <>{by} <span className="text-muted">{min} min{first.away && ' ↗'}</span></>
+    return first.away ? <a key={by} href={`https://www.youtube.com/watch?v=${first.id}`} {...outside} {...props}>{text}</a> : <button key={by} onClick={() => play(first)} {...props}>{text}</button>
   })}</div>
 }
 
 function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
   const study = useStudy()
   const [note, setNote] = useState('')
+  const [shown, setOpen] = useState<string | null>(null) // the topic whose previews are shown
+  const [playing, setPlaying] = useState<{ t: Unit['topics'][number]; video: Video } | null>(null)
+  const teachers = [...new Set(unit.topics.flatMap((t) => t.videos.map((v) => v.by)))].map((by) => ({ by, own: [...new Map(unit.topics.flatMap((t) => t.videos.filter((v) => v.by === by).map((v) => [v.id, v] as const))).values()] })).filter(({ own }) => own.length > 1)
   const all = keys(ap, unit)
   const todo = all.filter((k) => statusAt(study, k) !== 'known')
   const open = todo.filter((k) => !plannedFor(study, k))
@@ -222,16 +272,20 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
         {unit.topics.map((t) => {
           const key = keyOf(ap, t.n), session = plannedFor(study, key)
           return (
-            <li key={t.n} className="flex items-center gap-4 px-6 py-3.5 phone:flex-wrap phone:gap-x-3 phone:gap-y-2 phone:px-4">
+            <li key={t.n} className="flex flex-wrap items-center gap-4 px-6 py-3.5 phone:gap-x-3 phone:gap-y-2 phone:px-4">
               <StatusDot status={statusAt(study, key)} />
               <a href={linkTo(key)} className="group flex min-w-0 flex-1 gap-3 phone:min-h-11 phone:items-center phone:gap-2"><span className="tnum w-9 shrink-0 text-muted phone:w-7">{t.n}</span><span className="font-medium group-hover:underline">{t.name}{study.markers?.[ap] === t.n && <span className="block text-sm font-normal text-accent">Your class is here</span>}</span></a>
-              <span className="tnum w-20 shrink-0 text-sm phone:-mt-3 phone:w-full phone:pl-17 phone:empty:hidden">{session && <a href="#plan" className="text-accent hover:underline phone:inline-flex phone:min-h-11 phone:items-center">{DAYS[session.day]} {fmtTime(session.start)}</a>}{!session && statusAt(study, key) !== 'known' && study.later?.includes(key) && <span className="text-muted">Next week</span>}</span>
-              <Watch topicKey={key} videos={t.videos} />
+              <span className="tnum w-20 shrink-0 text-sm phone:order-1 phone:-mt-3 phone:w-full phone:pl-17 phone:empty:hidden">{session && <a href="#plan" className="text-accent hover:underline phone:inline-flex phone:min-h-11 phone:items-center">{DAYS[session.day]} {fmtTime(session.start)}</a>}{!session && statusAt(study, key) !== 'known' && study.later?.includes(key) && <span className="text-muted">Next week</span>}</span>
+              <div className="flex shrink-0 items-center gap-2 phone:contents"><Watch topicKey={key} videos={t.videos} play={(video) => setPlaying({ t, video })} />
+              <button aria-expanded={shown === key} aria-label={`Preview videos for ${t.n}`} title="Preview the videos" onClick={() => setOpen(shown === key ? null : key)} className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink phone:size-11"><ChevronDown size={18} className={shown === key ? 'rotate-180' : ''} /></button></div>
+              {shown === key && <Previews videos={t.videos} play={(video) => setPlaying({ t, video })} />}
             </li>
           )
         })}
       </ol>
-      <div className="mt-5 flex gap-3 phone:flex-col">
+      {playing && <VideoPopup title={sessionTitle(keyOf(ap, playing.t.n))} videos={playing.t.videos} first={playing.video} link={linkTo(keyOf(ap, playing.t.n))} close={() => setPlaying(null)} />}
+      <div className="mt-5 flex flex-wrap gap-3 phone:flex-col">
+        {teachers.map(({ by, own }) => <a key={by} href={playlistLink(own)} {...outside} className={`${quiet} tnum flex items-center gap-2 phone:min-h-11`}><ListVideo size={16} className="text-accent" />Unit playlist · {by} · {s(own.length, 'video')}<ArrowUpRight size={16} className="ml-auto text-muted" aria-label="Opens YouTube" /></a>)}
         <a href={`https://www.youtube.com/watch?v=${unit.review.id}`} {...outside} title={unit.review.title} className={`${quiet} tnum flex items-center gap-2 phone:min-h-11 phone:justify-between`}>Whole unit in {unit.review.min} min · {unit.review.by}<ArrowUpRight size={16} className="text-muted" aria-label="Opens YouTube" /></a>
         <a href={unit.khan} {...outside} className={`${quiet} flex items-center gap-2 phone:min-h-11 phone:justify-between`}>Practice on Khan Academy<ArrowUpRight size={16} className="text-muted" aria-label="Opens Khan Academy" /></a>
       </div>

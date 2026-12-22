@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { makeRoom, planTopics, squeezeWeek } from './busy'
 import { DAY_LIMIT, dayMinutes, deadlines, demoWeek, LAST_DATE_DAY, NOW, TODAY, type Session } from './data'
 import type { Snapshot } from './store'
-import { addToTopic, answerTopic, classes, courseFor, discardQuestion, keyOf, makeTest, maps, markKnown, pace, plannedFor, statusAt, testsFor, topicsOf, type Video } from './topics'
+import { addToTopic, answerTopic, askable, classes, courseFor, discardQuestion, keyOf, makeTest, maps, markKnown, markUnknown, newNumbers, pace, plannedFor, statusAt, testsFor, topicsOf, type Video } from './topics'
 
 const words = (s: string) => new Set((s.toLowerCase().replace(/’|'/g, '').normalize('NFD').replace(/\p{M}/gu, '').match(/[a-z]{3,}/g) ?? []).map((w) => w.replace(/(ies|s|ic|al)$/, ''))
   .filter((w) => !/^(the|and|for|with|from|what|you|need|know|chem|chemistry|topic|unit|micro|macro|microeconomic|macroeconomic|introduction|propert|practice|statistic|lesson|complete|guided|note|problem|test|ap)$/.test(w)))
@@ -181,4 +181,31 @@ test('the edges of a test: one topic, a whole unit, its first and last date, and
   const on = (day: number) => ({ ...makeTest(ap, first, first, 3), day })
   const state = { deadlines: [on(5), on(TODAY - 1), on(TODAY), on(2)], testDay: 7 } as unknown as Snapshot
   expect(testsFor(state, ap).map((t) => t.day)).toEqual([TODAY, 2, 5])
+})
+
+test('new numbers keep the questions made from notes', () => {
+  const s = { ...base, ...addToTopic(base, 'Chemistry 6.4', 'page', [q('mine')]) }
+  const once = { ...s, ...newNumbers(s, 'Chemistry 6.4') }
+  const twice = newNumbers(once, 'Chemistry 6.4').topics['Chemistry 6.4'].questions!
+  expect(twice.map((x) => x.by)).toEqual(['code', 'code', 'code', 'code', undefined])
+  expect(twice.at(-1)!.prompt).toBe(q('mine').prompt)
+})
+
+test('Practice lists a topic when it has questions of either kind', () => {
+  const listed = (s: Snapshot) => askable(s, 'Chemistry').map((t) => t.n)
+  expect(listed(base)).toContain('6.4')
+  expect(listed(base)).not.toContain('6.1')
+  expect(listed({ ...base, ...addToTopic(base, 'Chemistry 6.1', 'page', [q('1')]) })).toContain('6.1')
+})
+
+test('a finished topic can be taken back, also when its answers made it known', () => {
+  const key = 'Chemistry 6.1'
+  let s: Snapshot = { ...base, ...markKnown(base, [key]) }
+  expect(statusAt({ ...s, ...markUnknown(s, [key]) }, key)).toBe('new')
+  s = { ...base, ...addToTopic(base, key, 'page', [q('1')]) }
+  s = { ...s, ...answerTopic(s, key, 0, true) }
+  expect(statusAt(s, key)).toBe('known')
+  const back = { ...s, ...markUnknown(s, [key]) }
+  expect(statusAt(back, key)).toBe('started')
+  expect(back.topics![key].questions).toHaveLength(1)
 })

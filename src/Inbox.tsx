@@ -29,6 +29,7 @@ function Marked({ text, quotes }: { text: string; quotes: string[] }) {
 function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: (c: EmailChange) => void; id: string } & Shared) {
   const study = useStudy()
   const [applied, setApplied] = useState('')
+  const [undone, setUndone] = useState(false) // the Undo button leaves the page, so the keyboard goes to the button that is back
   const { kind, course, date } = change
   const test = isUnit4Test(change)
   const old = findDeadline(study, change)
@@ -53,7 +54,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
       {kind !== 'cancelled' && !test && old && <p className="mt-4"><PlanTime deadline={old} /></p>}
       <div className="mt-4 flex gap-2">
         <button autoFocus className={primary} onClick={() => { location.hash = '#plan' }}>See your week</button>
-        {undo?.key === id && <button className={quiet} onClick={() => { update(undo.patch); setUndo(null); setApplied('') }}>Undo</button>}
+        {undo?.key === id && <button className={quiet} onClick={() => { update(undo.patch); setUndo(null); setApplied(''); setUndone(true) }}>Undo</button>}
       </div>
     </div>
   )
@@ -106,7 +107,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
         </div>
       )}
       {issues.length > 0 && <ul role="alert" className="mt-4 space-y-1 rounded-lg bg-miss-wash px-3 py-2.5 text-sm text-miss">{issues.map((x) => <li key={x}>{x}</li>)}</ul>}
-      <button disabled={missing || past || nothing} onClick={confirm} className={`${primary} mt-5 w-full`}>
+      <button autoFocus={undone} disabled={missing || past || nothing} onClick={confirm} className={`${primary} mt-5 w-full`}>
         {kind === 'cancelled' ? 'Remove it' : test ? 'Move the test' : kind === 'moved' && old ? 'Move it' : 'Add to my week'}{issues.length > 0 && ' anyway'}
       </button>
     </div>

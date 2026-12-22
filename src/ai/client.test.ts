@@ -156,3 +156,15 @@ test('an empty answer for a plain deadline is asked once more, and "other" is st
   expect(await run(text, { lines: [] }, { items: [] }, { items: [{ ...item, kind: 'other' }] })).toEqual([[], 3])
   expect(await run('The library has new books.', { lines: [] }, { items: [] })).toEqual([[], 2])
 })
+
+test('a written date the model left empty is worked out, but two dates or an impossible one are not', async () => {
+  const dateIn = async (quote: string) => { reply(JSON.stringify({ lines: [], items: [{ kind: 'new', title: 'Essay', course: '', date: null, quote }] })); return (await readEmail(quote))[0].date }
+  expect(await dateIn('Your essay is due September 20.')).toBe('2027-09-20')
+  expect(await dateIn('Your essay is due on Sept. 3rd.')).toBe('2027-09-03')
+  expect(await dateIn('Your essay is due 5 October 2027.')).toBe('2027-10-05')
+  expect(await dateIn('Your essay is due November 30.')).toBe('2027-11-30')
+  expect(await dateIn('Your essay was due January 8.')).toBe('2027-01-08') // just past, so the student is told
+  expect(await dateIn('Work on the essay from May 3 to May 5.')).toBeNull()
+  expect(await dateIn('Your essay is due June 31.')).toBeNull()
+  expect(await dateIn('Your essay may be due soon.')).toBeNull()
+})

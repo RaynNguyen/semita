@@ -99,5 +99,6 @@ test('when the test moves up, the light review stays last and the practice test 
   const { plan } = applyEmail(state, email({}))
   const at = (id: string) => { const s = plan!.find((x) => x.id === id)!; return s.day * 1440 + s.start }
   expect(at('test')).toBeLessThan(at('light'))
+  expect(at('mixed')).toBeLessThan(at('light'))
   expect(plan!.find((s) => s.id === 'light')).toMatchObject({ day: 3, dur: 30 })
 })

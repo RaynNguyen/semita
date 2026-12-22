@@ -1,13 +1,16 @@
-import { useRef, useState } from 'react'
-import { Bookmark, CalendarClock, Check, Play, X } from 'lucide-react'
-import { ME, NOW, TODAY, type Item } from './data'
+import { useEffect, useRef, useState } from 'react'
+import { Bookmark, CalendarClock, Check, ChevronRight, Play, X } from 'lucide-react'
+import { Crumbs, StatusDot } from './Classes'
+import { dot, ME, NOW, TODAY, type Item } from './data'
+import { drillTopics } from './drills'
 import { generateQuestion } from './engine/questions'
 import { toView } from './engine/view'
 import { pickQuestions } from './mine'
 import { bringUp, usePhone } from './phone'
 import { isDone, practiceSkill, recordAnswer, sessionAnswers, SKILL, skillName, totalFor } from './progress'
-import { update, useStudy } from './state'
-import { linkTo, topicOf, topicOfSkill } from './topics'
+import { getState, update, useStudy } from './state'
+import { TopicQuestions } from './TopicPage'
+import { askable, classes, courseFor, keyOf, linkTo, maps, newNumbers, statusAt, topicOf, topicOfSkill, type Topic } from './topics'
 
 const FIRST_SEED = 2380164672 // shuffles the approved first question into A 12, B 2, C 0.33, D 2.03
 
@@ -51,9 +54,86 @@ const Numbers = ({ pick, answer, all, text }: { pick: number; answer: number; al
   ? <p className="tnum mt-3 text-sm">You chose {pick}. The answer is {answer}, so you were {Math.abs(pick - answer).toFixed(2)} away.</p>
   : <div className="mt-3"><NumberLine picked={pick} correct={answer} all={all} /></div>
 
-export function Practice({ done }: { done: () => void }) {
+const quiet = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium'
+const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent'
+const practiceLink = (...path: string[]) => ['#practice', ...path.map(encodeURIComponent)].join('/')
+const named = (from: readonly string[], part?: string) => from.find((x) => x === part || encodeURIComponent(x) === part)
+const mySkills = [...new Set(ME?.items.map((i) => i.skill))]
+
+/** #practice, #practice/Chemistry, #practice/Chemistry/6.4, #practice/review and #practice/review/skill. */
+export function Practice({ path, done }: { path: string[]; done: () => void }) {
   const study = useStudy()
-  const [skill] = useState(() => practiceSkill(study)) // held for the visit: finishing a topic makes the next one current
+  if (path[0] === 'review') return <Review chosen={named(mySkills, path[1])} done={done} />
+  const aps = classes(study).filter((ap) => askable(study, ap).length || (ap === 'Statistics' && mySkills.length))
+  const ap = named(aps, path[0])
+  const topic = ap && topicOf(keyOf(ap, path[1]))
+  // A topic stays open when its last question is discarded.
+  return topic && (drillTopics.includes(keyOf(ap, topic.n)) || study.topics?.[keyOf(ap, topic.n)]?.questions) ? <TopicPractice ap={ap} topic={topic} /> : <Choose aps={aps} ap={ap ?? aps[0]} />
+}
+
+function Choose({ aps, ap }: { aps: string[]; ap?: string }) {
+  const study = useStudy()
+  const due = practiceSkill(study), answered = due ? sessionAnswers(study, due).length : 0, total = due ? totalFor(due) : 0
+  const topics = ap ? askable(study, ap) : []
+  const row = 'group flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-2 phone:min-h-11'
+  return (
+    <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
+      <h1 className="font-display text-[30px] font-medium">Practice</h1>
+      {due && answered < total && (
+        <section aria-label="Planned review" className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-6 phone:flex-col phone:items-stretch phone:p-4">
+          <div><p className="text-sm text-muted">Planned review · AP Statistics</p><p className="mt-1 font-display text-2xl font-medium">{skillName(due)}</p></div>
+          <a href="#practice/review" className={`${primary} tnum flex shrink-0 items-center justify-center gap-2 phone:min-h-11`}><Play size={14} fill="currentColor" />{answered ? `Continue, ${total - answered} left` : `Start ${total} questions`}</a>
+        </section>
+      )}
+      {ap ? <>
+        <h2 className="mt-8 font-display text-xl font-medium phone:mt-6">Choose a course</h2>
+        <nav aria-label="Courses" className="mt-3 flex flex-wrap gap-2">
+          {aps.map((x) => { const course = courseFor(x); return (
+            <a key={x} href={practiceLink(x)} aria-current={x === ap ? 'true' : undefined} className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium phone:min-h-11 ${x === ap ? 'border-accent bg-accent-wash text-accent' : 'border-line bg-surface hover:border-muted'}`}>
+              <span className={`size-2.5 rounded-full ${course ? dot[course] : 'bg-muted'}`} />AP {x}</a>) })}
+        </nav>
+        <ul aria-label={`AP ${ap} topics`} className="mt-5 divide-y divide-line rounded-2xl border border-line bg-surface">
+          {ap === 'Statistics' && mySkills.length > 0 && (
+            <li className="grid grid-cols-[240px_minmax(0,1fr)] gap-x-4 px-6 py-3 phone:grid-cols-[minmax(0,1fr)] phone:px-2">
+              <h3 className="py-2 text-sm font-medium phone:px-3">Your own questions</h3>
+              <div className="grid grid-cols-2 phone:grid-cols-[minmax(0,1fr)]">{mySkills.map((k) => <a key={k} href={practiceLink('review', k)} className={row}><span className="min-w-0 flex-1 font-medium">{k}</span>{study.mastery[k] !== undefined && <span className="tnum text-muted">{pct(study.mastery[k])}%</span>}<ChevronRight size={16} className="shrink-0 text-muted" /></a>)}</div>
+            </li>
+          )}
+          {maps[ap]!.map((u) => ({ u, own: u.topics.filter((t) => topics.includes(t)) })).filter(({ own }) => own.length).map(({ u, own }) => (
+            <li key={u.n} className="grid grid-cols-[240px_minmax(0,1fr)] gap-x-4 px-6 py-3 phone:grid-cols-[minmax(0,1fr)] phone:px-2">
+              <h3 className="py-2 text-sm text-muted phone:px-3"><span className="tnum">Unit {u.n}</span> · {u.name}</h3>
+              <div className="grid grid-cols-2 phone:grid-cols-[minmax(0,1fr)]">{own.map((t) => (
+                <a key={t.n} href={practiceLink(ap, t.n)} className={row}><StatusDot status={statusAt(study, keyOf(ap, t.n))} /><span className="tnum w-8 shrink-0 text-muted">{t.n}</span><span className="min-w-0 flex-1 font-medium">{t.name}</span><ChevronRight size={16} className="shrink-0 text-muted" /></a>
+              ))}</div>
+            </li>
+          ))}
+        </ul>
+      </> : <p className="mt-6 text-muted">Practice has questions for AP Chemistry, Statistics, Microeconomics and Macroeconomics. <a href="#classes" className="font-medium text-accent hover:underline">Add one in Classes</a></p>}
+    </div>
+  )
+}
+
+function TopicPractice({ ap, topic }: { ap: string; topic: Topic }) {
+  const key = keyOf(ap, topic.n)
+  const [draws, setDraws] = useState(0)
+  useEffect(() => { if (!getState().topics?.[key]?.questions?.length && drillTopics.includes(key)) update(newNumbers(getState(), key)) }, [key])
+  const redraw = drillTopics.includes(key) && <button onClick={() => { update(newNumbers(getState(), key)); setDraws(draws + 1); document.querySelector('main')?.scrollTo(0, 0) }} className={quiet}>New numbers</button>
+  const watch = 'flex items-center gap-1.5 text-sm font-medium text-accent hover:underline phone:min-h-11'
+  return (
+    <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-2">
+      <Crumbs items={[['Practice', '#practice'], [`AP ${ap}`, practiceLink(ap)]]} />
+      <div className="mt-1 flex items-start justify-between gap-6 phone:flex-col phone:gap-3">
+        <h1 className="font-display text-[30px] leading-tight font-medium"><span className="tnum text-muted">{topic.n}</span> {topic.name}</h1>
+        <div className="flex shrink-0 items-center gap-4"><a href={linkTo(key)} className={watch}><Play size={14} />Watch {topic.n}</a>{redraw}</div>
+      </div>
+      <TopicQuestions key={draws} ap={ap} topic={topic} more={redraw} again={<a href={linkTo(key)} className={watch}><Play size={14} />Watch {topic.n}</a>} />
+    </div>
+  )
+}
+
+function Review({ chosen, done }: { chosen?: string; done: () => void }) {
+  const study = useStudy()
+  const [skill] = useState(() => chosen ?? practiceSkill(study)) // held for the visit: finishing a topic makes the next one current
   if (!skill) return (
     <div className="px-8 pt-6 phone:px-4 phone:pt-4">
       <h1 className="font-display text-[30px] font-medium">Nothing left to practice this week</h1>
@@ -82,11 +162,11 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
   const todays = sessionAnswers(study, skill)
   if (index >= TOTAL) return (
     <div className="px-8 pt-6 phone:px-4 phone:pt-4">
-      <h1 className="font-display text-[30px] font-medium">Review done</h1>
+      <h1 ref={top} tabIndex={-1} className="font-display text-[30px] font-medium">Review done</h1>
       <p className="tnum mt-6 font-display text-[44px] leading-none font-medium">{todays.filter((a) => a.correct).length} <span className="text-2xl text-muted">of {TOTAL} right</span></p>
       <p className="tnum mt-4 text-sm">{skillName(skill)} is now {pct(study.mastery[skillName(skill)])}%.</p>
       <p className="mt-2 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(study.cards[skill].due)}</p>
-      <button onClick={done} className="mt-6 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Back to Today</button>
+      <div className="mt-6 flex items-center gap-3"><button onClick={done} className={primary}>Back to Today</button><a href="#practice" className={`${quiet} py-2 phone:flex phone:min-h-11 phone:items-center`}>Practice something else</a></div>
     </div>
   )
   const { id, prompt, html, worked, source, choices, correct } = questions[index]
@@ -104,8 +184,8 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
   const next = () => {
     setIndex(index + 1)
     setPicked(null); setSure(null); setResult(null); setMarked(false); setElim(false); setCrossed([])
-    top.current?.focus({ preventScroll: true })
-    if (phone) bringUp(top.current)
+    // The last question gives way to "Review done", which has a heading of its own.
+    requestAnimationFrame(() => { top.current?.focus({ preventScroll: true }); if (phone) bringUp(top.current) })
   }
 
   return (
