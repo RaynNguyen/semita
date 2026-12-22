@@ -12,7 +12,7 @@ export const DAY_LIMIT = 100 // minutes; above this a day is flagged, never trim
 const t = (h: number, m = 0) => h * 60 + m
 
 export const before: Session[] = [
-  { id: 'se', day: 0, title: 'Spaced review · SE', start: t(16), dur: 40, course: 'stats', why: 'Standard error is your weakest Unit 4 skill, and the spacing formula says it is due today.' },
+  { id: 'se', day: 0, title: 'Review · SE', start: t(16), dur: 40, course: 'stats', why: 'Standard error is your weakest Unit 4 skill, and the spacing formula says it is due today.' },
   { id: 'lab', day: 0, title: 'Catch-up: Lab 3', start: t(19), dur: 45, course: 'chem' },
   { id: 'set', day: 1, title: 'Practice set', start: t(16), dur: 45, course: 'stats' },
   { id: 'essay', day: 1, title: 'Essay outline', start: t(19, 30), dur: 45, course: 'lit' },
