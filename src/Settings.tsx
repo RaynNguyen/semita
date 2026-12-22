@@ -47,7 +47,7 @@ export function Settings() {
 
       <dialog ref={confirm} aria-labelledby="delete-title" className="m-auto rounded-2xl bg-surface p-6 text-ink shadow-[0_2px_6px_rgb(30_25_20/.08),0_16px_40px_-8px_rgb(30_25_20/.18)] backdrop:bg-black/30">
         <p id="delete-title" className="font-display text-2xl font-medium">Delete everything?</p>
-        <p className="mt-1 text-sm text-muted">{ME && 'Your calendar links go too. '}This cannot be undone.</p>
+        <p className="mt-1 text-sm text-muted">{ME && 'Your Google Calendar link goes too. Your school tools keep their files. '}This cannot be undone.</p>
         <div className="mt-6 flex justify-end gap-2">
           <button onClick={() => confirm.current?.close()} className={button}>Cancel</button>
           <button onClick={remove} className="rounded-lg bg-miss px-4 py-2 text-sm font-medium text-surface">Delete</button>

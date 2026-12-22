@@ -1,16 +1,17 @@
 import { useSyncExternalStore } from 'react'
 import { parseEvents } from './connect/events'
-import { parseSchoology, type Assignment } from './connect/imports'
+import type { Assignment } from './connect/imports'
+import { readAssignments, readGrades, savedAt } from './connect/tools'
 import { isoOf, ME } from './data'
 import { getState, update } from './state'
 import { syncEvents, syncSchoology } from './sync'
 
-export type Kind = 'schoology' | 'google'
+export type Kind = 'schoology' | 'powerschool' | 'google'
 type Status = { on: boolean; busy: boolean; at?: Date; error?: string; note?: string }
-type All = { ready: boolean; schoology: Status; google: Status; work: Assignment[] }
+type All = { ready: boolean; schoology: Status; powerschool: Status; google: Status; work: Assignment[] }
 
 const off: Status = { on: false, busy: false }
-let all: All = { ready: false, schoology: off, google: off, work: [] }
+let all: All = { ready: false, schoology: off, powerschool: off, google: off, work: [] }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<All>) => { all = { ...all, ...patch }; listeners.forEach((f) => f()) }
 const mark = (kind: Kind, patch: Partial<Status>) => set({ [kind]: { ...all[kind], ...patch } })
@@ -27,11 +28,12 @@ const some = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one
 
 function apply(kind: Kind, text: string) {
   if (kind === 'schoology') {
-    const { deadlines, errors } = parseSchoology(text, Intl.DateTimeFormat().resolvedOptions().timeZone)
+    const { deadlines, skipped } = readAssignments(text)
     set({ work: deadlines })
     update({ deadlines: syncSchoology(getState(), deadlines) })
-    return errors.length ? `${some(errors.length, 'item')} could not be read.` : undefined
+    return skipped ? `${some(skipped, 'item')} could not be read.` : undefined
   }
+  if (kind === 'powerschool') return update({ grades: readGrades(text) })
   const { events, skipped } = parseEvents(text, isoOf(0), isoOf(35))
   const { patch, moved, unplaced } = syncEvents(getState(), events)
   update(patch)
@@ -39,25 +41,25 @@ function apply(kind: Kind, text: string) {
     skipped && `${some(skipped, 'event')} could not be read.`].filter(Boolean).join(' ') || undefined
 }
 
-/** Fetches a calendar and updates the week; with a link, saves the link first if it works. */
-export async function sync(kind: Kind, link?: string) {
+/** Reads the last copy and updates the week. With a body it posts first: Google's link is saved if it works, a school tool runs. */
+export async function sync(kind: Kind, body?: string) {
   mark(kind, { busy: true, error: undefined })
   try {
-    const { text } = await call('/' + kind, link === undefined ? undefined : { method: 'POST', body: link })
-    mark(kind, { on: true, at: new Date(), note: apply(kind, text) })
+    const { text } = await call('/' + kind, body === undefined ? undefined : { method: 'POST', body })
+    mark(kind, { on: true, at: kind === 'google' ? new Date() : savedAt(text), note: apply(kind, text) || undefined })
   } catch (e) { mark(kind, { error: failure(e) }) }
   mark(kind, { busy: false })
 }
 
-/** Forgets the link and removes what it brought in. */
-export async function disconnect(kind: Kind) {
+/** Forgets the Google link and removes its events. */
+export async function disconnect() {
   try {
-    await call('/' + kind, { method: 'DELETE' })
-    if (kind === 'schoology') { set({ work: [] }); update({ deadlines: getState().deadlines.filter((d) => !d.src) }) } else update({ events: undefined })
-    set({ [kind]: off })
-  } catch (e) { mark(kind, { error: failure(e) }) }
+    await call('/google', { method: 'DELETE' })
+    update({ events: undefined })
+    set({ google: off })
+  } catch (e) { mark('google', { error: failure(e) }) }
 }
-export async function disconnectAll() { await call('', { method: 'DELETE' }); set({ schoology: off, google: off, work: [] }) }
+export async function disconnectAll() { await call('', { method: 'DELETE' }); set({ google: off, work: [] }) }
 
 /** Runs once when your own Semita opens. */
 export async function start() {
