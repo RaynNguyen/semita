@@ -73,7 +73,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
           </label>
         ) : (
           <input autoFocus value={ask.text} onChange={(e) => type(e.target.value)} maxLength={300} aria-label="When are you busy?" placeholder="When are you busy?"
-            className="min-w-0 flex-1 rounded-[10px] border-[1.5px] border-accent bg-surface px-3.5 py-2.5 text-[15px]" />
+            className="min-w-0 flex-1 rounded-[10px] border border-line bg-surface px-3.5 py-2.5 text-[15px]" />
         )}
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2"><X size={18} strokeWidth={1.75} /></button>
       </div>

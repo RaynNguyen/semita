@@ -60,7 +60,7 @@ export function Planner() {
     undos.push({ label: name, before, after: { ...before, ...patch } })
     update(patch)
   }
-  const startDraft = (slot: Slot) => setDraft({ ...slot, ready: true })
+  const startDraft = (slot: Slot) => { setAsk(null); setDraft({ ...slot, ready: true }) }
 
   useEffect(() => {
     if (!notice) return
@@ -214,7 +214,7 @@ export function Planner() {
         <div>
           <h1 className="font-display text-[28px] font-medium">January 2027</h1>
           <p className="tnum mt-1 text-sm text-muted">
-            {blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : 'Jan 11 – 17'} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}
+            {blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : 'Jan 11 – 17'} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}
             {testDay >= TODAY && ` · Unit 4 test ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
           </p>
         </div>

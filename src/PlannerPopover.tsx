@@ -7,7 +7,7 @@ export type Fields = Slot & { title: string; course: Course }
 
 const steps = (from: number, to: number, current: number) =>
   [...new Set([...Array.from({ length: (to - from) / 15 + 1 }, (_, i) => from + i * 15), current])].sort((a, b) => a - b)
-const field = 'min-w-0 rounded-lg border border-line bg-surface px-2 py-1.5 text-sm'
+const field = 'min-w-0 rounded-lg border border-line bg-surface px-1.5 py-1.5 text-sm'
 
 /** Names a new session, or changes the time of an existing one. `onSave` returns the reason when it is refused. */
 export function PlannerPopover({ session, slot, blocked, place, onSave, onChange, onClose, onRemove, onMissed }: {
@@ -51,7 +51,7 @@ export function PlannerPopover({ session, slot, blocked, place, onSave, onChange
           {Object.entries(courseName).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
       )}
-      <div className="tnum mt-2.5 grid grid-cols-3 gap-1.5">
+      <div className="tnum mt-2.5 grid grid-cols-[1.2fr_1fr_1.2fr] gap-1.5">
         <select name="day" aria-label="Day" defaultValue={slot.day} className={field}>
           {DAYS.map((d, i) => <option key={d} value={i} disabled={blocked.includes(i)}>{d} {FIRST_DATE + i}</option>)}
         </select>
