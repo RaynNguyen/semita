@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-101 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+102 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -357,6 +357,7 @@ Each row is one request, or several sent together.
 | 21:11 | `a5344ba` | Claude | A shorter README with screenshots. Setup for a private copy has its own page |
 | 21:12 | `6ee8a63` | Claude | The README diagram runs top to bottom, so it can be read |
 | 21:30 | `4f78bdc` | Claude | When the AI misses a plain deadline in an email, it is asked again. 60 new test emails: 40 of 40 unseen ones right |
+| 22:09 | `38625b2` | Claude | Practice by course and topic, finished units, video previews and playlists, light and dark switch, July to December dates in emails |
 
 ### The planning folder
 
