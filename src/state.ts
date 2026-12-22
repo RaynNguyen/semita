@@ -5,7 +5,7 @@ import { deleteAll, load, save, type Snapshot } from './store'
 const demo = (): Snapshot => ({
   plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines,
   mastery: Object.fromEntries(mastery.map(([skill, percent]) => [skill, percent / 100])),
-  testDay: 7, ready: false,
+  testDay: 7, ready: false, startPlan: false, explain: 'diagram',
 })
 
 let error: string | null = null

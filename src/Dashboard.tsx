@@ -65,6 +65,11 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
                     {next.skill && skillName(next.skill) === weakest && 'Your weakest Unit 4 skill. '}
                     {canStart ? answered ? `${TOTAL - answered} of ${TOTAL} questions left.` : `${TOTAL} questions, about ${next.dur} minutes.` : `${courseName[next.course]} · ${next.dur} min`}
                   </p>
+                  {state.startPlan && (
+                    <p className="tnum mt-3 border-l-2 border-accent pl-3 text-sm leading-[1.45]">
+                      When it’s {next.day === TODAY ? '' : `${DAYS[next.day]} `}{fmtTime(next.start)}, I’ll {next.skill ? `open my ${skillName(next.skill).toLowerCase()} review` : `start “${next.title}”`}.
+                    </p>
+                  )}
                 </>
               ) : <p className="font-display text-2xl font-medium">Nothing left this week</p>}
               {canStart

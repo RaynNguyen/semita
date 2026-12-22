@@ -3,7 +3,7 @@ import { before, deadlines, demoWeek, mastery, NOW } from './data'
 import { catchUpOrder, recordAnswer, sessionAnswers, TOTAL } from './progress'
 import type { Snapshot } from './store'
 
-const fresh = (): Snapshot => ({ plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: { [mastery[3][0]]: 0.41 }, testDay: 7, ready: true })
+const fresh = (): Snapshot => ({ plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: { [mastery[3][0]]: 0.41 }, testDay: 7, ready: true, startPlan: false, explain: 'diagram' })
 const sure = { correct: true, sure: true }, wrong = { correct: false, sure: true }, unsure = { correct: true, sure: false }
 const run = (answers: typeof sure[], s = fresh()) => answers.reduce((state, a) => ({ ...state, ...recordAnswer(state, a) }), s)
 const days = (s: Snapshot) => (s.cards.SE.due.getTime() - NOW.getTime()) / 86400000

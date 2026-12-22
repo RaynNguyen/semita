@@ -12,6 +12,8 @@ export type Snapshot = {
   mastery: Record<string, number> // skill name to 0..1
   testDay: number // the Unit 4 test; 7 = next Monday
   ready: boolean // setup finished
+  startPlan: boolean // Today shows a sentence for getting started
+  explain: 'diagram' | 'text' // how Practice shows a mistake
 }
 
 const key = 'semita.study'
@@ -55,7 +57,7 @@ function decode(raw: string): Snapshot {
     throw new Error('Semita save contains invalid JSON or dates.')
   }
   if (!record(value) || value.version !== version) throw new Error('Unsupported Semita save version.')
-  const { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready } = value
+  const { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan = false, explain = 'diagram' } = value
   if (!Array.isArray(plan) || !plan.every(validSession) ||
       !Array.isArray(answers) || !answers.every(a => record(a) && typeof a.correct === 'boolean' &&
         typeof a.sure === 'boolean' && (a.skill === undefined || typeof a.skill === 'string') &&
@@ -67,9 +69,10 @@ function decode(raw: string): Snapshot {
       !Array.isArray(deadlines) || !deadlines.every(d => record(d) && Number.isInteger(d.day) &&
         typeof d.title === 'string' && courses.includes(d.course as string)) ||
       !record(mastery) || !Object.values(mastery).every(m => typeof m === 'number' && m >= 0 && m <= 1) ||
-      !Number.isInteger(testDay) || typeof ready !== 'boolean')
+      !Number.isInteger(testDay) || typeof ready !== 'boolean' ||
+      typeof startPlan !== 'boolean' || (explain !== 'diagram' && explain !== 'text'))
     throw new Error('Corrupt Semita save. Check every field.')
-  return { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready } as Snapshot
+  return { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan, explain } as Snapshot
 }
 
 export function load(): Snapshot | null {

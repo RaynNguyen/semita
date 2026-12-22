@@ -62,6 +62,7 @@ export function Practice({ done }: { done: () => void }) {
   const checked = result !== null
   const wrong = checked && picked !== correct
   const pick = choices.find((c) => c.k === picked)
+  const answer = choices.find((c) => c.k === correct)!.v
   const last = index === TOTAL - 1
   const check = () => {
     const patch = recordAnswer(study, { correct: picked === correct, sure: sure === true })
@@ -145,7 +146,9 @@ export function Practice({ done }: { done: () => void }) {
             {wrong && pick ? (
               <div className="rounded-2xl bg-miss-wash p-5">
                 <p className="font-medium text-miss">{pick.rule}</p>
-                <div className="mt-3"><NumberLine picked={pick.v} correct={choices.find((c) => c.k === correct)!.v} all={choices.map((c) => c.v)} /></div>
+                {study.explain === 'text'
+                  ? <p className="tnum mt-3 text-sm">You chose {pick.v}. The answer is {answer}, so you were {Math.abs(pick.v - answer).toFixed(2)} away.</p>
+                  : <div className="mt-3"><NumberLine picked={pick.v} correct={answer} all={choices.map((c) => c.v)} /></div>}
                 <p className="tnum mt-2 text-sm">{worked}</p>
               </div>
             ) : (

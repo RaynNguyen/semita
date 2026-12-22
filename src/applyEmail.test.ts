@@ -6,7 +6,7 @@ import { deadlines, demoWeek } from './data'
 import { squeeze } from './engine/planner'
 import type { Snapshot } from './store'
 
-const state: Snapshot = { plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: {}, testDay: 7, ready: true }
+const state: Snapshot = { plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: {}, testDay: 7, ready: true, startPlan: false, explain: 'diagram' }
 const email = (patch: Partial<EmailChange>): EmailChange =>
   ({ kind: 'moved', title: 'Unit 4 Statistics test', course: 'stats', date: '2027-01-15', quote: '', ...patch })
 

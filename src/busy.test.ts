@@ -5,7 +5,7 @@ import { checkBusy, missSession, parseBusy, squeezeWeek, refusal } from './busy'
 import type { Snapshot } from './store'
 
 const week = (patch: Partial<Snapshot> = {}): Snapshot => ({
-  plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: { 'Standard error': 0.41 }, testDay: 7, ready: true, ...patch,
+  plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: { 'Standard error': 0.41 }, testDay: 7, ready: true, startPlan: false, explain: 'diagram', ...patch,
 })
 
 test('only plain "next N days", today and tomorrow are read without the model', () => {

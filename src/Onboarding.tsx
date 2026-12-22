@@ -33,30 +33,27 @@ function Desk() {
   )
 }
 
-const traits = ['I plan my week before it starts', 'I put off starting assignments', 'I get anxious before tests', 'I lose track of due dates']
-const scale = ['Rarely', 'Sometimes', 'Often']
-
-const steps = ['Your courses', 'Bring in your schoolwork', 'How do you usually work?']
+const steps = ['Your courses', 'Bring in your schoolwork', 'How can Semita help?']
 const courses = Object.keys(courseName) as Course[]
 const dot: Record<Course, string> = { stats: 'bg-stats', chem: 'bg-chem', lit: 'bg-lit', span: 'bg-span' }
 
 function Seg({ label, opts, val, set }: { label: string; opts: string[]; val: string; set: (v: string) => void }) {
   return (
-    <div role="group" aria-label={label} className="flex rounded-full bg-surface-2 p-0.5">
+    <div role="group" aria-label={label} className="flex shrink-0 rounded-full bg-surface-2 p-0.5">
       {opts.map((o) => <button key={o} aria-pressed={val === o} onClick={() => set(o)} className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${val === o ? 'bg-surface font-medium shadow-[0_1px_2px_rgb(0_0_0/.08)]' : 'text-muted'}`}>{o}</button>)}
     </div>
   )
 }
 
 export function Onboarding({ done }: { done: () => void }) {
-  const { deadlines } = useStudy()
+  const { deadlines, ...saved } = useStudy()
   const [step, setStep] = useState(0)
   const [on, setOn] = useState(courses)
   const [files, setFiles] = useState<SchoolFile[]>([])
   const [picks, setPicks] = useState<Record<string, Course>>({})
   const [problem, setProblem] = useState('')
-  const [a, setA] = useState<Record<number, number>>({ 0: 1, 1: 2, 2: 1, 3: 0 })
-  const [look, setLook] = useState('Diagrams')
+  const [startPlan, setStartPlan] = useState(saved.startPlan)
+  const [explain, setExplain] = useState(saved.explain)
   const found = useMemo(() => readFiles(files), [files])
   const result = addSchoolwork(found.items, deadlines, on, picks)
   const title = useRef<HTMLHeadingElement>(null)
@@ -80,7 +77,7 @@ export function Onboarding({ done }: { done: () => void }) {
   // Saved once, at the end, so going back and changing an answer never leaves old items behind.
   const next = () => {
     if (step < steps.length - 1) return setStep(step + 1)
-    update({ deadlines: result.deadlines })
+    update({ deadlines: result.deadlines, startPlan, explain })
     done()
   }
 
@@ -113,20 +110,16 @@ export function Onboarding({ done }: { done: () => void }) {
             add={add} remove={(name) => setFiles(files.filter((f) => f.name !== name))} sample={sample} />
         )}
         {step === 2 && (
-          <>
-            <div className="mt-8 divide-y divide-line">
-              {traits.map((t, i) => (
-                <div key={t} className="flex items-center justify-between py-3.5">
-                  <span>{t}</span>
-                  <Seg label={t} opts={scale} val={scale[a[i]]} set={(v) => setA({ ...a, [i]: scale.indexOf(v) })} />
-                </div>
-              ))}
-              <div className="flex items-center justify-between py-3.5">
-                <span>Show me things as <span className="text-sm text-muted">(only changes the look)</span></span>
-                <Seg label="Show me things as" opts={['Diagrams', 'Text', 'Practice first']} val={look} set={setLook} />
-              </div>
+          <div className="mt-8 divide-y divide-line">
+            <div className="flex items-center justify-between gap-6 py-4">
+              <span>Help me get started<span className="mt-1 block text-sm text-muted">Today shows a plan like “When it’s 4:00, I’ll open my review.”</span></span>
+              <Seg label="Help me get started" opts={['Off', 'On']} val={startPlan ? 'On' : 'Off'} set={(v) => setStartPlan(v === 'On')} />
             </div>
-          </>
+            <div className="flex items-center justify-between gap-6 py-4">
+              <span>Explain my mistakes with<span className="mt-1 block text-sm text-muted">Only changes how Practice looks.</span></span>
+              <Seg label="Explain my mistakes with" opts={['Diagram', 'Text']} val={explain === 'text' ? 'Text' : 'Diagram'} set={(v) => setExplain(v === 'Text' ? 'text' : 'diagram')} />
+            </div>
+          </div>
         )}
         <div className="mt-auto flex gap-2 pt-8">
           {step > 0 && <button onClick={() => setStep(step - 1)} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Back</button>}

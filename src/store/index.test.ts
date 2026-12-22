@@ -8,7 +8,7 @@ const answer = { correct: true, sure: true, skill: 'SE', at }
 const snapshot = {
   plan: demoWeek, answers: [answer], cards: { SE: nextReview(answer, at) },
   history: [{ day: 0, start: 960, done: true }],
-  blocked: [0], deadlines, mastery: { SE: 0.41 }, testDay: 7, ready: true,
+  blocked: [0], deadlines, mastery: { SE: 0.41 }, testDay: 7, ready: true, startPlan: false, explain: 'diagram' as const,
 }
 const data = new Map<string, string>()
 beforeEach(() => {
@@ -70,4 +70,14 @@ test('a damaged course, card or answer cannot replace a valid snapshot', () => {
     expect(() => save(invalid)).toThrow(/Semita/)
     expect(exportAll()).toBe(raw)
   }
+})
+
+test('a save from before the help choices still opens, and a broken choice is refused', () => {
+  save(snapshot)
+  const raw = JSON.parse(localStorage.getItem('semita.study')!)
+  delete raw.startPlan; delete raw.explain
+  localStorage.setItem('semita.study', JSON.stringify(raw))
+  expect(load()).toMatchObject({ startPlan: false, explain: 'diagram' })
+  localStorage.setItem('semita.study', JSON.stringify({ ...raw, explain: 'song' }))
+  expect(() => load()).toThrow('Corrupt')
 })

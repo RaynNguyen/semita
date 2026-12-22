@@ -19,7 +19,7 @@ The AI is optional and needs an Apple silicon Mac: see [ai/README.md](ai/README.
 - **Practice:** eight standard error questions. Code writes them and computes the answers, and each wrong choice stands for a known mistake. A finished review is marked done and the next one goes into the plan.
 - **Inbox:** the AI finds tests and deadlines in an email and highlights the sentence it used. Nothing changes until you confirm.
 - **Notes:** the AI copies a photo of your notes and drafts questions from it, marked "may be wrong".
-- **Today, setup, settings:** what is next, late work in order, file import, export and delete.
+- **Today, setup, settings:** what is next, late work in order, file import, export and delete. Setup also offers two choices: a start sentence on Today, and mistakes explained by diagram or text. The evidence for start sentences is mixed for high schoolers, so it is off unless you turn it on, and Semita never labels you as a type of learner.
 
 ## How it decides
 
