@@ -8,10 +8,10 @@ import { syncEvents, syncSchoology } from './sync'
 
 export type Kind = 'schoology' | 'powerschool' | 'google'
 type Status = { on: boolean; busy: boolean; at?: Date; error?: string; note?: string }
-type All = { ready: boolean; schoology: Status; powerschool: Status; google: Status; work: Assignment[] }
+type All = { schoology: Status; powerschool: Status; google: Status; work: Assignment[] }
 
 const off: Status = { on: false, busy: false }
-let all: All = { ready: false, schoology: off, powerschool: off, google: off, work: [] }
+let all: All = { schoology: off, powerschool: off, google: off, work: [] }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<All>) => { all = { ...all, ...patch }; listeners.forEach((f) => f()) }
 const mark = (kind: Kind, patch: Partial<Status>) => set({ [kind]: { ...all[kind], ...patch } })
@@ -61,13 +61,14 @@ export async function disconnect() {
 }
 export async function disconnectAll() { await call('', { method: 'DELETE' }); set({ google: off, work: [] }) }
 
+let started = false
 /** Runs once when your own Semita opens. */
 export async function start() {
-  if (!ME || all.ready) return
+  if (!ME || started) return
+  started = true
   try {
     const kinds: Kind[] = await call('')
     for (const kind of kinds) mark(kind, { on: true })
-    set({ ready: true })
     for (const kind of kinds) await sync(kind) // one at a time, so each sees the week the last one left
   } catch (e) { mark('schoology', { error: failure(e) }) }
 }

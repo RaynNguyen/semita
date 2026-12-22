@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { disconnectAll } from './links'
 import { ME } from './data'
-import { reset } from './state'
-import { exportAll, importAll } from './store'
+import { reset, restore } from './state'
+import { exportAll } from './store'
 
 const button = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium'
 
@@ -23,7 +23,7 @@ export function Settings() {
   const bring = async (file?: File) => {
     if (!file) return
     download() // the current save, in case this was the wrong file
-    try { importAll(await file.text()); location.reload() } catch (e) { setError(`${file.name} was not imported. ${e instanceof Error ? e.message : ''}`) }
+    try { restore(await file.text()); location.reload() } catch (e) { setError(`${file.name} was not imported. ${e instanceof Error ? e.message : ''}`) }
   }
   const remove = async () => {
     // The links go first: if that fails, nothing is reported as deleted.

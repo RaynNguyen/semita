@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { dayOf, deadlines, demoWeek, isoOf, mastery, ME } from './data'
 import { rollWeek, starterWeek } from './mine'
-import { deleteAll, key, load, save, type Snapshot } from './store'
+import { deleteAll, importAll, key, load, save, type Snapshot } from './store'
 
 const demo = (): Snapshot => ME ? {
   plan: starterWeek(ME.skills), answers: [], cards: {}, history: [], blocked: [], deadlines: [], mastery: {},
@@ -36,5 +36,7 @@ export const getState = () => state
 export const useStorageError = () => useSyncExternalStore(subscribe, () => error)
 /** Merge a change, save it on this device and redraw. */
 export function update(patch: Partial<Snapshot>) { state = { ...state, ...patch }; attempt(() => save(state)); emit() }
+/** Replace everything with an exported file, here too, so an update still on its way cannot save the old week over it. Throws if the file is not valid. */
+export function restore(raw: string) { importAll(raw); state = load() ?? demo(); emit() }
 /** Delete everything saved and go back to the first week. */
 export function reset() { attempt(deleteAll); state = demo(); emit() }
