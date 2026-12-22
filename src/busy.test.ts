@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { deadlines, demoWeek } from './data'
 import { squeeze } from './engine/planner'
-import { checkBusy, missSession, parseBusy, squeezeWeek } from './busy'
+import { checkBusy, missSession, parseBusy, squeezeWeek, refusal } from './busy'
 import type { Snapshot } from './store'
 
 const week = (patch: Partial<Snapshot> = {}): Snapshot => ({
@@ -81,4 +81,13 @@ test('replanning ranks reviews by the mastery Practice saved, not the one on the
 test('a squeeze never uses the part of today that has passed', () => {
   const plan = [{ ...demoWeek[1], id: 'evening', start: 975, dur: 345, beforeDay: undefined }, demoWeek[2]]
   expect(squeezeWeek(week({ plan }), [1, 2, 3, 4, 5, 6], 7)).toMatchObject({ moved: 0, unplaced: 1 })
+})
+
+test('the busy bar refuses other courses’ dates and sentences about free time', () => {
+  const move = { type: 'deadline', date: 4 } as const, block = { type: 'block', from: 1, to: 1 } as const
+  for (const text of ['My chemistry lab report moved to Friday', 'My chem quiz got pushed to Friday', 'My United States History test moved to Friday'])
+    expect(refusal(text, move)).toMatch(/Inbox/)
+  for (const text of ['The Unit 4 test moved to Friday', 'my stats test is now Friday', 'the test is Friday', 'Test moved to Friday']) expect(refusal(text, move)).toBeNull()
+  for (const text of ["I'm free tomorrow", "I'm not busy tomorrow", 'I am free again on Tuesday']) expect(refusal(text, block)).toMatch(/busy/)
+  for (const text of ["I'm not free tomorrow", "I won’t be free tomorrow", 'robotics on Friday']) expect(refusal(text, block)).toBeNull()
 })

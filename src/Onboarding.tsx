@@ -114,7 +114,6 @@ export function Onboarding({ done }: { done: () => void }) {
         )}
         {step === 2 && (
           <>
-            <p className="mt-2 text-muted">This sets your first plan. After a week, Semita follows what you actually do.</p>
             <div className="mt-8 divide-y divide-line">
               {traits.map((t, i) => (
                 <div key={t} className="flex items-center justify-between py-3.5">

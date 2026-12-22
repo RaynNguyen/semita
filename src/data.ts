@@ -49,7 +49,7 @@ export const dayOf = (date: string) => Math.round((Date.parse(date + 'T00:00:00Z
 export const courseName: Record<Course, string> = { stats: 'AP Statistics', chem: 'AP Chemistry', lit: 'World Literature', span: 'Spanish' }
 /** Free text from an import or an email to one of our four courses, or null so the student can choose. */
 export const courseId = (text: string): Course | null => {
-  const hit = ([['stats', /stat/i], ['chem', /chem/i], ['lit', /lit|english/i], ['span', /span/i]] as const).filter(([, re]) => re.test(text))
+  const hit = ([['stats', /\bstat(s|istics)?\b/i], ['chem', /\bchem(istry)?\b/i], ['lit', /\b(lit(erature)?|english)\b/i], ['span', /\bspan(ish)?\b/i]] as const).filter(([, re]) => re.test(text))
   return hit.length === 1 ? hit[0][0] : null
 }
 

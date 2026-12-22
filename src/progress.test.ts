@@ -34,3 +34,14 @@ test('catch-up puts Lab 3 first, follows a moved deadline and drops finished wor
   expect(order({ ...fresh(), deadlines: [{ day: 6, title: 'Lab 3 report due', course: 'chem' }] })[0][1]).toContain('Due Sun')
   expect(order({ ...fresh(), history: [{ day: 0, start: 1140, done: true }] }).map((t) => t[0])).toEqual(['Unit 5 HW'])
 })
+
+test('a finished review is marked done wherever a squeeze put it, and the next one joins the plan', () => {
+  const all = Array(TOTAL).fill(sure)
+  const moved = demoWeek.map((s) => (s.id === 'se' ? { ...s, day: 3, start: 1000 } : s))
+  expect(run(all, { ...fresh(), plan: moved }).history).toEqual([{ day: 3, start: 1000, done: true }])
+  const back = (s: Snapshot) => s.plan.filter((x) => x.skill === 'SE' && x.id !== 'se').map((x) => [x.day, x.start])
+  expect(back(run(all))).toEqual([[3, 1000]]) // due Thu 4:00, after Binomial
+  expect(back(run([wrong, ...all.slice(1)]))).toEqual([[1, 1015]])
+  expect(back(run(all, { ...fresh(), blocked: [3] }))[0][0]).toBe(4)
+  expect(back(run(all.slice(1)))).toEqual([])
+})

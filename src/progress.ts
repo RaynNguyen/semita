@@ -1,6 +1,7 @@
 import type { Card } from 'ts-fsrs'
 import { DAYS, NOW, TODAY } from './data'
 import { catchUpScore, nextReview, updateMastery } from './engine/learning'
+import { reviewSessions } from './engine/planner'
 import type { Answer, Study } from './engine/types'
 import type { Snapshot } from './store'
 
@@ -26,16 +27,19 @@ function reviewCard(answers: Snapshot['answers']) {
   return card!
 }
 
-/** What one checked answer changes. The last answer also marks today's review done. */
+/** What one checked answer changes. The last answer also marks the review done, wherever a squeeze put it, and plans the next one. */
 export function recordAnswer(state: Snapshot, answer: Answer) {
   const answers = [...state.answers, { ...answer, skill: SKILL, at: NOW }]
-  const review = state.plan.find((s) => s.day === TODAY && s.skill === SKILL)
-  const finished = sessionAnswers({ answers }).length === TOTAL && review && !isDone(state, review)
+  const card = reviewCard(answers)
+  const skill = updateMastery(answer, state.mastery[skillName(SKILL)])
+  const review = state.plan.filter((s) => s.skill === SKILL && s.day >= TODAY && !isDone(state, s)).sort((a, b) => a.day - b.day)[0]
+  const finished = sessionAnswers({ answers }).length === TOTAL && review
   return {
     answers,
-    mastery: { ...state.mastery, [skillName(SKILL)]: updateMastery(answer, state.mastery[skillName(SKILL)]) },
-    cards: { ...state.cards, [SKILL]: reviewCard(answers) },
+    mastery: { ...state.mastery, [skillName(SKILL)]: skill },
+    cards: { ...state.cards, [SKILL]: card },
     history: finished ? [...state.history, { day: review.day, start: review.start, done: true }] : state.history,
+    plan: finished ? [...state.plan, ...reviewSessions([{ skill: SKILL, course: 'stats', mastery: skill, card }], NOW, state.plan, { examDay: state.testDay, blocked: state.blocked }).plan] : state.plan,
   }
 }
 

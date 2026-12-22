@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Bookmark, CalendarClock, Check, X } from 'lucide-react'
-import { fmtTime, NOW } from './data'
+import { NOW, TODAY } from './data'
 import { generateQuestion } from './engine/questions'
 import { toView } from './engine/view'
-import { recordAnswer, sessionAnswers, SKILL, skillName, TOTAL } from './progress'
+import { isDone, recordAnswer, sessionAnswers, SKILL, skillName, TOTAL } from './progress'
 import { update, useStudy } from './state'
 
 const FIRST_SEED = 2380164672 // shuffles the approved first question into A 12, B 2, C 0.33, D 2.03
@@ -15,7 +15,7 @@ const questions = Array.from({ length: TOTAL }, (_, i) => {
 const pct = (p: number) => Math.round(p * 100)
 const when = (due: Date) => {
   const days = Math.round((due.getTime() - NOW.getTime()) / 86400000)
-  if (days === 1) return `tomorrow at ${fmtTime(due.getUTCHours() * 60 + due.getUTCMinutes())}`
+  if (days === 1) return 'tomorrow'
   return `on ${due.toLocaleDateString('en-US', { timeZone: 'UTC', ...(days < 7 ? { weekday: 'short' } : { month: 'short', day: 'numeric' }) })}`
 }
 
@@ -48,10 +48,13 @@ export function Practice({ done }: { done: () => void }) {
   const [marked, setMarked] = useState(false)
   const [elim, setElim] = useState(false)
   const [crossed, setCrossed] = useState<string[]>([])
+  // Once the session is over, the plan says when the review comes back; until then, the spacing formula does.
+  const planned = sessionAnswers(study).length === TOTAL && study.plan.find((s) => s.skill === SKILL && s.day >= 0 && !isDone(study, s))
+  const back = (due: Date) => when(planned ? new Date(NOW.getTime() + (planned.day - TODAY) * 86400000) : due)
   if (index >= TOTAL) return (
     <div className="px-8 pt-6">
       <h1 className="font-display text-[30px] font-medium">Review done</h1>
-      <p className="mt-6 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {when(study.cards[SKILL].due)}</p>
+      <p className="mt-6 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(study.cards[SKILL].due)}</p>
       <button onClick={done} className="mt-6 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Back to Today</button>
     </div>
   )
@@ -157,7 +160,7 @@ export function Practice({ done }: { done: () => void }) {
                 <span className="absolute inset-y-0 left-0 rounded-full bg-muted/30" style={{ width: `${pct(result.from)}%` }} />
                 <span className={`absolute inset-y-0 left-0 rounded-full ${wrong ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${pct(result.to)}%` }} />
               </div>
-              <p className="mt-4 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {when(result.due)}</p>
+              <p className="mt-4 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(result.due)}</p>
             </div>
             <button autoFocus onClick={next} className="w-full rounded-lg bg-accent py-2.5 text-sm font-medium text-on-accent">{last ? 'Finish' : 'Next question'}</button>
           </aside>

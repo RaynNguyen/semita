@@ -206,7 +206,7 @@ export function reviewSessions(skills: readonly Skill[], now: Date, busy: readon
     const end = mastery < weights.weak && opts.examDay !== undefined ? opts.examDay : 7
     const days = Array.from({ length: Math.max(0, Math.min(7, end) - today) }, (_, i) => today + i)
     const place = (time: number) => findSlot([...busy, ...reviews],
-      days.slice(Math.floor(time / 1440)), dur, ranks, window, time % 1440)
+      days.slice(Math.floor(time / 1440)).filter(d => !opts.blocked?.includes(d)), dur, ranks, window, time % 1440)
     const required = requiredReview(item)
     let slot = place(Math.max(minute(now), minute(card.due)))
     if (!slot && required) slot = place(minute(now))

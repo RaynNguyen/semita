@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { readBusy } from './ai/client'
 import type { BusyChange } from './ai/types'
-import { checkBusy, parseBusy, type squeezeWeek } from './busy'
+import { checkBusy, parseBusy, refusal, type squeezeWeek } from './busy'
 import { DAYS, dayOf, FIRST_DATE, TODAY } from './data'
 
 /** What the student is asking for: the full set of busy days and the test day. */
@@ -44,8 +44,10 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
     try {
       const change = checkBusy(await readBusy(text))
       if (mine !== request.current) return
-      show(ask.text, change)
-      if (!change) setError('No dates found in that. Pick them instead.')
+      const no = change && refusal(text, change)
+      show(ask.text, no ? null : change)
+      if (no) setError(no)
+      else if (!change) setError('No dates found in that. Pick them instead.')
       else if (change.type === 'block' ? DAYS.every((_, d) => d < change.from || d > change.to || blocked.includes(d)) : change.date === testDay)
         setError('That is already in your plan.')
     } catch {

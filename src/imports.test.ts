@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import ics from '../public/samples/schoology.ics?raw'
 import csv from '../public/samples/powerschool.csv?raw'
-import { deadlines } from './data'
+import { courseId, deadlines } from './data'
 import { addSchoolwork, readFiles } from './imports'
 
 const all = ['stats', 'chem', 'lit', 'span'] as const
@@ -33,4 +33,9 @@ test('a due time in another zone lands on the student’s own day and still merg
   const late = 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:1\nSUMMARY:[Chem] Lab 3 report\nDTSTART:20270113T230000Z\nEND:VEVENT\nEND:VCALENDAR'
   const { items } = readFiles([{ name: 'late.ics', text: late }, samples[1]])
   expect(items[0]).toMatchObject({ dueDate: '2027-01-14', sources: ['Schoology', 'PowerSchool'] })
+})
+
+test('a course name matches whole words only', () => {
+  expect(['AP Statistics', 'Stats', 'AP Chemistry', 'World Literature', 'English 11', 'Spanish 1'].map(courseId)).toEqual(['stats', 'stats', 'chem', 'lit', 'lit', 'span'])
+  expect(['AP United States History', 'Politics', 'Lifespan Development', 'Static Design'].map(courseId)).toEqual([null, null, null, null])
 })

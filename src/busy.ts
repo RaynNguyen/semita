@@ -25,6 +25,12 @@ export function checkBusy(change: unknown): BusyChange | null {
   return from <= to ? { type: 'block', from, to } : null
 }
 
+/** Why a sentence the model understood must not change the plan: only the Unit 4 test moves here, and free time is not busy time. */
+export function refusal(text: string, { type }: BusyChange): string | null {
+  if (type === 'deadline') return /\bunit (4|four)\b|\bstat(s|istics)?\b|^\s*((my|the) )?(test|exam)\b/i.test(text) ? null : 'Only the Unit 4 test moves here. Use Inbox for other work.'
+  return /(?<!\bnot |n['’]t )(?<!n['’]t be )\bfree\b|(\bnot|n['’]t) busy\b/i.test(text) ? 'That sounds like free time. Pick the days you are busy.' : null
+}
+
 /** Runs a replan on what is still to do, with stats work due before the test and mastery as Practice last saved it. */
 function replan(state: Snapshot, blocked: readonly number[], testDay: number, run: (plan: Study[]) => Result) {
   const { plan, mastery } = state
