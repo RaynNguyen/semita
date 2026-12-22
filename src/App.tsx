@@ -21,7 +21,7 @@ const nav = [
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() => (location.hash.slice(1) as Screen) || 'today')
   const storageError = useStorageError()
-  const go = (s: Screen) => { location.hash = s }
+  const go = (s: Screen) => { setScreen(s); location.hash = s }
   useEffect(() => {
     const follow = () => setScreen((location.hash.slice(1) as Screen) || 'today')
     addEventListener('hashchange', follow)
