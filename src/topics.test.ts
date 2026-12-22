@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { makeRoom, planTopics, squeezeWeek } from './busy'
-import { DAY_LIMIT, dayMinutes, deadlines, demoWeek, NOW, type Session } from './data'
+import { DAY_LIMIT, dayMinutes, deadlines, demoWeek, LAST_DATE_DAY, NOW, TODAY, type Session } from './data'
 import type { Snapshot } from './store'
 import { addToTopic, answerTopic, classes, courseFor, discardQuestion, keyOf, makeTest, maps, markKnown, pace, plannedFor, statusAt, testsFor, topicsOf, type Video } from './topics'
 
@@ -168,4 +168,17 @@ test('a known topic gives its time back, but keeps its review', () => {
 
 test('a test on a topic that does not exist is left out', () => {
   expect(testsFor({ ...base, deadlines: [{ day: 9, title: 'T', course: 'chem', topics: ['Chemistry 99.9', 'Chemistry 6.4'] }] }, 'Chemistry')[0].topics).toEqual(['Chemistry 6.4'])
+})
+
+test('the edges of a test: one topic, a whole unit, its first and last date, and the order tests are listed', () => {
+  const ap = 'Chemistry', unit = maps[ap]!.find((u) => u.n === 6)!, first = unit.topics[0].n, last = unit.topics.at(-1)!.n
+  expect(makeTest(ap, first, first, TODAY + 1)).toMatchObject({ title: `Test on ${first} to ${first}`, topics: [keyOf(ap, first)] })
+  expect(makeTest(ap, first, last, LAST_DATE_DAY)).toMatchObject({ title: 'Unit 6 test', topics: unit.topics.map((t) => keyOf(ap, t.n)) })
+  for (const n of [unit.topics[1].n, unit.topics[2].n]) expect(makeTest(ap, first, n, 3).title).toBe(`Test on ${first} to ${n}`)
+  expect(makeTest(ap, unit.topics[1].n, last, 3).title).toBe(`Test on ${unit.topics[1].n} to ${last}`)
+  expect(() => makeTest(ap, last, first, 3)).toThrow('after the last one')
+  for (const day of [TODAY, LAST_DATE_DAY + 1, NaN]) expect(() => makeTest(ap, first, last, day), `day ${day}`).toThrow('Choose a date')
+  const on = (day: number) => ({ ...makeTest(ap, first, first, 3), day })
+  const state = { deadlines: [on(5), on(TODAY - 1), on(TODAY), on(2)], testDay: 7 } as unknown as Snapshot
+  expect(testsFor(state, ap).map((t) => t.day)).toEqual([TODAY, 2, 5])
 })

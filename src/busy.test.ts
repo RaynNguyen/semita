@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { deadlines, demoWeek } from './data'
 import { squeeze } from './engine/planner'
-import { addHours, checkBusy, missSession, parseBusy, parseHours, planTime, sessionFor, squeezeWeek, refusal } from './busy'
+import { addHours, checkBusy, matchesDeadline, missSession, parseBusy, parseHours, planTime, sessionFor, squeezeWeek, refusal } from './busy'
 import type { Snapshot } from './store'
 
 const week = (patch: Partial<Snapshot> = {}): Snapshot => ({
@@ -132,4 +132,23 @@ test('busy hours move only what they cover, and that session goes elsewhere', ()
   expect(plan.filter((s) => s.id !== lit.id)).toEqual(demoWeek.filter((s) => s.id !== lit.id))
   const now = plan.find((s) => s.id === lit.id)!
   expect(now.day === 1 && now.start < lit.start + lit.dur && now.start + now.dur > lit.start).toBe(false)
+})
+
+test('busy hours that only touch a session, or cover finished or past work, move nothing', () => {
+  const lit = demoWeek.find((s) => s.day === 1)!, busy = { title: 'Busy', own: true as const, day: 1 }
+  for (const [start, dur] of [[lit.start - 60, 60], [lit.start + lit.dur, 60]]) expect(addHours(week(), { ...busy, start, dur })).toMatchObject({ plan: demoWeek, moved: 0 })
+  expect(addHours(week(), { ...busy, day: 2, start: lit.start, dur: lit.dur }).plan.find((s) => s.id === lit.id), 'another day').toEqual(lit)
+  expect(addHours(week(), { ...busy, start: lit.start + lit.dur - 1, dur: 60 }).moved, 'one shared minute').toBe(1)
+  const earlier = { ...lit, id: 'earlier', day: 0, start: 915, dur: 30 } // today at 3:15 PM, and it is 4:00 PM now
+  expect(addHours(week({ plan: [earlier, ...demoWeek] }), { ...busy, day: 0, start: 900, dur: 60 }).plan[0]).toEqual(earlier)
+})
+
+test('a due date finds its own session: same course, title and day', () => {
+  const quiz = { day: 4, title: 'Quiz', course: 'span' as const }, s = { ...demoWeek[0], title: 'Quiz', course: 'span' as const, beforeDay: 4 }
+  expect(matchesDeadline(s, quiz)).toBe(true)
+  expect(matchesDeadline({ ...s, beforeDay: undefined }, quiz)).toBe(true)
+  for (const other of [{ course: 'chem' as const }, { title: 'Test' }, { beforeDay: 3 }]) expect(matchesDeadline({ ...s, ...other }, quiz), JSON.stringify(other)).toBe(false)
+  expect(planTime(week(), { ...quiz, day: 6 })!.find((x) => x.title === 'Quiz')!.beforeDay, 'due on Sunday').toBe(6)
+  expect(checkBusy({ type: 'deadline', date: 365 })).toEqual({ type: 'deadline', date: 365 })
+  expect(checkBusy({ type: 'deadline', date: 366 })).toBeNull()
 })

@@ -42,6 +42,15 @@ A separate AI agent wrote three sets of 24 emails. Each set stayed unread until 
 
 Sets 1 and 2 were read to fix the version before, so only set 3 tests the final one. Ordinary emails improved by just one. The four misses in set 3 were three emails that mix class news with real work, where the work was lost, and one test that was "going ahead as announced" but was reported as new. The second version also scored 11 of 12 on the original held-out half, up from 10. Repeat a set with `node ai/eval/run.mjs unseen3`.
 
+## A question prompt that was not kept
+
+The questions name a mistake with a short label, such as "Reaction rate". A new prompt asked for a sentence instead: why is this answer wrong, according to the notes? On the two tune pages it was better, and the ambiguous sampling question lost its second right answer. Both prompts were then run once on four new pages (cell membranes, demand, causes of World War I, Java arrays), 16 questions each. In our reading:
+
+- Old prompt: 15 of 16 have one clearly right answer.
+- New prompt: 14 of 16. One key said a higher price moves you down the demand curve. Another question marked a right answer wrong and gave a false reason for it.
+
+Most of the sentences were clear and true, but a false reason teaches the mistake, so the app keeps the old prompt and shows the line from the notes.
+
 ## What it gets wrong
 
 - **Instructions hidden in emails, in the first test: 1 of 3 cases right.** In one, the model obeyed the hidden text and returned a false "moved" test. The quote check cannot stop this, because the words really are in the email. In another, it left out the real lab report as well as the fake test. The student must see the quote and confirm every change.

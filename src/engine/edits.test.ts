@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
-import { before, dayMinutes } from '../data'
+import { before, DAY_LIMIT, dayMinutes, TODAY } from '../data'
 import { addSession, moveSession, removeSession } from './edits'
+import type { Event, Study } from './types'
 
 test('Wednesday essay conflicts at 4 pm and warns at 7 pm', () => {
   const original = structuredClone(before)
@@ -40,4 +41,24 @@ test('moving work past its own deadline is allowed but warned about', () => {
   const lab = { id: 'lab', title: 'Lab 3', course: 'chem', day: 0, start: 1140, dur: 45, beforeDay: 3 } as const
   expect(moveSession([lab], 'lab', { day: 4 })).toMatchObject({ ok: true, warnings: ['Lab 3 is due Thu.'] })
   expect(moveSession([lab], 'lab', { day: 2 })).toMatchObject({ ok: true, warnings: [] })
+})
+
+test('the edges of a day: closing time, the limit, other plans and the due date itself', () => {
+  const one = { id: 'x', title: 'X', course: 'stats' as const, day: 1, start: 1200, dur: 60 }
+  const add = (patch: object, plan: Study[] = [], events: Event[] = []) => addSession(plan, { ...one, ...patch }, [], events)
+  for (const day of [-1, 7, 1.5]) expect(add({ day }), `day ${day}`).toEqual({ ok: false, reason: 'Choose a day this week.' })
+  expect(add({ start: 1260 }), 'ends at 10 PM').toMatchObject({ ok: true, warnings: [] })
+  for (const bad of [{ start: 1275 }, { dur: 0 }, { start: NaN }, { dur: NaN }]) expect(add(bad), JSON.stringify(bad)).toEqual({ ok: false, reason: "That's outside study hours." })
+  const other = { ...one, id: 'y', start: 1080, dur: DAY_LIMIT - 60 }
+  expect(add({}, [other]), 'exactly at the limit').toMatchObject({ ok: true, warnings: [] })
+  expect(add({}, [{ ...other, dur: other.dur + 15 }])).toMatchObject({ ok: true, warnings: [expect.stringContaining('above your')] })
+  const swim = { id: 'e', title: 'Swimming', day: 1, start: 1230, dur: 30 } as Event
+  expect(add({}, [], [swim])).toEqual({ ok: false, reason: 'Overlaps Swimming.' })
+  expect(add({}, [], [{ ...swim, day: 2 }])).toMatchObject({ ok: true })
+  expect(add({}, [], [{ ...swim, start: 1260 }]), 'starts when the session ends').toMatchObject({ ok: true })
+  const due = (beforeDay: number, day = 1) => add({ day, beforeDay })
+  expect(due(2)).toMatchObject({ warnings: [] })
+  expect(due(1)).toMatchObject({ warnings: ['X is due Tue.'] })
+  expect(due(TODAY, 0)).toMatchObject({ warnings: ['X is due Mon.'] })
+  expect(due(TODAY - 1, 0)).toMatchObject({ warnings: ['X is already overdue.'] })
 })
