@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-98 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+99 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -354,6 +354,7 @@ Each row is one request, or several sent together.
 | 20:53 | `b0f88b1` | Claude | On phones the screen moves to the answer or the email result when it arrives. Fixes from a design review: a label on the study chart, full topic names, tidier unit rows, darker hint text |
 | 20:59 | `e5360b2` | Claude | The main steps work with only a keyboard, long session names show in full, and Add it myself puts the cursor in its first box again |
 | 21:04 | `3f52b93` | Claude | Imported calendar files use the student's own time zone. Before, late-evening work moved to the next day for anyone in the US |
+| 21:11 | `a5344ba` | Claude | A shorter README with screenshots. Setup for a private copy has its own page |
 
 ### The planning folder
 
