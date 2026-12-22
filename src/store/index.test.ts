@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { demoWeek } from '../data'
+import { deadlines, demoWeek } from '../data'
 import { nextReview } from '../engine/learning'
 import { deleteAll, exportAll, load, save } from './index'
 
@@ -8,6 +8,7 @@ const answer = { correct: true, sure: true, skill: 'SE', at }
 const snapshot = {
   plan: demoWeek, answers: [answer], cards: { SE: nextReview(answer, at) },
   history: [{ day: 0, start: 960, done: true }],
+  blocked: [0], deadlines, mastery: { SE: 0.41 }, testDay: 7, ready: true,
 }
 const data = new Map<string, string>()
 beforeEach(() => {
@@ -63,6 +64,7 @@ test('a damaged course, card or answer cannot replace a valid snapshot', () => {
     { plan: [{ ...snapshot.plan[0], course: ['stats'] }] },
     { cards: { SE: { ...snapshot.cards.SE, stability: -1 } } },
     { answers: [{ ...answer, skill: 42 }] },
+    { blocked: [9] }, { mastery: { SE: 2 } }, { deadlines: [{ day: 3, title: 'Lab', course: 'art' }] }, { testDay: 'Fri' }, { ready: 1 },
   ]) {
     const invalid = JSON.parse(JSON.stringify({ ...snapshot, ...change }))
     expect(() => save(invalid)).toThrow(/Semita/)

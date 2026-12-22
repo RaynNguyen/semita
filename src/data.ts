@@ -29,7 +29,8 @@ export const before: Session[] = [
 export const demoWeek: Study[] = before.map((s) =>
   s.id === 'lab' ? { ...s, beforeDay: 3 } : s.id === 'se' ? { ...s, skill: 'SE', mastery: 0.41 } : s)
 
-export const deadlines: { day: number; title: string; course: Course }[] = [
+export type Deadline = { day: number; title: string; course: Course }
+export const deadlines: Deadline[] = [
   { day: 3, title: 'Lab 3 report due', course: 'chem' },
   { day: 4, title: 'Vocab quiz', course: 'span' },
 ]
@@ -40,6 +41,17 @@ export const mastery: [string, number][] = [
   ['Binomial probability', 67],
   ['Standard error', 41],
 ]
+
+// One date rule for the whole app: local wall time stored in UTC fields, so no time zone can shift a day.
+export const NOW = new Date(Date.UTC(2027, 0, FIRST_DATE + TODAY, 16))
+export const dayOf = (date: string) => Math.round((Date.parse(date + 'T00:00:00Z') - Date.UTC(2027, 0, FIRST_DATE)) / 86400000)
+
+export const courseName: Record<Course, string> = { stats: 'AP Statistics', chem: 'AP Chemistry', lit: 'World Literature', span: 'Spanish' }
+/** Free text from an import or an email to one of our four courses, or null so the student can choose. */
+export const courseId = (text: string): Course | null => {
+  const hit = ([['stats', /stat/i], ['chem', /chem/i], ['lit', /lit|english/i], ['span', /span/i]] as const).filter(([, re]) => re.test(text))
+  return hit.length === 1 ? hit[0][0] : null
+}
 
 export const dayMinutes = (s: Session[]) => DAYS.map((_, d) => s.filter((x) => x.day === d).reduce((a, x) => a + x.dur, 0))
 export const fmtDur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`)

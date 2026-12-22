@@ -1,0 +1,26 @@
+import { useSyncExternalStore } from 'react'
+import { deadlines, demoWeek, mastery } from './data'
+import { deleteAll, load, save, type Snapshot } from './store'
+
+const demo = (): Snapshot => ({
+  plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines,
+  mastery: Object.fromEntries(mastery.map(([skill, percent]) => [skill, percent / 100])),
+  testDay: 7, ready: false,
+})
+
+let error: string | null = null
+let state = demo()
+const listeners = new Set<() => void>()
+const emit = () => listeners.forEach((f) => f())
+const attempt = (f: () => void) => { try { f(); error = null } catch (e) { error = e instanceof Error ? e.message : String(e) } }
+attempt(() => { state = load() ?? state })
+
+const subscribe = (f: () => void) => { listeners.add(f); return () => listeners.delete(f) }
+/** The student's saved week. Every screen reads this; none keeps its own copy. */
+export const useStudy = () => useSyncExternalStore(subscribe, () => state)
+/** Set when a save could not be read or written. Show it; the stored data is left untouched. */
+export const useStorageError = () => useSyncExternalStore(subscribe, () => error)
+/** Merge a change, save it on this device and redraw. */
+export function update(patch: Partial<Snapshot>) { state = { ...state, ...patch }; attempt(() => save(state)); emit() }
+/** Delete everything saved and go back to the demo week. */
+export function reset() { attempt(deleteAll); state = demo(); emit() }

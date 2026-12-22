@@ -1,22 +1,29 @@
 import { useState } from 'react'
-import { CalendarDays, House, Lock, PencilLine } from 'lucide-react'
+import { CalendarDays, House, Lock, Mail, NotebookText, PencilLine } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
 import { Practice } from './Practice'
 import { Onboarding } from './Onboarding'
+import { Inbox } from './Inbox'
+import { Notes } from './Notes'
+import { Settings } from './Settings'
+import { update, useStorageError } from './state'
 
-type Screen = 'today' | 'plan' | 'practice' | 'setup'
+export type Screen = 'today' | 'plan' | 'practice' | 'inbox' | 'notes' | 'settings' | 'setup'
 const nav = [
   { id: 'today', label: 'Today', icon: House },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
   { id: 'practice', label: 'Practice', icon: PencilLine },
+  { id: 'inbox', label: 'Inbox', icon: Mail },
+  { id: 'notes', label: 'Notes', icon: NotebookText },
 ] as const
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() => (location.hash.slice(1) as Screen) || 'today')
+  const storageError = useStorageError()
   const go = (s: Screen) => { setScreen(s); history.replaceState(null, '', '#' + s) }
 
-  if (screen === 'setup') return <Onboarding done={() => go('today')} />
+  if (screen === 'setup') return <Onboarding done={() => { update({ ready: true }); go('today') }} />
   return (
     <div className="flex h-screen min-w-[1180px]">
       <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface/60 px-4 py-6">
@@ -30,13 +37,17 @@ export default function App() {
           ))}
         </nav>
         <div className="mt-auto space-y-3 px-2 text-xs text-muted">
-          <button onClick={() => go('setup')} className="hover:text-ink hover:underline">Redo setup</button>
+          <button onClick={() => go('settings')} aria-current={screen === 'settings' ? 'page' : undefined} className="hover:text-ink hover:underline">Settings</button>
           <p className="flex gap-2"><Lock size={14} className="mt-px shrink-0" /> Your school data stays on this device.</p>
         </div>
       </aside>
       <main className="flex-1 overflow-auto">
+        {storageError && <p role="alert" className="bg-miss-wash px-8 py-2 text-sm text-miss">{storageError} Changes are not being saved.</p>}
         {screen === 'today' && <Dashboard go={go} />}
         {screen === 'plan' && <Planner />}
+        {screen === 'inbox' && <Inbox />}
+        {screen === 'notes' && <Notes />}
+        {screen === 'settings' && <Settings />}
         {screen === 'practice' && <Practice done={() => go('today')} />}
       </main>
     </div>
