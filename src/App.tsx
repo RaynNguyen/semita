@@ -59,7 +59,7 @@ export default function App() {
 
   if (screen === 'setup') return <Onboarding done={() => { update({ ready: true }); go('today') }} />
   return (
-    <div className="flex h-screen min-w-[1180px] phone:h-dvh phone:min-w-0 phone:flex-col">
+    <div className="flex h-screen phone:h-dvh phone:flex-col">
       {phone && (
         <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 border-b border-line bg-surface/60 px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5">
           <Logo size={22} />

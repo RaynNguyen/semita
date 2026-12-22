@@ -160,7 +160,7 @@ function ClassPage({ ap }: { ap: string }) {
         <ol className="divide-y divide-line rounded-2xl border border-line bg-surface">
           {units.map((u) => (
             <li key={u.n}>
-              <a href={classLink(ap, `/${u.n}`)} className="group grid grid-cols-[36px_1fr_190px_16px] items-center gap-4 px-6 py-4 phone:grid-cols-[28px_minmax(0,1fr)_16px] phone:gap-x-3 phone:gap-y-2 phone:px-4">
+              <a href={classLink(ap, `/${u.n}`)} className="group grid grid-cols-[36px_1fr_190px_16px] min-[1000px]:max-[1180px]:grid-cols-[36px_minmax(0,1fr)_110px_16px] items-center gap-4 px-6 py-4 phone:grid-cols-[28px_minmax(0,1fr)_16px] phone:gap-x-3 phone:gap-y-2 phone:px-4">
                 <span className="tnum font-display text-2xl text-muted">{u.n}</span>
                 <span><span className="block font-medium group-hover:underline">{u.name}</span>{here?.startsWith(`${u.n}.`) && <span className="block text-sm text-accent">Your class is here</span>}</span>
                 <span className="phone:col-start-2 phone:row-start-2"><Blocks ap={ap} unit={u} /><span className="tnum mt-1.5 block text-xs text-muted">{knownIn(study, keys(ap, u))} of {u.topics.length} known</span></span>
@@ -182,7 +182,7 @@ function ClassPage({ ap }: { ap: string }) {
 /** One link for each teacher; a topic split into parts opens at the first. */
 function Watch({ topicKey, videos }: { topicKey: string; videos: Video[] }) {
   const teachers = [...new Set(videos.map((v) => v.by))]
-  return <div className="flex w-[400px] shrink-0 flex-wrap gap-2 phone:w-full">{teachers.map((by) => {
+  return <div className="flex w-[400px] shrink-0 flex-wrap gap-2 min-[1000px]:max-[1180px]:w-52 phone:w-full">{teachers.map((by) => {
     const own = videos.filter((v) => v.by === by), [first] = own
     return <a key={by} href={first.away ? `https://www.youtube.com/watch?v=${first.id}` : `${linkTo(topicKey)}/${first.id}`} {...(first.away && outside)} title={first.title} aria-label={`${by} ${own.reduce((sum, v) => sum + v.min, 0)} min: watch ${topicOf(topicKey)!.name}`}
       className="tnum rounded-full border border-line px-3 py-1 text-sm whitespace-nowrap hover:border-accent hover:text-accent phone:flex phone:min-h-11 phone:items-center phone:gap-1 phone:px-2.5">{by} <span className="text-muted">{own.reduce((sum, v) => sum + v.min, 0)} min{first.away && ' ↗'}</span></a>

@@ -89,7 +89,7 @@ npm install
 npm run dev
 ```
 
-Open the address it prints, normally `http://localhost:5173`. It works on a computer or a phone.
+Open the address it prints, normally `http://localhost:5173`. It works on a computer, a tablet or a phone.
 
 ## Test it
 
@@ -169,7 +169,7 @@ The set is small. The notes used handwriting-style fonts, so real handwriting ma
 
 - Semita shows and plans one week at a time. Topics that do not fit wait and are planned when the next week starts. The demo has one fixed week, so you cannot see that there, and one practice skill.
 - The Practice tab covers only AP Statistics. Topic pages have practice questions for 44 calculation topics out of 224, and each topic repeats one kind of question with new numbers.
-- The phone layout was tested in phone-sized browser windows, not on a real phone.
+- Below 1000 pixels wide, Semita uses its phone layout. It was tested in phone and tablet-sized browser windows, not on a real phone.
 - File import reads times in Vietnam's time zone.
 - When a test moves earlier, sessions can get shorter to fit. In the sample email, the practice test drops from 90 to 40 minutes.
 - The AI misses some plain deadlines, mostly in one-line messages. You can always add one by hand.
