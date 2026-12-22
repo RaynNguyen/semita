@@ -26,7 +26,7 @@ test('bad JSON, a cut-off answer and a server error are errors, not empty result
 })
 
 test('drops invented or empty quotes and wrong shapes', async () => {
-  reply({ items: [{ ...change, quote: 'The chemistry test is cancelled' }, { ...change, quote: '' }, { ...change, kind: 'deleted' }, { ...change, title: 7 }, null] })
+  reply({ items: [{ ...change, quote: 'The chemistry test is cancelled' }, { ...change, quote: '' }, { ...change, quote: 'test moves' }, { ...change, kind: 'deleted' }, { ...change, title: 7 }, null] })
   expect(await readEmail(email)).toEqual([])
 })
 
@@ -42,13 +42,14 @@ test('an email cannot close its own fence, and an event it did not contain is dr
 })
 
 test('busy days stay inside this week, otherwise null', async () => {
-  const busy = async (type: string, from: string | null, to: string | null) => { reply({ type, from, to }); return readBusy('x') }
+  const busy = async (type: string, ...dates: unknown[]) => { reply({ type, dates }); return readBusy('x') }
   expect(await busy('block', '2027-01-11', '2027-01-12')).toEqual({ type: 'block', from: 0, to: 1 })
-  expect(await busy('deadline', '2027-01-15', '2027-01-15')).toEqual({ type: 'deadline', date: 4 })
-  expect(await busy('block', '2027-01-16', '2027-01-18')).toBeNull()
-  expect(await busy('block', '2027-01-14', '2027-01-12')).toBeNull()
-  expect(await busy('block', '2027-01-10', '2027-01-12')).toBeNull()
-  expect(await busy('unclear', null, null)).toBeNull()
+  expect(await busy('deadline', '2027-01-15')).toEqual({ type: 'deadline', date: 4 })
+  expect(await busy('block', '2027-01-13', '2027-01-16')).toBeNull()
+  expect(await busy('block', '2027-01-16', '2027-01-17', '2027-01-18')).toBeNull()
+  expect(await busy('block', '2027-01-10', '2027-01-11')).toBeNull()
+  expect(await busy('block', '2027-01-13', 'soon')).toBeNull()
+  expect(await busy('unclear')).toBeNull()
 })
 
 test('keeps only questions with four distinct answers, named mistakes and a real quote', async () => {
