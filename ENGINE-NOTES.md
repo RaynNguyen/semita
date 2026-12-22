@@ -88,3 +88,8 @@ All three new tests failed before implementation. `toView(generateQuestion('se',
 ## Open questions
 
 - Practice uses ordered `{ k, v, rule }` choices, so the view preserves those names. Binomial choices add `mean` alongside the SD in `v`. The seed still controls order with fixed inputs. Inputs that cannot produce four distinct choices throw a RangeError.
+- Manual edits snap supplied start and duration to the nearest 15 minutes and preserve omitted fields. Pass blocked weekday indices as the final argument to add or move. Reject edits that snap outside study hours.
+
+## Task 3. Manual calendar edits
+
+Three new tests failed before implementation. Moving Essay outline to Wed 4 pm returns “Overlaps Preview: Unit 5.” At 7 pm it succeeds with “Wed has 105 minutes, above your 100-minute limit.” A 3:10 pm start snaps to 3:15 pm. A 43-minute duration snaps to 45 and can end exactly when the 4 pm session begins.
