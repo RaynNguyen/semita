@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { dayOf, deadlines, demoWeek, isoOf, mastery, ME } from './data'
+import { dayOf, deadlines, demoWeek, isoOf, mastery, ME, setCourses } from './data'
 import { rollWeek, starterWeek } from './mine'
 import { deleteAll, importAll, key, load, save, type Snapshot } from './store'
 
@@ -15,7 +15,7 @@ const demo = (): Snapshot => ME ? {
 let error: string | null = null
 let state = demo()
 const listeners = new Set<() => void>()
-const emit = () => listeners.forEach((f) => f())
+const emit = () => { setCourses(state.courses); listeners.forEach((f) => f()) }
 const attempt = (f: () => void) => { try { f(); error = null } catch (e) { error = e instanceof Error ? e.message : String(e) } }
 attempt(() => {
   const saved = load()
@@ -24,6 +24,7 @@ attempt(() => {
   const weeks = ME && state.weekStart ? Math.round(-dayOf(state.weekStart) / 7) : 0
   if (weeks > 0) { state = { ...rollWeek(state, weeks), weekStart: isoOf(0) }; save(state) }
 })
+setCourses(state.courses)
 // Another window saved: take its version, so this one cannot write old data over it.
 globalThis.addEventListener?.('storage', (e) => { if (e.key === key || e.key === null) { attempt(() => { state = load() ?? demo() }); emit() } })
 

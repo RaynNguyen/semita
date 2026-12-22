@@ -1,10 +1,10 @@
 import { ArrowUpRight, X } from 'lucide-react'
 import { apsOf, channels } from './channels'
-import { courseIds } from './data'
+import { courseIds, courseName } from './data'
 import { update, useStudy } from './state'
 
 export function Videos() {
-  const aps = (useStudy().aps ?? courseIds.flatMap((c) => apsOf[c] ?? [])).filter((ap) => channels[ap])
+  const aps = (useStudy().aps ?? courseIds.flatMap((c) => { const ap = courseName[c].replace(/^AP /i, ''); return channels[ap] ? [ap] : apsOf[c] ?? [] })).filter((ap) => channels[ap])
   return (
     <div className="px-8 pt-6 pb-8">
       <div className="flex items-center justify-between gap-6">

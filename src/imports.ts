@@ -2,7 +2,7 @@ import { mergeTasks, parsePowerSchool, parseSchoology, type Assignment } from '.
 import { courseId, courseName, dayOf, DAYS, type Course, type Deadline } from './data'
 
 export type SchoolFile = { name: string; text: string }
-export type Row = Assignment & { status: 'new' | 'known' | 'outside' | 'off' | 'choose' }
+export type Row = Assignment & { status: 'new' | 'known' | 'outside' | 'choose' }
 
 const ZONE = 'Asia/Ho_Chi_Minh'
 
@@ -32,14 +32,13 @@ const key = (d: Deadline) => [d.course, d.day,
   d.title.toLowerCase().replace(/\bvocabulary\b/g, 'vocab').replace(/\s+/g, ' ').trim().replace(/ due$/, '')].join('/')
 
 /** What happens to each item, and the deadlines that result. `picks` maps unknown course text to a course. */
-export function addSchoolwork(items: readonly Assignment[], old: readonly Deadline[], on: readonly Course[], picks: Record<string, Course>) {
+export function addSchoolwork(items: readonly Assignment[], old: readonly Deadline[], picks: Record<string, Course>) {
   const deadlines = [...old]
   const rows = items.map((x): Row => {
     const course = courseId(x.course) ?? picks[x.course]
     const day = dayOf(x.dueDate)
     if (!DAYS[day]) return { ...x, status: 'outside' }
     if (!course) return { ...x, status: 'choose' }
-    if (!on.includes(course)) return { ...x, status: 'off' }
     const found = { day, title: x.title, course }
     if (deadlines.some((d) => key(d) === key(found))) return { ...x, status: 'known' }
     deadlines.push(found)

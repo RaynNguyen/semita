@@ -18,6 +18,8 @@ The source of truth for how Semita looks. The values live in `src/index.css`; th
 | miss (+ wash) | #A23E2D (#F8E4DF) | #E58B78 (#3D2420) | wrong answer, falling behind, day over limit |
 | stats / chem / lit / span | green / blue / plum / amber, each with a wash | lighter in dark | course color on events and chips |
 
+A student can list up to twelve courses. There are six course colors, so the seventh onward shares one, and the course name is always shown where it is chosen.
+
 Each course color is used as text on its own wash. Never put white text on a course color.
 
 ## Type
@@ -27,7 +29,7 @@ Each course color is used as text on its own wash. Never put white text on a cou
 
 ## Layout
 - Every screen starts with a 30px Newsreader title at the same place, 32px from the sidebar.
-- Working screens (Today, Plan, Inbox, Notes) fill the window. Lists of settings sit in a centered 820px column, and one question sits in a centered card.
+- Working screens (Today, Plan, Inbox, Notes) fill the window. Lists of settings, and Courses & accounts, sit in a centered 820px column, and one question sits in a centered card.
 - Cards use 24px of padding. No text is smaller than 12px.
 
 ## Texture

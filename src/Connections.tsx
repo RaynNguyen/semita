@@ -1,8 +1,11 @@
 import { type ReactNode, useState } from 'react'
 import { CalendarDays, GraduationCap, type LucideIcon, NotebookPen } from 'lucide-react'
 import type { Assignment } from './connect/imports'
+import { Courses } from './Courses'
+import { FoundWork } from './SetupSchoolwork'
+import { useImport } from './useImport'
 import { disconnect, sync, useConnections } from './links'
-import { courseIds, courseName, dateOf, dayOf, dot, LAST_DATE_DAY, TODAY, type Course } from './data'
+import { courseIds, courseName, dateOf, dayOf, dot, LAST_DATE_DAY, ME, TODAY, type Course } from './data'
 import { getState, update, useStudy } from './state'
 import { courseOf, syncSchoology } from './sync'
 
@@ -16,7 +19,7 @@ function Row({ icon: Icon, name, status, error, actions, children }: { icon: Luc
       <div className="flex items-center gap-4">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-wash text-accent"><Icon size={19} strokeWidth={1.75} /></span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-medium">{name}</h2>
+          <h3 className="font-medium">{name}</h3>
           <p role="status" className="tnum text-sm text-muted">{status}</p>
         </div>
         <div className="flex shrink-0 gap-2">{actions}</div>
@@ -107,14 +110,49 @@ function Grades() {
   return <ul aria-label="Grades" className="divide-y divide-line text-sm">{list.map((id) => <li key={id} className="flex items-center gap-3 py-2"><span className={`size-2 rounded-full ${dot[id]}`} /><span className="flex-1">{courseName[id]}</span><span className="tnum">{grades[id]}</span></li>)}</ul>
 }
 
+const fileButton = `${quiet} cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`
+
+/** The demo signs in to nothing: it reads the files Schoology and PowerSchool export. */
+function DemoAccounts() {
+  const work = useImport()
+  const [note, setNote] = useState('')
+  const fresh = work.rows.filter((r) => r.status === 'new').length
+  const choose = (name: string, accept: string) => (
+    <label className={fileButton}>Choose file
+      <input type="file" accept={accept} aria-label={`Choose a ${name} file`} className="sr-only" onChange={(e) => { setNote(''); void work.add([...e.target.files ?? []]); e.target.value = '' }} />
+    </label>
+  )
+  const save = () => { update({ deadlines: work.deadlines }); work.clear(); setNote(`${fresh} added to your week.`) }
+  return (
+    <>
+      <Row icon={NotebookPen} name="Schoology" status="Add your calendar file (.ics) to bring in due dates." actions={choose('Schoology', '.ics')} />
+      <Row icon={GraduationCap} name="PowerSchool" status="Add a file of your assignments (.csv)." actions={choose('PowerSchool', '.csv')} />
+      <Row icon={CalendarDays} name="Google Calendar" status="Not connected in this demo. It connects when you run your own copy." actions={null} />
+      <div className="py-5">
+        <div className="flex items-center justify-between gap-6">
+          <p role="status" className="text-sm text-muted">{note || 'No school files here? Try it with made-up ones.'}</p>
+          <button onClick={() => { setNote(''); void work.sample() }} className={quiet}>Use sample files</button>
+        </div>
+        <FoundWork work={work} />
+        {work.files.length > 0 && <button disabled={!fresh} onClick={save} className={`${primary} mt-4`}>{fresh ? `Add ${fresh} to my week` : 'Nothing new to add'}</button>}
+      </div>
+    </>
+  )
+}
+
 export function Connections() {
   return (
     <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8">
-      <h1 className="font-display text-[30px] font-medium">Connections</h1>
-      <div className="mt-4 divide-y divide-line">
-        <School kind="schoology" icon={NotebookPen} name="Schoology"><Work /></School>
-        <School kind="powerschool" icon={GraduationCap} name="PowerSchool"><Grades /></School>
-        <Google />
+      <h1 className="font-display text-[30px] font-medium">Courses & accounts</h1>
+      <h2 className="mt-6 mb-3 font-display text-xl font-medium">Your courses</h2>
+      <Courses />
+      <h2 className="mt-10 font-display text-xl font-medium">Your accounts</h2>
+      <div className="mt-1 divide-y divide-line">
+        {ME ? <>
+          <School kind="schoology" icon={NotebookPen} name="Schoology"><Work /></School>
+          <School kind="powerschool" icon={GraduationCap} name="PowerSchool"><Grades /></School>
+          <Google />
+        </> : <DemoAccounts />}
       </div>
     </div>
   )

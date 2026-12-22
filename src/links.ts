@@ -51,6 +51,9 @@ export async function sync(kind: Kind, body?: string) {
   mark(kind, { busy: false })
 }
 
+/** Reads the school files again, for a course that was just added. */
+export async function reread() { for (const kind of ['schoology', 'powerschool'] as const) if (all[kind].on) await sync(kind) }
+
 /** Forgets the Google link and removes its events. */
 export async function disconnect() {
   try {

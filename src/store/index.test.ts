@@ -65,6 +65,7 @@ test('a damaged course, card or answer cannot replace a valid snapshot', () => {
     { cards: { SE: { ...snapshot.cards.SE, stability: -1 } } },
     { answers: [{ ...answer, skill: 42 }] },
     { blocked: [9] }, { mastery: { SE: 2 } }, { deadlines: [{ day: 3, title: 'Lab', course: 'art' }] }, { testDay: 'Fri' }, { ready: 1 },
+    { courses: [{ id: 'art', name: 'Art' }] }, { courses: [{ id: 'c1', name: ' ' }] }, { courses: [{ id: 'c1', name: 'Art' }, { id: 'c1', name: 'PE' }] },
   ]) {
     const invalid = JSON.parse(JSON.stringify({ ...snapshot, ...change }))
     expect(() => save(invalid)).toThrow(/Semita/)
@@ -80,4 +81,9 @@ test('a save from before the help choices still opens, and a broken choice is re
   expect(load()).toMatchObject({ startPlan: false, explain: 'diagram' })
   localStorage.setItem('semita.study', JSON.stringify({ ...raw, explain: 'song' }))
   expect(() => load()).toThrow('Corrupt')
+})
+
+test('typed-in courses and their sessions are kept', () => {
+  save({ ...snapshot, courses: [{ id: 'c1', name: 'AP Biology' }], plan: [{ ...snapshot.plan[0], course: 'c1' }] })
+  expect(load()).toMatchObject({ courses: [{ id: 'c1', name: 'AP Biology' }], plan: [{ course: 'c1' }] })
 })

@@ -16,7 +16,7 @@ import { update, useStorageError } from './state'
 
 const screens = ['today', 'plan', 'practice', 'inbox', 'notes', 'videos', 'connections', 'settings', 'setup'] as const
 export type Screen = (typeof screens)[number]
-const current = () => screens.find((s) => s === location.hash.slice(1) && (ME || s !== 'connections')) ?? 'today'
+const current = () => screens.find((s) => s === location.hash.slice(1)) ?? 'today'
 const nav = [
   { id: 'today', label: 'Today', icon: House },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
@@ -24,7 +24,7 @@ const nav = [
   { id: 'inbox', label: 'Inbox', icon: Mail },
   { id: 'notes', label: 'Notes', icon: NotebookText },
   { id: 'videos', label: 'Videos', icon: CirclePlay },
-  ...(ME ? [{ id: 'connections', label: 'Connections', icon: Link2 } as const] : []),
+  { id: 'connections', label: 'Courses & accounts', icon: Link2 },
   { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
 ] as const
 

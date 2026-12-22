@@ -1,9 +1,10 @@
 import { Logo } from './Logo'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { courseIds as courses, courseName, dot, ME, type Course } from './data'
-import { addSchoolwork, readFiles, type SchoolFile } from './imports'
+import { useEffect, useRef, useState } from 'react'
+import { Courses } from './Courses'
+import { ME } from './data'
 import { SetupSchoolwork } from './SetupSchoolwork'
 import { update, useStudy } from './state'
+import { useImport } from './useImport'
 
 // Isometric line drawing in the Hairline manner: one stroke weight, no fills but the page, one accent stroke.
 const P = (x: number, y: number, z: number) => `${200 + (x - y) * 0.866},${170 + (x + y) * 0.5 - z}`
@@ -45,69 +46,31 @@ function Seg({ label, opts, val, set }: { label: string; opts: string[]; val: st
 }
 
 export function Onboarding({ done }: { done: () => void }) {
-  const { deadlines, ...saved } = useStudy()
+  const saved = useStudy()
   const [step, setStep] = useState(0)
-  const [on, setOn] = useState(courses)
-  const [files, setFiles] = useState<SchoolFile[]>([])
-  const [picks, setPicks] = useState<Record<string, Course>>({})
-  const [problem, setProblem] = useState('')
+  const work = useImport()
   const [startPlan, setStartPlan] = useState(saved.startPlan)
   const [explain, setExplain] = useState(saved.explain)
-  const found = useMemo(() => readFiles(files), [files])
-  const result = addSchoolwork(found.items, deadlines, on, picks)
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => title.current?.focus(), [step])
 
-  // A file with the same name replaces the earlier one.
-  const keep = (next: SchoolFile[]) => setFiles((old) => [...old.filter((f) => !next.some((n) => n.name === f.name)), ...next])
-  const read = async (load: () => Promise<SchoolFile[]>) => {
-    setProblem('')
-    try { keep(await load()) } catch (e) { setProblem(e instanceof Error ? e.message : String(e)) }
-  }
-  const add = (list: File[]) => read(() => Promise.all(list.map(async (f) => {
-    if (f.size > 200_000) throw new Error(f.name + ' is larger than 200 KB.')
-    return { name: f.name, text: await f.text().catch(() => { throw new Error(f.name + ' could not be read.') }) }
-  })))
-  const sample = () => read(() => Promise.all(['schoology.ics', 'powerschool.csv'].map(async (name) => {
-    const res = await fetch('/samples/' + name)
-    if (!res.ok) throw new Error('The sample files could not be opened.')
-    return { name, text: await res.text() }
-  })))
-  // Saved once, at the end, so going back and changing an answer never leaves old items behind.
+  // Schoolwork is saved once, at the end, so going back and changing an answer never leaves old items behind.
   const next = () => {
     if (step < steps.length - 1) return setStep(step + 1)
-    update({ deadlines: result.deadlines, startPlan, explain })
+    update({ deadlines: work.deadlines, startPlan, explain })
     done()
   }
 
   return (
     // Dropping a file anywhere must not make the browser leave the page.
-    <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (step === 1) add([...e.dataTransfer.files]) }}
+    <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (step === 1) void work.add([...e.dataTransfer.files]) }}
       className="mx-auto grid min-h-screen max-w-[1120px] grid-cols-[minmax(0,1fr)_380px] items-center gap-16 px-10">
       <div className="flex min-h-[688px] flex-col py-6">
         <p><Logo size={20} /></p>
         <div role="img" aria-label={`Step ${step + 1} of ${steps.length}`} className="mt-6 flex gap-1.5">{steps.map((s, i) => <span key={s} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-accent' : 'bg-surface-2'}`} />)}</div>
         <h1 ref={title} tabIndex={-1} className="mt-8 font-display text-[40px] leading-tight font-medium outline-none">{steps[step]}</h1>
-        {step === 0 && (
-          <>
-            <p className="mt-2 text-muted">Imported work from a course that is off is left out.</p>
-            <div className="mt-8 divide-y divide-line">
-              {courses.map((c) => (
-                <label key={c} className="flex cursor-pointer items-center gap-3 py-4">
-                  <span className={`size-2.5 rounded-full ${on.includes(c) ? dot[c] : 'bg-line'}`} />
-                  <span className={`flex-1 ${on.includes(c) ? '' : 'text-muted'}`}>{courseName[c]}</span>
-                  <input type="checkbox" checked={on.includes(c)} disabled={on.length === 1 && on[0] === c} className="size-5 accent-accent"
-                    onChange={(e) => setOn(courses.filter((x) => (x === c ? e.target.checked : on.includes(x))))} />
-                </label>
-              ))}
-            </div>
-          </>
-        )}
-        {step === 1 && (
-          <SetupSchoolwork files={files} rows={result.rows} errors={problem ? [problem, ...found.errors] : found.errors} picks={picks}
-            pick={(text, course) => setPicks(({ [text]: _, ...rest }) => (course ? { ...rest, [text]: course } : rest))}
-            add={add} remove={(name) => setFiles(files.filter((f) => f.name !== name))} sample={sample} />
-        )}
+        {step === 0 && <div className="mt-8"><Courses /></div>}
+        {step === 1 && <SetupSchoolwork work={work} />}
         {step === 2 && (
           <div className="mt-8 divide-y divide-line">
             <div className="flex items-center justify-between gap-6 py-4">

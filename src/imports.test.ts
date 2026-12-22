@@ -1,32 +1,30 @@
 import { expect, test } from 'vitest'
 import ics from '../public/samples/schoology.ics?raw'
 import csv from '../public/samples/powerschool.csv?raw'
-import { courseId, deadlines } from './data'
+import { addCourse, courseId, courseIds, deadlines, setCourses, takenCourses } from './data'
 import { addSchoolwork, readFiles } from './imports'
 
-const all = ['stats', 'chem', 'lit', 'span'] as const
 const samples = [{ name: 'schoology.ics', text: ics }, { name: 'powerschool.csv', text: csv }]
 
 test('samples add only what the week does not have, and a second run adds nothing', () => {
   const { items, errors } = readFiles(samples)
   expect(errors).toEqual([])
   expect(items.find((x) => x.title === 'Lab 3 report')?.sources).toEqual(['Schoology', 'PowerSchool'])
-  const first = addSchoolwork(items, deadlines, all, {})
+  const first = addSchoolwork(items, deadlines, {})
   expect(first.rows.map((r) => [r.title, r.status])).toEqual([
     ['Lab 3 report', 'known'], ['Essay outline', 'new'], ['Reading quiz', 'outside'], ['Vocab quiz', 'known']])
   expect(first.deadlines).toEqual([...deadlines, { day: 6, title: 'Essay outline', course: 'lit' }])
   expect(deadlines).toHaveLength(2)
-  expect(addSchoolwork(items, first.deadlines, all, {}).deadlines).toEqual(first.deadlines)
+  expect(addSchoolwork(items, first.deadlines, {}).deadlines).toEqual(first.deadlines)
 })
 
-test('unknown courses wait for a choice, courses turned off are not added, bad files and rows are named', () => {
+test('unknown courses wait for a choice, bad files and rows are named', () => {
   const { items, errors } = readFiles([
     { name: 'a.csv', text: 'Course,Grade,Assignment,DueDate\nHonors,90,Vocabulary quiz,2027-01-15\nSpanish,x,Oral,2027-01-13\nSpanish,87,Oral,2027-02-30' },
     { name: 'b.pdf', text: '' }])
   expect(errors).toEqual(['a.csv, Row 3: Invalid course or grade', 'a.csv, Row 4: Not a real date', 'b.pdf: Choose an .ics or .csv file.'])
-  const status = (on: readonly (typeof all)[number][], picks = {}) => addSchoolwork(items, deadlines, on, picks).rows[0].status
-  expect([status(all), status(all, { Honors: 'span' }), status(['chem'], { Honors: 'span' }), status(all, { Honors: 'chem' })])
-    .toEqual(['choose', 'known', 'off', 'new'])
+  const status = (picks = {}) => addSchoolwork(items, deadlines, picks).rows[0].status
+  expect([status(), status({ Honors: 'span' }), status({ Honors: 'chem' })]).toEqual(['choose', 'known', 'new'])
 })
 
 test('a due time in another zone lands on the student’s own day and still merges', () => {
@@ -38,4 +36,20 @@ test('a due time in another zone lands on the student’s own day and still merg
 test('a course name matches whole words only', () => {
   expect(['AP Statistics', 'Stats', 'AP Chemistry', 'World Literature', 'English 11', 'Spanish 1'].map(courseId)).toEqual(['stats', 'stats', 'chem', 'lit', 'lit', 'span'])
   expect(['AP United States History', 'Politics', 'Lifespan Development', 'Static Design'].map(courseId)).toEqual([null, null, null, null])
+})
+
+test('a typed-in course is matched, and a known subject gets its own slot back', () => {
+  let list = addCourse(addCourse(takenCourses(), 'AP Biology'), 'Văn học')
+  setCourses(list)
+  expect(['Biology S1', 'Văn học 11', 'AP Stats', 'Art'].map(courseId)).toEqual(['c1', 'c2', 'stats', null])
+  expect(() => addCourse(list, 'ap biology')).toThrow('already')
+  list = list.map((c) => (c.id === 'stats' || c.id === 'c1' ? { ...c, off: true } : c))
+  setCourses(list)
+  expect([courseId('AP Biology'), courseId('Statistics'), courseIds.includes('c1')]).toEqual([null, null, false])
+  expect(addCourse(list, 'Statistics').at(-1)).toEqual({ id: 'stats', name: 'Statistics' })
+  expect(addCourse(list, 'AP Biology').at(-1)).toEqual({ id: 'c1', name: 'AP Biology' })
+  expect(addCourse(list, 'Art').at(-1)?.id).toBe('c3') // never the slot a removed course still names
+  for (const name of ['A', 'B', 'C', 'D']) list = addCourse(list, name)
+  expect(() => addCourse(list, 'E')).toThrow('full')
+  setCourses()
 })

@@ -1,7 +1,7 @@
 import type { Study } from './engine/types'
 
 // Fictional demo student "Linh", week of Mon Jan 11 2027. Unit 4 Stats test is Mon Jan 18.
-export type Course = 'stats' | 'chem' | 'lit' | 'span' | 'calc' | 'econ'
+export type Course = 'stats' | 'chem' | 'lit' | 'span' | 'calc' | 'econ' | 'c1' | 'c2' | 'c3' | 'c4' | 'c5' | 'c6' // c1 to c6 hold courses the student types in
 /** A student's own private file (see README), or null for the demo. */
 export type Item = { id: string; skill: string; stem: string; choices: string[]; answer: string; explain: string; source: string; note: string } // stem, choices and explain are HTML
 type Me = { exam: string; noSchool: [string, string][]; skills: string[]; items: Item[] }
@@ -67,16 +67,52 @@ export const opens = (day: number) => ME ? (day > 4 || noSchool(day) ? 540 : 910
 /** What the plan works toward. */
 export const GOAL = ME ? { test: 'AP Stats exam', skills: 'AP Statistics topics' } : { test: 'Unit 4 test', skills: 'Unit 4 skills' }
 
-export const courseName: Record<Course, string> = { stats: 'AP Statistics', chem: 'AP Chemistry', lit: 'World Literature', span: 'Spanish', calc: 'Pre-Calculus', econ: 'AP Economics' }
-export const courseIds = (Object.keys(courseName) as Course[]).slice(0, ME ? 6 : 4)
+const given = { stats: 'AP Statistics', chem: 'AP Chemistry', lit: 'World Literature', span: 'Spanish', calc: 'Pre-Calculus', econ: 'AP Economics' }
+const own = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'] as const
+/** One course on the student's list. A removed one keeps its name, because planned sessions may still use it. */
+export type Taken = { id: Course; name: string; off?: boolean }
+export const takenCourses = (saved?: Taken[]): Taken[] =>
+  saved ?? (Object.keys(given) as (keyof typeof given)[]).slice(0, ME ? 6 : 4).map((id) => ({ id, name: given[id] }))
+
+// Filled from the saved list by setCourses, which state.ts calls before every redraw.
+export const courseName = {} as Record<Course, string>
+export let courseIds: Course[] = []
+export function setCourses(saved?: Taken[]) {
+  const list = takenCourses(saved)
+  Object.assign(courseName, given, Object.fromEntries(list.map((c) => [c.id, c.name])))
+  courseIds = list.filter((c) => !c.off).map((c) => c.id)
+}
+setCourses()
+
 export const tone: Record<Course, string> = {
   stats: 'bg-stats-wash text-stats', chem: 'bg-chem-wash text-chem', lit: 'bg-lit-wash text-lit', span: 'bg-span-wash text-span', calc: 'bg-calc-wash text-calc', econ: 'bg-econ-wash text-econ',
+  // shortcut: six colors, so a seventh course shares one, until there are more course colors
+  c1: 'bg-calc-wash text-calc', c2: 'bg-econ-wash text-econ', c3: 'bg-span-wash text-span', c4: 'bg-lit-wash text-lit', c5: 'bg-chem-wash text-chem', c6: 'bg-stats-wash text-stats',
 }
-export const dot: Record<Course, string> = { stats: 'bg-stats', chem: 'bg-chem', lit: 'bg-lit', span: 'bg-span', calc: 'bg-calc', econ: 'bg-econ' }
-/** Free text from an import or an email to one of our courses, or null so the student can choose. */
+export const dot: Record<Course, string> = {
+  stats: 'bg-stats', chem: 'bg-chem', lit: 'bg-lit', span: 'bg-span', calc: 'bg-calc', econ: 'bg-econ',
+  c1: 'bg-calc', c2: 'bg-econ', c3: 'bg-span', c4: 'bg-lit', c5: 'bg-chem', c6: 'bg-stats',
+}
+
+const subjects = [['stats', /\bstat(s|istics)?\b/i], ['chem', /\bchem(istry)?\b/i], ['lit', /\b(lit(erature)?|english)\b/i], ['span', /\bspan(ish)?\b/i], ['calc', /\b(pre-?)?calc(ulus)?\b/i], ['econ', /\b(econ(omics)?|(macro|micro)(economics)?)\b/i]] as const
+const words = (text: string) => ` ${text.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w && !/^(ap|ib|honou?rs)$/.test(w)).join(' ')} `
+/** Free text from an import or an email to one of the student's courses, or null so they can choose. A course they typed in wins over a subject. */
 export const courseId = (text: string): Course | null => {
-  const hit = ([['stats', /\bstat(s|istics)?\b/i], ['chem', /\bchem(istry)?\b/i], ['lit', /\b(lit(erature)?|english)\b/i], ['span', /\bspan(ish)?\b/i], ['calc', /\b(pre-?)?calc(ulus)?\b/i], ['econ', /\b(econ(omics)?|(macro|micro)(economics)?)\b/i]] as const).filter(([id, re]) => courseIds.includes(id) && re.test(text))
+  const typed = own.filter((id) => courseIds.includes(id) && words(courseName[id]).trim() && words(text).includes(words(courseName[id])))
+  if (typed.length) return typed.length === 1 ? typed[0] : null
+  const hit = subjects.filter(([id, re]) => courseIds.includes(id) && re.test(text))
   return hit.length === 1 ? hit[0][0] : null
+}
+
+/** The list with one more course. Throws when it is already there or the list is full. */
+export function addCourse(list: Taken[], name: string): Taken[] {
+  const same = (c: Taken) => c.name.toLowerCase() === name.toLowerCase()
+  if (list.some((c) => !c.off && same(c))) throw new Error(`${name} is already in your list.`)
+  // A subject Semita knows gets its own slot back, so Statistics keeps its practice questions.
+  const known = subjects.filter(([, re]) => re.test(name)).map(([id]) => id)
+  const id = list.find(same)?.id ?? (known.length === 1 && !list.some((c) => c.id === known[0] && !c.off) ? known[0] : own.find((o) => !list.some((c) => c.id === o)))
+  if (!id) throw new Error('Your list is full. Add back a course you removed, by the same name.')
+  return [...list.filter((c) => c.id !== id), { id, name }]
 }
 
 export const dayMinutes = (s: Session[]) => DAYS.map((_, d) => s.filter((x) => x.day === d).reduce((a, x) => a + x.dur, 0))

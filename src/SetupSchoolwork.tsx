@@ -1,18 +1,16 @@
 import { Upload, X } from 'lucide-react'
 import { courseId, courseIds, courseName, ME, tone, type Course } from './data'
-import type { Row, SchoolFile } from './imports'
+import type { Row } from './imports'
+import type { Import } from './useImport'
 
 const status: Record<Row['status'], string> = {
-  new: 'New', known: 'Already in your week', outside: 'Outside this week', off: 'Course is off', choose: 'Needs a course',
+  new: 'New', known: 'Already in your week', outside: 'Outside this week', choose: 'Needs a course',
 }
 const date = (d: string) =>
   new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
 
-export function SetupSchoolwork({ files, rows, errors, picks, pick, add, remove, sample }: {
-  files: SchoolFile[]; rows: Row[]; errors: string[]; picks: Record<string, Course>
-  pick: (text: string, course: Course | undefined) => void
-  add: (files: File[]) => void; remove: (name: string) => void; sample: () => void
-}) {
+export function SetupSchoolwork({ work }: { work: Import }) {
+  const { add, sample } = work
   return (
     <div className="mt-8">
       <div className="flex items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4">
@@ -24,6 +22,16 @@ export function SetupSchoolwork({ files, rows, errors, picks, pick, add, remove,
         </label>
         {!ME && <button onClick={sample} className="shrink-0 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Use sample files</button>}
       </div>
+      <FoundWork work={work} />
+      <p className="mt-4 text-sm text-muted">{ME ? 'Connect Schoology and Google Calendar later, in Courses & accounts.' : 'Google Calendar and Gmail are not connected in this version.'}</p>
+    </div>
+  )
+}
+
+/** The files given and the schoolwork in them. */
+export function FoundWork({ work: { files, rows, errors, picks, pick, remove } }: { work: Import }) {
+  return (
+    <>
       {files.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2">
           {files.map(({ name }) => (
@@ -67,7 +75,6 @@ export function SetupSchoolwork({ files, rows, errors, picks, pick, add, remove,
           })}
         </ul>
       )}
-      <p className="mt-4 text-sm text-muted">{ME ? 'Connect Schoology and Google Calendar later, in Connections.' : 'Google Calendar and Gmail are not connected in this version.'}</p>
-    </div>
+    </>
   )
 }

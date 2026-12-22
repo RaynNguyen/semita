@@ -2,7 +2,7 @@
 
 A study planner that rebuilds your week when life gets in the way. Say "I'm busy the next 2 days" and it moves what has to move, keeps every session, and tells you why each one landed where it did. Built for ForgeHacks December 2026, AI + Education track.
 
-**This is a demo.** Linh, the emails, the grades and the school files are fictional, and the clock is fixed at Monday, January 11, 2027, 4:00 PM. Gmail, Google Calendar, Schoology and PowerSchool are not connected: setup reads files you give it, and the emails are samples or text you paste.
+**This is a demo.** Linh, the emails, the grades and the school files are fictional, and the clock is fixed at Monday, January 11, 2027, 4:00 PM. Gmail, Google Calendar, Schoology and PowerSchool are not connected: setup and Courses & accounts read files you give them, and the emails are samples or text you paste.
 
 ## Run it
 
@@ -30,7 +30,7 @@ It reads `private/me.json`, which git ignores and no build includes:
 
 **Videos** lists YouTube channels for each AP class (`src/channels.ts`). Every channel page was opened on December 22, 2026; classes with no channel worth recommending say so. Semita is not affiliated with these channels or with College Board, which owns the AP trademark.
 
-Your own copy also has a **Connections** tab:
+**Courses & accounts** is where you list your courses (type any name) and bring in schoolwork. In the demo it reads files. In your own copy it connects:
 
 - **Google Calendar** uses the calendar's private link. Semita plans around events and cannot change them. The link is kept in `~/.config/semita/connections.json`, outside this project, and is sent only to Google.
 - **Schoology** and **PowerSchool** use tools you already have. `private/tools.json` names, for `schoology` and `powerschool`, the command to `run`, its `cwd` and the Markdown `file` it writes. Opening Semita reads the file; **Update** runs the command first. `src/connect/tools.ts` shows the format it reads. Semita keeps due dates, courses and grades, not teacher names.
