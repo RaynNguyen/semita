@@ -14,7 +14,8 @@ import { Homework } from './Homework'
 import { Account } from './Account'
 import { Privacy } from './Privacy'
 import { startCloud, useSaveState } from './cloud'
-import { ACCOUNT, REAL } from './mode'
+import { signIn } from './auth'
+import { ACCOUNT, REAL, SIGN_IN } from './mode'
 import { start } from './links'
 import { getState, update, useStorageError } from './state'
 import { usePhone } from './phone'
@@ -81,9 +82,9 @@ export default function App() {
   return (
     <div className="flex h-screen pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] phone:h-dvh phone:flex-col">
       {phone && (
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 border-b border-line bg-surface/60 px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 border-b border-line bg-surface/60 px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5">
           <Logo size={22} />
-          <div className="-my-1 -mr-3 flex items-center gap-1">{!REAL && <p className="text-xs text-muted">Made-up student: Linh</p>}<ThemeButton /></div>
+          <div className="-my-1 -mr-3 flex items-center gap-1">{!REAL && <p className="text-xs text-muted">Made-up student: Linh</p>}{SIGN_IN && !ACCOUNT && <button onClick={() => void signIn()} className="min-h-11 px-1.5 text-sm font-medium text-accent">Sign in</button>}<ThemeButton /></div>
         </header>
       )}
       <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface/60 px-4 py-6 phone:hidden">

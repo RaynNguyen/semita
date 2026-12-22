@@ -38,7 +38,7 @@ export function Account() {
 
   return (
     <div>
-      {!ACCOUNT ? <button onClick={() => void signIn()} className={link}>Sign in with Google</button> : <>
+      {!ACCOUNT ? <button onClick={() => void signIn()} className={`${button} w-full text-accent hover:bg-surface-2`}>Sign in with Google</button> : <>
         {user && <p className="truncate px-2.5 text-sm phone:px-3" title={user.email}>{user.email}</p>}
         <p role="status" className="px-2.5 text-xs text-muted phone:px-3">{user === null && save.at !== 'signed-out' ? 'Signed out' : words(save)}</p>
         {expired && <button onClick={() => void signIn()} className={link}>Sign in again</button>}

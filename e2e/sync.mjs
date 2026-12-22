@@ -43,7 +43,7 @@ async function device(who) {
   page.on('pageerror', (e) => d.errors.push(e.message))
   await ctx.route((u) => /(^|\.)(supabase\.co|google\.com)$/.test(u.hostname), (r) => server(r, d.who))
   d.go = async (hash) => { await page.goto(`${base}#${hash}`); await page.waitForSelector('h1') }
-  d.signIn = async () => { await page.goto(`${base}?signin`); await page.getByRole('button', { name: 'Sign in with Google' }).first().click() }
+  d.signIn = async () => { await page.goto(`${base}`); await page.getByRole('button', { name: 'Sign in with Google' }).first().click() }
   d.week = () => page.evaluate(() => JSON.parse(localStorage.getItem('semita.account') ?? 'null'))
   d.keys = () => page.evaluate(() => Object.keys(localStorage))
   return d

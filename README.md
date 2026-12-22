@@ -14,7 +14,7 @@
 4. Open **Practice**, start the planned review and pick a wrong answer to see which mistake it stands for.
 5. Open **Inbox** and press **Read this email** to see a test date found in an email.
 
-Everything in the demo is made up: Linh, the emails, the grades and the school files. Its clock is fixed at Monday, January 11, 2027, 4:00 PM. No accounts are connected, and nothing you type or upload is sent to a server. The website has no AI running, so the sample emails and notes replay answers recorded from the real model.
+Everything in the demo is made up: Linh, the emails, the grades and the school files. Its clock is fixed at Monday, January 11, 2027, 4:00 PM. Until you sign in, nothing you type or upload is sent to a server. The website has no AI running, so the sample emails and notes replay answers recorded from the real model.
 
 ## What it does
 
@@ -30,10 +30,11 @@ Everything in the demo is made up: Linh, the emails, the grades and the school f
 - **Inbox:** finds tests and deadlines in an email and highlights the sentence it used.
 - **Notes:** copies a photo of your notes into text you can correct, then drafts questions marked "may be wrong".
 - **Courses & accounts** and **Settings:** add courses, import a Schoology calendar (`.ics`) or a CSV of assignments, back up, restore and delete. Switch between light and dark at any time.
+- **Accounts (optional):** sign in with Google to start your own empty week, with real dates. It saves online and opens on your other devices. If two devices disagree, you choose which week to keep, and the other is downloaded first. You can delete your account and saved week in Settings.
 
 ## How it works
 
-Semita is a React and TypeScript app with no database. I wanted to rely on AI as little as possible, so one open model, Ministral 3 14B, only reads text and photos and drafts questions from notes. Plain code does the planning and marking, and you confirm before anything the AI read changes your week.
+Semita is a React and TypeScript app. The demo has no database. Signed-in weeks are saved in Supabase, where each student can reach only their own row. I wanted to rely on AI as little as possible, so one open model, Ministral 3 14B, only reads text and photos and drafts questions from notes. Plain code does the planning and marking, and you confirm before anything the AI read changes your week.
 
 ```mermaid
 flowchart TD
@@ -46,7 +47,7 @@ flowchart TD
   checks -->|"questions"| self["Self-check in Notes"]
   files[".ics and .csv files"] --> confirm
   planner -->|"new week and reasons"| confirm{"You confirm"}
-  confirm --> store[("Saved in<br/>this browser")]
+  confirm --> store[("Saved in this browser,<br/>and online if signed in")]
   practice["Practice answers"] --> learning["Mastery score<br/>and review date"] --> store
 ```
 
@@ -76,7 +77,7 @@ npm run dev
 
 Open the address it prints, normally `http://localhost:5173`.
 
-**Test it:** `npm test` runs 203 unit tests in 27 files. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
+**Test it:** `npm test` runs 267 unit tests in 31 files. Two browser tests in `e2e/` cover a new student's first weeks, and signing in, saving, two devices and deleting an account against a stand-in for Supabase. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
 
 **Add the AI (optional):** this needs an Apple silicon Mac, Python 3.12 and a download of several gigabytes. The model server listens only on your Mac and refuses other websites. Steps are in [ai/README.md](ai/README.md).
 
@@ -107,9 +108,9 @@ It still makes mistakes. The reader misses or mislabels some ordinary schoolwork
 - **Sessions can shrink.** When a test moves earlier, sessions can get shorter to fit, and one shortened by a squeeze does not grow back when you free the day.
 - **Order can slip.** A later topic on a free day stays there, even when an earlier one has to move behind it.
 - **Devices.** The phone layout was tested in phone-sized browser windows, not on a real phone. Screen readers are not tested; an automatic axe-core check of 11 screens found no unnamed buttons or contrast problems.
-- **Not built:** Gmail reading, accounts, sync between devices and a hosted AI.
+- **Not built:** Gmail reading and a hosted AI. The AI does not run on the website, signed in or not.
 
-**Privacy:** your week, answers and settings stay in this browser. With the local AI, emails and photos go only to the model on your own computer. Nothing loads from YouTube until you open a topic’s previews or press play. YouTube then sees that visit like any other.
+**Privacy:** without signing in, your week, answers and settings stay in this browser. Signed in, they are also saved in a Supabase database in Singapore. Other students cannot open them, but I own the database and could technically see them. With the local AI, emails and photos go only to the model on your own computer. Nothing loads from YouTube until you open a topic’s previews or press play. YouTube then sees that visit like any other.
 
 ## Prior work and AI assistance
 
