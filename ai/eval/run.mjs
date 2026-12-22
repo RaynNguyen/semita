@@ -1,5 +1,6 @@
 // Runs the app's real src/ai/client.ts against the local server and scores it with the fixed answers in cases.json.
-// Usage, from the repo root with ai/serve.sh running: node ai/eval/run.mjs tune|held
+// Usage, from the repo root with ai/serve.sh running: node ai/eval/run.mjs tune|held|fresh
+// fresh: four notes pages written after the held-out run, to test the one later fix to the question prompt.
 //
 // Scoring, fixed before the first run:
 // - email: exact when the returned (kind, course, date) items equal the expected ones, with none missing or extra.
@@ -11,7 +12,7 @@ import { readFileSync } from 'node:fs'
 import { runnerImport } from 'vite'
 
 const split = process.argv[2]
-if (split !== 'tune' && split !== 'held') throw new Error('Choose tune or held')
+if (!['tune', 'held', 'fresh'].includes(split)) throw new Error('Choose tune, held or fresh')
 const read = (name) => readFileSync(new URL(name, import.meta.url))
 const cases = JSON.parse(read('cases.json'))
 const realFetch = globalThis.fetch

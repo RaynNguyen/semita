@@ -135,14 +135,14 @@ For each question:
 - prompt: the question, clear without seeing the notes
 - answer: the only correct answer, supported by the quote
 - wrong: exactly 3 answers that are clearly false and contradict the notes, never partly true, each with "mistake", a short name for the misunderstanding that leads to it
-All 4 answers must differ and be about the same length.`,
+All 4 answers must differ and be about the same length. Write plain text: no asterisks, no quotation marks around the quote, no letters such as A) before answers, and never list the answers inside the question.`,
   notes, list({ quote: text, prompt: text, answer: text, wrong: { type: 'array', minItems: 3, maxItems: 3, items: object({ text, mistake: text }) } }, 4))
   return items(answer).flatMap((x) => {
     const prompt = flat(str(x.prompt)), quote = str(x.quote)
     const wrong = (Array.isArray(x.wrong) ? x.wrong.filter(isObject) : []).map((w) => ({ text: flat(str(w.text)), mistake: flat(str(w.mistake)) }))
     // Sorted by text, so the right answer's place never depends on the order the model wrote them in.
     const all = [{ text: flat(str(x.answer)), mistake: '' }, ...wrong].sort((a, b) => (a.text < b.text ? -1 : 1))
-    if (!prompt || !quoted(quote, notes) || wrong.length !== 3 || wrong.some((w) => !w.mistake) ||
+    if (!prompt || /\b[A-D]\)/.test(prompt) || !quoted(quote, notes) || wrong.length !== 3 || wrong.some((w) => !w.mistake) ||
         new Set(all.map((c) => c.text.toLowerCase())).size !== 4 || all.some((c) => !/\p{L}/u.test(c.text))) return []
     const choices = all.map((c, i) => ({ k: (['A', 'B', 'C', 'D'] as const)[i], ...c }))
     return [{ prompt, choices, correct: choices.find((c) => !c.mistake)!.k, quote }]

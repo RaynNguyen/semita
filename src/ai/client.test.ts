@@ -61,6 +61,7 @@ test('keeps only questions with four distinct answers, named mistakes and a real
     { ...good, wrong: wrong.slice(1) },
     { ...good, wrong: [wrong[0], wrong[1], { text: 'None', mistake: '' }] },
     { ...good, answer: '0.25' },
+    { ...good, prompt: 'Which is true? A) The bias stays B) It adds bias' },
     { ...good, quote: 'Bigger samples are always better.' }] })
   const questions = await draftQuestions(notes)
   expect(questions).toHaveLength(1)
