@@ -21,9 +21,9 @@ test('samples add only what the week does not have, and a second run adds nothin
 
 test('unknown courses wait for a choice, courses turned off are not added, bad files and rows are named', () => {
   const { items, errors } = readFiles([
-    { name: 'a.csv', text: 'Course,Grade,Assignment,DueDate\nHonors,90,Vocabulary quiz,2027-01-15\nSpanish,x,Oral,2027-01-13' },
+    { name: 'a.csv', text: 'Course,Grade,Assignment,DueDate\nHonors,90,Vocabulary quiz,2027-01-15\nSpanish,x,Oral,2027-01-13\nSpanish,87,Oral,2027-02-30' },
     { name: 'b.pdf', text: '' }])
-  expect(errors).toEqual(['a.csv, Row 3: Invalid course or grade', 'b.pdf: Choose an .ics or .csv file.'])
+  expect(errors).toEqual(['a.csv, Row 3: Invalid course or grade', 'a.csv, Row 4: Not a real date', 'b.pdf: Choose an .ics or .csv file.'])
   const status = (on: readonly (typeof all)[number][], picks = {}) => addSchoolwork(items, deadlines, on, picks).rows[0].status
   expect([status(all), status(all, { Honors: 'span' }), status(['chem'], { Honors: 'span' }), status(all, { Honors: 'chem' })])
     .toEqual(['choose', 'known', 'off', 'new'])

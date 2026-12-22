@@ -14,7 +14,7 @@ export function readFiles(files: readonly SchoolFile[]) {
     if (!isCalendar && !/\.csv$/i.test(name)) { errors.push(name + ': Choose an .ics or .csv file.'); return [] }
     const calendar = isCalendar ? parseSchoology(text, ZONE) : null
     const grades = calendar ? null : parsePowerSchool(text)
-    errors.push(...(calendar ?? grades!).errors.map((e) => name + ', ' + e))
+    errors.push(...(calendar ?? grades!).errors.map((e) => name + ', ' + e.replace(/value out of range.*/, 'Not a real date')))
     return (calendar?.deadlines ?? grades!.tasks).map((x) => {
       const id = courseId(x.course)
       return {
