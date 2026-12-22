@@ -44,3 +44,8 @@ test('work a teacher cancelled by email stays cancelled', () => {
   const after = { ...one, ...applyEmail(one, { kind: 'cancelled', title: 'Chemistry quiz', course: 'chem', date: null, quote: '' }) }
   expect(sync(after, items).deadlines).toMatchObject([{ src: 'r' }])
 })
+
+test('a calendar sync keeps the busy hours the student typed', () => {
+  const own = { title: 'Busy', own: true as const, day: 3, start: 960, dur: 60 }
+  expect(syncEvents(base({ events: [{ title: 'gone', day: 2, start: 960, dur: 60 }, own] }), []).patch.events).toEqual([own])
+})

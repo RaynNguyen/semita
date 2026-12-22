@@ -15,7 +15,7 @@ export type Snapshot = {
   ready: boolean // setup finished
   startPlan: boolean // Today shows a sentence for getting started
   explain: 'diagram' | 'text' // how Practice shows a mistake
-  events?: Event[] // from Google Calendar
+  events?: Event[] // from Google Calendar, and busy hours the student typed
   picks?: Record<string, Course | 'skip'> // the course the student chose for Schoology work that names none
   grades?: Partial<Record<Course, string>> // from PowerSchool
   courses?: Taken[] // the student's own list; absent until they change it
@@ -88,7 +88,7 @@ function decode(raw: string): Snapshot {
         typeof d.title === 'string' && courses.includes(d.course as string) &&
         (d.src === undefined || typeof d.src === 'string') && (d.edited === undefined || typeof d.edited === 'boolean') &&
         (d.topics === undefined || Array.isArray(d.topics) && d.topics.every(k => typeof k === 'string'))) ||
-      (events !== undefined && !(Array.isArray(events) && events.every(e => record(e) && typeof e.title === 'string' &&
+      (events !== undefined && !(Array.isArray(events) && events.every(e => record(e) && typeof e.title === 'string' && (e.own === undefined || e.own === true) &&
         integer(e.day, 0) && integer(e.start, 0, 1439) && integer(e.dur, 1, 1440)))) ||
       (picks !== undefined && !(record(picks) && Object.values(picks).every(c => c === 'skip' || courses.includes(c as string)))) ||
       (grades !== undefined && !(record(grades) && Object.entries(grades).every(([c, g]) => courses.includes(c) && typeof g === 'string'))) ||

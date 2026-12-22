@@ -1,7 +1,7 @@
 import type { BusyChange } from './ai/types'
-import { DAYS, DAY_LIMIT, dayMinutes, CLOCK, GOAL, LAST_DATE_DAY, ME, TODAY, type Deadline } from './data'
+import { DAYS, DAY_LIMIT, dayMinutes, CLOCK, GOAL, LAST_DATE_DAY, ME, opens, TODAY, type Deadline } from './data'
 import { rebuildMissed, squeeze } from './engine/planner'
-import type { Result, Study } from './engine/types'
+import type { Event, Result, Study } from './engine/types'
 import { isDone, skillName } from './progress'
 import type { Snapshot } from './store'
 
@@ -23,6 +23,31 @@ export function parseBusy(text: string): BusyChange | null {
   return join?.trim().toLowerCase() === 'and' && to !== from + 1 ? null : checkBusy({ type: 'block', from, to })
 }
 
+const TIME = '(\\d{1,2})(?::([0-5]\\d))? ?(am|pm)?'
+const HOURS = `(?:(?:from |between |at )?${TIME}(?: ?[-–] ?| to | until | till | and )${TIME}|after ${TIME})`
+const WHO = "^(?:(?:i['’]?m|i am|i['’]?ll be|i will be) )?(?:(?:busy|away) )?(?:on )?"
+const PART = [new RegExp(`${WHO}${DAY},? ${HOURS}[.!]?$`, 'i'), new RegExp(`${WHO}${HOURS},? (?:on )?${DAY}[.!]?$`, 'i')]
+
+/** Reads busy hours on one day, like "busy tomorrow 4 to 6" or "Friday after 7pm". */
+export function parseHours(text: string): Event | null {
+  const parts = PART[0].exec(text.trim())?.slice(1) ?? (([, ...m]) => m.length ? [m[9], ...m.slice(0, 9)] : null)(PART[1].exec(text.trim()) ?? [])
+  if (!parts) return null
+  const [word, h1, m1, half1, h2, m2, half2, h3, m3, half3] = parts, day = dayIn(word)
+  const at = (h: string, m = '0', half?: string) => {
+    const n = Number(h)
+    return n > 23 || (half && (n < 1 || n > 12)) ? NaN : (half ? (n % 12) + (half.toLowerCase() === 'pm' ? 12 : 0) : n) * 60 + Number(m)
+  }
+  // Without am or pm, "4 to 6" is in the afternoon and "9 to 11" in the evening, or in the morning on a day without school.
+  const starts = (h: string, m?: string, half?: string) => {
+    const t = at(h, m, half), pm = t + 720
+    return half || t >= 720 ? [t] : t < 480 && !half2 ? [pm] : t < 480 || opens(day) > 720 ? [pm, t] : [t, pm]
+  }
+  const endOf = (start: number) => { const t = at(h2, m2, half2); return !half2 && t <= start ? t + 720 : t }
+  const start = h3 ? starts(h3, m3, half3)[0] : starts(h1, m1, half1).find((t) => t < endOf(t) && endOf(t) <= 1440) ?? NaN
+  const end = h3 ? 1440 : endOf(start)
+  return day >= TODAY && start < end && end <= 1440 && (day > TODAY || end > CLOCK) ? { title: 'Busy', own: true, day, start, dur: end - start } : null
+}
+
 /** The model's answer is data: keep it only if it names real days from today on. */
 export function checkBusy(change: unknown): BusyChange | null {
   const c = change as BusyChange | null
@@ -35,6 +60,7 @@ export function checkBusy(change: unknown): BusyChange | null {
 /** Why a sentence the model understood must not change the plan: only the Unit 4 test moves here, and free time is not busy time. */
 export function refusal(text: string, { type }: BusyChange): string | null {
   if (type === 'deadline') return !ME && !/\b(homework|hw|quiz|essay|project|lab|assignment|worksheet)\b/i.test(text) && /\bunit (4|four)\b|\bstat(s|istics)?\b|^\s*((my|the) )?(test|exam)\b/i.test(text) ? null : ME ? 'Add tests and due dates in Inbox.' : `Only the ${GOAL.test} moves here. Use Inbox for other work.`
+  if (/\d ?[ap]\.?m\b|\d:\d\d|\b(after|before) \d/i.test(text)) return 'For part of a day, say it like "busy tomorrow 4 to 6".'
   return /(?<!\bnot |n['’]t )(?<!n['’]t be )\bfree\b|(\bnot|n['’]t) busy\b/i.test(text) ? 'That sounds like free time. Pick the days you are busy.' : null
 }
 
@@ -139,3 +165,6 @@ export function makeRoom(state: Snapshot) {
     rebuildMissed(p.map((s) => (ids.includes(s.id) ? { ...s, skill: undefined } : s)), ids, { day: TODAY, start: CLOCK }, blocked, events))
   return { ...result, plan: keepOrder(state, result.plan, testDay, (these) => these.some((s) => ids.includes(s.id)) ? these : []) }
 }
+
+/** The week with one more busy time: only the sessions it covers move. */
+export const addHours = (state: Snapshot, hours: Event) => makeRoom({ ...state, events: [...state.events ?? [], hours] })

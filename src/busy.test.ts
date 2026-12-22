@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { deadlines, demoWeek } from './data'
 import { squeeze } from './engine/planner'
-import { checkBusy, missSession, parseBusy, planTime, sessionFor, squeezeWeek, refusal } from './busy'
+import { addHours, checkBusy, missSession, parseBusy, parseHours, planTime, sessionFor, squeezeWeek, refusal } from './busy'
 import type { Snapshot } from './store'
 
 const week = (patch: Partial<Snapshot> = {}): Snapshot => ({
@@ -109,4 +109,27 @@ test('a due date gets one session before it, moving nothing, or none when the we
   expect(sessionFor(week({ plan }), quiz)).toEqual(added)
   expect(planTime(week(), { ...quiz, day: 0 })).toBeNull()
   expect(planTime(week(), { ...quiz, day: 20 })!.find((s) => s.title === quiz.title)!.beforeDay).toBeUndefined()
+})
+
+test('busy hours are read on one day, and unclear ones are left alone', () => {
+  // Monday 4:00 PM is now. Weekdays have school until 3:10.
+  const h = (n: number) => n * 60
+  for (const [text, day, start, end] of [
+    ['busy tomorrow 4 to 6', 1, h(16), h(18)], ["I'm busy tomorrow from 4:30 to 6", 1, 990, h(18)], ['Friday 7-8:30pm', 4, h(19), 1230], ['busy 5 to 6 on Thursday', 3, h(17), h(18)],
+    ['I’ll be away Saturday 11 to 1pm', 5, h(11), h(13)], ['wed after 6', 2, h(18), h(24)], ['busy today after 7pm', 0, h(19), h(24)], ['Tue 16:00–17:30', 1, h(16), 1050],
+    ['busy today 2 to 5', 0, h(14), h(17)], ['Tuesday between 11 and 1', 1, h(11), h(13)], ['Tuesday 9 to 11', 1, h(21), h(23)], ['Tuesday 10 to 2pm', 1, h(10), h(14)], ['Sunday 9am to 11am', 6, h(9), h(11)], ['tomorrow, 12 to 2', 1, h(12), h(14)],
+  ] as const) {
+    expect(parseHours(text), text).toEqual({ title: 'Busy', own: true, day, start, dur: end - start })
+  }
+  for (const text of ['busy tomorrow', 'busy today 1 to 3', 'busy mon and tue 4 to 6', 'not busy tomorrow 4 to 6', 'free tomorrow 4 to 6', 'busy tomorrow 6 to 6', 'busy tomorrow 25 to 26', 'busy tomorrow 13pm to 2pm', 'Jan 12 to 14', '4 to 6', '']) expect(parseHours(text), text).toBeNull()
+  expect(refusal('busy mon and tue 4 to 6pm', { type: 'block', from: 0, to: 1 })).toMatch(/part of a day/)
+})
+
+test('busy hours move only what they cover, and that session goes elsewhere', () => {
+  const lit = demoWeek.find((s) => s.day === 1)!
+  const { plan, moved, unplaced } = addHours(week(), { title: 'Busy', own: true, day: 1, start: lit.start, dur: lit.dur })
+  expect([plan.length, moved, unplaced]).toEqual([11, 1, 0])
+  expect(plan.filter((s) => s.id !== lit.id)).toEqual(demoWeek.filter((s) => s.id !== lit.id))
+  const now = plan.find((s) => s.id === lit.id)!
+  expect(now.day === 1 && now.start < lit.start + lit.dur && now.start + now.dur > lit.start).toBe(false)
 })

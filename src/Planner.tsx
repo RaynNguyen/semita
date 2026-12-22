@@ -1,10 +1,10 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
-import { Check } from 'lucide-react'
-import { missSession, squeezeWeek } from './busy'
+import { Check, X } from 'lucide-react'
+import { addHours, missSession, squeezeWeek } from './busy'
 import { dateNum, dateOf, DAY_LIMIT, dayMinutes, DAYS, fmtDur, fmtTime, GOAL, noSchool, opens, TODAY, tone } from './data'
 import { DueDates } from './DueDates'
 import { addSession, type EditResult, moveSession, removeSession } from './engine/edits'
-import type { History, Study } from './engine/types'
+import type { Event, History, Study } from './engine/types'
 import { type Ask, PlannerBusyBar } from './PlannerBusyBar'
 import { type Fields, PlannerPopover, type Slot } from './PlannerPopover'
 import { usePhone } from './phone'
@@ -34,7 +34,7 @@ const whole = (inset: number, gap = inset) => ({ left: GUT + inset, width: `calc
 // An hour on a phone: tall enough that a half-hour session is a 44px touch target.
 const PHONE_HOUR = 96
 
-type Week = { plan: Study[]; blocked: number[]; testDay: number }
+type Week = { plan: Study[]; blocked: number[]; testDay: number; events?: Event[] } // events only when the step changed them: a calendar sync must not be undone
 type Gesture = { mode: 'move' | 'resize' | 'new'; id: string; x: number; y: number; from: Slot; moved: boolean }
 // Kept outside the component so Undo survives a visit to another screen. An entry only applies while its result is still the saved week,
 // and only until another session is finished: undoing past that would put a finished session back at another time.
@@ -68,7 +68,8 @@ export function Planner() {
   const gesture = useRef<Gesture | null>(null)
   const swallow = useRef(false) // the click that follows a drag must not open the popover
 
-  const asked = ask && (ask.testDay !== testDay || DAYS.some((_, d) => ask.days.includes(d) !== blocked.includes(d)))
+  const taken = ask?.hours && (blocked.includes(ask.hours.day) || events.some((e) => e.day === ask.hours!.day && e.start <= ask.hours!.start && e.start + e.dur >= ask.hours!.start + ask.hours!.dur))
+  const asked = ask?.hours ? (taken ? null : addHours(state, ask.hours)) : ask && (ask.testDay !== testDay || DAYS.some((_, d) => ask.days.includes(d) !== blocked.includes(d)))
     ? squeezeWeek(state, ask.days, ask.testDay) : null
   const mins = dayMinutes(plan)
   const last = undos.at(-1)
@@ -85,7 +86,7 @@ export function Planner() {
   const focusSession = (id: string) => focus(`[data-id="${CSS.escape(id)}"]`)
   const say = (warnings: string[]) => setNotice(warnings.length ? { text: warnings.join(' ') } : null)
   const commit = (patch: Partial<Week>, name = 'Undo') => {
-    const before = { plan, blocked, testDay }
+    const before = { plan, blocked, testDay, ...(patch.events && { events }) }
     setWave([])
     undos.push({ label: name, before, after: { ...before, ...patch }, history })
     update(patch)
@@ -180,7 +181,7 @@ export function Planner() {
 
   function squeezeNow() {
     if (!ask || !asked) return
-    commit({ plan: asked.plan, blocked: ask.days, testDay: ask.testDay }, 'Undo squeeze')
+    commit({ plan: asked.plan, ...(ask.hours ? { events: [...events, ask.hours] } : { blocked: ask.days, testDay: ask.testDay }) }, 'Undo squeeze')
     setWave(plan.filter((s) => { const n = asked.plan.find((x) => x.id === s.id)!; return n.day !== s.day || n.start !== s.start })
       .sort((a, b) => a.day - b.day || a.start - b.start).map((s) => s.id))
     setNotice(null)
@@ -362,6 +363,8 @@ export function Planner() {
             return (
               <div key={i} className="absolute overflow-hidden rounded-md border border-line bg-surface-2 px-2 text-xs leading-tight text-muted" style={box({ day: e.day, start, dur: Math.min(e.start + e.dur, H1 * 60) - start })}>
                 <span className="block truncate">{e.title}</span>
+                {e.own && <button aria-label={`Free ${label(e.day)} ${fmtTime(e.start)} again`} title="Remove" onClick={() => { commit({ plan, events: events.filter((x) => x !== e) }); setNotice({ text: 'That time is free again.' }); focus('[data-undo]') }}
+                  className="absolute top-0 right-0 z-10 grid size-6 place-items-center rounded-md hover:bg-surface hover:text-ink phone:size-11"><X size={14} /></button>}
               </div>
             )
           })}
@@ -376,6 +379,8 @@ export function Planner() {
                 startDraft({ day: d, start, dur: Math.min(30, H1 * 60 - start) })
               }} />
           ))}
+          {ask?.hours && !taken && shows(ask.hours.day) && ask.hours.start < H1 * 60 && ask.hours.start + ask.hours.dur > H0 * 60 && <div aria-hidden className="pointer-events-none absolute z-20 rounded-md border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]"
+            style={box({ day: ask.hours.day, start: Math.max(ask.hours.start, H0 * 60), dur: Math.min(ask.hours.start + ask.hours.dur, H1 * 60) - Math.max(ask.hours.start, H0 * 60) })} />}
           {!phone && ask && DAYS.map((d, i) => {
             const on = ask.days.includes(i)
             const look = `absolute bottom-0 rounded-md ${on ? 'border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]' : ''}`

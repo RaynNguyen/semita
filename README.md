@@ -35,7 +35,7 @@ I wanted to rely on AI as little as possible. One open model, Ministral 3 14B (A
 
 | Job | Who does it |
 |---|---|
-| "I'm busy the next 2 days", "today", "tomorrow" | Code (`src/busy.ts`) |
+| "I'm busy the next 2 days", "today", "tomorrow", or part of one day: "busy tomorrow 4 to 6" | Code (`src/busy.ts`) |
 | Other sentences about busy days or a moved test | AI reads it, code checks the dates, you confirm |
 | Finding work in an email | AI. Code drops any item whose quote is not in the email, and you confirm each change |
 | Copying a photo of notes | AI, and you can correct the text |
@@ -98,7 +98,7 @@ npm test
 npm run build
 ```
 
-The first runs the unit tests: 167 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
+The first runs the unit tests: 170 in 26 files. One works out every practice answer a second way. Two of them try random weeks and damaged files, new ones on every run. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
 
 ## Run the optional local AI
 

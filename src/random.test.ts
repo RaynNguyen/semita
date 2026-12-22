@@ -1,7 +1,7 @@
 import * as fc from 'fast-check'
 import { expect, test } from 'vitest'
 import { applyEmail } from './applyEmail'
-import { makeRoom, missSession, planTime, planTopics, squeezeWeek } from './busy'
+import { addHours, makeRoom, missSession, planTime, planTopics, squeezeWeek } from './busy'
 import { CLOCK, DAY_LIMIT, dayMinutes, deadlines, demoWeek, isoOf, TODAY } from './data'
 import { addSession, moveSession, removeSession } from './engine/edits'
 import type { Study } from './engine/types'
@@ -25,6 +25,7 @@ const action = fc.oneof(
   fc.record({ do: fc.constant('remove' as const), pick }),
   fc.record({ do: fc.constant('finish' as const), pick }),
   fc.record({ do: fc.constant('events' as const), events: fc.array(fc.record({ title: fc.constant('Match'), day, start: minute, dur: fc.integer({ min: 5, max: 400 }) }), { maxLength: 4 }) }),
+  fc.record({ do: fc.constant('hours' as const), day, start: minute, dur: fc.integer({ min: 15, max: 400 }) }),
   fc.record({ do: fc.constant('answer' as const), right: fc.boolean() }),
   fc.record({ do: fc.constant('practice' as const), correct: fc.boolean(), sure: fc.boolean() }),
   fc.record({ do: fc.constant('email' as const), day: fc.integer({ min: 0, max: 20 }), kind: fc.constantFrom('new' as const, 'moved' as const, 'cancelled' as const), what: fc.constantFrom(['Unit 4 test', 'stats'] as const, ['Lab 3 report', 'chem'] as const, ['Vocab quiz', 'span'] as const, ['Poster', 'lit'] as const) }),
@@ -52,6 +53,7 @@ function run(s: Snapshot, a: Action): Snapshot {
   if (a.do === 'remove') { const r = s.plan.length ? removeSession(s.plan, at(a.pick).id) : null; return r?.ok ? { ...s, plan: r.plan } : s }
   if (a.do === 'finish') { const x = s.plan.length && at(a.pick); return x && x.day >= 0 && x.day <= TODAY ? { ...s, history: toggleDone(s, x) } : s }
   if (a.do === 'events') { const n = { ...s, events: a.events }; return { ...n, plan: makeRoom(n).plan } }
+  if (a.do === 'hours') { const e = { title: 'Busy', own: true as const, day: a.day, start: a.start, dur: a.dur }; return { ...s, events: [...s.events ?? [], e], plan: addHours(s, e).plan } }
   if (a.do === 'answer') { const n = s.topics?.[topic] ? s : { ...s, topics: { ...s.topics, [topic]: { notes: 'n', questions: [question] } } }; return { ...n, ...answerTopic(n, topic, 0, a.right) } }
   if (a.do === 'practice') return { ...s, ...recordAnswer(s, { correct: a.correct, sure: a.sure }) }
   if (a.do === 'email') return { ...s, ...applyEmail(s, { kind: a.kind, title: a.what[0], course: a.what[1], date: a.kind === 'cancelled' ? null : isoOf(a.day), quote: 'q' }) }

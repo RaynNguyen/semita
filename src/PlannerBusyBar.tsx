@@ -3,11 +3,12 @@ import { X } from 'lucide-react'
 import { readBusy } from './ai/client'
 import type { BusyChange } from './ai/types'
 import { usePhone } from './phone'
-import { checkBusy, parseBusy, refusal, type squeezeWeek } from './busy'
-import { dateNum, dateOf, DAYS, dayOf, isoOf, LAST_DATE_DAY, ME, TODAY } from './data'
+import { checkBusy, parseBusy, parseHours, refusal, type squeezeWeek } from './busy'
+import type { Event } from './engine/types'
+import { dateNum, dateOf, DAYS, dayOf, fmtTime, isoOf, LAST_DATE_DAY, ME, TODAY } from './data'
 
-/** What the student is asking for: the full set of busy days and the test day. */
-export type Ask = { text: string; pick: boolean; days: number[]; testDay: number }
+/** What the student is asking for: the full set of busy days and the test day, or busy hours on one day. */
+export type Ask = { text: string; pick: boolean; days: number[]; testDay: number; hours?: Event }
 
 const list = new Intl.ListFormat('en')
 const names = (days: number[]) => list.format(days.map((d) => `${DAYS[d]} ${dateNum(d)}`))
@@ -29,7 +30,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
   useEffect(() => () => { request.current++ }, [])
 
   const show = (text: string, change: BusyChange | null) => setAsk({
-    text, pick: false,
+    text, pick: false, hours: parseHours(text) ?? undefined,
     days: change?.type === 'block' ? DAYS.map((_, d) => d).filter((d) => blocked.includes(d) || (d >= change.from && d <= change.to)) : blocked,
     testDay: change?.type === 'deadline' ? change.date : testDay,
   })
@@ -38,6 +39,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
   const read = async () => {
     const text = ask.text.trim()
     if (!text || result || reading) return
+    if (ask.hours) return setError('That time is already blocked.')
     if (parseBusy(text)) return setError('Those days are already blocked.')
     reset()
     const mine = request.current
@@ -60,6 +62,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
   const added = ask.days.filter((d) => !blocked.includes(d))
   const freed = blocked.filter((d) => !ask.days.includes(d))
   const parts = [
+    ask.hours && `block ${names([ask.hours.day])}, ${ask.hours.start + ask.hours.dur === 1440 ? `after ${fmtTime(ask.hours.start)}` : `${fmtTime(ask.hours.start)} – ${fmtTime(ask.hours.start + ask.hours.dur)}`}`,
     added.length && `block ${names(added)}`, freed.length && `free ${names(freed)}`,
     ask.testDay !== testDay && `move the test to ${dateOf(ask.testDay).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}`,
   ].filter(Boolean).join(', ')
@@ -75,7 +78,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
               className="tnum rounded-[10px] border border-line bg-surface px-3 py-2 text-[15px]" />
           </label>
         ) : (
-          <input autoFocus={!phone} onFocus={(e) => e.currentTarget.select()} value={ask.text} onChange={(e) => type(e.target.value)} maxLength={300} aria-label="When are you busy?" placeholder="When are you busy?"
+          <input autoFocus={!phone} onFocus={(e) => e.currentTarget.select()} value={ask.text} onChange={(e) => type(e.target.value)} maxLength={300} aria-label="When are you busy?" placeholder="Busy tomorrow 4 to 6"
             className="min-w-0 flex-1 rounded-[10px] border border-line bg-surface px-3.5 py-2.5 text-[15px]" />
         )}
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2"><X size={18} strokeWidth={1.75} /></button>
@@ -94,7 +97,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
           ) : error ? <p role="alert" className="text-sm text-miss">{error}</p>
             : ask.pick && <p className="text-[15px] font-medium">Which days are busy?</p>}
         </div>
-        {!ask.pick && <button type="button" onClick={() => { reset(); setAsk({ ...ask, pick: true }) }} className={plain}>Pick dates</button>}
+        {!ask.pick && <button type="button" onClick={() => { reset(); setAsk({ ...ask, pick: true, hours: undefined }) }} className={plain}>Pick dates</button>}
         {result || ask.pick
           ? <button type="button" disabled={!result} onClick={onApply} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-50">Squeeze my week</button>
           : <button disabled={!ask.text.trim() || reading} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-50">{reading ? 'Reading…' : 'Read'}</button>}

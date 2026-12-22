@@ -22,9 +22,9 @@ export function syncSchoology(state: Snapshot, items: readonly Assignment[]): De
   })]
 }
 
-/** Stores the busy times and moves the sessions they cover. */
+/** Stores the busy times next to those the student typed, and moves the sessions they cover. */
 export function syncEvents(state: Snapshot, events: readonly CalendarEvent[]) {
-  const next = { ...state, events: events.map(({ date, ...e }) => ({ ...e, day: dayOf(date) })) }
+  const next = { ...state, events: [...(state.events ?? []).filter((e) => e.own), ...events.map(({ date, ...e }) => ({ ...e, day: dayOf(date) }))] }
   const { plan, moved, unplaced } = makeRoom(next)
   return { patch: { events: next.events, ...((moved > 0 || unplaced > 0) && { plan }) }, moved, unplaced }
 }

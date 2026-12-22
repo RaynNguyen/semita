@@ -58,7 +58,7 @@ export async function reread() { for (const kind of ['schoology', 'powerschool']
 export async function disconnect() {
   try {
     await call('/google', { method: 'DELETE' })
-    update({ events: undefined })
+    update({ events: getState().events?.filter((e) => e.own) })
     set({ google: off })
   } catch (e) { mark('google', { error: failure(e) }) }
 }
