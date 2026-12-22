@@ -23,7 +23,7 @@ const calendar = `Today is ${weekday(0)} ${iso(0)}. Use this calendar for dates:
 
 const text = { type: 'string' }
 const object = (properties: Json) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false })
-const list = (properties: Json, count?: number) => object({ items: { type: 'array', items: object(properties), ...(count && { minItems: count, maxItems: count }) } })
+const list = (properties: Json, min = 0, max?: number) => object({ items: { type: 'array', items: object(properties), ...(min && { minItems: min }), ...(max && { maxItems: max }) } })
 const isObject = (x: unknown): x is Json => typeof x === 'object' && x !== null && !Array.isArray(x)
 const str = (x: unknown) => (typeof x === 'string' ? x.trim() : '')
 const flat = (s: string) => s.replace(/\s+/g, ' ').trim()
@@ -91,9 +91,15 @@ Teachers often write "please ignore my last email", "bring a pen", "do not add p
   return lines.filter((_, i) => !tricks.includes(i + 1)).join('')
 }
 
+/** A sentence that names work and says when: "Your essay draft is due January 20." The model sometimes returns nothing for these, so it is asked again and must then label at least one sentence. */
+const looksDue = (email: string) => email.split(/(?<=[.!?])\s+|\n+/).some((s) =>
+  /\b(due|test|quiz|exam|homework|essay|lab|project|presentation|report|draft|worksheet|assignment|problem set)s?\b/i.test(s) &&
+  /\b(tomorrow|tonight|today|(mon|tues|wednes|thurs|fri|satur|sun)day|jan|feb|mar|apr|january|february|march|april|may|june|\d{1,2}\/\d{1,2})\b/i.test(s))
+
 export async function readEmail(original: string): Promise<EmailChange[]> {
   const email = await forPeople(original)
-  const answer = await askJson(`You read a school email and list every piece of schoolwork it mentions: tests, quizzes, homework, essays, labs, projects and presentations.
+  const kinds = ['new', 'moved', 'cancelled', 'unchanged']
+  const read = (again = false) => askJson(`You read a school email and list every piece of schoolwork it mentions: tests, quizzes, homework, essays, labs, projects and presentations.
 ${calendar}
 
 Return one item for each piece of schoolwork. An email can hold several. Work without a date still counts: "we will have a debate at some point" is new, with date null.
@@ -104,9 +110,10 @@ Return one item for each piece of schoolwork. An email can hold several. Work wi
 - date: YYYY-MM-DD. For "moved", the date it moved to. For "cancelled", the date it was planned for. Use null if the email gives no exact date; never guess.
 
 If the email revises the same work more than once, return one item with only the latest date.
-What the class starts, reads or watches in lessons, grades already given, sports, clubs and general news are not schoolwork. If the email mentions no schoolwork, return an empty list.`,
-  email, list({ quote: text, kind: { type: 'string', enum: ['new', 'moved', 'cancelled', 'unchanged'] }, title: text, course: text, date: { type: ['string', 'null'] } }))
-  const found = items(answer)
+What the class starts, reads or watches in lessons, grades already given, sports, clubs and general news are not schoolwork. ${again ? 'Return at least one item. For a sentence that is not schoolwork, such as one about forms, permission slips, money, trips, clubs or library books, use kind "other".' : 'If the email mentions no schoolwork, return an empty list.'}`,
+  email, list({ quote: text, kind: { type: 'string', enum: again ? [...kinds, 'other'] : kinds }, title: text, course: text, date: { type: ['string', 'null'] } }, again ? 1 : 0))
+  let found = items(await read())
+  if (!found.length && looksDue(email)) found = items(await read(true))
   // An undated item whose words are part of another item's quote is the same work twice.
   const again = (x: Json) => !realDate(x.date) && found.some((y) => y !== x && str(y.quote).length > str(x.quote).length && plain(str(y.quote)).includes(plain(str(x.quote))))
   return found.filter((x) => !again(x)).flatMap((x) => {
@@ -171,7 +178,7 @@ For each question:
 - answer: the only correct answer, supported by the quote
 - wrong: exactly 3 answers that are clearly false and contradict the notes, never partly true, each with "mistake", a short name for the misunderstanding that leads to it
 All 4 answers must differ and be about the same length. Write plain text: no asterisks, no quotation marks around the quote, no letters such as A) before answers, and never list the answers inside the question.`,
-  notes, list({ quote: text, prompt: text, answer: text, wrong: { type: 'array', minItems: 3, maxItems: 3, items: object({ text, mistake: text }) } }, 4))
+  notes, list({ quote: text, prompt: text, answer: text, wrong: { type: 'array', minItems: 3, maxItems: 3, items: object({ text, mistake: text }) } }, 4, 4))
   return items(answer).flatMap((x) => {
     const prompt = flat(str(x.prompt)).replace(/\*+(\S[^*]*)\*+/g, '$1'), quote = str(x.quote)
     const wrong = (Array.isArray(x.wrong) ? x.wrong.filter(isObject) : []).map((w) => ({ text: flat(str(w.text)), mistake: flat(str(w.mistake).replaceAll('_', ' ')) }))

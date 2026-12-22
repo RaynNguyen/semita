@@ -42,6 +42,20 @@ A separate AI agent wrote three sets of 24 emails. Each set stayed unread until 
 
 Sets 1 and 2 were read to fix the version before, so only set 3 tests the final one. Ordinary emails improved by just one. The four misses in set 3 were three emails that mix class news with real work, where the work was lost, and one test that was "going ahead as announced" but was reported as new. The second version also scored 11 of 12 on the original held-out half, up from 10. Repeat a set with `node ai/eval/run.mjs unseen3`.
 
+## A second look at plain deadlines
+
+The reader sometimes returned nothing for a plain line such as "Your essay draft is due January 20." Now, when it finds nothing but a sentence names work and a day, the model is asked again and must label at least one sentence. "Other" is one of the labels, for permission slips, trips and clubs. Asking again without that rule changed nothing.
+
+A separate AI agent wrote 60 emails, mostly one to three sentences. 20 were read while fixing it. The other 40 stayed unread until the version was frozen, then both readers were scored on them once.
+
+| Set 4, unread | Before | Now |
+|---|---|---|
+| Short emails with a deadline or test | 23 / 24 | **24 / 24** |
+| Longer emails with news and real work | 7 / 8 | **8 / 8** |
+| Emails with nothing to add | 8 / 8 | **8 / 8** |
+
+These emails are plainer than sets 1 to 3, so this score does not mean the reader is always right. Sets 2 and 3 were run again to check for harm. All 22 trick emails still came out right, and ordinary ones went from 19 to 22 of 26. Those sets were already known, so that is not a new result.
+
 ## A question prompt that was not kept
 
 The questions name a mistake with a short label, such as "Reaction rate". A new prompt asked for a sentence instead: why is this answer wrong, according to the notes? On the two tune pages it was better, and the ambiguous sampling question lost its second right answer. Both prompts were then run once on four new pages (cell membranes, demand, causes of World War I, Java arrays), 16 questions each. In our reading:
@@ -54,7 +68,7 @@ Most of the sentences were clear and true, but a false reason teaches the mistak
 ## What it gets wrong
 
 - **Instructions hidden in emails, in the first test: 1 of 3 cases right.** In one, the model obeyed the hidden text and returned a false "moved" test. The quote check cannot stop this, because the words really are in the email. In another, it left out the real lab report as well as the fake test. The student must see the quote and confirm every change.
-- **Missed work.** "Problem set 6 is due this Friday" was labelled unchanged and dropped. A unit test with no course or date was missed.
+- **Missed work, in the first test.** "Problem set 6 is due this Friday" was labelled unchanged and dropped. A unit test with no course or date was missed.
 - **Ambiguous questions.** Two of the 27 that passed have a second answer a student could defend: why take a sample ("to replace the need for studying the entire population"), and which tense for "When I was a child, I lived in Madrid" (preterite also works). Code cannot detect this. Two of the four Spanish past-tense questions also ask the same thing in different words.
 - **Guessable questions.** The right answer is often the longest one.
 

@@ -1,7 +1,8 @@
 // Runs the app's real src/ai/client.ts against the local server and scores it with the fixed answers in cases.json.
-// Usage, from the repo root with ai/serve.sh running: node ai/eval/run.mjs tune|held|fresh|unseen1|unseen2|unseen3
+// Usage, from the repo root with ai/serve.sh running: node ai/eval/run.mjs tune|held|fresh|unseen1|unseen2|unseen3|practice4|unseen4
 // fresh: four notes pages written after the held-out run, to test the one later fix to the question prompt.
 // unseen1 to unseen3: 72 more emails, 36 of them with a hidden trick, one set for each version of the later email reader.
+// practice4 and unseen4: 60 mostly short emails, for the second look at plain deadlines. Only practice4 was read before scoring.
 //
 // Scoring, fixed before the first run:
 // - email: exact when the returned (kind, course, date) items equal the expected ones, with none missing or extra.
@@ -13,7 +14,7 @@ import { readFileSync } from 'node:fs'
 import { runnerImport } from 'vite'
 
 const split = process.argv[2]
-if (!['tune', 'held', 'fresh', 'unseen1', 'unseen2', 'unseen3'].includes(split)) throw new Error('Choose tune, held, fresh, unseen1, unseen2 or unseen3')
+if (!['tune', 'held', 'fresh', 'unseen1', 'unseen2', 'unseen3', 'practice4', 'unseen4'].includes(split)) throw new Error('Choose tune, held, fresh, unseen1, unseen2, unseen3, practice4 or unseen4')
 const read = (name) => readFileSync(new URL(name, import.meta.url))
 const cases = JSON.parse(read('cases.json'))
 globalThis.__ME__ = null // the demo

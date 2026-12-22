@@ -75,7 +75,7 @@ npm run dev
 
 Open the address it prints, normally `http://localhost:5173`.
 
-**Test it:** `npm test` runs 185 unit tests in 26 files. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
+**Test it:** `npm test` runs 186 unit tests in 26 files. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
 
 **Add the AI (optional):** this needs an Apple silicon Mac, Python 3.12 and a download of several gigabytes. The model server listens only on your Mac and refuses other websites. Steps are in [ai/README.md](ai/README.md).
 
@@ -87,13 +87,14 @@ These scores are on made-up cases the model had not been tuned on:
 
 | Test | Result |
 |---|---|
-| Ordinary emails, every item right | 10 of 14 |
+| Short, plain emails, every item right | 40 of 40 |
+| Harder ordinary emails, every item right | 10 of 14 |
 | Emails with a hidden trick for the AI, every item right | 10 of 10 |
 | Sentences about busy days | 5 of 5 |
 | Lines of notes copied exactly | 14 of 14 |
 | Drafted questions that passed the code checks | 15 of 16 |
 
-The first email reader got only 2 of those 10 trick emails right. Now the AI first marks lines written to a machine, code removes them, and only the rest is searched for schoolwork. The questions first scored 4 of 8, and the result above came after a fix, on new pages.
+The first email reader got only 2 of those 10 trick emails right. Now the AI first marks lines written to a machine, code removes them, and only the rest is searched for schoolwork. The 40 plain emails were scored last, after a fix that makes the AI look again when it misses a plain deadline. The questions first scored 4 of 8, and the result above came after a fix, on new pages.
 
 It still makes mistakes. The reader misses or mislabels some ordinary schoolwork, a new kind of trick could get through, and 2 of the 27 questions that passed the checks across all runs had a second answer you could defend. The set is small, the notes used handwriting-style fonts, and the AI agent that built this part judged the questions. All results, including the bad ones, are in [ai/RESULTS.md](ai/RESULTS.md).
 

@@ -143,3 +143,16 @@ test('without a model every sample has a recorded answer that passes the checks,
     await expect(readEmail('My own email')).rejects.toThrow('AI')
   }
 })
+
+test('an empty answer for a plain deadline is asked once more, and "other" is still nothing', async () => {
+  const text = 'Your essay draft is due January 20.'
+  const run = async (mail: string, ...answers: unknown[]) => {
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, _init: RequestInit) => Response.json({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(answers.shift() ?? { items: [] }) } }] })))
+    return [await readEmail(mail), vi.mocked(fetch).mock.calls.length] as const
+  }
+  const item = { kind: 'new', title: 'Essay draft', course: '', date: '2027-01-20', quote: text }
+  expect(await run(text, { lines: [] }, { items: [] }, { items: [item] })).toEqual([[{ ...item, course: null }], 3])
+  expect(sent().response_format.json_schema.schema.properties.items.minItems).toBe(1)
+  expect(await run(text, { lines: [] }, { items: [] }, { items: [{ ...item, kind: 'other' }] })).toEqual([[], 3])
+  expect(await run('The library has new books.', { lines: [] }, { items: [] })).toEqual([[], 2])
+})
