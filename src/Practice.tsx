@@ -75,10 +75,13 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
   // Once the session is over, the plan says when the review comes back; until then, the spacing formula does.
   const planned = sessionAnswers(study, skill).length === TOTAL && study.plan.find((s) => s.skill === skill && s.day >= 0 && !isDone(study, s))
   const back = (due: Date) => when(planned ? new Date(NOW.getTime() + (planned.day - TODAY) * 86400000) : due)
+  const todays = sessionAnswers(study, skill)
   if (index >= TOTAL) return (
     <div className="px-8 pt-6">
       <h1 className="font-display text-[30px] font-medium">Review done</h1>
-      <p className="mt-6 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(study.cards[skill].due)}</p>
+      <p className="tnum mt-6 font-display text-[44px] leading-none font-medium">{todays.filter((a) => a.correct).length} <span className="text-2xl text-muted">of {TOTAL} right</span></p>
+      <p className="tnum mt-4 text-sm">{skillName(skill)} is now {pct(study.mastery[skillName(skill)])}%.</p>
+      <p className="mt-2 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(study.cards[skill].due)}</p>
       <button onClick={done} className="mt-6 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Back to Today</button>
     </div>
   )
@@ -94,7 +97,6 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
     setResult({ from: study.mastery[skillName(skill)], to: patch.mastery[skillName(skill)], due: patch.cards[skill].due })
   }
   const next = () => {
-    if (last) return done()
     setIndex(index + 1)
     setPicked(null); setSure(null); setResult(null); setMarked(false); setElim(false); setCrossed([])
   }

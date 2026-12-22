@@ -2,6 +2,7 @@ import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { missSession, squeezeWeek } from './busy'
 import { dateNum, dateOf, DAY_LIMIT, dayMinutes, DAYS, fmtDur, fmtTime, GOAL, noSchool, opens, TODAY, tone } from './data'
+import { DueDates } from './DueDates'
 import { addSession, type EditResult, moveSession, removeSession } from './engine/edits'
 import type { History, Study } from './engine/types'
 import { type Ask, PlannerBusyBar } from './PlannerBusyBar'
@@ -262,6 +263,7 @@ export function Planner() {
         </div>
         <div className="flex items-center gap-2">
           {undo && <button data-undo onClick={takeBack} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">{undo.label}</button>}
+          <DueDates />
           <button data-busy onClick={() => { setAsk({ text: '', pick: false, days: blocked, testDay, ...(!blocked.length && { text: "I'm busy the next 2 days", days: [TODAY, TODAY + 1].filter((d) => DAYS[d]) }) }); setOpen(null); setDraft(null); setNotice(null) }}
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">I'm busy…</button>
         </div>
