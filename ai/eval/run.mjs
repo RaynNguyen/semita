@@ -15,6 +15,7 @@ const split = process.argv[2]
 if (!['tune', 'held', 'fresh'].includes(split)) throw new Error('Choose tune, held or fresh')
 const read = (name) => readFileSync(new URL(name, import.meta.url))
 const cases = JSON.parse(read('cases.json'))
+globalThis.__ME__ = null // the demo
 const realFetch = globalThis.fetch
 globalThis.fetch = (url, init) => realFetch('http://127.0.0.1:8010' + String(url).replace(/^\/ai/, ''), init)
 const { module: ai } = await runnerImport('./src/ai/client.ts')

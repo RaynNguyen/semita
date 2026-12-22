@@ -48,8 +48,10 @@ export default function App() {
   if (screen === 'setup') return <Onboarding done={() => { update({ ready: true }); go('today') }} />
   return (
     <div className="flex h-screen min-w-[1180px]">
+      <p className="fixed inset-x-0 bottom-0 z-50 bg-ink px-4 py-3 text-sm text-bg min-[800px]:hidden">Semita is made for a computer screen.</p>
       <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface/60 px-4 py-6">
         <p className="px-2"><Logo size={24} /></p>
+        {!ME && <p className="mt-3 px-2 text-xs text-muted">Made-up student: Linh</p>}
         <nav className="mt-8 flex flex-1 flex-col gap-1">
           {nav.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => go(id)} aria-current={screen === id ? 'page' : undefined}

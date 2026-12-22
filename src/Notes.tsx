@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Check, ImagePlus, X } from 'lucide-react'
-import { aiReady, draftQuestions, readNotes } from './ai/client'
+import { aiReady, draftQuestions, readNotes, replayed, SAMPLE_PAGE } from './ai/client'
 import type { ConceptQuestion } from './ai/types'
+import { ME } from './data'
 
 const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium'
 const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
@@ -43,7 +44,7 @@ function Question({ q, n, discard }: { q: ConceptQuestion; n: number; discard: (
 }
 
 export function Notes() {
-  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null)
+  const [photo, setPhoto] = useState<{ file: Blob; url: string; sample?: boolean } | null>(null)
   const [text, setText] = useState('')
   const [questions, setQuestions] = useState<{ q: ConceptQuestion; id: string }[] | null>(null)
   const [busy, setBusy] = useState<'photo' | 'questions' | null>(null)
@@ -59,19 +60,26 @@ export function Notes() {
     if (!file.type.startsWith('image/')) return setError('That file is not a photo.')
     setError(''); setPhoto({ file, url: URL.createObjectURL(file) })
   }
+  const sample = async () => {
+    setError('')
+    const res = await fetch('/samples/notes.jpg').catch(() => null)
+    if (!res?.ok) return setError('The sample page could not be opened.')
+    const file = await res.blob()
+    setPhoto({ file, url: URL.createObjectURL(file), sample: true })
+  }
   const run = async (kind: 'photo' | 'questions', job: () => Promise<void>) => {
     setBusy(kind); setError('')
     try { await job() } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
     setBusy(null); check()
   }
   // A second page is added below the first, so corrections are never overwritten.
-  const read = () => run('photo', async () => { const page = await readNotes(photo!.file); setText((t) => (t.trim() ? `${t.trimEnd()}\n\n${page}` : page)) })
+  const read = () => run('photo', async () => { const page = await readNotes(photo!.file, photo!.sample ? SAMPLE_PAGE : undefined); setText((t) => (t.trim() ? `${t.trimEnd()}\n\n${page}` : page)) })
   const draft = () => run('questions', async () => { const made = await draftQuestions(text); setQuestions(made.map((q) => ({ q, id: crypto.randomUUID() }))) })
 
   return (
     <div className="flex min-h-full flex-col px-8 pt-6 pb-8">
       <h1 className="font-display text-[30px] font-medium">Notes</h1>
-      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">The AI on this Mac is off, so it cannot read photos or write questions now. You can still type your notes.</p>}
+      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read photos or write questions now.' : 'No AI is running here, so only the sample page can be read, from a recorded answer.'}</p>}
       {error && <p role="alert" className="mt-4 rounded-lg bg-miss-wash px-4 py-2.5 text-sm text-miss">{error}</p>}
       <div className="mt-6 grid flex-1 grid-cols-2 gap-6">
         <section aria-label="Photo of your notes" className="flex flex-col" onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
@@ -85,6 +93,7 @@ export function Notes() {
           <div className="mt-4 flex gap-2">
             <button disabled={!photo || !!busy} onClick={read} className={primary}>{busy === 'photo' ? 'Reading…' : 'Read this photo'}</button>
             {photo && !busy && <button onClick={() => setPhoto(null)} className={quiet}>Remove</button>}
+            {!ME && !photo && <button onClick={sample} className={quiet}>Use a sample page</button>}
           </div>
         </section>
         <section className="flex flex-col">
@@ -93,6 +102,7 @@ export function Notes() {
           <button disabled={!text.trim() || !!busy} onClick={draft} className={`${primary} mt-4 self-start`}>{busy === 'questions' ? 'Writing questions…' : questions ? 'Write new questions' : 'Make questions'}</button>
         </section>
       </div>
+      {replayed.has(SAMPLE_PAGE) && text && <p role="status" className="mt-4 text-sm text-muted">Recorded answer from the same AI.</p>}
       {questions && (
         <section aria-label="Questions from your notes" className="mx-auto mt-10 max-w-[720px]">
           {questions.length ? <ol className="space-y-6">{questions.map(({ q, id }, i) => <Question key={id} q={q} n={i + 1} discard={() => setQuestions(questions.filter((x) => x.id !== id))} />)}</ol>

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Mail, Plus } from 'lucide-react'
-import { aiReady, readEmail } from './ai/client'
+import { aiReady, readEmail, replayed } from './ai/client'
 import type { EmailChange } from './ai/types'
 import { applyEmail, findDeadline, isUnit4Test, problems } from './applyEmail'
 import { courseId, courseIds, courseName, dateOf, dayOf, DAYS, dot, GOAL, isoOf, LAST_DATE_DAY, ME, TODAY, type Course } from './data'
 import { emails as samples, type Email } from './emails'
+import { PlanTime } from './PlanTime'
 import { update, useStudy } from './state'
 import type { Snapshot } from './store'
 
@@ -48,6 +49,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
   if (applied) return (
     <div className="rounded-2xl bg-accent-wash p-5" role="status">
       <p className="flex items-center gap-2 font-medium text-accent"><Check size={17} strokeWidth={1.75} /> {applied}</p>
+      {kind !== 'cancelled' && !test && old && <p className="mt-4"><PlanTime deadline={old} /></p>}
       <div className="mt-4 flex gap-2">
         <button className={primary} onClick={() => { location.hash = '#plan' }}>See your week</button>
         {undo?.key === id && <button className={quiet} onClick={() => { update(undo.patch); setUndo(null); setApplied('') }}>Undo</button>}
@@ -58,7 +60,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
   const confirm = () => {
     const { plan, deadlines, testDay, picks } = study
     setUndo({ key: id, patch: { plan, deadlines, testDay, picks } })
-    setApplied(sentence + (patch.deadlines && day > 6 ? '. Saved for later, outside this week.' : ''))
+    setApplied(sentence + (patch.deadlines && day > 6 ? '. Plan lists it under Due dates.' : ''))
     update(patch)
   }
   return (
@@ -141,7 +143,8 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
       </section>
       {changes && (
         <section aria-label="What this email changes" aria-live="polite" className="w-[330px] shrink-0 space-y-4">
-          {!changes.length && <p className="rounded-2xl border border-line bg-surface p-5 font-display text-xl font-medium">Nothing to schedule</p>}
+          {replayed.has(body) && <p className="text-sm text-muted">Recorded answer from the same AI.</p>}
+          {!changes.length && <p className="rounded-2xl border border-line bg-surface p-5 font-display text-xl font-medium">No schoolwork found</p>}
           {changes.map((c, i) => <Change key={`${read}-${i}`} id={`${email.id}-${read}-${i}`} change={c} set={(n) => setChanges(changes.map((x, j) => (j === i ? n : x)))} {...shared} />)}
         </section>
       )}
@@ -161,7 +164,7 @@ export function Inbox() {
     <div className="flex min-h-full flex-col px-8 pt-6 pb-8">
       <h1 className="font-display text-[30px] font-medium">Inbox</h1>
       <p className="mt-1 text-sm text-muted">{ME ? 'Paste a school email.' : 'Sample emails.'} Gmail is not connected.</p>
-      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">The AI on this Mac is off, so it cannot read emails now. You can still add a change yourself.</p>}
+      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read emails now. You can still add a change yourself.' : 'No AI is running here, so the sample emails show recorded answers. For your own email, add the change yourself.'}</p>}
       <div className="mt-6 flex flex-1 items-stretch gap-6">
         <ul className="w-[240px] shrink-0 space-y-1">
           {[...emails, pasted].map((e) => (

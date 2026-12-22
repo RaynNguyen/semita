@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { aiReady, draftQuestions, readBusy, readEmail } from './client'
+import { emails } from '../emails'
+import { aiReady, draftQuestions, readBusy, readEmail, replayed, SAMPLE_PAGE, transcribe } from './client'
 
 const reply = (content: unknown, finish_reason = 'stop') => vi.stubGlobal('fetch', vi.fn(async (_url: string, _init: RequestInit) =>
   Response.json({ choices: [{ finish_reason, message: { content: typeof content === 'string' ? content : JSON.stringify(content) } }] })))
@@ -77,4 +78,40 @@ test('ready only when the model has loaded, and never throws', async () => {
   expect(await aiReady()).toBe(false)
   vi.stubGlobal('fetch', async () => Response.json({ model_ready: true }))
   expect(await aiReady()).toBe(true)
+})
+
+test('without a model every sample has a recorded answer that passes the checks, and nothing else does', async () => {
+  for (const down of [async () => { throw new TypeError('offline') }, async () => new Response('', { status: 404 }), async () => new Response('<html>')]) {
+    vi.stubGlobal('fetch', down)
+    const read = await Promise.all(emails.map(({ body }) => readEmail(body)))
+    expect(read.map((x) => x.map((c) => [c.kind, c.course, c.date]))).toMatchInlineSnapshot(`
+      [
+        [
+          [
+            "moved",
+            "stats",
+            "2027-01-15",
+          ],
+        ],
+        [
+          [
+            "new",
+            null,
+            "2027-01-14",
+          ],
+        ],
+        [
+          [
+            "cancelled",
+            null,
+            "2027-01-15",
+          ],
+        ],
+        [],
+      ]
+    `)
+    expect(emails.every(({ body }) => replayed.has(body))).toBe(true)
+    expect((await draftQuestions(await transcribe('', SAMPLE_PAGE))).length).toBeGreaterThan(0)
+    await expect(readEmail('My own email')).rejects.toThrow('AI')
+  }
 })
