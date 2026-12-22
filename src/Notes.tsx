@@ -1,3 +1,104 @@
+import { useEffect, useState } from 'react'
+import { Check, ImagePlus, X } from 'lucide-react'
+import { aiReady, draftQuestions, readNotes } from './ai/client'
+import type { ConceptQuestion } from './ai/types'
+
+const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium'
+const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
+
+function Question({ q, n, discard }: { q: ConceptQuestion; n: number; discard: () => void }) {
+  const [picked, setPicked] = useState<string | null>(null)
+  const [checked, setChecked] = useState(false)
+  const mistake = q.choices.find((c) => c.k === picked && c.k !== q.correct)?.mistake
+  return (
+    <li className="rounded-2xl border border-line bg-surface p-7">
+      <div className="flex items-center gap-3 border-b border-dashed border-line pb-3">
+        <span className="tnum grid size-7 place-items-center rounded bg-ink text-sm font-medium text-bg">{n}</span>
+        <span className="text-sm text-muted">Drafted by AI, may be wrong</span>
+        <button onClick={discard} aria-label={`Discard question ${n}`} className="ml-auto text-sm text-muted hover:text-ink hover:underline">Discard</button>
+      </div>
+      <p id={`q${n}`} className="mt-5 font-display text-[21px] leading-[1.45]">{q.prompt}</p>
+      <div role="group" aria-labelledby={`q${n}`} className="mt-6 space-y-2.5">
+        {q.choices.map((c) => {
+          const isPick = picked === c.k, isRight = checked && c.k === q.correct, isWrong = checked && isPick && !isRight
+          return (
+            <button key={c.k} disabled={checked} aria-pressed={isPick} onClick={() => setPicked(c.k)}
+              className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors ${isRight ? 'border-accent bg-accent-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-muted'}`}>
+              <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'border-ink bg-ink text-bg' : isRight ? 'border-accent bg-accent text-on-accent' : isWrong ? 'border-miss bg-miss text-surface' : 'border-muted'}`}>{c.k}</span>
+              <span className="font-display text-lg leading-snug">{c.text}</span>
+              {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-accent"><Check size={16} /> Correct</span>}
+              {isWrong && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-miss"><X size={16} /> Your answer</span>}
+            </button>
+          )
+        })}
+      </div>
+      {checked ? (
+        <div role="status" className="mt-6 space-y-3">
+          {mistake && <p className="text-miss">{mistake}</p>}
+          <div className="rounded-xl bg-surface-2 px-4 py-3"><p className="text-sm text-muted">From your notes</p><p className="mt-1 whitespace-pre-wrap">{q.quote}</p></div>
+        </div>
+      ) : <button disabled={!picked} onClick={() => setChecked(true)} className={`${primary} mt-6 ml-auto block`}>Check</button>}
+    </li>
+  )
+}
+
 export function Notes() {
-  return <h1 className="px-8 pt-6 font-display text-[30px] font-medium">Notes</h1>
+  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null)
+  const [text, setText] = useState('')
+  const [questions, setQuestions] = useState<{ q: ConceptQuestion; id: string }[] | null>(null)
+  const [busy, setBusy] = useState<'photo' | 'questions' | null>(null)
+  const [error, setError] = useState('')
+  const [over, setOver] = useState(false)
+  const [ai, setAi] = useState<boolean | null>(null)
+  const check = () => { aiReady().then(setAi, () => setAi(false)) }
+  useEffect(check, [])
+  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url) }, [photo])
+
+  const choose = (file?: File) => {
+    if (!file || busy) return
+    if (!file.type.startsWith('image/')) return setError('That file is not a photo.')
+    setError(''); setPhoto({ file, url: URL.createObjectURL(file) })
+  }
+  const run = async (kind: 'photo' | 'questions', job: () => Promise<void>) => {
+    setBusy(kind); setError('')
+    try { await job() } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+    setBusy(null); check()
+  }
+  // A second page is added below the first, so corrections are never overwritten.
+  const read = () => run('photo', async () => { const page = await readNotes(photo!.file); setText((t) => (t.trim() ? `${t.trimEnd()}\n\n${page}` : page)) })
+  const draft = () => run('questions', async () => { const made = await draftQuestions(text); setQuestions(made.map((q) => ({ q, id: crypto.randomUUID() }))) })
+
+  return (
+    <div className="px-8 pt-6 pb-10">
+      <h1 className="font-display text-[30px] font-medium">Notes</h1>
+      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">The AI on this Mac is off, so it cannot read photos or write questions now. You can still type your notes.</p>}
+      {error && <p role="alert" className="mt-4 rounded-lg bg-miss-wash px-4 py-2.5 text-sm text-miss">{error}</p>}
+      <div className="mt-6 grid grid-cols-2 gap-6">
+        <section aria-label="Photo of your notes" onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
+          onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files[0]) }}>
+          <label className={`relative grid h-[400px] cursor-pointer place-items-center overflow-hidden rounded-2xl border bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${over ? 'border-accent bg-accent-wash' : photo ? 'border-line' : 'border-dashed border-muted'}`}>
+            <input type="file" accept="image/*" disabled={!!busy} aria-label={photo ? 'Choose another photo' : 'Add a photo of your notes'} className="absolute inset-0 cursor-pointer opacity-0"
+              onChange={(e) => { choose(e.target.files?.[0]); e.target.value = '' }} />
+            {photo ? <img src={photo.url} alt="Your page of notes" className="max-h-[398px] max-w-full object-contain" onError={() => { setPhoto(null); setError('This photo cannot be opened here. Try a JPEG or PNG.') }} />
+              : <span className="flex flex-col items-center gap-3 font-medium"><ImagePlus size={28} strokeWidth={1.75} className="text-accent" />Add a photo of your notes</span>}
+          </label>
+          <div className="mt-4 flex gap-2">
+            <button disabled={!photo || !!busy} onClick={read} className={primary}>{busy === 'photo' ? 'Reading…' : 'Read this photo'}</button>
+            {photo && !busy && <button onClick={() => setPhoto(null)} className={quiet}>Remove</button>}
+          </div>
+        </section>
+        <section>
+          <textarea aria-label="Your notes as text" placeholder="Your notes as text" disabled={!!busy} value={text} onChange={(e) => setText(e.target.value)}
+            className="block h-[400px] w-full resize-none rounded-2xl border border-line bg-surface p-5 leading-relaxed placeholder:text-muted" />
+          <button disabled={!text.trim() || !!busy} onClick={draft} className={`${primary} mt-4`}>{busy === 'questions' ? 'Writing questions…' : questions ? 'Write new questions' : 'Make questions'}</button>
+        </section>
+      </div>
+      {questions && (
+        <section aria-label="Questions from your notes" className="mx-auto mt-10 max-w-[720px]">
+          {questions.length ? <ol className="space-y-6">{questions.map(({ q, id }, i) => <Question key={id} q={q} n={i + 1} discard={() => setQuestions(questions.filter((x) => x.id !== id))} />)}</ol>
+            : <p role="status" className="text-center text-muted">No questions here. Add more notes and try again.</p>}
+        </section>
+      )}
+    </div>
+  )
 }

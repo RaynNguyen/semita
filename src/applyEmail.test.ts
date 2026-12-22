@@ -1,0 +1,49 @@
+import { expect, test } from 'vitest'
+import type { EmailChange } from './ai/types'
+import { applyEmail, problems } from './applyEmail'
+import { deadlines, demoWeek } from './data'
+import { squeeze } from './engine/planner'
+import type { Snapshot } from './store'
+
+const state: Snapshot = { plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: {}, testDay: 7, ready: true }
+const email = (patch: Partial<EmailChange>): EmailChange =>
+  ({ kind: 'moved', title: 'Unit 4 Statistics test', course: 'stats', date: '2027-01-15', quote: '', ...patch })
+
+test('moving the Unit 4 test to Friday lands every session before it, once', () => {
+  const patch = applyEmail(state, email({}))
+  expect(patch.testDay).toBe(4)
+  expect(patch.plan).toHaveLength(11)
+  expect(patch.plan!.every((s) => s.day >= 0 && s.day < 4)).toBe(true)
+  expect(patch.plan!.filter((s) => s.day !== demoWeek.find((x) => x.id === s.id)!.day).map((s) => s.id).sort()).toEqual(['light', 'mixed', 'test'])
+  expect(problems({ ...state, ...patch })).toEqual([])
+  expect(applyEmail({ ...state, ...patch }, email({}))).toEqual({})
+})
+
+test('busy days stay free, and crowded or unplaced sessions are reported', () => {
+  const plan = squeeze(demoWeek, { type: 'block', from: 0, to: 1 }, { today: 0 }).plan
+  const busy = { ...state, plan, blocked: [0, 1] }
+  const next = { ...busy, ...applyEmail(busy, email({})) }
+  expect(next.plan).toHaveLength(11)
+  expect(next.plan.some((s) => s.day < 2)).toBe(false)
+  expect(problems(next)).toEqual([expect.stringMatching(/^Wed has 130 minutes/), expect.stringMatching(/^Thu has 135 minutes/)])
+  const full = { ...state, blocked: [0, 1, 2, 3] }
+  const none = { ...full, ...applyEmail(full, email({})) }
+  expect(problems(none)).toContain('Mixed practice has no free slot.')
+  expect(problems(none)).toContain('Review · SE is on Mon, a day you marked busy.')
+})
+
+test('ordinary deadlines are added, moved and cancelled without duplicates', () => {
+  const lab = applyEmail(state, email({ title: 'Lab 3 report', course: 'chem', date: '2027-01-12' }))
+  expect(lab.deadlines).toEqual([deadlines[1], { ...deadlines[0], day: 1 }])
+  expect(lab.testDay).toBeUndefined()
+  // The catch-up session follows its own deadline.
+  expect(applyEmail(state, email({ title: 'Lab 3 report', course: 'chem', date: '2027-01-11' })).plan!.find((s) => s.id === 'lab')).toMatchObject({ day: -1, beforeDay: 0 })
+  const added = email({ kind: 'new', title: 'Titration pre-lab', course: 'chem', date: '2027-01-14' })
+  const next = { ...state, ...applyEmail(state, added) }
+  expect(next.deadlines).toHaveLength(3)
+  expect(applyEmail(next, added)).toEqual({})
+  expect(applyEmail(state, email({ kind: 'cancelled', title: 'Vocabulary quiz', course: 'span', date: null })).deadlines).toEqual([deadlines[0]])
+  expect(applyEmail(state, email({ kind: 'cancelled', title: 'Lab 4 report', course: 'chem', date: null }))).toEqual({})
+  expect(applyEmail(state, email({ kind: 'new', title: 'Essay', course: null }))).toEqual({})
+  expect(applyEmail(state, email({ title: 'Unit 5 test' })).testDay).toBeUndefined()
+})
