@@ -12,6 +12,7 @@ export type Options = {
   minSessionMin?: number
   dayLimitMin?: number
   today?: number
+  now?: number // minute of today; nothing is placed before it
   blocked?: readonly number[]
   history?: readonly History[]
   window?: readonly [number, number]

@@ -60,6 +60,14 @@ test('days blocked earlier stay empty in every kind of replan', () => {
   expect(missed.plan.find(s => s.id === 'se')?.day).not.toBe(3)
 })
 
+test('a squeeze never uses time that has already passed today', () => {
+  const evening = { ...before[1], id: 'evening', day: 0, start: 975, dur: 345 }
+  const late = { ...before[2], day: 1, dur: 40 }
+  const change = { type: 'block', from: 1, to: 6 } as const
+  expect(squeeze([evening, late], change, { dayLimitMin: 400 }).plan.find(s => s.id === 'set')).toMatchObject({ day: 0, start: 910 })
+  expect(squeeze([evening, late], change, { dayLimitMin: 400, now: 960 }).plan.find(s => s.id === 'set')?.day).toBe(-1)
+})
+
 test('earlier deadline compresses review spacing without dropping sessions', () => {
   const { plan } = squeeze(before, { type: 'deadline', date: 1 })
   expect(plan).toHaveLength(11)

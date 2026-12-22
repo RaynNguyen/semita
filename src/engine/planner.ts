@@ -103,7 +103,7 @@ function schedule(plan: readonly Study[], change: Change | Recovery, opts: Optio
     const busy = [...fixed, ...placed].filter(item => item.day === day).sort((a, b) => a.start - b.start)
     const load = busy.reduce((sum, item) => sum + item.dur, 0)
     const repeat = !!s.skill && busy.some(item => item.course === s.course && item.skill === s.skill)
-    const earliest = change.type === 'missed' && day === today ? change.now.start : 0
+    const earliest = day !== today ? 0 : change.type === 'missed' ? change.now.start : opts.now ?? 0
     const open = Math.max(window[0], day < 5 ? schoolEnd : 0, earliest)
     const cuts = new Map<Study, number>()
     const room = dayLimitMin - load
