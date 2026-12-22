@@ -70,7 +70,7 @@ export function SetupSchoolwork({ files, rows, errors, picks, pick, add, remove,
           })}
         </ul>
       )}
-      <p className="mt-4 text-sm text-muted">Google Calendar and Gmail are simulated in this version.</p>
+      <p className="mt-4 text-sm text-muted">Google Calendar and Gmail are not connected in this version.</p>
     </div>
   )
 }

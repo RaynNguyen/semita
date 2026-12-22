@@ -23,11 +23,8 @@ export function findDeadline(state: Snapshot, { kind, title, course }: EmailChan
     .sort((a, b) => shared(b.title) - shared(a.title))[0]
 }
 
-// The engine does not know about busy days, so each one is filled while it plans.
-function replan({ blocked }: Snapshot, plan: Study[], testDay: number) {
-  const full = blocked.filter((day) => day < testDay).map((day): Study => ({ id: `busy-${day}`, day, title: 'Busy', start: 840, dur: 480, course: 'stats' }))
-  return squeeze([...plan, ...full], { type: 'deadline', date: testDay }, { today: TODAY }).plan.filter((s) => !full.some((f) => f.id === s.id))
-}
+const replan = ({ blocked }: Snapshot, plan: Study[], testDay: number) =>
+  squeeze(plan, { type: 'deadline', date: testDay }, { today: TODAY, blocked }).plan
 
 /** What a confirmed email changes. Empty when a detail is missing or the week already matches. */
 export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapshot> {
