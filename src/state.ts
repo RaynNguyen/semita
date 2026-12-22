@@ -30,6 +30,8 @@ globalThis.addEventListener?.('storage', (e) => { if (e.key === key || e.key ===
 const subscribe = (f: () => void) => { listeners.add(f); return () => listeners.delete(f) }
 /** The student's saved week. Every screen reads this; none keeps its own copy. */
 export const useStudy = () => useSyncExternalStore(subscribe, () => state)
+/** The week as it is now, for code that waited on the network. */
+export const getState = () => state
 /** Set when a save could not be read or written. Show it; the stored data is left untouched. */
 export const useStorageError = () => useSyncExternalStore(subscribe, () => error)
 /** Merge a change, save it on this device and redraw. */

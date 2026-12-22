@@ -28,6 +28,11 @@ It reads `private/me.json`, which git ignores and no build includes:
 }
 ```
 
+Your own copy also has a **Connections** tab:
+
+- **Schoology** and **Google Calendar** use the private calendar link from each site. Semita reads due dates and plans around events; it cannot change either one. The links are kept in `~/.config/semita/connections.json`, outside this project, and are sent only to the site they came from.
+- **PowerSchool** has no student connection, so you copy the grades page and paste it. Only courses and grades are kept.
+
 Every skill needs at least one question. `stem`, `choices` and `explain` are shown as HTML, so only use questions you trust. The exam is an AP Statistics exam for now. Each Monday, unfinished work gets a new time and reviews that are due join the week.
 
 ## What it does

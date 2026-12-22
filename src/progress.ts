@@ -41,7 +41,7 @@ export function recordAnswer(state: Snapshot, answer: Answer & { q?: string }, s
   const mastery = updateMastery(answer, state.mastery[skillName(skill)])
   const review = state.plan.filter((s) => s.skill === skill && s.day >= 0 && !isDone(state, s)).sort((a, b) => a.day - b.day)[0]
   const finished = sessionAnswers({ answers }, skill).length === totalFor(skill) && review
-  const next = finished ? reviewSessions([{ skill, course: 'stats', mastery, card }], NOW, state.plan, { examDay: state.testDay, blocked: state.blocked, ...(ME && { minSessionMin: 20 }) }).plan : []
+  const next = finished ? reviewSessions([{ skill, course: 'stats', mastery, card }], NOW, [...state.plan, ...state.events ?? []], { examDay: state.testDay, blocked: state.blocked, ...(ME && { minSessionMin: 20 }) }).plan : []
   return {
     answers,
     mastery: { ...state.mastery, [skillName(skill)]: mastery },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, House, Lock, Mail, NotebookText, PencilLine } from 'lucide-react'
+import { CalendarDays, House, Link2, Lock, Mail, NotebookText, PencilLine } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
 import { Practice } from './Practice'
@@ -7,18 +7,21 @@ import { Onboarding } from './Onboarding'
 import { Inbox } from './Inbox'
 import { Notes } from './Notes'
 import { Settings } from './Settings'
+import { Connections } from './Connections'
+import { start } from './links'
 import { ME } from './data'
 import { update, useStorageError } from './state'
 
-const screens = ['today', 'plan', 'practice', 'inbox', 'notes', 'settings', 'setup'] as const
+const screens = ['today', 'plan', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup'] as const
 export type Screen = (typeof screens)[number]
-const current = () => screens.find((s) => s === location.hash.slice(1)) ?? 'today'
+const current = () => screens.find((s) => s === location.hash.slice(1) && (ME || s !== 'connections')) ?? 'today'
 const nav = [
   { id: 'today', label: 'Today', icon: House },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
   { id: 'practice', label: 'Practice', icon: PencilLine },
   { id: 'inbox', label: 'Inbox', icon: Mail },
   { id: 'notes', label: 'Notes', icon: NotebookText },
+  ...(ME ? [{ id: 'connections', label: 'Connections', icon: Link2 } as const] : []),
 ] as const
 
 // A real day moves on while the page is open. Only screens with nothing half-typed reload.
@@ -32,6 +35,7 @@ export default function App() {
   useEffect(() => {
     const follow = () => setScreen(current())
     const wake = () => { if (document.visibilityState === 'visible' && stale(current())) location.reload() }
+    void start()
     addEventListener('hashchange', follow)
     document.addEventListener('visibilitychange', wake)
     return () => { removeEventListener('hashchange', follow); document.removeEventListener('visibilitychange', wake) }
@@ -61,6 +65,7 @@ export default function App() {
         {screen === 'plan' && <Planner />}
         {screen === 'inbox' && <Inbox />}
         {screen === 'notes' && <Notes />}
+        {screen === 'connections' && <Connections />}
         {screen === 'settings' && <Settings />}
         {screen === 'practice' && <Practice done={() => go('today')} />}
       </main>

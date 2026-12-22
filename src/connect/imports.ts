@@ -10,6 +10,7 @@ export type Assignment = {
   timeZone: string | null
   dueAt: string | null
   sources: string[]
+  uid?: string // its id in the calendar
 }
 
 const message = (error: unknown) => error instanceof Error ? error.message : String(error)
@@ -72,8 +73,9 @@ export function parseSchoology(text: string, defaultZone = 'UTC') {
         const prefix = /^\[([^\]]+)\]\s*/.exec(summary)
         const course = String(event.getFirstPropertyValue('x-course') ?? event.getFirstPropertyValue('categories') ?? prefix?.[1] ?? '').trim()
         const title = summary.slice(prefix?.[0].length ?? 0).trim()
-        if (!course || !title) throw new Error('Missing course or title')
-        deadlines.push({ title, course, ...due(event, zone), sources: ['Schoology'] })
+        if (!title) throw new Error('Missing title')
+        // Without a course the title stands in: it may name one, and if not the student chooses.
+        deadlines.push({ uid, title, course: course || title, ...due(event, zone), sources: ['Schoology'] })
       } catch (error) {
         errors.push(uid + ': ' + message(error))
       }

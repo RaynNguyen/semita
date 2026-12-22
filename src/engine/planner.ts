@@ -1,12 +1,11 @@
 import type { CatchUpTask, Recovery } from './recovery'
-import { DAYS, DAY_LIMIT } from '../data'
+import { DAYS, DAY_LIMIT, opens } from '../data'
 import { catchUpScore, weights } from './learning'
-import type { Change, History, Options, RankedSlot, Result, Skill, Slot, Study } from './types'
+import type { Change, History, Options, RankedSlot, Result, Skill, Slot, Span, Study } from './types'
 
 const gap = 10
 const minimum = 15
-const schoolEnd = 15 * 60 + 10
-const preferredStart = 16 * 60
+const preferredStart = (day: number) => weekday(day) < 5 ? 16 * 60 : 14 * 60 // mornings are used only when the afternoon is full
 const missed = 3
 const weekday = (day: number) => ((day % 7) + 7) % 7
 
@@ -25,11 +24,11 @@ export function rankSlots(history: readonly History[]) {
     b.rate - a.rate || b.hits - a.hits || a.day - b.day || a.start - b.start)
 }
 
-function findSlot(busy: Study[], days: number[], dur: number, ranks: RankedSlot[],
+function findSlot(busy: readonly Span[], days: number[], dur: number, ranks: RankedSlot[],
   [open, close]: readonly [number, number], earliest = 0): Slot | undefined {
   const fits = (day: number, start: number) => start + dur <= close &&
     !busy.some(s => s.day === day && start < s.start + s.dur + gap && start + dur + gap > s.start)
-  const first = (day: number) => Math.max(open, weekday(day) < 5 ? schoolEnd : 0,
+  const first = (day: number) => Math.max(open, opens(day),
     day === days[0] ? earliest : 0)
   for (const slot of ranks) {
     if (!slot.hits || slot.misses >= missed) continue
@@ -51,7 +50,7 @@ function findSlot(busy: Study[], days: number[], dur: number, ranks: RankedSlot[
 }
 
 function windowFor(opts: Options) {
-  const [open, close] = opts.window ?? [840, 1320]
+  const [open, close] = opts.window ?? [0, 1320]
   if (!Number.isInteger(open) || !Number.isInteger(close) || open < 0 || close > 1440 || close <= open)
     throw new RangeError('Invalid study window')
   return [open, close] as const
@@ -61,10 +60,10 @@ export function squeeze(plan: readonly Study[], change: Change, opts: Options = 
   return schedule(plan, change, opts)
 }
 
-export function rebuildMissed(plan: readonly Study[], missedIds: readonly string[], now: Slot, blocked: readonly number[] = []) {
+export function rebuildMissed(plan: readonly Study[], missedIds: readonly string[], now: Slot, blocked: readonly number[] = [], events: readonly Span[] = []) {
   if (!Number.isInteger(now.day) || !DAYS[now.day] || !Number.isInteger(now.start) || now.start < 0 || now.start >= 1440)
     throw new RangeError('Expected a weekday and minute in this week')
-  return schedule(plan, { type: 'missed', ids: new Set(missedIds), now }, { today: now.day, blocked })
+  return schedule(plan, { type: 'missed', ids: new Set(missedIds), now }, { today: now.day, blocked, events })
 }
 
 export function catchUpPlan(tasks: readonly CatchUpTask[], plan: readonly Study[], now: Slot) {
@@ -100,27 +99,29 @@ function schedule(plan: readonly Study[], change: Change | Recovery, opts: Optio
   const warnings: string[] = []
 
   function candidate(s: Study, day: number) {
-    const busy = [...fixed, ...placed].filter(item => item.day === day).sort((a, b) => a.start - b.start)
-    const load = busy.reduce((sum, item) => sum + item.dur, 0)
-    const repeat = !!s.skill && busy.some(item => item.course === s.course && item.skill === s.skill)
+    const sessions = [...fixed, ...placed].filter(item => item.day === day)
+    const busy: Span[] = [...sessions, ...(opts.events ?? []).filter(item => item.day === day)].sort((a, b) => a.start - b.start)
+    const load = sessions.reduce((sum, item) => sum + item.dur, 0)
+    const repeat = !!s.skill && sessions.some(item => item.course === s.course && item.skill === s.skill)
     const earliest = day !== today ? 0 : change.type === 'missed' ? change.now.start : opts.now ?? 0
-    const open = Math.max(window[0], day < 5 ? schoolEnd : 0, earliest)
-    const cuts = new Map<Study, number>()
+    const open = Math.max(window[0], opens(day), earliest)
+    const cuts = new Map<Span, number>()
     const room = dayLimitMin - load
     let excess = Math.max(0, minSessionMin - room)
 
     // Find the widest gap, or the smallest cut that would open a minimum-length gap.
     let space = 0
-    let trim: Study | undefined
+    let trim: Span | undefined
+    let start = open // calendar events can overlap, so the latest end counts
     let needed = Infinity
     for (let i = 0; i <= busy.length; i++) {
       const item = busy[i - 1]
       const next = busy[i]
-      const start = item ? Math.max(open, item.start + item.dur + gap) : open
+      if (item) start = Math.max(start, item.start + item.dur + gap)
       const end = next ? Math.min(next.start - gap, window[1]) : window[1]
       const free = end - start
       space = Math.max(space, free)
-      if (!item || space >= minSessionMin || fixed.includes(item)) continue
+      if (!item || space >= minSessionMin || !placed.some(s => s === item)) continue
       const cut = minSessionMin - free
       if (cut < needed && item.dur - cut >= minSessionMin) {
         trim = item
@@ -143,8 +144,8 @@ function schedule(plan: readonly Study[], change: Change | Recovery, opts: Optio
       excess -= cut
     }
     const occupied = busy.map(item => ({ ...item, dur: item.dur - (cuts.get(item) ?? 0) }))
-    const slot = findSlot(occupied, [day], dur, ranks, window, day < 5 ? Math.max(preferredStart, open) : open) ??
-      (day < 5 ? findSlot(occupied, [day], dur, ranks, window, open) : undefined)
+    const slot = findSlot(occupied, [day], dur, ranks, window, Math.max(preferredStart(day), open)) ??
+      findSlot(occupied, [day], dur, ranks, window, open)
     if (!slot) return
     const rank = ranks.findIndex(r => r.day === day && r.start === slot.start && r.hits && r.misses < missed)
     return { day, start: slot.start, dur, cuts, load, repeat, excess,
@@ -188,7 +189,7 @@ function schedule(plan: readonly Study[], change: Change | Recovery, opts: Optio
 }
 
 // Dates encode student-local wall time in UTC fields, independent of host timezone.
-export function reviewSessions(skills: readonly Skill[], now: Date, busy: readonly Study[] = [],
+export function reviewSessions(skills: readonly Skill[], now: Date, busy: readonly Span[] = [],
   opts: Options & { examDay?: number } = {}): Pick<Result, 'plan' | 'warnings'> {
   const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
   const today = weekday(now.getUTCDay() - 1)
@@ -205,8 +206,11 @@ export function reviewSessions(skills: readonly Skill[], now: Date, busy: readon
     const { skill, course, mastery, card } = item
     const end = mastery < weights.weak && opts.examDay !== undefined ? opts.examDay : 7
     const days = Array.from({ length: Math.max(0, Math.min(7, end) - today) }, (_, i) => today + i)
-    const place = (time: number) => findSlot([...busy, ...reviews],
-      days.slice(Math.floor(time / 1440)).filter(d => !opts.blocked?.includes(d)), dur, ranks, window, time % 1440)
+    const place = (time: number) => {
+      const from = days.slice(Math.floor(time / 1440)).filter(d => !opts.blocked?.includes(d))
+      const find = (open: number) => findSlot([...busy, ...reviews], from, dur, ranks, [open, window[1]], time % 1440)
+      return find(Math.max(840, window[0])) ?? find(window[0])
+    }
     const required = requiredReview(item)
     let slot = place(Math.max(minute(now), minute(card.due)))
     if (!slot && required) slot = place(minute(now))

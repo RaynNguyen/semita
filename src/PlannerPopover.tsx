@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, Trash2, X } from 'lucide-react'
-import { type Course, courseIds, courseName, dateNum, DAYS, fmtDur, fmtTime } from './data'
+import { type Course, courseIds, courseName, dateNum, DAYS, fmtDur, fmtTime, opens } from './data'
 
 export type Slot = { day: number; start: number; dur: number }
 export type Fields = Slot & { title: string; course: Course }
@@ -59,7 +59,7 @@ export function PlannerPopover({ session, slot, blocked, place, done, onSave, on
           {DAYS.map((d, i) => <option key={d} value={i} disabled={blocked.includes(i)}>{d} {dateNum(i)}</option>)}
         </select>
         <select name="start" aria-label="Start" defaultValue={slot.start} className={field}>
-          {steps(840, 1305, slot.start).map((m) => <option key={m} value={m}>{fmtTime(m)}</option>)}
+          {steps(Math.min(...DAYS.map((_, d) => Math.ceil(opens(d) / 15) * 15), 840), 1305, slot.start).map((m) => <option key={m} value={m}>{fmtTime(m)}</option>)}
         </select>
         <select name="dur" aria-label="Length" defaultValue={slot.dur} className={field}>
           {steps(15, 120, slot.dur).map((m) => <option key={m} value={m}>{fmtDur(m)}</option>)}

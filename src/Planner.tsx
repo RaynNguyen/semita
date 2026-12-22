@@ -1,7 +1,7 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { missSession, squeezeWeek } from './busy'
-import { dateNum, dateOf, DAY_LIMIT, dayMinutes, DAYS, fmtDur, fmtTime, GOAL, noSchool, TODAY, tone } from './data'
+import { dateNum, dateOf, DAY_LIMIT, dayMinutes, DAYS, fmtDur, fmtTime, GOAL, noSchool, opens, TODAY, tone } from './data'
 import { addSession, type EditResult, moveSession, removeSession } from './engine/edits'
 import type { History, Study } from './engine/types'
 import { type Ask, PlannerBusyBar } from './PlannerBusyBar'
@@ -9,7 +9,8 @@ import { type Fields, PlannerPopover, type Slot } from './PlannerPopover'
 import { isDone } from './progress'
 import { update, useStudy } from './state'
 
-const H0 = 14, H1 = 22, PXH = 68, GUT = 56
+const H0 = Math.min(...DAYS.map((_, d) => Math.floor(opens(d) / 60)), 14), H1 = 22, PXH = H0 < 14 ? 48 : 68, GUT = 56
+const OPEN = DAYS.map((_, d) => Math.ceil(opens(d) / 15) * 15)
 const col = (d: number) => `calc(${GUT}px + (100% - ${GUT}px) * ${d} / 7)`
 const colW = `calc((100% - ${GUT}px) / 7)`
 const box = ({ day, start, dur }: Slot) => ({
@@ -32,7 +33,7 @@ const undos: { label: string; before: Week; after: Week; history: History[] }[] 
 
 export function Planner() {
   const state = useStudy()
-  const { plan, blocked, deadlines, testDay, history } = state
+  const { plan, blocked, deadlines, testDay, history, events = [] } = state
   // Blocks keep one DOM order for the whole visit, so a plan sorted by time still slides instead of jumping.
   const [order] = useState(() => plan.map((s) => s.id))
   const rank = (s: Study) => { const i = order.indexOf(s.id); return i < 0 ? order.length : i }
@@ -99,12 +100,12 @@ export function Planner() {
 
   function change(s: Study, to: Slot) {
     const changes = Object.fromEntries((['day', 'start', 'dur'] as const).filter((k) => to[k] !== s[k]).map((k) => [k, to[k]]))
-    if (Object.keys(changes).length) return edit(moveSession(plan, s.id, changes, blocked), s.id)
+    if (Object.keys(changes).length) return edit(moveSession(plan, s.id, changes, blocked, events), s.id)
   }
 
   function add({ title, course, day, start, dur }: Fields) {
     const id = crypto.randomUUID()
-    const refused = edit(addSession(plan, { id, title, course, day, start, dur }, blocked), id)
+    const refused = edit(addSession(plan, { id, title, course, day, start, dur }, blocked, events), id)
     if (refused) return refused
     setDraft(null)
     focusSession(id)
@@ -153,8 +154,8 @@ export function Planner() {
 
   // First half hour that is free, for a session added from the keyboard.
   const freeSlot = (day: number, dur = 30): Slot => {
-    const starts = Array.from({ length: 32 }, (_, i) => 840 + ((i * 15 + 120) % 480))
-    const fits = (start: number) => addSession(plan, { id: '', title: '', course: 'stats', day, start, dur }, blocked).ok
+    const starts = [...Array.from({ length: 32 }, (_, i) => 840 + ((i * 15 + 120) % 480)), ...Array.from({ length: 20 }, (_, i) => 540 + i * 15)]
+    const fits = (start: number) => addSession(plan, { id: '', title: '', course: 'stats', day, start, dur }, blocked, events).ok
     return { day, start: starts.find(fits) ?? 960, dur }
   }
 
@@ -167,7 +168,7 @@ export function Planner() {
   function slotAt(g: Gesture, e: PointerEvent): Slot {
     const p = point(e), { from } = g
     if (g.mode === 'new') {
-      const open = from.day < 5 ? 915 : H0 * 60
+      const open = OPEN[from.day]
       const a = clamp(down15(minute(g.y)), open, H1 * 60 - 15), b = clamp(down15(minute(p.y)), open, H1 * 60 - 15)
       return { day: from.day, start: Math.min(a, b), dur: Math.abs(a - b) + 15 }
     }
@@ -270,12 +271,12 @@ export function Planner() {
         <div ref={grid} className="relative" style={{ height: (H1 - H0) * PXH }}>
           {Array.from({ length: H1 - H0 + 1 }, (_, i) => (
             <div key={i} className="absolute right-0 border-t border-line" style={{ top: i * PXH, left: GUT }}>
-              {i < H1 - H0 && <span className="absolute -top-2 -left-[52px] w-11 text-right text-[11px] text-muted">{H0 + i - 12} PM</span>}
+              {i < H1 - H0 && <span className="absolute -top-2 -left-[52px] w-11 text-right text-[11px] text-muted">{(H0 + i) % 12 || 12} {H0 + i < 12 ? 'AM' : 'PM'}</span>}
             </div>
           ))}
           {Array.from({ length: 8 }, (_, i) => <div key={i} className="absolute top-[-92px] bottom-0 border-l border-line" style={{ left: col(i) }} />)}
           {[0, 1, 2, 3, 4].filter((d) => !blocked.includes(d) && !noSchool(d)).map((d, i) => (
-            <div key={d} className="hatch absolute top-0" style={{ left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)`, height: (70 / 60) * PXH }}>
+            <div key={d} className="hatch absolute top-0" style={{ left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)`, height: ((opens(d) - H0 * 60) / 60) * PXH }}>
               {i === 0 && <span className="ml-2 text-[11px] text-muted">School</span>}
             </div>
           ))}
@@ -284,6 +285,14 @@ export function Planner() {
               <span className="rounded bg-bg px-2 py-0.5 text-sm font-medium text-muted">Busy</span>
             </div>
           ))}
+          {events.filter((e) => DAYS[e.day] && e.start < H1 * 60 && e.start + e.dur > H0 * 60).map((e, i) => {
+            const start = Math.max(e.start, H0 * 60)
+            return (
+              <div key={i} className="absolute overflow-hidden rounded-md border border-line bg-surface-2 px-2 text-xs leading-tight text-muted" style={box({ day: e.day, start, dur: Math.min(e.start + e.dur, H1 * 60) - start })}>
+                <span className="block truncate">{e.title}</span>
+              </div>
+            )
+          })}
           {DAYS.map((_, d) => !blocked.includes(d) && (
             <button key={d} data-day={d} aria-label={`Add a session on ${label(d)}`} className="absolute inset-y-0 touch-none" style={{ left: col(d), width: colW }}
               {...track('new', '', { day: d, start: 0, dur: 0 })}
@@ -306,7 +315,7 @@ export function Planner() {
             return (
               <div key={s.id} className={`ev absolute ${dragging ? 'z-30 rounded-md shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)]' : ''}`} style={{ ...b, ...(dragging && { transition: 'none' }) }}>
                 <button data-id={s.id} aria-expanded={open === s.id} {...(!done && track('move', s.id, s))}
-                  aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)} PM${done ? ', done' : ''}`}
+                  aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)}${s.start + s.dur < 720 ? '' : ' PM'}${done ? ', done' : ''}`}
                   onClick={(e) => { if (swallow.current && e.detail) { swallow.current = false; return } setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }}
                   className={`flex size-full touch-none flex-col items-start overflow-hidden rounded-md px-2 text-left ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
                   <span className={`block w-full shrink-0 truncate text-xs font-medium ${s.why || done ? 'pr-3' : ''}`}>{s.title}</span>

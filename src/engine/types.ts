@@ -6,6 +6,8 @@ export type Answer = { correct: boolean; sure: boolean }
 export type Study = Session & { mastery?: number; task?: Task; skill?: string; beforeDay?: number }
 export type Change = { type: 'block'; from: number; to: number } | { type: 'deadline'; date: number }
 export type Slot = { day: number; start: number }
+export type Span = Slot & { dur: number }
+export type Event = Span & { title: string } // from the student's calendar; day may be past this week
 export type History = Slot & { done: boolean }
 export type RankedSlot = Slot & { hits: number; misses: number; rate: number }
 export type Options = {
@@ -15,6 +17,7 @@ export type Options = {
   now?: number // minute of today; nothing is placed before it
   blocked?: readonly number[]
   history?: readonly History[]
+  events?: readonly Span[] // times that are taken but are not study minutes
   window?: readonly [number, number]
 }
 export type Move = { id: string; fromDay: number; toDay: number; reason: string }

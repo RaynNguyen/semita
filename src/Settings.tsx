@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import { disconnectAll } from './links'
+import { ME } from './data'
 import { reset } from './state'
 import { exportAll, importAll } from './store'
 
@@ -23,7 +25,11 @@ export function Settings() {
     download() // the current save, in case this was the wrong file
     try { importAll(await file.text()); location.reload() } catch (e) { setError(`${file.name} was not imported. ${e instanceof Error ? e.message : ''}`) }
   }
-  const remove = () => { reset(); setError(''); setNote(exportAll() === 'null' ? 'Everything deleted.' : ''); confirm.current?.close() }
+  const remove = async () => {
+    // The links go first: if that fails, nothing is reported as deleted.
+    try { if (ME) await disconnectAll() } catch (e) { confirm.current?.close(); return setError(`Nothing was deleted. ${e instanceof Error ? e.message : ''}`) }
+    reset(); setError(''); setNote(exportAll() === 'null' ? 'Everything deleted.' : ''); confirm.current?.close()
+  }
 
   return (
     <div className="px-8 pt-6">
@@ -41,7 +47,7 @@ export function Settings() {
 
       <dialog ref={confirm} aria-labelledby="delete-title" className="m-auto rounded-2xl bg-surface p-6 text-ink shadow-[0_2px_6px_rgb(30_25_20/.08),0_16px_40px_-8px_rgb(30_25_20/.18)] backdrop:bg-black/30">
         <p id="delete-title" className="font-display text-2xl font-medium">Delete everything?</p>
-        <p className="mt-1 text-sm text-muted">This cannot be undone.</p>
+        <p className="mt-1 text-sm text-muted">{ME && 'Your calendar links go too. '}This cannot be undone.</p>
         <div className="mt-6 flex justify-end gap-2">
           <button onClick={() => confirm.current?.close()} className={button}>Cancel</button>
           <button onClick={remove} className="rounded-lg bg-miss px-4 py-2 text-sm font-medium text-surface">Delete</button>

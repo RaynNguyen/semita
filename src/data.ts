@@ -33,7 +33,7 @@ export const before: Session[] = [
 export const demoWeek: Study[] = before.map((s) =>
   s.id === 'lab' ? { ...s, beforeDay: 3 } : s.id === 'se' ? { ...s, skill: 'SE', mastery: 0.41 } : s)
 
-export type Deadline = { day: number; title: string; course: Course }
+export type Deadline = { day: number; title: string; course: Course; src?: string; edited?: boolean } // src: its id in Schoology; edited: an email changed it, so a sync leaves it alone
 export const deadlines: Deadline[] = [
   { day: 3, title: 'Lab 3 report due', course: 'chem' },
   { day: 4, title: 'Vocab quiz', course: 'span' },
@@ -61,6 +61,9 @@ export const isoOf = (day: number) => dateOf(day).toISOString().slice(0, 10)
 export const dayOf = (date: string) => Math.round((Date.parse(date + 'T00:00:00Z') - MONDAY) / 86400000)
 export const noSchool = (day: number) => !!ME?.noSchool.some(([from, to]) => from <= isoOf(day) && isoOf(day) <= to)
 
+/** First minute a session can start: after school, or 9 AM on a real day without school. */
+export const opens = (day: number) => ME ? (day > 4 || noSchool(day) ? 540 : 910) : day < 5 ? 910 : 840
+
 /** What the plan works toward. */
 export const GOAL = ME ? { test: 'AP Stats exam', skills: 'AP Statistics topics' } : { test: 'Unit 4 test', skills: 'Unit 4 skills' }
 
@@ -78,4 +81,5 @@ export const courseId = (text: string): Course | null => {
 
 export const dayMinutes = (s: Session[]) => DAYS.map((_, d) => s.filter((x) => x.day === d).reduce((a, x) => a + x.dur, 0))
 export const fmtDur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`)
-export const fmtTime = (m: number) => `${Math.floor(m / 60) > 12 ? Math.floor(m / 60) - 12 : Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`
+/** Hours are PM unless they say AM. */
+export const fmtTime = (m: number) => `${Math.floor(m / 60) > 12 ? Math.floor(m / 60) - 12 : Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}${m < 720 ? ' AM' : ''}`

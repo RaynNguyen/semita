@@ -54,12 +54,21 @@ function replan(state: Snapshot, blocked: readonly number[], testDay: number, ru
 /** The week with every day in `blocked` empty and stats work before the test. */
 export const squeezeWeek = (state: Snapshot, blocked: readonly number[], testDay: number) =>
   // `blocked` says it all, so the engine's own range is one past Sunday.
-  replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, now: CLOCK, blocked }))
+  replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, now: CLOCK, blocked, events: state.events }))
 
 /** Moves one missed session to the next possible time; for one today, that is after it would have ended. */
 export function missSession(state: Snapshot, id: string) {
   const { plan, blocked, testDay } = state
   const s = plan.find((x) => x.id === id)!
   const start = s.day === TODAY ? Math.max(CLOCK, s.start + s.dur) : CLOCK
-  return replan(state, blocked, testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start }, blocked))
+  return replan(state, blocked, testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start }, blocked, state.events))
+}
+
+/** Moves the sessions still to come that a calendar event now covers. */
+export function makeRoom(state: Snapshot) {
+  const { plan, blocked, testDay, events = [] } = state
+  const ids = plan.filter((s) => !isDone(state, s) && (s.day > TODAY || (s.day === TODAY && s.start >= CLOCK)) &&
+    events.some((e) => e.day === s.day && s.start < e.start + e.dur && s.start + s.dur > e.start)).map((s) => s.id)
+  return replan(state, blocked, testDay, (p) => // without a skill the lightest day wins; a review would go to the first free day, piling them up
+    rebuildMissed(p.map((s) => (ids.includes(s.id) ? { ...s, skill: undefined } : s)), ids, { day: TODAY, start: CLOCK }, blocked, events))
 }
