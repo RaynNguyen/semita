@@ -1,3 +1,4 @@
+import { Logo } from './Logo'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { courseIds as courses, courseName, dot, ME, type Course } from './data'
 import { addSchoolwork, readFiles, type SchoolFile } from './imports'
@@ -84,7 +85,7 @@ export function Onboarding({ done }: { done: () => void }) {
     <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (step === 1) add([...e.dataTransfer.files]) }}
       className="mx-auto grid min-h-screen max-w-[1120px] grid-cols-[minmax(0,1fr)_380px] items-center gap-16 px-10">
       <div className="flex min-h-[688px] flex-col py-6">
-        <p className="font-display text-xl text-accent">Semita</p>
+        <p><Logo size={20} /></p>
         <div role="img" aria-label={`Step ${step + 1} of ${steps.length}`} className="mt-6 flex gap-1.5">{steps.map((s, i) => <span key={s} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-accent' : 'bg-surface-2'}`} />)}</div>
         <h1 ref={title} tabIndex={-1} className="mt-8 font-display text-[40px] leading-tight font-medium outline-none">{steps[step]}</h1>
         {step === 0 && (

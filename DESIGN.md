@@ -42,6 +42,7 @@ Each course color is used as text on its own wash. Never put white text on a cou
   - confidence is just **Not sure / Sure**
   - the feedback column (the mistake, the number line showing how far off the answer was, the mastery change and the next review) appears only after Check. No diagram before the student answers.
 - **Cards:** 16px radius, 1px line border, never one card inside another. Floating things (popover, glass bar) use a soft two-layer shadow instead of a border.
+- **Logo:** `src/Logo.tsx`. The path makes an S and bends around a busy day, the amber square. Flat, two colors, mark left of the Newsreader wordmark. The browser icon is the same drawing on a green tile.
 - **Icons:** lucide at 16–18px with a 1.75 stroke, colored like their text.
 - **Illustration:** isometric line drawings in Hairline's style (one ink stroke weight, the page color as fill, one accent stroke). Use them for empty and onboarding moments only, never on working screens.
 
