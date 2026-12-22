@@ -49,6 +49,7 @@ body::after {
 .q td, .q th { border: 1px solid var(--line); padding: .3em .8em; text-align: left; }
 .q img { margin-top: .75em; max-width: 100%; border-radius: 8px; background: #fff; }
 .q ul { list-style: disc; padding-left: 1.2em; }
+::placeholder { color: var(--muted); }
 .tnum { font-variant-numeric: tabular-nums; }
 .glass { background: color-mix(in oklab, var(--surface) 74%, transparent); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); }
 @media (prefers-reduced-transparency: reduce) { .glass { background: var(--surface); backdrop-filter: none; } }

@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Bookmark, CalendarClock, Check, Play, X } from 'lucide-react'
 import { ME, NOW, TODAY, type Item } from './data'
 import { generateQuestion } from './engine/questions'
 import { toView } from './engine/view'
 import { pickQuestions } from './mine'
-import { usePhone } from './phone'
+import { bringUp, usePhone } from './phone'
 import { isDone, practiceSkill, recordAnswer, sessionAnswers, SKILL, skillName, totalFor } from './progress'
 import { update, useStudy } from './state'
 import { linkTo, topicOf, topicOfSkill } from './topics'
@@ -66,6 +66,7 @@ export function Practice({ done }: { done: () => void }) {
 function Session({ skill, done }: { skill: string; done: () => void }) {
   const study = useStudy()
   const phone = usePhone()
+  const page = useRef<HTMLDivElement>(null)
   const TOTAL = totalFor(skill)
   const [questions] = useState(() => ME ? pickQuestions(ME.items, study.answers, skill).slice(0, TOTAL).map(own) : made)
   const [index, setIndex] = useState(() => sessionAnswers(study, skill).length) // pick up after the last saved answer
@@ -103,10 +104,11 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
   const next = () => {
     setIndex(index + 1)
     setPicked(null); setSure(null); setResult(null); setMarked(false); setElim(false); setCrossed([])
+    if (phone) bringUp(page.current)
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div ref={page} className="flex h-full flex-col">
       <header className="flex items-center justify-between px-8 pt-6 phone:flex-col phone:items-start phone:gap-2 phone:px-4 phone:pt-4">
         <h1 className="font-display text-[30px] font-medium">{skillName(skill)} review</h1>
         <div className="flex items-center gap-3" aria-label={`Question ${index + 1} of ${TOTAL}`}>
@@ -173,7 +175,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
         </section>
 
         {result && (
-          <aside className="sticky top-6 w-[340px] shrink-0 space-y-4 phone:static phone:w-full">
+          <aside ref={phone ? bringUp : undefined} className="scroll-mt-4 sticky top-6 w-[340px] shrink-0 space-y-4 phone:static phone:w-full">
             {wrong && pick ? (
               <div className="rounded-2xl bg-miss-wash p-5 phone:px-3">
                 <p className="font-medium text-miss">{pick.rule}</p>

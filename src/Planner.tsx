@@ -301,7 +301,7 @@ export function Planner() {
           <span className="text-sm font-medium text-miss">No free slot</span>
           {loose.map((s) => (
             <div key={s.id} className="relative">
-              <button data-id={s.id} aria-expanded={open === s.id} onClick={() => { setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }} className={`rounded-md px-2 py-1 text-xs font-medium phone:min-h-11 ${tone[s.course]}`}>{s.title}</button>
+              <button data-id={s.id} title={s.title} aria-expanded={open === s.id} onClick={() => { setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }} className={`rounded-md px-2 py-1 text-xs font-medium phone:min-h-11 ${tone[s.course]}`}>{s.title}</button>
               {open === s.id && popover(s, freeSlot(DAYS.findIndex((_, d) => d >= TODAY && !blocked.includes(d)), s.dur), 'top-[calc(100%+6px)] left-0 z-40')}
             </div>
           ))}
@@ -409,7 +409,7 @@ export function Planner() {
             if (phone) b.height = Math.max(b.height, Math.min(44, ((Math.min(H1 * 60, ...[...plan, ...events].filter((x) => x !== s && x.day === s.day && x.start >= s.start + s.dur).map((x) => x.start)) - s.start) / 60) * PXH - 2))
             return (
               <div key={s.id} className={`ev absolute ${turn < 0 ? '' : 'moved z-10'} ${dragging ? 'z-30 rounded-md shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)]' : ''}`} style={{ ...b, ...(turn >= 0 && { transitionDelay: `${200 + turn * 80}ms` }), ...(dragging && { transition: 'none' }) }}>
-                <button data-id={s.id} aria-expanded={open === s.id} {...(!done && !phone && track('move', s.id, s))}
+                <button data-id={s.id} title={s.title} aria-expanded={open === s.id} {...(!done && !phone && track('move', s.id, s))}
                   aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)}${s.start + s.dur < 720 ? '' : ' PM'}${done ? ', done' : ''}`}
                   onClick={(e) => { if (swallow.current && e.detail) { swallow.current = false; return } setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }}
                   className={`flex size-full touch-none phone:touch-auto flex-col items-start overflow-hidden rounded-md px-2 text-left ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>

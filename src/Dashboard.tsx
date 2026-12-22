@@ -87,7 +87,8 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
         <section className="flex flex-col rounded-2xl border border-line bg-surface p-6 phone:p-4">
           <p className="text-sm text-muted">AP Statistics · {ME ? 'AP exam' : GOAL.test}</p>
           <p className="font-display text-[44px] leading-none font-medium tnum mt-2">{left > 0 ? <>{left} <span className="text-2xl text-muted">{left === 1 ? 'day' : 'days'}</span></> : left === 0 ? 'Today' : 'Done'}</p>
-          <div className="mt-6 flex min-h-[100px] flex-1 gap-2" role="img" aria-label={`Planned study minutes: ${DAYS.map((d, i) => `${d} ${week[i]}`).join(', ')}. ${testDay < 14 ? `Test on ${DAYS[testDay % 7]}.` : `${GOAL.test} in ${left} days.`}`}>
+          <p className="mt-5 text-xs text-muted">Study planned each day</p>
+          <div className="mt-2 flex min-h-[100px] flex-1 gap-2" role="img" aria-label={`Planned study minutes: ${DAYS.map((d, i) => `${d} ${week[i]}`).join(', ')}. ${testDay < 14 ? `Test on ${DAYS[testDay % 7]}.` : `${GOAL.test} in ${left} days.`}`}>
             {week.map((m, i) => (
               <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
                 <div className="flex w-full flex-1 flex-col items-center justify-end gap-1.5">
@@ -125,8 +126,8 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
             <p className="mt-1 font-display text-2xl font-medium">{courseName[late[0].session.course]}</p>
             <ol className="mt-4 space-y-2">
               {late.map((t, i) => (
-                <li key={t.id} className="flex items-center gap-4 rounded-lg bg-surface px-4 py-3 phone:flex-wrap phone:gap-x-3">
-                  <span className="tnum font-display text-xl text-miss">{i + 1}</span>
+                <li key={t.id} className="flex items-center gap-4 rounded-lg bg-surface px-4 py-3 phone:flex-wrap phone:gap-x-3 phone:gap-y-1">
+                  <span className="tnum w-4 font-display text-xl text-miss">{i + 1}</span>
                   <span className="flex-1 text-sm"><span className="block font-medium">{t.name}</span><span className="tnum text-muted">{t.reason}</span></span>
                   <span className="tnum text-sm font-medium phone:basis-full phone:pl-7">{t.session.day < 0 ? 'No slot yet' : `${DAYS[t.session.day]} ${fmtTime(t.session.start)}`}</span>
                 </li>

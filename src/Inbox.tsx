@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, Mail, Plus } from 'lucide-react'
 import { aiReady, readEmail, replayed } from './ai/client'
 import type { EmailChange } from './ai/types'
 import { applyEmail, findDeadline, isUnit4Test, problems } from './applyEmail'
 import { courseId, courseIds, courseName, dateOf, dayOf, DAYS, dot, GOAL, isoOf, LAST_DATE_DAY, ME, TODAY, type Course } from './data'
 import { emails as samples, type Email } from './emails'
-import { usePhone } from './phone'
+import { bringUp, usePhone } from './phone'
 import { PlanTime } from './PlanTime'
 import { update, useStudy } from './state'
 import type { Snapshot } from './store'
@@ -120,7 +120,14 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
   const [read, setRead] = useState(0) // a new reading starts fresh cards
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const show = (c: EmailChange[] | null) => { setChanges(c); setRead(read + 1) }
+  const result = useRef<HTMLElement>(null)
+  const phone = usePhone()
+  const show = (c: EmailChange[] | null) => { setChanges(c); setRead((n) => n + 1) }
+  useEffect(() => { // the button that was pressed is disabled while reading, so focus would be lost
+    if (!read || !result.current) return
+    result.current.focus({ preventScroll: true })
+    if (phone) bringUp(result.current)
+  }, [read]) // eslint-disable-line react-hooks/exhaustive-deps
   const run = async () => {
     setBusy(true); setError(''); show(null)
     try { show((await readEmail(body)).map((c) => ({ ...c, course: c.course ?? courseId(email.from) }))) } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
@@ -144,7 +151,7 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
         {error && <p role="alert" className="mt-4 text-sm text-miss">{error} You can still add it yourself.</p>}
       </section>
       {changes && (
-        <section aria-label="What this email changes" aria-live="polite" className="w-[330px] shrink-0 space-y-4 phone:w-full">
+        <section ref={result} tabIndex={-1} aria-label="What this email changes" aria-live="polite" className="scroll-mt-4 w-[330px] shrink-0 space-y-4 phone:w-full">
           {replayed.has(body) && <p className="text-sm text-muted">Recorded answer from Ministral 3 14B.</p>}
           {!changes.length && <p className="rounded-2xl border border-line bg-surface p-5 font-display text-xl font-medium">No schoolwork found</p>}
           {changes.map((c, i) => <Change key={`${read}-${i}`} id={`${email.id}-${read}-${i}`} change={c} set={(n) => setChanges(changes.map((x, j) => (j === i ? n : x)))} {...shared} />)}
@@ -160,7 +167,7 @@ export function Inbox() {
   const [open, setOpen] = useState((emails[0] ?? pasted).id)
   const [undo, setUndo] = useState<Undo>(null)
   const phone = usePhone()
-  const show = (id: string) => { setOpen(id); if (phone) requestAnimationFrame(() => document.getElementById(`mail-${id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' })) }
+  const show = (id: string) => { setOpen(id); if (phone) requestAnimationFrame(() => bringUp(document.getElementById(`mail-${id}`))) }
   const [ai, setAi] = useState<boolean | null>(null)
   const check = () => { aiReady().then(setAi, () => setAi(false)) }
   useEffect(check, [])

@@ -155,7 +155,7 @@ function ClassPage({ ap }: { ap: string }) {
           <p role="status" className="tnum text-sm text-muted">{where ? [where.behind && `${s(where.behind, 'topic')} to catch up`, where.ahead && `${s(where.ahead, 'topic')} ahead of class`].filter(Boolean).join(' · ') || 'Level with your class' : 'Choose where your class is to see if you are ahead.'}</p>
         </div>
         <label className="flex shrink-0 items-center gap-2 text-sm phone:flex-col phone:items-stretch phone:gap-1">My class is on
-          <select value={here ?? ''} onChange={(e) => update({ markers: { ...study.markers, [ap]: e.target.value } })} className="w-[240px] phone:w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
+          <select value={here ?? ''} onChange={(e) => update({ markers: { ...study.markers, [ap]: e.target.value } })} className="w-[320px] phone:w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
             <option value="" disabled>Choose a topic</option><TopicOptions ap={ap} />
           </select>
         </label>
@@ -189,7 +189,7 @@ function Watch({ topicKey, videos }: { topicKey: string; videos: Video[] }) {
   return <div className="flex w-[400px] shrink-0 flex-wrap gap-2 min-[1000px]:max-[1180px]:w-52 phone:w-full">{teachers.map((by) => {
     const own = videos.filter((v) => v.by === by), [first] = own
     return <a key={by} href={first.away ? `https://www.youtube.com/watch?v=${first.id}` : `${linkTo(topicKey)}/${first.id}`} {...(first.away && outside)} title={first.title} aria-label={`${by} ${own.reduce((sum, v) => sum + v.min, 0)} min: watch ${topicOf(topicKey)!.name}`}
-      className="tnum rounded-full border border-line px-3 py-1 text-sm whitespace-nowrap hover:border-accent hover:text-accent phone:flex phone:min-h-11 phone:items-center phone:gap-1 phone:px-2.5">{by} <span className="text-muted">{own.reduce((sum, v) => sum + v.min, 0)} min{first.away && ' ↗'}</span></a>
+      className="tnum rounded-full border border-line px-3 py-1 text-sm whitespace-nowrap hover:border-accent hover:text-accent phone:flex phone:min-h-11 phone:items-center phone:gap-1 phone:px-2.5 phone:text-xs">{by} <span className="text-muted">{own.reduce((sum, v) => sum + v.min, 0)} min{first.away && ' ↗'}</span></a>
   })}</div>
 }
 

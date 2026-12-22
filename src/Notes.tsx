@@ -28,9 +28,9 @@ export function Question({ q, n, discard, onCheck, again }: { q: ConceptQuestion
             <button key={c.k} disabled={checked} aria-pressed={isPick} onClick={() => setPicked(c.k)}
               className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors phone:flex-wrap phone:gap-x-3 phone:px-3 ${isRight ? 'border-accent bg-accent-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-muted'}`}>
               <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'border-ink bg-ink text-bg' : isRight ? 'border-accent bg-accent text-on-accent' : isWrong ? 'border-miss bg-miss text-surface' : 'border-muted'}`}>{c.k}</span>
-              <span className="font-display text-lg leading-snug phone:min-w-0 phone:flex-1">{c.text}</span>
-              {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-accent phone:basis-full phone:justify-end"><Check size={16} /> Correct</span>}
-              {isWrong && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-miss phone:basis-full phone:justify-end"><X size={16} /> Your answer</span>}
+              <span className="font-display text-lg leading-snug phone:max-w-[calc(100%-2.5rem)]">{c.text}</span>
+              {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-accent"><Check size={16} /> Correct</span>}
+              {isWrong && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-miss"><X size={16} /> Your answer</span>}
             </button>
           )
         })}
