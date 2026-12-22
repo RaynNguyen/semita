@@ -140,6 +140,31 @@ I also had Codex test the fixed version separately. It rehearsed the whole demo 
 
 **What was not fixed.** Homework gets time only when you ask for it. The planner still covers one week. There is no phone layout. When a test moves earlier, the practice test gets shorter to fit.
 
+## 12. More features, then a long run of testing (17:12 onwards)
+
+**What I asked for.** At 17:17 I felt Semita lacked features. I asked for research on what a service like this should offer, and for the AP classes to be split into units and topics with videos, practice and notes. At 17:54 I asked Claude to keep testing, fixing and adding things until I came back.
+
+**What was added.**
+
+- Class pages for four AP classes, with videos, notes, questions and a button that plans a whole unit (`a2924e7`).
+- A phone layout, and practice questions for 44 calculation topics where code works out the answer (`dea90c3`).
+- Busy hours: "busy tomorrow 4 to 6" blocks only those hours (`5efedc4`).
+- Topics that do not fit this week now wait and are planned when the next week starts (`23590da`).
+
+**How it was tested.** Tests that try random weeks, random clicks in three browser engines and damaged files. One agent reviewed the code. Another answered 88 practice questions without seeing the answers, and all 88 matched, but it found unclear wording and wrong choices too close to the answer. A third tried to break into the app.
+
+**What the tests found.**
+
+- A new session could show as done because it took the place of a finished one.
+- Topics could be planned out of order, and saving a page of notes twice doubled its questions.
+- A pasted video link loaded YouTube before anyone pressed play.
+- One impossible repeating event in a calendar file froze the page for 40 seconds.
+- Another program's page on the same computer could use the local AI.
+
+All of these are fixed.
+
+**What was not fixed.** The limits are listed in the README. No student has used Semita for real studying yet.
+
 ## Everything I asked for
 
 Each row is one request, or several sent together.
@@ -210,10 +235,16 @@ Each row is one request, or several sent together.
 | 16:10 | A page to enter all courses and connect accounts | `66e06f4` |
 | 16:15 | Where are we, apart from the video? | List given |
 | 16:22 | Finish and submit today: README, a log of every comment and change, write-up, demo link, screenshots and harsh reviews | Section 11 |
+| 16:46 | Publish the code and put the demo online | `d63ce31`, `122a888` |
+| 16:52 and 17:03 | Keep the video under two minutes, and open it with a short launch film | Script written. No video yet |
+| 17:12 | Use the fix Codex found | `30a1d14` |
+| 17:17 | Research missing features. Split AP classes into units and topics with videos, practice and notes | Section 12 |
+| 17:21 | Build it for all the AP classes I take, and use that for the demo | `a2924e7` |
+| 17:54 | Keep working until I am back: test, try to break in, fix, add features and improve the script | Section 12 |
 
 ## Every commit
 
-73 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out.
+83 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -292,6 +323,16 @@ Each row is one request, or several sent together.
 | 16:43 | `5d6fdb6` | Claude | Keep edited dates, finished work and later due dates, and read more busy phrases |
 | 16:43 | `0535d50` | Claude | List every due date, plan time for each one, and show a score after practice |
 | 16:43 | `be3559d` | Claude | Answer the samples with recorded AI on the website, send nothing to a host, and refuse framing |
+| 16:46 | `d63ce31` | Claude | Add the MIT licence |
+| 16:47 | `122a888` | Claude | Keep injected analytics off the website |
+| 17:13 | `30a1d14` | Claude | Keep two assignments due the same day apart |
+| 17:45 | `a2924e7` | Claude | Classes: every unit and topic of four AP classes, with videos, notes, questions, planning and tests |
+| 17:46 | `ed2f78f` | Claude | Drop a Chemistry 3.8 video that mostly covers 3.7 |
+| 18:28 | `4b481e9` | Claude | Fix bugs found by random testing and review: topic order, repeated saves, videos that loaded by themselves, keyboard focus |
+| 18:46 | `dea90c3` | Claude | Phone layout, and practice questions worked out by code for 44 topics |
+| 18:51 | `5efedc4` | Claude | Block part of a day: "busy tomorrow 4 to 6" |
+| 18:56 | `cf19d52` | Claude | Stop endless calendar repeats, and let only Semita's own page use the local AI |
+| 19:01 | `23590da` | Claude | Topics that do not fit wait for next week, and a new course never renames a removed one's sessions |
 
 ### The planning folder
 
