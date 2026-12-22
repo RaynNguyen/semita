@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
-import { diagnose, generateQuestion } from './questions'
+import { squeeze } from './planner'
+import { diagnose, generateQuestion, pickPretest } from './questions'
 
 const templates = ['se', 'z', 'binomial'] as const
 
@@ -22,4 +23,16 @@ test('seeded questions have one answer and three diagnosable mistakes', () => {
       }
     }
   }
+})
+
+
+test('pretest uses only the upcoming unit and fits before instruction', () => {
+  const pretest = pickPretest(templates, 3, 42)
+  expect(pretest.questions.map(q => q.template).sort()).toEqual([...templates].sort())
+  const { plan } = squeeze([pretest], { type: 'block', from: 0, to: 1 })
+  expect(plan[0]).toMatchObject({ day: 2, questions: pretest.questions })
+  const single = pickPretest(['z'], 3, 42)
+  expect(new Set(single.questions.map(q => q.prompt)).size).toBe(3)
+  expect(single.questions.every(q => q.template === 'z')).toBe(true)
+  expect(() => pickPretest([], 3, 42)).toThrow(RangeError)
 })

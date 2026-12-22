@@ -26,3 +26,4 @@ export type Choice = { value: number; mean?: number } & (
 )
 export type Question = { template: Template; prompt: string; choices: Choice[] }
 export type Diagnosis = Pick<Choice, 'misconceptionId' | 'rule'> & { distance: number }
+export type Pretest = Study & { beforeDay: number; questions: Question[] }

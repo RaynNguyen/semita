@@ -1,4 +1,4 @@
-import type { Choice, Diagnosis, Question, Template } from './types'
+import type { Choice, Pretest, Diagnosis, Question, Template } from './types'
 
 const round = (x: number) => Math.round(x * 100) / 100
 
@@ -59,4 +59,18 @@ export function diagnose(question: Question, pickedChoice: Choice): Diagnosis {
   const answer = question.choices.find(c => c.correct)!
   return { misconceptionId: picked.misconceptionId, rule: picked.rule,
     distance: round(Math.abs(picked.value - answer.value)) }
+}
+
+export function pickPretest(templates: readonly Template[], beforeDay: number, seed: number): Pretest {
+  if (!templates.length) throw new RangeError('Provide the next unit’s templates')
+  const questions: Question[] = []
+  const pool = [...new Set(templates)]
+  for (let i = 0; i < 3; i++) {
+    if (!pool.length) pool.push(...new Set(templates))
+    const [template] = pool.splice((seed >>> 0) % pool.length, 1)
+    questions.push(generateQuestion(template, seed))
+    seed = (seed + 0x9e3779b9) >>> 0
+  }
+  return { id: 'pretest-' + beforeDay, course: 'stats', title: 'Next unit pretest',
+    day: -1, start: -1, dur: 15, beforeDay, questions }
 }
