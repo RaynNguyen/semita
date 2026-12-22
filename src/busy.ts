@@ -6,6 +6,7 @@ import { isDone, skillName } from './progress'
 import type { Snapshot } from './store'
 
 const LAST = DAYS.length - 1
+const clock = NOW.getUTCHours() * 60 + NOW.getUTCMinutes()
 
 /** Reads only a whole sentence like "I'm busy the next 2 days". Anything with more meaning goes to the model. */
 export function parseBusy(text: string): BusyChange | null {
@@ -47,12 +48,11 @@ function replan(state: Snapshot, blocked: readonly number[], testDay: number, ru
 /** The week with every day in `blocked` empty and stats work before the test. */
 export const squeezeWeek = (state: Snapshot, blocked: readonly number[], testDay: number) =>
   // `blocked` says it all, so the engine's own range is one past Sunday.
-  replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, blocked }))
+  replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, now: clock, blocked }))
 
 /** Moves one missed session to the next possible time; for one today, that is after it would have ended. */
 export function missSession(state: Snapshot, id: string) {
   const { plan, blocked, testDay } = state
-  const clock = NOW.getUTCHours() * 60 + NOW.getUTCMinutes()
   const s = plan.find((x) => x.id === id)!
   const start = s.day === TODAY ? Math.max(clock, s.start + s.dur) : clock
   return replan(state, blocked, testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start }, blocked))

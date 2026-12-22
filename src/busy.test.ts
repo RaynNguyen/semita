@@ -77,3 +77,8 @@ test('replanning ranks reviews by the mastery Practice saved, not the one on the
   expect(order({ 'Standard error': 0.41, 'Binomial probability': 0.67 })).toEqual(['se', 'b'])
   expect(order({ 'Standard error': 0.9, 'Binomial probability': 0.67 })).toEqual(['b', 'se'])
 })
+
+test('a squeeze never uses the part of today that has passed', () => {
+  const plan = [{ ...demoWeek[1], id: 'evening', start: 975, dur: 345, beforeDay: undefined }, demoWeek[2]]
+  expect(squeezeWeek(week({ plan }), [1, 2, 3, 4, 5, 6], 7)).toMatchObject({ moved: 0, unplaced: 1 })
+})
