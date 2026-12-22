@@ -39,7 +39,7 @@ export function PlannerPopover({ session, was, slot, blocked, place, done, onSav
       onChange={(e) => { setError(undefined); onChange?.(read(e.currentTarget)) }}
       className={`absolute z-20 w-[272px] rounded-[10px] bg-surface p-3.5 text-ink shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)] ${place} phone:fixed phone:inset-x-2 phone:top-auto phone:bottom-[calc(var(--tabs)+8px)] phone:z-[45] phone:max-h-[70dvh] phone:w-auto phone:overflow-auto`}>
       <div className="flex items-center gap-1">
-        {session ? <p className="flex-1 truncate text-sm font-medium">{session.title}</p>
+        {session ? <p className="line-clamp-4 min-w-0 flex-1 text-sm wrap-anywhere font-medium">{session.title}</p>
           : <input name="title" autoFocus required pattern=".*\S.*" maxLength={80} aria-label="Session name" placeholder="Session name" className={`${field} flex-1`} />}
         {onRemove && !done && <button type="button" onClick={onRemove} aria-label="Delete session" className="grid size-7 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-miss"><Trash2 size={16} strokeWidth={1.75} /></button>}
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-7 place-items-center rounded-lg text-muted hover:bg-surface-2"><X size={16} strokeWidth={1.75} /></button>

@@ -66,7 +66,7 @@ export function Practice({ done }: { done: () => void }) {
 function Session({ skill, done }: { skill: string; done: () => void }) {
   const study = useStudy()
   const phone = usePhone()
-  const page = useRef<HTMLDivElement>(null)
+  const top = useRef<HTMLHeadingElement>(null)
   const TOTAL = totalFor(skill)
   const [questions] = useState(() => ME ? pickQuestions(ME.items, study.answers, skill).slice(0, TOTAL).map(own) : made)
   const [index, setIndex] = useState(() => sessionAnswers(study, skill).length) // pick up after the last saved answer
@@ -104,13 +104,14 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
   const next = () => {
     setIndex(index + 1)
     setPicked(null); setSure(null); setResult(null); setMarked(false); setElim(false); setCrossed([])
-    if (phone) bringUp(page.current)
+    top.current?.focus({ preventScroll: true })
+    if (phone) bringUp(top.current)
   }
 
   return (
-    <div ref={page} className="flex h-full flex-col">
+    <div className="flex h-full flex-col">
       <header className="flex items-center justify-between px-8 pt-6 phone:flex-col phone:items-start phone:gap-2 phone:px-4 phone:pt-4">
-        <h1 className="font-display text-[30px] font-medium">{skillName(skill)} review</h1>
+        <h1 ref={top} tabIndex={-1} className="scroll-mt-4 font-display text-[30px] font-medium">{skillName(skill)} review</h1>
         <div className="flex items-center gap-3" aria-label={`Question ${index + 1} of ${TOTAL}`}>
           <div className="flex gap-1">{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={`h-1.5 w-5 rounded-full ${i < index ? 'bg-accent' : i === index ? 'bg-ink' : 'bg-surface-2'}`} />)}</div>
           <span className="tnum text-sm text-muted">{index + 1} of {TOTAL}</span>

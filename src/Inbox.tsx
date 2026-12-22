@@ -52,7 +52,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
       <p className="flex items-center gap-2 font-medium text-accent"><Check size={17} strokeWidth={1.75} /> {applied}</p>
       {kind !== 'cancelled' && !test && old && <p className="mt-4"><PlanTime deadline={old} /></p>}
       <div className="mt-4 flex gap-2">
-        <button className={primary} onClick={() => { location.hash = '#plan' }}>See your week</button>
+        <button autoFocus className={primary} onClick={() => { location.hash = '#plan' }}>See your week</button>
         {undo?.key === id && <button className={quiet} onClick={() => { update(undo.patch); setUndo(null); setApplied('') }}>Undo</button>}
       </div>
     </div>
@@ -125,7 +125,7 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
   const show = (c: EmailChange[] | null) => { setChanges(c); setRead((n) => n + 1) }
   useEffect(() => { // the button that was pressed is disabled while reading, so focus would be lost
     if (!read || !result.current) return
-    result.current.focus({ preventScroll: true })
+    if (!result.current.contains(document.activeElement)) result.current.focus({ preventScroll: true })
     if (phone) bringUp(result.current)
   }, [read]) // eslint-disable-line react-hooks/exhaustive-deps
   const run = async () => {
