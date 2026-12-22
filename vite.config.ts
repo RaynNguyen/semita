@@ -1,10 +1,22 @@
 import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+
+// Without this, any website open in the browser could load the private questions as a script. Only following a link here is allowed.
+const localOnly: Plugin = {
+  name: 'local-only',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.headers['sec-fetch-site'] !== 'cross-site' || req.headers['sec-fetch-mode'] === 'navigate') return next()
+      res.statusCode = 403
+      res.end()
+    })
+  },
+}
 
 export default defineConfig(({ command, mode }) => ({
-  plugins: [react(), tailwindcss()],
+  plugins: [localOnly, react(), tailwindcss()],
   // `npm run me` loads your own private file into the dev server. A build never holds it, whatever the mode.
   define: { __ME__: command === 'serve' && mode === 'me' ? readFileSync('private/me.json', 'utf8') : 'null' },
   // The local model, started with ai/serve.sh. Nothing leaves this Mac.

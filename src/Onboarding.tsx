@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { courseIds as courses, courseName, dot, type Course } from './data'
+import { courseIds as courses, courseName, dot, ME, type Course } from './data'
 import { addSchoolwork, readFiles, type SchoolFile } from './imports'
 import { SetupSchoolwork } from './SetupSchoolwork'
 import { update, useStudy } from './state'
@@ -113,10 +113,10 @@ export function Onboarding({ done }: { done: () => void }) {
               <span>Help me get started<span className="mt-1 block text-sm text-muted">Today shows a plan like “When it’s 4:00, I’ll open my review.”</span></span>
               <Seg label="Help me get started" opts={['Off', 'On']} val={startPlan ? 'On' : 'Off'} set={(v) => setStartPlan(v === 'On')} />
             </div>
-            <div className="flex items-center justify-between gap-6 py-4">
+            {!ME && <div className="flex items-center justify-between gap-6 py-4">
               <span>Explain my mistakes with<span className="mt-1 block text-sm text-muted">Only changes how Practice looks.</span></span>
               <Seg label="Explain my mistakes with" opts={['Diagram', 'Text']} val={explain === 'text' ? 'Text' : 'Diagram'} set={(v) => setExplain(v === 'Text' ? 'text' : 'diagram')} />
-            </div>
+            </div>}
           </div>
         )}
         <div className="mt-auto flex gap-2 pt-8">

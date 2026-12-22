@@ -18,7 +18,9 @@ const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((f) => f())
 const attempt = (f: () => void) => { try { f(); error = null } catch (e) { error = e instanceof Error ? e.message : String(e) } }
 attempt(() => {
-  state = load() ?? state
+  const saved = load()
+  state = saved ?? state
+  if (ME && !saved) save(state) // or a reload would plan the first week again and hide what was missed
   const weeks = ME && state.weekStart ? Math.round(-dayOf(state.weekStart) / 7) : 0
   if (weeks > 0) { state = { ...rollWeek(state, weeks), weekStart: isoOf(0) }; save(state) }
 })
