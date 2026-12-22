@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Check, Trash2, X } from 'lucide-react'
+import { linkTo } from './topics'
 import { type Course, courseIds, courseName, dateNum, DAYS, fmtDur, fmtTime, opens } from './data'
 
 export type Slot = { day: number; start: number; dur: number }
@@ -11,7 +12,7 @@ const field = 'min-w-0 rounded-lg border border-line bg-surface px-1.5 py-1.5 te
 
 /** Names a new session, or changes the time of an existing one. `onSave` returns the reason when it is refused. */
 export function PlannerPopover({ session, slot, blocked, place, done, onSave, onChange, onClose, onRemove, onMissed, onDone }: {
-  session?: { title: string; why?: string }
+  session?: { title: string; why?: string; topic?: string }
   slot: Slot
   blocked: number[]
   place: string
@@ -48,6 +49,7 @@ export function PlannerPopover({ session, slot, blocked, place, done, onSave, on
           <p className="mt-1 text-sm leading-[1.45]">{session.why}</p>
         </div>
       )}
+      {session?.topic && <a href={linkTo(session.topic)} className="mt-2 block w-fit text-sm font-medium text-accent hover:underline">Open videos and notes</a>}
       {done ? <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-accent"><Check size={16} strokeWidth={1.75} />Done{onDone && <button type="button" onClick={onDone} className="ml-auto text-muted hover:text-ink hover:underline">Not done</button>}</p> : <>
       {!session && (
         <select name="course" aria-label="Course" className={`${field} mt-2 w-full`}>

@@ -22,7 +22,7 @@ export const before: Session[] = [
   { id: 'essay', day: 1, title: 'Essay outline', start: t(19, 30), dur: 45, course: 'lit' },
   { id: 'prev', day: 2, title: 'Preview: Unit 5', start: t(16), dur: 20, course: 'stats' },
   { id: 'hw', day: 2, title: 'Catch-up: Unit 5 HW', start: t(17), dur: 40, course: 'chem' },
-  { id: 'binom', day: 3, title: 'Review · Binomial', start: t(16), dur: 30, course: 'stats' },
+  { id: 'binom', day: 3, title: 'Review · Tests for a mean', start: t(16), dur: 30, course: 'stats' },
   { id: 'vocab', day: 3, title: 'Vocab review', start: t(20), dur: 20, course: 'span' },
   { id: 'mixed', day: 4, title: 'Mixed practice', start: t(16), dur: 45, course: 'stats' },
   { id: 'test', day: 5, title: 'Practice test', start: t(14), dur: 90, course: 'stats' },
@@ -31,18 +31,18 @@ export const before: Session[] = [
 
 // The same week with what the planner needs: Lab 3 is due Thursday, SE is the weakest skill.
 export const demoWeek: Study[] = before.map((s) =>
-  s.id === 'lab' ? { ...s, beforeDay: 3 } : s.id === 'se' ? { ...s, skill: 'SE', mastery: 0.41 } : s)
+  s.id === 'lab' ? { ...s, beforeDay: 3 } : s.id === 'se' ? { ...s, skill: 'SE', mastery: 0.41 } : s.id === 'prev' ? { ...s, topic: 'Statistics 5.1' } : s)
 
-export type Deadline = { day: number; title: string; course: Course; src?: string; edited?: boolean } // src: its id in Schoology; edited: an email changed it, so a sync leaves it alone
+export type Deadline = { day: number; title: string; course: Course; src?: string; edited?: boolean; topics?: string[] } // topics: what a test covers; src: its id in Schoology; edited: an email changed it, so a sync leaves it alone
 export const deadlines: Deadline[] = [
   { day: 3, title: 'Lab 3 report due', course: 'chem' },
   { day: 4, title: 'Vocab quiz', course: 'span' },
 ]
 
 export const mastery: [string, number][] = [
-  ['Normal calculations', 90],
+  ['Confidence intervals', 90],
   ['Sampling distributions', 82],
-  ['Binomial probability', 67],
+  ['Tests for a mean', 67],
   ['Standard error', 41],
 ]
 

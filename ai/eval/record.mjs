@@ -1,4 +1,4 @@
-// Saves what the model answers to the demo's sample emails and sample page, for visitors who have no model.
+// Saves what the model answers to the demo's sample emails, sample page and sample notes, for visitors who have no model.
 // Usage, from the repo root with ai/serve.sh running: node ai/eval/record.mjs
 // Each sample is asked once and kept as it came, mistakes included. Run it again after changing a prompt or a sample.
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -15,6 +15,7 @@ globalThis.fetch = async (url, init) => {
 }
 const { module: ai } = await runnerImport('./src/ai/client.ts')
 const { module: { emails } } = await runnerImport('./src/emails.ts')
+const { module: { sampleNotes } } = await runnerImport('./src/demoTopics.ts')
 if (!(await ai.aiReady())) throw new Error('Start ai/serve.sh first')
 
 const answers = {}
@@ -23,4 +24,5 @@ for (const { body } of emails) await keep(body, () => ai.readEmail(body))
 const page = 'data:image/jpeg;base64,' + readFileSync('public/samples/notes.jpg').toString('base64')
 const text = await keep(ai.SAMPLE_PAGE, () => ai.transcribe(page, ai.SAMPLE_PAGE))
 await keep(text, () => ai.draftQuestions(text))
+for (const notes of Object.values(sampleNotes)) await keep(notes, () => ai.draftQuestions(notes))
 writeFileSync('src/ai/recorded.json', JSON.stringify({ model, recorded: new Date().toISOString().slice(0, 10), answers }, null, 2) + '\n')

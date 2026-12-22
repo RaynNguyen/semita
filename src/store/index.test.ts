@@ -8,6 +8,8 @@ const answer = { correct: true, sure: true, skill: 'SE', at }
 const snapshot = {
   plan: demoWeek, answers: [answer], cards: { SE: nextReview(answer, at) },
   history: [{ day: 0, start: 960, done: true }],
+  topics: { 'Chemistry 6.4': { known: false, notes: 'q = mcΔT', card: nextReview(answer, at), questions: [{ prompt: 'p', quote: 'q', correct: 'A' as const, choices: [{ k: 'A' as const, text: 'a', mistake: '' }], right: true, at }] } },
+  markers: { Chemistry: '5.8' },
   blocked: [0], deadlines, mastery: { SE: 0.41 }, testDay: 7, ready: true, startPlan: false, explain: 'diagram' as const,
 }
 const data = new Map<string, string>()
@@ -38,7 +40,7 @@ test('corrupt or unsupported snapshots survive both load and attempted save', ()
   const json = exportAll()
   for (const raw of ['{', '{}', json.replace('"version":1', '"version":2'),
     json.replace('2027-01-14T16:00:00.000Z', 'bad date'), json.replace('"dur":40', '"dur":-1'),
-    json.replace('"done":true', '"done":12'), json.replace('"sure":true', '"sure":null')]) {
+    json.replace('"done":true', '"done":12'), json.replace('"right":true', '"right":1'), json.replace('"5.8"', '5.8'), json.replace('"known":false', '"known":0'), json.replace('"sure":true', '"sure":null')]) {
     data.set(key, raw)
     expect(() => load()).toThrow(/Semita/)
     expect(() => save(snapshot)).toThrow(/Semita/)

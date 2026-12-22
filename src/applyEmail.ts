@@ -36,7 +36,7 @@ export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapsh
   if (kind === 'cancelled') return old && !test ? dropDeadline(state, old) : {}
   const day = date ? dayOf(date) : NaN
   if (!course || !title.trim() || Number.isNaN(day) || day > LAST_DATE_DAY) return {}
-  const patch: Partial<Snapshot> = old?.day === day || (test && !old) ? {} : { deadlines: [...rest, { ...(old?.src && { src: old.src, edited: true }), title: old?.title ?? title.trim(), course, day }] }
+  const patch: Partial<Snapshot> = old?.day === day || (test && !old) ? {} : { deadlines: [...rest, { ...(old?.src && { src: old.src, edited: true }), title: old?.title ?? title.trim(), course, day, ...(old?.topics && { topics: old.topics }) }] }
   if (test) return day === state.testDay ? patch : { ...patch, testDay: day, plan: squeezeWeek(state, state.blocked, day).plan }
   if (!old || old.day === day) return patch
   const linked = state.plan.filter((s) => s.beforeDay === old.day && matchesDeadline(s, old))

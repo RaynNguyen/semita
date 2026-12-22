@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { dayOf, deadlines, demoWeek, isoOf, mastery, ME, setCourses } from './data'
 import { rollWeek, starterWeek } from './mine'
+import { demoTopics } from './demoTopics'
 import { deleteAll, importAll, key, load, save, type Snapshot } from './store'
 
 const demo = (): Snapshot => ME ? {
@@ -9,7 +10,7 @@ const demo = (): Snapshot => ME ? {
 } : {
   plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines,
   mastery: Object.fromEntries(mastery.map(([skill, percent]) => [skill, percent / 100])),
-  testDay: 7, ready: false, startPlan: false, explain: 'diagram',
+  testDay: 7, ready: false, startPlan: false, explain: 'diagram', ...demoTopics,
 }
 
 let error: string | null = null

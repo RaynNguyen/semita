@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Bookmark, CalendarClock, Check, X } from 'lucide-react'
+import { Bookmark, CalendarClock, Check, Play, X } from 'lucide-react'
 import { ME, NOW, TODAY, type Item } from './data'
 import { generateQuestion } from './engine/questions'
 import { toView } from './engine/view'
 import { pickQuestions } from './mine'
 import { isDone, practiceSkill, recordAnswer, sessionAnswers, SKILL, skillName, totalFor } from './progress'
 import { update, useStudy } from './state'
+import { linkTo, topicOf, topicOfSkill } from './topics'
 
 const FIRST_SEED = 2380164672 // shuffles the approved first question into A 12, B 2, C 0.33, D 2.03
 
@@ -91,6 +92,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
   const pick = choices.find((c) => c.k === picked)
   const answer = choices.find((c) => c.k === correct)!.v
   const last = index === TOTAL - 1
+  const topic = topicOfSkill(skill)
   const check = () => {
     const patch = recordAnswer(study, { correct: picked === correct, sure: sure === true, ...(id && { q: id }) }, skill)
     update(patch)
@@ -175,6 +177,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
                 <p className="font-medium text-miss">{pick.rule}</p>
                 {html ? <div className="q mt-3 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: worked }} /> : <Numbers pick={+pick.v} answer={+answer} all={choices.map((c) => +c.v)} text={study.explain === 'text'} />}
                 {!html && <p className="tnum mt-2 text-sm">{worked}</p>}
+                {topic && <a href={linkTo(topic)} className="mt-3 flex items-center gap-1.5 text-sm font-medium text-miss hover:underline"><Play size={14} />Watch {topicOf(topic)!.n} and see your notes</a>}
               </div>
             ) : (
               <div className="rounded-2xl bg-accent-wash p-5">

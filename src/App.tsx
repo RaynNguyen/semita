@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, CirclePlay, House, Link2, Lock, Mail, NotebookText, PencilLine, SlidersHorizontal } from 'lucide-react'
+import { BookOpen, CalendarDays, House, Link2, Lock, Mail, NotebookText, PencilLine, SlidersHorizontal } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
 import { Practice } from './Practice'
@@ -8,22 +8,23 @@ import { Inbox } from './Inbox'
 import { Notes } from './Notes'
 import { Settings } from './Settings'
 import { Connections } from './Connections'
-import { Videos } from './Videos'
+import { Classes } from './Classes'
 import { Logo } from './Logo'
 import { start } from './links'
 import { ME } from './data'
 import { update, useStorageError } from './state'
 
-const screens = ['today', 'plan', 'practice', 'inbox', 'notes', 'videos', 'connections', 'settings', 'setup'] as const
+const screens = ['today', 'plan', 'classes', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup'] as const
 export type Screen = (typeof screens)[number]
-const current = () => screens.find((s) => s === location.hash.slice(1)) ?? 'today'
+const screenOf = (path: string) => screens.find((s) => s === path.split('/')[0]) ?? 'today'
+const current = () => screenOf(location.hash.slice(1))
 const nav = [
   { id: 'today', label: 'Today', icon: House },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
+  { id: 'classes', label: 'Classes', icon: BookOpen },
   { id: 'practice', label: 'Practice', icon: PencilLine },
   { id: 'inbox', label: 'Inbox', icon: Mail },
   { id: 'notes', label: 'Notes', icon: NotebookText },
-  { id: 'videos', label: 'Videos', icon: CirclePlay },
   { id: 'connections', label: 'Courses & accounts', icon: Link2 },
   { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
 ] as const
@@ -33,11 +34,12 @@ const stale = (s: Screen) => ME && (s === 'today' || s === 'plan') && Date.now()
 const loaded = Date.now()
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>(current)
+  const [path, setPath] = useState(() => location.hash.slice(1)) // like "classes/Chemistry/6.4"
+  const screen = screenOf(path)
   const storageError = useStorageError()
-  const go = (s: Screen) => { setScreen(s); location.hash = s; if (stale(s)) location.reload() }
+  const go = (s: Screen) => { setPath(s); location.hash = s; if (stale(s)) location.reload() }
   useEffect(() => {
-    const follow = () => setScreen(current())
+    const follow = () => setPath(location.hash.slice(1))
     const wake = () => { if (document.visibilityState === 'visible' && stale(current())) location.reload() }
     void start()
     addEventListener('hashchange', follow)
@@ -62,13 +64,13 @@ export default function App() {
         </nav>
         <p className="mt-3 flex gap-2.5 border-t border-line px-2.5 pt-4 text-xs text-muted"><Lock size={17} strokeWidth={1.75} className="shrink-0" /> Your school data stays on this device.</p>
       </aside>
-      <main className="flex-1 overflow-auto">
+      <main key={path} className="flex-1 overflow-auto">
         {storageError && <p role="alert" className="bg-miss-wash px-8 py-2 text-sm text-miss">{storageError} Changes are not being saved.</p>}
         {screen === 'today' && <Dashboard go={go} />}
         {screen === 'plan' && <Planner />}
         {screen === 'inbox' && <Inbox />}
         {screen === 'notes' && <Notes />}
-        {screen === 'videos' && <Videos />}
+        {screen === 'classes' && <Classes path={path.split('/').slice(1)} />}
         {screen === 'connections' && <Connections />}
         {screen === 'settings' && <Settings />}
         {screen === 'practice' && <Practice done={() => go('today')} />}

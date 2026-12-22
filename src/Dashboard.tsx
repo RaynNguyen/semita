@@ -3,6 +3,7 @@ import { missSession } from './busy'
 import { CLOCK as minute, courseName, DAY_LIMIT, dayMinutes, DAYS, fmtTime, GOAL, ME, NOW, TODAY, tone } from './data'
 import { catchUpOrder, isDone, practiceSkill, sessionAnswers, skillName, totalFor } from './progress'
 import { update, useStudy } from './state'
+import { linkTo } from './topics'
 
 const date = NOW.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' })
 
@@ -72,6 +73,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
               ) : <p className="font-display text-2xl font-medium">Nothing left this week</p>}
               {canStart
                 ? <button onClick={() => go('practice')} className="mt-auto flex w-fit items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> {answered ? 'Continue' : 'Start'} session</button>
+                : next?.topic ? <a href={linkTo(next.topic)} className="mt-auto flex w-fit items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> Open videos and notes</a>
                 : <button onClick={() => go('plan')} className="mt-auto w-fit rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Open plan</button>}
             </div>
         </section>

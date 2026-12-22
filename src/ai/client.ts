@@ -152,7 +152,7 @@ For each question:
 All 4 answers must differ and be about the same length. Write plain text: no asterisks, no quotation marks around the quote, no letters such as A) before answers, and never list the answers inside the question.`,
   notes, list({ quote: text, prompt: text, answer: text, wrong: { type: 'array', minItems: 3, maxItems: 3, items: object({ text, mistake: text }) } }, 4))
   return items(answer).flatMap((x) => {
-    const prompt = flat(str(x.prompt)), quote = str(x.quote)
+    const prompt = flat(str(x.prompt)).replace(/\*+(\S[^*]*)\*+/g, '$1'), quote = str(x.quote)
     const wrong = (Array.isArray(x.wrong) ? x.wrong.filter(isObject) : []).map((w) => ({ text: flat(str(w.text)), mistake: flat(str(w.mistake).replaceAll('_', ' ')) }))
     // Sorted by text, so the right answer's place never depends on the order the model wrote them in.
     const all = [{ text: flat(str(x.answer)), mistake: '' }, ...wrong].sort((a, b) => (a.text < b.text ? -1 : 1))

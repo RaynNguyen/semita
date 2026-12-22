@@ -3,6 +3,7 @@ import { squeeze, reviewSessions } from './engine/planner'
 import type { Event, Study } from './engine/types'
 import { isDone, sameDay } from './progress'
 import type { Snapshot } from './store'
+import { topicReviews } from './topics'
 
 /** Gives each session a time from now on, on the lightest day. Its skill is left out so reviews spread instead of piling on today. */
 const spread = (sessions: readonly Study[], events?: readonly Event[]) => {
@@ -35,10 +36,11 @@ export function rollWeek(state: Snapshot, weeks: number): Snapshot {
   const testDay = state.testDay - by
   const due = Object.entries(state.cards).filter(([skill]) => !plan.some((s) => s.skill === skill))
     .map(([skill, card]) => ({ skill, course: 'stats' as const, mastery: state.mastery[skill] ?? 0, card }))
+  const reviewed = [...plan, ...reviewSessions(due, NOW, [...plan, ...events], { examDay: testDay }).plan]
+  const history = state.history.map((h) => ({ ...h, day: h.day - by }))
   return {
-    ...state, testDay, blocked: [], events,
-    plan: [...plan, ...reviewSessions(due, NOW, [...plan, ...events], { examDay: testDay }).plan],
-    history: state.history.map((h) => ({ ...h, day: h.day - by })),
+    ...state, testDay, blocked: [], events, history,
+    plan: [...reviewed, ...topicReviews({ ...state, history, events, blocked: [] }, reviewed, state.topics)],
     deadlines: state.deadlines.map((d) => ({ ...d, day: d.day - by })).filter((d) => d.day >= TODAY),
   }
 }

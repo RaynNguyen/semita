@@ -1,0 +1,102 @@
+import type { Card } from 'ts-fsrs'
+import type { ConceptQuestion } from './ai/types'
+import { apsOf, channels } from './channels'
+import { courseIds, courseName, GOAL, isoOf, LAST_DATE_DAY, ME, NOW, TODAY, type Course, type Deadline } from './data'
+import { nextReview } from './engine/learning'
+import { reviewSessions } from './engine/planner'
+import type { Study } from './engine/types'
+import { isDone, sameDay, SKILL } from './progress'
+import type { Snapshot } from './store'
+import data from './topics.json'
+
+export type Video = { id: string; by: string; title: string; min: number; away?: boolean } // away: its owner lets it play only on YouTube
+export type Topic = { n: string; name: string; videos: Video[] }
+export type Unit = { n: number; name: string; khan: string; review: Video; topics: Topic[] }
+/** Units and topics from College Board's course pages, read 2026-12-22. topics.test.ts checks every video against its topic. */
+export const maps: Partial<Record<string, Unit[]>> = data
+
+export type Asked = ConceptQuestion & { right?: boolean; at?: Date } // the last answer
+export type Saved = { known?: boolean; notes?: string; questions?: Asked[]; card?: Card }
+export type Status = 'new' | 'started' | 'known'
+
+/** One name for a topic everywhere: "Chemistry 6.4". */
+export const keyOf = (ap: string, n: string) => `${ap} ${n}`
+export const apOf = (key: string) => key.slice(0, key.lastIndexOf(' '))
+export const topicsOf = (ap: string) => maps[ap]?.flatMap((u) => u.topics) ?? []
+export const topicOf = (key: string) => topicsOf(apOf(key)).find((t) => keyOf(apOf(key), t.n) === key)
+export const linkTo = (key: string) => `#classes/${encodeURIComponent(apOf(key))}/${key.slice(key.lastIndexOf(' ') + 1)}`
+
+/** The topic behind a skill that Practice drills, so a wrong answer can lead back to its video. */
+const skillTopics: Record<string, string> = {
+  [SKILL]: '4.1', 'One-variable data': '1.7', 'Collecting data': '1.11', Probability: '2.4', 'Random variables': '2.8',
+  Binomial: '2.10', 'Normal distribution': '2.11', 'Sampling distributions': '2.12', 'Linear regression': '5.3',
+}
+export const topicOfSkill = (skill: string) => skillTopics[skill] && keyOf('Statistics', skillTopics[skill])
+
+const apsFor = (id: Course) => { const ap = courseName[id].replace(/^AP /i, ''); return channels[ap] ? [ap] : apsOf[id] ?? [] }
+/** The AP classes on the Classes screen: the student's choice, or the ones among their courses. The demo adds economics so all four maps can be seen. */
+export const classes = ({ aps }: Snapshot) => (aps ?? [...new Set([...courseIds.flatMap(apsFor), ...(ME ? [] : ['Microeconomics', 'Macroeconomics'])])]).filter((ap) => channels[ap])
+/** The course whose color and sessions an AP class uses. */
+export const courseFor = (ap: string) => courseIds.find((id) => apsFor(id).includes(ap)) ?? (Object.keys(apsOf) as Course[]).find((id) => apsOf[id]!.includes(ap))
+
+export const statusOf = (saved?: Saved): Status =>
+  saved?.known || (saved?.questions?.length && saved.questions.every((q) => q.right)) ? 'known' : saved?.notes?.trim() || saved?.questions?.length ? 'started' : 'new'
+export const statusAt = ({ topics }: Snapshot, key: string) => statusOf(topics?.[key])
+export const knownIn = (state: Snapshot, keys: readonly string[]) => keys.filter((k) => statusAt(state, k) === 'known').length
+export const saveTopic = ({ topics }: Snapshot, key: string, patch: Partial<Saved>) => ({ topics: { ...topics, [key]: { ...topics?.[key], ...patch } } })
+
+/** Where the student is against the topic the class has reached. */
+export function pace(state: Snapshot, ap: string) {
+  const keys = topicsOf(ap).map((t) => keyOf(ap, t.n))
+  const at = keys.indexOf(keyOf(ap, state.markers?.[ap] ?? ''))
+  if (at < 0) return null
+  return { ahead: Math.max(0, keys.findLastIndex((k) => statusAt(state, k) !== 'new') - at), behind: at + 1 - knownIn(state, keys.slice(0, at + 1)) }
+}
+
+/** The topics a test covers: the ones the student chose, or the whole unit when its title says "Unit 6 test". */
+function covers(d: Deadline, ap: string) {
+  if (d.topics) return d.topics.filter((k) => apOf(k) === ap)
+  const unit = /\b(test|exam|quiz)\b/i.test(d.title) && /\bunit (\d)\b/i.exec(d.title)?.[1]
+  // "AP Economics" is two classes with their own Unit 6, so the title has to say which.
+  const clear = apsFor(d.course).length === 1 ? apsFor(d.course)[0] === ap : d.title.toLowerCase().includes(ap.slice(0, 5).toLowerCase())
+  return unit && clear ? maps[ap]?.find((u) => u.n === +unit)?.topics.map((t) => keyOf(ap, t.n)) ?? [] : []
+}
+export function testsFor(state: Snapshot, ap: string) {
+  const goal = { title: GOAL.test, day: state.testDay, course: 'stats' as Course, topics: topicsOf('Statistics').filter((t) => ME || t.n.startsWith('4.')).map((t) => keyOf('Statistics', t.n)) }
+  return [goal, ...state.deadlines].map((d) => ({ title: d.title, day: d.day, topics: covers(d, ap) }))
+    .filter((t) => t.topics.length && t.day >= TODAY).sort((a, b) => a.day - b.day)
+}
+/** A test on a run of topics. Throws when the dates or the order make no sense. */
+export function makeTest(ap: string, from: string, to: string, day: number): Deadline {
+  const all = topicsOf(ap), a = all.findIndex((t) => t.n === from), b = all.findIndex((t) => t.n === to)
+  if (a > b) throw new Error('The first topic comes after the last one.')
+  if (!(day > TODAY && day <= LAST_DATE_DAY)) throw new Error(`Choose a date after ${isoOf(TODAY)}.`)
+  const unit = maps[ap]!.find((u) => u.topics[0].n === from && u.topics.at(-1)!.n === to)
+  return { title: unit ? `Unit ${unit.n} test` : `Test on ${from} to ${to}`, day, course: courseFor(ap)!, topics: all.slice(a, b + 1).map((t) => keyOf(ap, t.n)) }
+}
+
+export const sessionTitle = (key: string) => { const t = topicOf(key)!; return `${t.n} ${t.name}` }
+/** The first session for a topic that is still to do this week. */
+export const plannedFor = (state: Snapshot, key: string) =>
+  state.plan.filter((s) => s.topic === key && s.day >= 0 && !isDone(state, s)).sort((a, b) => a.day - b.day || a.start - b.start)[0]
+
+/** Reviews due by Sunday for topics the student answered questions on. Named by topic, not skill, so Practice does not claim them. */
+export function topicReviews(state: Snapshot, plan: readonly Study[], topics: Snapshot['topics'] = {}): Study[] {
+  const due = Object.entries(topics).filter(([key, t]) => t.card && topicOf(key) && !plan.some((s) => s.topic === key && s.day >= 0 && !isDone(state, s)))
+    .map(([key, t]) => ({ skill: key, course: courseFor(apOf(key))!, mastery: statusOf(t) === 'known' ? 1 : 0, card: t.card! }))
+  return reviewSessions(due, NOW, [...plan, ...state.events ?? []], { blocked: state.blocked }).plan
+    .map(({ skill, day, start, dur, course }) => ({ id: `review-${skill}-${NOW.getTime()}`, title: `Review · ${sessionTitle(skill!)}`, topic: skill, course, day, start, dur }))
+}
+
+/** What one checked answer changes. The last question of the day sets the topic's next review and finishes its session. */
+export function answerTopic(state: Snapshot, key: string, index: number, right: boolean): Partial<Snapshot> {
+  const saved = state.topics![key]
+  const questions = saved.questions!.map((q, i) => (i === index ? { ...q, right, at: NOW } : q))
+  const next: Saved = { ...saved, questions, ...(!right && { known: false }) }
+  const finished = questions.every((q) => q.at && sameDay(q.at, NOW)) && !(saved.card?.last_review && sameDay(saved.card.last_review, NOW))
+  if (!finished) return saveTopic(state, key, next)
+  next.card = nextReview({ correct: questions.every((q) => q.right), sure: true }, NOW, saved.card)
+  const session = plannedFor(state, key)
+  const history = session ? [...state.history, { day: session.day, start: session.start, done: true }] : state.history
+  return { ...saveTopic(state, key, next), history, plan: [...state.plan, ...topicReviews({ ...state, history }, state.plan, { [key]: next })] }
+}

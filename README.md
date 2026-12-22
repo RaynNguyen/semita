@@ -16,7 +16,7 @@ Semita is a free study planner for high school students: type "I'm busy the next
 4. Open **Practice** and pick a wrong answer to see which mistake it stands for.
 5. Open **Inbox** and press **Read this email**. The website replays an answer recorded from the real AI model.
 
-**This is a demo with made-up data.** Linh, the emails, the grades and the school files are fictional. The clock is fixed at Monday, January 11, 2027, 4:00 PM. The demo connects to no accounts. The AI model runs only on a Mac you set it up on. The website shows recorded answers from that same model for the four sample emails and one sample page of notes, and says so. It sends nothing you type or upload to any server. For your own email, you add the change by hand.
+**This is a demo with made-up data.** Linh, the emails, the grades and the school files are fictional. The clock is fixed at Monday, January 11, 2027, 4:00 PM. The demo connects to no accounts. The AI model runs only on a Mac you set it up on. The website shows recorded answers from that same model for the four sample emails, one sample page of notes and one topic's sample notes, and says so. It sends nothing you type or upload to any server. For your own email, you add the change by hand.
 
 ## What it does
 
@@ -25,7 +25,7 @@ Semita is a free study planner for high school students: type "I'm busy the next
 - **Practice:** eight AP Statistics questions on standard error. Each wrong choice stands for a known mistake, such as dividing by n when the formula needs √n. Finishing a review shows your score and puts the next review in the plan.
 - **Inbox:** finds tests and deadlines in an email you paste, or in the samples, and highlights the sentence it used.
 - **Notes:** copies a photo of your notes into text you can correct, then drafts questions from it, marked "may be wrong".
-- **Videos:** YouTube channels for each AP class, listed in `src/channels.ts`. Every channel page was opened on December 22, 2026. Classes with no channel worth recommending say so.
+- **Classes:** AP Chemistry, Statistics, Microeconomics and Macroeconomics, unit by unit and topic by topic: 26 units and 224 official topics, each with at least one video that names it. Open a topic to watch, take notes beside the video and answer questions made from your notes. A wrong answer sends you back to the video and brings the topic back for review. **Plan this unit** puts its topics into free time in order and says how many fit. You can also set where your class is, and make a test from a range of topics to see what is still weak. The other AP classes list YouTube channels from `src/channels.ts`.
 - **Courses & accounts:** type in your courses and bring in a Schoology calendar file (`.ics`) or a CSV of assignments.
 - **Setup and Settings:** import files, back up, restore and delete. Setup offers a start sentence on Today. Evidence for start sentences is mixed for high schoolers, so it is off until you turn it on. You can also have mistakes explained by diagram or text. Semita never labels you as a type of learner.
 
@@ -39,7 +39,7 @@ I wanted to rely on AI as little as possible. One open model, Ministral 3 14B (A
 | Other sentences about busy days or a moved test | AI reads it, code checks the dates, you confirm |
 | Finding work in an email | AI. Code drops any item whose quote is not in the email, and you confirm each change |
 | Copying a photo of notes | AI, and you can correct the text |
-| Drafting questions from notes | AI. Code drops questions without a quote from your notes or without four different answers. They do not count toward mastery |
+| Drafting questions from notes | AI. Code drops questions without a quote from your notes or without four different answers. They do not change your mastery score. On a topic page, your answers mark the topic as started or known |
 | Moving sessions and writing "Why here?" | Code (`src/engine/planner.ts`) |
 | Practice questions, answers and mistakes | Code (`src/engine/questions.ts`) |
 | Mastery score and late-work order | Code (`src/engine/learning.ts`) |
@@ -98,7 +98,7 @@ npm test
 npm run build
 ```
 
-The first runs the unit tests: 106 in 22 files. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
+The first runs the unit tests: 112 in 23 files. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
 
 ## Run the optional local AI
 
@@ -178,7 +178,7 @@ The set is small. The notes used handwriting-style fonts, so real handwriting ma
 - Not built: Gmail reading, a phone layout, accounts, sync between devices and a hosted AI.
 - Not tested: screen readers.
 
-**Privacy:** your week, answers and settings stay in this browser's storage. Emails, messages and photos go only to the model on your own computer. On the website they go nowhere.
+**Privacy:** your week, answers and settings stay in this browser's storage. Emails, messages and photos go only to the model on your own computer. On the website they go nowhere. A video loads from YouTube (youtube-nocookie.com) only when you press play, and YouTube then sees that visit like any other.
 
 ## Prior work and AI assistance
 
@@ -190,7 +190,7 @@ The set is small. The notes used handwriting-style fonts, so real handwriting ma
 
 **Libraries and model:** React, Vite, Tailwind CSS, ts-fsrs, ical.js, csv-parse, the Temporal polyfill, Lucide icons, the Newsreader and Geist fonts, Vitest, mlx-vlm and Ministral 3 14B.
 
-AP is a trademark of College Board. Semita is not affiliated with College Board, Schoology, PowerSchool, Google or the YouTube channels it lists.
+AP is a trademark of College Board. Semita is not affiliated with College Board, Khan Academy, Schoology, PowerSchool, Google or the YouTube channels it lists.
 
 ## Licence
 

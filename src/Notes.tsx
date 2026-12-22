@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Check, ImagePlus, X } from 'lucide-react'
 import { aiReady, draftQuestions, readNotes, replayed, SAMPLE_PAGE } from './ai/client'
 import type { ConceptQuestion } from './ai/types'
 import { ME } from './data'
+import { getState, update, useStudy } from './state'
+import { classes, keyOf, linkTo, maps, saveTopic, sessionTitle } from './topics'
 
 const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium'
 const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
 
-function Question({ q, n, discard }: { q: ConceptQuestion; n: number; discard: () => void }) {
+export function Question({ q, n, discard, onCheck, again }: { q: ConceptQuestion; n: number; discard: () => void; onCheck?: (right: boolean) => void; again?: ReactNode }) {
   const [picked, setPicked] = useState<string | null>(null)
   const [checked, setChecked] = useState(false)
   const mistake = q.choices.find((c) => c.k === picked && c.k !== q.correct)?.mistake
@@ -37,13 +39,16 @@ function Question({ q, n, discard }: { q: ConceptQuestion; n: number; discard: (
         <div role="status" className="mt-6 space-y-3">
           {mistake && <p className="text-miss">{mistake}</p>}
           <div className="rounded-xl bg-surface-2 px-4 py-3"><p className="text-sm text-muted">From your notes</p><p className="mt-1 whitespace-pre-wrap">{q.quote}</p></div>
+          {mistake && again}
         </div>
-      ) : <button disabled={!picked} onClick={() => setChecked(true)} className={`${primary} mt-6 ml-auto block`}>Check</button>}
+      ) : <button disabled={!picked} onClick={() => { setChecked(true); onCheck?.(picked === q.correct) }} className={`${primary} mt-6 ml-auto block`}>Check</button>}
     </li>
   )
 }
 
 export function Notes() {
+  const study = useStudy()
+  const [kept, setKept] = useState('') // the topic these notes were saved to
   const [photo, setPhoto] = useState<{ file: Blob; url: string; sample?: boolean } | null>(null)
   const [text, setText] = useState('')
   const [questions, setQuestions] = useState<{ q: ConceptQuestion; id: string }[] | null>(null)
@@ -76,6 +81,13 @@ export function Notes() {
   const read = () => run('photo', async () => { const page = await readNotes(photo!.file, photo!.sample ? SAMPLE_PAGE : undefined); setText((t) => (t.trim() ? `${t.trimEnd()}\n\n${page}` : page)) })
   const draft = () => run('questions', async () => { const made = await draftQuestions(text); setQuestions(made.map((q) => ({ q, id: crypto.randomUUID() }))) })
 
+  // Added below what the topic already has, so nothing written there is lost.
+  const keep = (key: string) => {
+    const old = getState().topics?.[key]
+    update(saveTopic(getState(), key, { notes: [old?.notes?.trimEnd(), text.trim()].filter(Boolean).join('\n\n'), questions: [...old?.questions ?? [], ...(questions ?? []).map((x) => x.q)] }))
+    setKept(key)
+  }
+
   return (
     <div className="flex min-h-full flex-col px-8 pt-6 pb-8">
       <h1 className="font-display text-[30px] font-medium">Notes</h1>
@@ -97,9 +109,17 @@ export function Notes() {
           </div>
         </section>
         <section className="flex flex-col">
-          <textarea aria-label="Your notes as text" placeholder="Your notes as text" disabled={!!busy} value={text} onChange={(e) => setText(e.target.value)}
+          <textarea aria-label="Your notes as text" placeholder="Your notes as text" disabled={!!busy} value={text} onChange={(e) => { setText(e.target.value); setKept('') }}
             className="block min-h-[400px] w-full flex-1 resize-none rounded-2xl border border-line bg-surface p-5 leading-relaxed placeholder:text-muted" />
-          <button disabled={!text.trim() || !!busy} onClick={draft} className={`${primary} mt-4 self-start`}>{busy === 'questions' ? 'Writing questions…' : questions ? 'Write new questions' : 'Make questions'}</button>
+          <div className="mt-4 flex items-center gap-2">
+            <button disabled={!text.trim() || !!busy} onClick={draft} className={primary}>{busy === 'questions' ? 'Writing questions…' : questions ? 'Write new questions' : 'Make questions'}</button>
+            {kept ? <p role="status" className="text-sm">Saved to <a href={linkTo(kept)} className="font-medium text-accent hover:underline">{sessionTitle(kept)}</a></p> : (
+              <select aria-label="Save these notes to a topic" value="" disabled={!text.trim() || !!busy} onChange={(e) => keep(e.target.value)} className={`${quiet} max-w-[220px] disabled:opacity-40`}>
+                <option value="" disabled>Save to a topic</option>
+                {classes(study).flatMap((ap) => maps[ap]?.map((u) => <optgroup key={ap + u.n} label={`AP ${ap}, Unit ${u.n}`}>{u.topics.map((t) => <option key={t.n} value={keyOf(ap, t.n)}>{t.n} {t.name}</option>)}</optgroup>) ?? [])}
+              </select>
+            )}
+          </div>
         </section>
       </div>
       {replayed.has(SAMPLE_PAGE) && text && <p role="status" className="mt-4 text-sm text-muted">Recorded answer from the same AI.</p>}
