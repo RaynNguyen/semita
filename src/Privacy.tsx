@@ -1,0 +1,19 @@
+const parts = [
+  ['What is stored', 'Without signing in, your week stays in this browser. When you sign in, your courses, plan, deadlines, events, grades, notes and practice answers are also saved online, so you can open them on another device.'],
+  ['Where', 'In a Supabase database in Singapore.'],
+  ['Who can see it', 'Other students cannot. The person who runs Semita owns the database and can technically see what is in it.'],
+  ['What Google gives', 'Your name, email address, profile picture link and Google account number. Nothing else from your Google account. Supabase also keeps sign-in records, which can include your IP address and browser.'],
+  ['YouTube', 'Video pictures load from YouTube’s image server. The player loads only when you play or preview a video.'],
+  ['Deleting it', 'Open Settings and choose Delete account. Your login and saved week are removed, online and on that device. Another device you signed in on keeps its copy until you sign out there. Files you exported stay with you.'],
+]
+
+export function Privacy() {
+  return (
+    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
+      <h1 className="font-display text-[30px] font-medium">Privacy</h1>
+      <div className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface px-6 phone:px-4">
+        {parts.map(([title, text]) => <section key={title} className="py-5 phone:py-4"><h2 className="font-medium">{title}</h2><p className="mt-1 text-sm">{text}</p></section>)}
+      </div>
+    </div>
+  )
+}

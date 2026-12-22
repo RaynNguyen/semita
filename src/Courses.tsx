@@ -1,25 +1,40 @@
 import { type FormEvent, useState } from 'react'
-import { X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import { addCourse, courseIds, courseName, dot, takenCourses, type Course } from './data'
 import { reread } from './links'
+import { ACCOUNT } from './mode'
 import { getState, update, useStudy } from './state'
+import { apsFor, maps } from './topics'
 
 /** The student's own list of courses. Setup and Courses & accounts both show it, and every change is saved at once. */
 export function Courses() {
   useStudy() // redraws when the list changes
   const [error, setError] = useState('')
-  const add = (e: FormEvent<HTMLFormElement>) => {
+  const add = (name: string) => {
+    const { courses, plan, deadlines, picks, grades } = getState()
+    const used = (id: Course) => [...plan, ...deadlines].some((x) => x.course === id) || Object.values(picks ?? {}).includes(id) || !!grades?.[id]
+    const next = addCourse(takenCourses(courses), name, used)
+    update({ courses: next })
+    // An account's Classes screen lists the AP classes it was given, so an AP course brings its class along.
+    if (ACCOUNT && /^AP\s/i.test(name)) update({ aps: [...new Set([...getState().aps ?? [], ...apsFor(next.at(-1)!.id)])] })
+    void reread()
+  }
+  const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = e.currentTarget
-    try {
-      const { courses, plan, deadlines, picks, grades } = getState()
-      const used = (id: Course) => [...plan, ...deadlines].some((x) => x.course === id) || Object.values(picks ?? {}).includes(id) || !!grades?.[id]
-      update({ courses: addCourse(takenCourses(courses), String(new FormData(form).get('name')).trim(), used) })
-      form.reset(); setError('')
-      void reread()
-    } catch (x) { setError(x instanceof Error ? x.message : String(x)) }
+    tryAdd(String(new FormData(form).get('name')).trim(), () => form.reset())
   }
-  const remove = (id: Course) => update({ courses: takenCourses(getState().courses).map((c) => (c.id === id ? { ...c, off: true } : c)) })
+  const tryAdd = (name: string, then?: () => void) => {
+    try { add(name); then?.(); setError('') } catch (x) { setError(x instanceof Error ? x.message : String(x)) }
+  }
+  // AP courses Semita has units for, to add with one press.
+  const offered = ACCOUNT ? Object.keys(maps).filter((ap) => !courseIds.some((id) => courseName[id].toLowerCase() === `ap ${ap}`.toLowerCase())) : []
+  const remove = (id: Course) => {
+    const gone = ACCOUNT ? apsFor(id) : []
+    update({ courses: takenCourses(getState().courses).map((c) => (c.id === id ? { ...c, off: true } : c)) })
+    const { aps } = getState()
+    if (gone.length && aps) update({ aps: aps.filter((ap) => !gone.includes(ap) || courseIds.some((other) => apsFor(other).includes(ap))) })
+  }
   return (
     <>
       <ul aria-label="Your courses" className="grid grid-cols-2 gap-2 phone:grid-cols-[minmax(0,1fr)]">
@@ -31,7 +46,12 @@ export function Courses() {
           </li>
         ))}
       </ul>
-      <form onSubmit={add} className="mt-3 flex gap-2 phone:flex-col">
+      {offered.length > 0 && (
+        <div role="group" aria-label="AP courses with units" className="mt-3 flex flex-wrap gap-2">
+          {offered.map((ap) => <button key={ap} type="button" onClick={() => tryAdd(`AP ${ap}`)} className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium phone:min-h-11"><Plus size={14} />AP {ap}</button>)}
+        </div>
+      )}
+      <form onSubmit={submit} className="mt-3 flex gap-2 phone:flex-col">
         <input name="name" required pattern=".*\S.*" maxLength={60} autoComplete="off" aria-label="Course name" placeholder="Add a course, like AP Biology" onChange={() => setError('')} className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3.5 phone:flex-none" />
         <button className="shrink-0 rounded-lg border border-line bg-surface px-4 text-sm font-medium">Add course</button>
       </form>

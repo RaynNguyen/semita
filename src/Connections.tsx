@@ -6,6 +6,7 @@ import { FoundWork } from './SetupSchoolwork'
 import { useImport } from './useImport'
 import { disconnect, sync, useConnections } from './links'
 import { courseIds, courseName, dateOf, dayOf, dot, LAST_DATE_DAY, ME, TODAY, type Course } from './data'
+import { ACCOUNT } from './mode'
 import { getState, update, useStudy } from './state'
 import { courseOf, syncSchoology } from './sync'
 
@@ -123,17 +124,17 @@ function DemoAccounts() {
       <input type="file" accept={accept} aria-label={`Choose a ${name} file`} className="sr-only" onChange={(e) => { setNote(''); void work.add([...e.target.files ?? []]); e.target.value = '' }} />
     </label>
   )
-  const save = () => { update({ deadlines: work.deadlines }); work.clear(); setNote(`${fresh} added. They are on the Homework page.`) }
+  const save = () => { update({ deadlines: work.deadlines }); work.clear(); setNote(`${fresh} added. Homework lists them.`) }
   return (
     <>
       <Row icon={NotebookPen} name="Schoology" status="Add your calendar file (.ics) to bring in due dates." actions={choose('Schoology', '.ics')} />
       <Row icon={GraduationCap} name="PowerSchool" status="Add a file of your assignments (.csv)." actions={choose('PowerSchool', '.csv')} />
-      <Row icon={CalendarDays} name="Google Calendar" status="Not connected in this demo. It connects when you run your own copy." actions={null} />
+      {!ACCOUNT && <Row icon={CalendarDays} name="Google Calendar" status="Not connected in this demo. It connects when you run your own copy." actions={null} />}
       <div className="py-5">
-        <div className="flex items-center justify-between gap-6 phone:flex-col phone:items-start phone:gap-3">
+        {ACCOUNT ? <p role="status" className="text-sm text-muted empty:hidden">{note}</p> : <div className="flex items-center justify-between gap-6 phone:flex-col phone:items-start phone:gap-3">
           <p role="status" className="text-sm text-muted">{note || 'No school files here? Try it with made-up ones.'}</p>
           <button onClick={() => { setNote(''); void work.sample() }} className={quiet}>Use sample files</button>
-        </div>
+        </div>}
         <FoundWork work={work} />
         {work.files.length > 0 && <button disabled={!fresh} onClick={save} className={`${primary} mt-4`}>{fresh ? `Add ${fresh} due date${fresh === 1 ? '' : 's'}` : work.rows.some((r) => r.status === 'choose') ? 'Choose a course first' : 'Nothing new to add'}</button>}
       </div>
@@ -147,7 +148,7 @@ export function Connections() {
       <h1 className="font-display text-[30px] font-medium">Courses & accounts</h1>
       <h2 className="mt-6 mb-3 font-display text-xl font-medium">Your courses</h2>
       <Courses />
-      <h2 className="mt-10 font-display text-xl font-medium">Your accounts</h2>
+      <h2 className="mt-10 font-display text-xl font-medium">{ACCOUNT ? 'Your schoolwork' : 'Your accounts'}</h2>
       <div className="mt-1 divide-y divide-line">
         {ME ? <>
           <School kind="schoology" icon={NotebookPen} name="Schoology"><Work /></School>

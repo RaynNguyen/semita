@@ -2,6 +2,7 @@ import type { BusyChange } from './ai/types'
 import { DAYS, DAY_LIMIT, dayMinutes, CLOCK, GOAL, LAST_DATE_DAY, ME, opens, TODAY, type Deadline } from './data'
 import { rebuildMissed, squeeze } from './engine/planner'
 import type { Event, Result, Study } from './engine/types'
+import { ACCOUNT, REAL } from './mode'
 import { isDone, skillName } from './progress'
 import type { Snapshot } from './store'
 
@@ -59,7 +60,7 @@ export function checkBusy(change: unknown): BusyChange | null {
 
 /** Why a sentence the model understood must not change the plan: only the Unit 4 test moves here, and free time is not busy time. */
 export function refusal(text: string, { type }: BusyChange): string | null {
-  if (type === 'deadline') return !ME && !/\b(homework|hw|quiz|essay|project|lab|assignment|worksheet)\b/i.test(text) && /\bunit (4|four)\b|\bstat(s|istics)?\b|^\s*((my|the) )?(test|exam)\b/i.test(text) ? null : ME ? 'Add tests and due dates in Inbox.' : `Only the ${GOAL.test} moves here. Use Inbox for other work.`
+  if (type === 'deadline') return !REAL && !/\b(homework|hw|quiz|essay|project|lab|assignment|worksheet)\b/i.test(text) && /\bunit (4|four)\b|\bstat(s|istics)?\b|^\s*((my|the) )?(test|exam)\b/i.test(text) ? null : ME ? 'Add tests and due dates in Inbox.' : ACCOUNT ? 'Add tests in Classes and due dates in Homework.' : `Only the ${GOAL.test} moves here. Use Inbox for other work.`
   if (/\d ?[ap]\.?m\b|\d:\d\d|\b(after|before) \d/i.test(text)) return 'For part of a day, say it like "busy tomorrow 4 to 6".'
   return /(?<!\bnot |n['’]t )(?<!n['’]t be )\bfree\b|(\bnot|n['’]t) busy\b/i.test(text) ? 'That sounds like free time. Pick the days you are busy.' : null
 }
@@ -122,19 +123,25 @@ export function missSession(state: Snapshot, id: string) {
 }
 
 // A single course can have several assignments due on the same day.
-// The demo uses a shortened name for the Lab 3 catch-up session.
+// The demo uses a shortened name for its two catch-up sessions.
 export const matchesDeadline = (s: Study, d: Deadline) =>
   s.course === d.course && (s.beforeDay === undefined || s.beforeDay === d.day) &&
-  (s.title === d.title || (s.id === 'lab' && d.title === 'Lab 3 report due'))
+  (s.title === d.title || (s.id === 'lab' && d.title === 'Lab 3 report due') || (s.id === 'hw' && d.title === 'Unit 5 HW'))
 
 export const sessionFor = ({ plan }: Snapshot, d: Deadline) =>
   plan.find((s) => s.day >= 0 && matchesDeadline(s, d))
 
 /** Adds a 45-minute session for a deadline at the best free time this week, or null when none is left before it. */
 export function planTime(state: Snapshot, d: Deadline) {
-  const session: Study = { id: crypto.randomUUID(), title: d.title, course: d.course, day: -1, start: -1, dur: 45, ...(d.day <= LAST && { beforeDay: d.day }) }
-  const { plan, unplaced } = replan({ ...state, plan: [...state.plan, session] }, state.blocked, state.testDay, (p) => rebuildMissed(p, [session.id], { day: TODAY, start: CLOCK }, state.blocked, state.events))
-  return unplaced ? null : plan
+  const id = crypto.randomUUID()
+  const place = (beforeDay?: number) => {
+    const session: Study = { id, title: d.title, course: d.course, day: -1, start: -1, dur: 45, ...(beforeDay !== undefined && { beforeDay }) }
+    const { plan, unplaced } = replan({ ...state, plan: [...state.plan, session] }, state.blocked, state.testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start: CLOCK }, state.blocked, state.events))
+    return unplaced ? null : plan
+  }
+  if (d.day > TODAY) return place(d.day <= LAST ? d.day : undefined)
+  // Work due today or overdue goes today if it fits, and otherwise in any free time left. It keeps no limit, which would no longer match its due date.
+  return place(TODAY + 1)?.map(({ beforeDay, ...s }): Study => (s.id === id || beforeDay === undefined ? s : { ...s, beforeDay })) ?? place()
 }
 
 /** Adds sessions in order for as long as each keeps its full length and its day stays under the limit. The rest wait for another week. */

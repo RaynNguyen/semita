@@ -107,8 +107,8 @@ test('a due date gets one session before it, moving nothing, or none when the we
   expect(added.day >= 0 && added.day < 4).toBe(true)
   expect(plan.filter((s) => s !== added)).toEqual(expect.arrayContaining(demoWeek))
   expect(sessionFor(week({ plan }), quiz)).toEqual(added)
-  expect(planTime(week(), { ...quiz, day: 0 })).toBeNull()
-  expect(planTime(week(), { ...quiz, day: 20 })!.find((s) => s.title === quiz.title)!.beforeDay).toBeUndefined()
+  expect(planTime(week({ blocked: [0, 1, 2, 3, 4, 5, 6] }), quiz)).toBeNull()
+  expect(planTime(week(), { ...quiz, day: 20 })!.find((s) => s.title === quiz.title)).not.toHaveProperty('beforeDay')
 })
 
 test('busy hours are read on one day, and unclear ones are left alone', () => {

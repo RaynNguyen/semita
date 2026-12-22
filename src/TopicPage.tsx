@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { ArrowUpRight, CalendarClock, ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { Crumbs, classLink, StatusDot } from './Classes'
 import { drillTopics } from './drills'
-import { DAYS, fmtTime, ME } from './data'
+import { DAYS, fmtTime } from './data'
+import { REAL } from './mode'
 import { Question } from './Notes'
 import { getState, update, useStudy } from './state'
 import { answerTopic, discardQuestion, keyOf, linkTo, markKnown, newNumbers, plannedFor, saveTopic, statusOf, topicOfSkill, topicsOf, type Topic, type Unit, type Video } from './topics'
@@ -89,7 +90,7 @@ export function TopicPage({ ap, unit, topic, video }: { ap: string; unit: Unit; 
       </div>
       <Player videos={topic.videos} start={video}>
         {drillTopics.includes(key) && <button onClick={practise} className={primary}>{questions[0]?.by === 'code' ? 'New numbers' : 'Practice questions'}</button>}
-        {!ME && key === topicOfSkill('SE') && <a href="#practice/review" className={`${quiet} py-2 phone:flex phone:min-h-11 phone:items-center`}>Practise standard error</a>}
+        {!REAL && key === topicOfSkill('SE') && <a href="#practice/review" className={`${quiet} py-2 phone:flex phone:min-h-11 phone:items-center`}>Practise standard error</a>}
       </Player>
       {notes.trim() && (
         <section aria-label="Your notes" className="mt-6 rounded-2xl border border-line bg-surface p-5 phone:mt-4 phone:p-4">

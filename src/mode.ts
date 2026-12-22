@@ -1,7 +1,7 @@
 import { ME } from './me'
 
 // Read once, when the page loads: the dates and the first week depend on it before any login check can finish.
-// cloud.ts sets it after sign-in and clears it on sign-out, then reloads the page.
+// auth.ts sets it after sign-in and clears it on sign-out, then reloads the page.
 const flag = 'semita.signedIn'
 const stored = () => { try { return globalThis.localStorage?.getItem(flag) === '1' } catch { return false } }
 /** A signed-in student on the website, with real dates and their own empty week. Never true in the private copy. */

@@ -6,6 +6,7 @@ import { courseIds, courseName, DAYS, GOAL, isoOf, LAST_DATE_DAY, ME, NOW, TODAY
 import { drill, drillTopics } from './drills'
 import { nextReview } from './engine/learning'
 import { reviewSessions } from './engine/planner'
+import { ACCOUNT, REAL } from './mode'
 import type { Study } from './engine/types'
 import { isDone, sameDay, SKILL, toggleDone } from './progress'
 import type { Snapshot } from './store'
@@ -23,6 +24,10 @@ export type Status = 'new' | 'started' | 'known'
 
 /** One name for a topic everywhere: "Chemistry 6.4". */
 export const keyOf = (ap: string, n: string) => `${ap} ${n}`
+/** What an account with nothing planned should do next. */
+export const firstStep = (state: Snapshot) => !courseIds.length ? { href: '#setup', text: 'Add your courses' }
+  : classes(state).some((ap) => topicsOf(ap).length) ? { href: '#classes', text: 'Plan a unit' }
+  : state.deadlines.some((d) => !d.done) ? { href: '#homework', text: 'Plan your homework' } : { href: '#homework', text: 'Add homework' }
 export const apOf = (key: string) => key.slice(0, key.lastIndexOf(' '))
 export const topicsOf = (ap: string) => maps[ap]?.flatMap((u) => u.topics) ?? []
 export const topicOf = (key: string) => topicsOf(apOf(key)).find((t) => keyOf(apOf(key), t.n) === key)
@@ -35,9 +40,9 @@ const skillTopics: Record<string, string> = {
 }
 export const topicOfSkill = (skill: string) => skillTopics[skill] && keyOf('Statistics', skillTopics[skill])
 
-const apsFor = (id: Course) => { const ap = courseName[id].replace(/^AP /i, ''); return channels[ap] ? [ap] : apsOf[id] ?? [] }
+export const apsFor = (id: Course) => { const ap = courseName[id].replace(/^AP /i, ''); return channels[ap] ? [ap] : apsOf[id] ?? [] }
 /** The AP classes on the Classes screen: the student's choice, or the ones among their courses. The demo adds economics so all four maps can be seen. */
-export const classes = ({ aps }: Snapshot) => (aps ?? [...new Set([...courseIds.flatMap(apsFor), ...(ME ? [] : ['Microeconomics', 'Macroeconomics'])])]).filter((ap) => channels[ap])
+export const classes = ({ aps }: Snapshot) => (aps ?? [...new Set([...courseIds.flatMap(apsFor), ...(REAL ? [] : ['Microeconomics', 'Macroeconomics'])])]).filter((ap) => Object.hasOwn(channels, ap))
 /** The course whose color and sessions an AP class uses. */
 export const courseFor = (ap: string) => courseIds.find((id) => apsFor(id).includes(ap)) ?? (Object.keys(apsOf) as Course[]).find((id) => apsOf[id]!.includes(ap))
 
@@ -65,7 +70,7 @@ function covers(d: Deadline, ap: string) {
 }
 export function testsFor(state: Snapshot, ap: string) {
   const goal = { title: GOAL.test, day: state.testDay, course: 'stats' as Course, topics: topicsOf('Statistics').filter((t) => ME || t.n.startsWith('4.')).map((t) => keyOf('Statistics', t.n)) }
-  return [goal, ...state.deadlines].map((d) => ({ title: d.title, day: d.day, topics: covers(d, ap) }))
+  return [...(ACCOUNT ? [] : [goal]), ...state.deadlines.filter((d) => !d.done)].map((d) => ({ title: d.title, day: d.day, topics: covers(d, ap) }))
     .filter((t) => t.topics.length && t.day >= TODAY).sort((a, b) => a.day - b.day)
 }
 /** A test on a run of topics. Throws when the dates or the order make no sense. */

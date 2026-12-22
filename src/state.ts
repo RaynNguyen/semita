@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { dayOf, deadlines, demoWeek, isoOf, LAST_DATE_DAY, mastery, ME, setCourses } from './data'
+import { dayOf, deadlines, demoWeek, given, isoOf, LAST_DATE_DAY, mastery, ME, setCourses } from './data'
 import { ACCOUNT, REAL } from './mode'
 import { rollWeek, starterWeek } from './mine'
 import { demoTopics } from './demoTopics'
@@ -51,6 +51,12 @@ export const useStorageError = () => useSyncExternalStore(subscribe, () => error
 /** Merge a change, save it on this device and redraw. */
 export function update(patch: Partial<Snapshot>) { state = { ...state, ...patch }; attempt(() => save(state)); emit() }
 /** Replace everything with an exported file, here too, so an update still on its way cannot save the old week over it. Throws if the file is not valid. */
-export function restore(raw: string) { importAll(raw); state = load() ?? demo(); emit() }
+export function restore(raw: string) {
+  importAll(raw); state = load() ?? demo()
+  // Older backups have no course list, which an account would show as no courses.
+  if (!ACCOUNT || state.courses) return emit()
+  const used = new Set([...state.plan, ...state.deadlines].map((x) => x.course as string).concat(Object.keys(state.grades ?? {})))
+  update({ courses: (Object.keys(given) as (keyof typeof given)[]).filter((id) => used.has(id)).map((id) => ({ id, name: given[id] })) })
+}
 /** Delete everything saved and go back to the first week. */
 export function reset() { attempt(deleteAll); state = demo(); emit() }

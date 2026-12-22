@@ -6,6 +6,7 @@ import { drillTopics } from './drills'
 import { generateQuestion } from './engine/questions'
 import { toView } from './engine/view'
 import { pickQuestions } from './mine'
+import { ACCOUNT } from './mode'
 import { bringUp, usePhone } from './phone'
 import { isDone, practiceSkill, recordAnswer, sessionAnswers, SKILL, skillName, totalFor } from './progress'
 import { getState, update, useStudy } from './state'
@@ -63,7 +64,7 @@ const mySkills = [...new Set(ME?.items.map((i) => i.skill))]
 /** #practice, #practice/Chemistry, #practice/Chemistry/6.4, #practice/review and #practice/review/skill. */
 export function Practice({ path, done }: { path: string[]; done: () => void }) {
   const study = useStudy()
-  if (path[0] === 'review') return <Review chosen={named(mySkills, path[1])} done={done} />
+  if (path[0] === 'review' && !ACCOUNT) return <Review chosen={named(mySkills, path[1])} done={done} />
   const aps = classes(study).filter((ap) => askable(study, ap).length || (ap === 'Statistics' && mySkills.length))
   const ap = named(aps, path[0])
   const topic = ap && topicOf(keyOf(ap, path[1]))

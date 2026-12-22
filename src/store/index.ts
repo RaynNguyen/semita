@@ -29,7 +29,7 @@ export type Snapshot = {
 
 export const key = ACCOUNT ? 'semita.account' : 'semita.study' // the demo and an account never share a save
 const version = 1
-const courses = ['stats', 'chem', 'lit', 'span', 'calc', 'econ', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6']
+const courses = ['stats', 'chem', 'lit', 'span', 'calc', 'econ', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12']
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const integer = (value: unknown, min: number, max = Number.MAX_SAFE_INTEGER) =>

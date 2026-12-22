@@ -53,8 +53,8 @@ test('a typed-in course is matched, and a known subject gets its own slot back',
   expect(addCourse(list, 'Statistics').at(-1)).toEqual({ id: 'stats', name: 'Statistics' })
   expect(addCourse(list, 'AP Biology').at(-1)).toEqual({ id: 'c1', name: 'AP Biology' })
   expect(addCourse(list, 'Art').at(-1)?.id).toBe('c3') // never the slot a removed course still names
-  for (const name of ['A', 'B', 'C', 'D']) list = addCourse(list, name)
-  expect(() => addCourse(list, 'E')).toThrow('full')
+  for (const name of 'ABCDEFGHIJ') list = addCourse(list, name)
+  expect(() => addCourse(list, 'K')).toThrow('full')
   setCourses()
 })
 
@@ -65,11 +65,11 @@ test('a new course never renames the sessions of a removed one, and gives its sl
   expect(swapped.at(-1)).toEqual({ id: 'c1', name: 'Organic Chemistry' })
   expect(addCourse(off(takenCourses(), 'stats'), 'Stats').at(-1)!.id).toBe('stats')
   let full = takenCourses()
-  for (const name of ['A', 'B', 'C', 'D', 'E', 'F']) full = addCourse(full, name)
-  expect(() => addCourse(full, 'G', () => false)).toThrow('full')
-  expect(() => addCourse(off(full, 'c2'), 'G', (id) => id === 'c2')).toThrow('full')
-  const next = addCourse(off(full, 'c2'), 'G', () => false)
-  expect([next.at(-1), next.length]).toEqual([{ id: 'c2', name: 'G' }, full.length])
+  for (const name of 'ABCDEFGHIJKL') full = addCourse(full, name)
+  expect(() => addCourse(full, 'M', () => false)).toThrow('full')
+  expect(() => addCourse(off(full, 'c2'), 'M', (id) => id === 'c2')).toThrow('full')
+  const next = addCourse(off(full, 'c2'), 'M', () => false)
+  expect([next.at(-1), next.length]).toEqual([{ id: 'c2', name: 'M' }, full.length])
 })
 
 test('late-evening work keeps its day in the student\'s own time zone, and the sample does everywhere', () => {

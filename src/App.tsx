@@ -12,14 +12,15 @@ import { Classes } from './Classes'
 import { Logo } from './Logo'
 import { Homework } from './Homework'
 import { Account } from './Account'
-import { startCloud } from './cloud'
+import { Privacy } from './Privacy'
+import { startCloud, useSaveState } from './cloud'
 import { ACCOUNT, REAL } from './mode'
 import { start } from './links'
-import { update, useStorageError } from './state'
+import { getState, update, useStorageError } from './state'
 import { usePhone } from './phone'
 import { setTheme, useDark } from './theme'
 
-const screens = ['today', 'plan', 'homework', 'classes', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup'] as const
+const screens = ['today', 'plan', 'homework', 'classes', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup', 'privacy'] as const
 export type Screen = (typeof screens)[number]
 const screenOf = (path: string) => screens.find((s) => s === path.split('/')[0]) ?? 'today'
 const current = () => screenOf(location.hash.slice(1))
@@ -52,6 +53,9 @@ export default function App() {
   const screen = screenOf(path)
   const storageError = useStorageError()
   const phone = usePhone()
+  // A new device waits for the saved week, or an early edit would clash with it. Never longer than 15 seconds.
+  const [waiting, setWaiting] = useState(() => ACCOUNT && !getState().ready)
+  const loading = useSaveState().at === 'loading' && waiting
   const main = useRef<HTMLElement>(null)
   // A new page removes the link that was used, so the keyboard goes on from the page and not from the top.
   const shown = useRef(path)
@@ -64,12 +68,15 @@ export default function App() {
     const follow = () => setPath(location.hash.slice(1))
     const wake = () => { if (document.visibilityState === 'visible' && stale(current())) location.reload() }
     void start()
-    if (ACCOUNT) void startCloud()
+    const giveUp = setTimeout(() => setWaiting(false), 15000)
+    // Only a read that worked can say this student is new.
+    if (ACCOUNT) void startCloud().then((read) => { setWaiting(false); if (read && !getState().ready && current() !== 'privacy') location.hash = 'setup' })
     addEventListener('hashchange', follow)
     document.addEventListener('visibilitychange', wake)
-    return () => { removeEventListener('hashchange', follow); document.removeEventListener('visibilitychange', wake) }
+    return () => { clearTimeout(giveUp); removeEventListener('hashchange', follow); document.removeEventListener('visibilitychange', wake) }
   }, [])
 
+  if (loading && screen !== 'privacy') return <p role="status" className="grid h-dvh place-items-center text-muted">Opening your week…</p>
   if (screen === 'setup') return <Onboarding done={() => { update({ ready: true }); go('today') }} />
   return (
     <div className="flex h-screen pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] phone:h-dvh phone:flex-col">
@@ -91,7 +98,7 @@ export default function App() {
           ))}
         </nav>
         <Account />
-        <p className="mt-3 flex gap-2.5 border-t border-line px-2.5 pt-4 text-xs text-muted"><Lock size={17} strokeWidth={1.75} className="shrink-0" /> {ACCOUNT ? 'Only you can open your saved week.' : 'Your school data stays on this device.'}</p>
+        <p className="mt-3 flex gap-2.5 border-t border-line px-2.5 pt-4 text-xs text-muted"><Lock size={17} strokeWidth={1.75} className="shrink-0" /> {ACCOUNT ? 'Other students cannot open your saved week.' : 'Your school data stays on this device.'}</p>
       </aside>
       <main key={path} ref={main} tabIndex={-1} className="flex-1 overflow-auto outline-none phone:min-h-0">
         {storageError && <p role="alert" className="bg-miss-wash px-8 py-2 text-sm text-miss phone:px-4">{storageError} Changes are not being saved.</p>}
@@ -103,6 +110,7 @@ export default function App() {
         {screen === 'classes' && <Classes path={path.split('/').slice(1)} />}
         {screen === 'connections' && <Connections />}
         {screen === 'settings' && <Settings />}
+        {screen === 'privacy' && <Privacy />}
         {screen === 'practice' && <Practice path={path.split('/').slice(1)} done={() => go('today')} />}
       </main>
       {phone && (
@@ -124,7 +132,7 @@ export default function App() {
               </button>
             ))}
             <Account />
-            <p className="mt-1 flex gap-2.5 border-t border-line px-3 pt-3 pb-1 text-xs text-muted"><Lock size={16} strokeWidth={1.75} className="shrink-0" /> {ACCOUNT ? 'Only you can open your saved week.' : 'Your school data stays on this device.'}</p>
+            <p className="mt-1 flex gap-2.5 border-t border-line px-3 pt-3 pb-1 text-xs text-muted"><Lock size={16} strokeWidth={1.75} className="shrink-0" /> {ACCOUNT ? 'Other students cannot open your saved week.' : 'Your school data stays on this device.'}</p>
           </div>
         </nav>
       )}

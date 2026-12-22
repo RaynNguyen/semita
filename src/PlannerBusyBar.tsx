@@ -5,7 +5,8 @@ import type { BusyChange } from './ai/types'
 import { usePhone } from './phone'
 import { checkBusy, parseBusy, parseHours, refusal, type squeezeWeek } from './busy'
 import type { Event } from './engine/types'
-import { dateNum, dateOf, DAYS, dayOf, fmtTime, isoOf, LAST_DATE_DAY, ME, TODAY } from './data'
+import { dateNum, dateOf, DAYS, dayOf, fmtTime, isoOf, LAST_DATE_DAY, TODAY } from './data'
+import { ACCOUNT, REAL } from './mode'
 
 /** What the student is asking for: the full set of busy days and the test day, or busy hours on one day. */
 export type Ask = { text: string; pick: boolean; days: number[]; testDay: number; hours?: Event }
@@ -41,6 +42,8 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
     if (!text || result || reading) return
     if (ask.hours) return setError('That time is already blocked.')
     if (parseBusy(text)) return setError('Those days are already blocked.')
+    // An account has no AI, and the recorded answers are about the made-up student's week.
+    if (ACCOUNT) return setError("Couldn't read that. Pick the dates instead.")
     reset()
     const mine = request.current
     setReading(true)
@@ -71,7 +74,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
     <form onSubmit={(e) => { e.preventDefault(); if (!ask.pick) void read() }}
       className="glass absolute bottom-2 left-1/2 z-30 w-[600px] -translate-x-1/2 rounded-2xl border border-white/60 p-4 shadow-[0_2px_6px_rgb(30_25_20/.08),0_16px_40px_-8px_rgb(30_25_20/.18)] dark:border-line phone:fixed phone:inset-x-2 phone:bottom-[calc(var(--tabs)+8px)] phone:z-[45] phone:w-auto phone:translate-x-0">
       <div className="flex items-center gap-2">
-        {ask.pick && ME ? <p className="flex-1 text-[15px]">Click the days you are busy.</p> : ask.pick ? (
+        {ask.pick && REAL ? <p className="flex-1 text-[15px]">Click the days you are busy.</p> : ask.pick ? (
           <label className="flex flex-1 items-center gap-3 text-[15px]">Test date
             <input type="date" autoFocus={!phone} min={isoOf(TODAY + 1)} max={isoOf(LAST_DATE_DAY)} defaultValue={isoOf(ask.testDay)}
               onChange={(e) => { const day = dayOf(e.target.value); setAsk({ ...ask, testDay: day > TODAY && day <= LAST_DATE_DAY ? day : testDay }) }}
@@ -89,7 +92,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
             <>
               <p className="text-[15px] font-medium">{parts[0].toUpperCase() + parts.slice(1)}?</p>
               <p className="text-[13px] text-muted">
-                {result.moved || 'No'} {result.moved === 1 ? 'session moves' : 'sessions move'}.{result.shorter > 0 && ` ${result.shorter} ${result.shorter === 1 ? 'gets' : 'get'} shorter.`}{!ME && ask.testDay === testDay && ' The test date stays.'}
+                {result.moved || 'No'} {result.moved === 1 ? 'session moves' : 'sessions move'}.{result.shorter > 0 && ` ${result.shorter} ${result.shorter === 1 ? 'gets' : 'get'} shorter.`}{!REAL && ask.testDay === testDay && ' The test date stays.'}
               </p>
               {result.unplaced > 0 && <p className="text-[13px] text-miss">{result.unplaced} {result.unplaced === 1 ? "session doesn't" : "sessions don't"} fit.</p>}
               {result.warnings.filter((w) => w.includes('-minute limit')).map((w) => <p key={w} className="text-[13px] text-miss">{w}</p>)}

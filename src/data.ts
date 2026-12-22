@@ -4,7 +4,7 @@ import { REAL } from './mode'
 export { ME, type Item } from './me'
 
 // Fictional demo student "Linh", week of Mon Jan 11 2027. Unit 4 Stats test is Mon Jan 18.
-export type Course = 'stats' | 'chem' | 'lit' | 'span' | 'calc' | 'econ' | 'c1' | 'c2' | 'c3' | 'c4' | 'c5' | 'c6' // c1 to c6 hold courses the student types in
+export type Course = 'stats' | 'chem' | 'lit' | 'span' | 'calc' | 'econ' | 'c1' | 'c2' | 'c3' | 'c4' | 'c5' | 'c6' | 'c7' | 'c8' | 'c9' | 'c10' | 'c11' | 'c12' // c1 to c12 hold courses the student types in
 export type Session = { id: string; day: number; title: string; start: number; dur: number; course: Course; moved?: boolean; why?: string }
 
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -66,8 +66,8 @@ export const opens = (day: number) => REAL ? (day > 4 || noSchool(day) ? 540 : 9
 /** What the plan works toward. */
 export const GOAL = REAL && !ME ? { test: 'next test', skills: 'Your topics' } : ME ? { test: 'AP Stats exam', skills: 'AP Statistics topics' } : { test: 'Unit 4 test', skills: 'Unit 4 skills' }
 
-const given = { stats: 'AP Statistics', chem: 'AP Chemistry', lit: 'World Literature', span: 'Spanish', calc: 'Pre-Calculus', econ: 'AP Economics' }
-const own = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'] as const
+export const given = { stats: 'AP Statistics', chem: 'AP Chemistry', lit: 'World Literature', span: 'Spanish', calc: 'Pre-Calculus', econ: 'AP Economics' }
+const own = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'] as const
 /** One course on the student's list. A removed one keeps its name, because planned sessions may still use it. */
 export type Taken = { id: Course; name: string; off?: boolean }
 export const takenCourses = (saved?: Taken[]): Taken[] =>
@@ -87,10 +87,12 @@ export const tone: Record<Course, string> = {
   stats: 'bg-stats-wash text-stats', chem: 'bg-chem-wash text-chem', lit: 'bg-lit-wash text-lit', span: 'bg-span-wash text-span', calc: 'bg-calc-wash text-calc', econ: 'bg-econ-wash text-econ',
   // shortcut: six colors, so a seventh course shares one, until there are more course colors
   c1: 'bg-calc-wash text-calc', c2: 'bg-econ-wash text-econ', c3: 'bg-span-wash text-span', c4: 'bg-lit-wash text-lit', c5: 'bg-chem-wash text-chem', c6: 'bg-stats-wash text-stats',
+  c7: 'bg-calc-wash text-calc', c8: 'bg-econ-wash text-econ', c9: 'bg-span-wash text-span', c10: 'bg-lit-wash text-lit', c11: 'bg-chem-wash text-chem', c12: 'bg-stats-wash text-stats',
 }
 export const dot: Record<Course, string> = {
   stats: 'bg-stats', chem: 'bg-chem', lit: 'bg-lit', span: 'bg-span', calc: 'bg-calc', econ: 'bg-econ',
   c1: 'bg-calc', c2: 'bg-econ', c3: 'bg-span', c4: 'bg-lit', c5: 'bg-chem', c6: 'bg-stats',
+  c7: 'bg-calc', c8: 'bg-econ', c9: 'bg-span', c10: 'bg-lit', c11: 'bg-chem', c12: 'bg-stats',
 }
 
 const subjects = [['stats', /\bstat(s|istics)?\b/i], ['chem', /\bchem(istry)?\b/i], ['lit', /\b(lit(erature)?|english)\b/i], ['span', /\bspan(ish)?\b/i], ['calc', /\b(pre-?)?calc(ulus)?\b/i], ['econ', /\b(econ(omics)?|(macro|micro)(economics)?)\b/i]] as const

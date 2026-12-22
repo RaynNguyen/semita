@@ -1,6 +1,7 @@
 import { Upload, X } from 'lucide-react'
 import { courseId, courseIds, courseName, ME, tone, type Course } from './data'
 import type { Row } from './imports'
+import { ACCOUNT, REAL } from './mode'
 import type { Import } from './useImport'
 
 const status: Record<Row['status'], string> = {
@@ -20,10 +21,10 @@ export function SetupSchoolwork({ work }: { work: Import }) {
           <input type="file" multiple accept=".ics,.csv" className="sr-only"
             onChange={(e) => { add([...e.target.files ?? []]); e.target.value = '' }} />
         </label>
-        {!ME && <button onClick={sample} className="shrink-0 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Use sample files</button>}
+        {!REAL && <button onClick={sample} className="shrink-0 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Use sample files</button>}
       </div>
       <FoundWork work={work} />
-      <p className="mt-4 text-sm text-muted">{ME ? 'Connect Schoology and Google Calendar later, in Courses & accounts.' : 'Google Calendar and Gmail are not connected in this version.'}</p>
+      {!ACCOUNT && <p className="mt-4 text-sm text-muted">{ME ? 'Connect Schoology and Google Calendar later, in Courses & accounts.' : 'Google Calendar and Gmail are not connected in this version.'}</p>}
     </div>
   )
 }

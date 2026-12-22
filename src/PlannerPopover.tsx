@@ -26,6 +26,7 @@ export function PlannerPopover({ session, was, slot, blocked, place, done, onSav
   onDone?: () => void // toggles; absent when Practice decides
 }) {
   const [error, setError] = useState<string>()
+  const none = !session && !courseIds.length // a new session needs a course
   const read = (form: HTMLFormElement): Fields => {
     const f = new FormData(form)
     return {
@@ -40,6 +41,7 @@ export function PlannerPopover({ session, was, slot, blocked, place, done, onSav
       className={`absolute z-20 w-[272px] rounded-[10px] bg-surface p-3.5 text-ink shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)] ${place} phone:fixed phone:inset-x-2 phone:top-auto phone:bottom-[calc(var(--tabs)+8px)] phone:z-[45] phone:max-h-[70dvh] phone:w-auto phone:overflow-auto`}>
       <div className="flex items-center gap-1">
         {session ? <p className="line-clamp-4 min-w-0 flex-1 text-sm wrap-anywhere font-medium">{session.title}</p>
+          : none ? <p className="flex-1 text-sm">No courses yet.</p>
           : <input name="title" autoFocus required pattern=".*\S.*" maxLength={80} aria-label="Session name" placeholder="Session name" className={`${field} flex-1`} />}
         {onRemove && !done && <button type="button" onClick={onRemove} aria-label="Delete session" className="grid size-7 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-miss"><Trash2 size={16} strokeWidth={1.75} /></button>}
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-7 place-items-center rounded-lg text-muted hover:bg-surface-2"><X size={16} strokeWidth={1.75} /></button>
@@ -52,7 +54,7 @@ export function PlannerPopover({ session, was, slot, blocked, place, done, onSav
         </div>
       )}
       {session?.topic && <a href={linkTo(session.topic)} className="mt-2 block w-fit text-sm font-medium text-accent hover:underline phone:flex phone:min-h-11 phone:items-center">Open the videos</a>}
-      {done ? <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-accent"><Check size={16} strokeWidth={1.75} />Done{onDone && <button type="button" onClick={onDone} className="ml-auto text-muted hover:text-ink hover:underline">Not done</button>}</p> : <>
+      {none ? <a href="#connections" className="mt-2 block w-fit text-sm font-medium text-accent hover:underline phone:flex phone:min-h-11 phone:items-center">Add a course</a> : done ? <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-accent"><Check size={16} strokeWidth={1.75} />Done{onDone && <button type="button" onClick={onDone} className="ml-auto text-muted hover:text-ink hover:underline">Not done</button>}</p> : <>
       {!session && (
         <select name="course" aria-label="Course" className={`${field} mt-2 w-full`}>
           {courseIds.map((id) => <option key={id} value={id}>{courseName[id]}</option>)}

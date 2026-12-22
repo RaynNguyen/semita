@@ -10,6 +10,7 @@ import { ACCOUNT } from './mode'
 import { usePhone } from './phone'
 import { isDone, toggleDone } from './progress'
 import { update, useStudy } from './state'
+import { firstStep } from './topics'
 
 const H0 = Math.min(...DAYS.map((_, d) => Math.floor(opens(d) / 60)), 14), H1 = 22, GUT = 56, HEAD = 104
 const OPEN = DAYS.map((_, d) => Math.ceil(opens(d) / 15) * 15)
@@ -287,7 +288,7 @@ export function Planner() {
               {left.filter((s) => now(s)!.day >= 0).length} moved{shorter > 0 && ` · ${shorter} shorter`} · {loose.length ? <span className="text-miss">{loose.length} without a slot</span> : `all ${plan.length} kept`}
               {over.length > 0 && <span className="text-miss"> · {over.join(' and ')} over {DAY_LIMIT} min</span>}
             </>}</span>
-            {!squeezed.length && (ACCOUNT && !plan.length ? <>Nothing planned yet · <a href="#classes" className="font-medium text-accent underline phone:inline-flex phone:min-h-11 phone:items-center">Plan a unit</a></> : <>{blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : range} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}</>)}
+            {!squeezed.length && (ACCOUNT && !plan.length ? <>Nothing planned yet · <a href={firstStep(state).href} className="font-medium text-accent underline phone:inline-flex phone:min-h-11 phone:items-center">{firstStep(state).text}</a></> : <>{blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : range} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}</>)}
             {squeezed.length > 0 && left.some((s) => now(s)!.why) && <> · <span className="inline-block size-2.5 rounded-full bg-why" /> Tap to see why</>}
             {!ACCOUNT && (!squeezed.length || undo?.before.testDay !== testDay) && testDay >= TODAY && ` · ${GOAL.test} ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
           </p>

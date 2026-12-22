@@ -1,5 +1,6 @@
 import type { Card } from 'ts-fsrs'
 import { DAYS, ME, NOW, TODAY } from './data'
+import { REAL } from './mode'
 import { catchUpScore, nextReview, updateMastery } from './engine/learning'
 import { reviewSessions } from './engine/planner'
 import type { Answer, History, Study } from './engine/types'
@@ -23,7 +24,7 @@ export const sessionAnswers = ({ answers }: Pick<Snapshot, 'answers'>, skill = S
 /** Questions in one session; a topic with few of its own has a shorter one. */
 export const totalFor = (skill: string) => ME ? Math.min(TOTAL, ME.items.filter((i) => i.skill === skill).length) : TOTAL
 /** What Practice opens: the next unfinished topic in the plan that was not already done today. */
-export const practiceSkill = (state: Snapshot) => !ME ? SKILL : [...state.plan].sort((a, b) => a.day - b.day || a.start - b.start)
+export const practiceSkill = (state: Snapshot) => !REAL ? SKILL : [...state.plan].sort((a, b) => a.day - b.day || a.start - b.start)
   .find((s) => s.day >= 0 && s.skill && !isDone(state, s) && sessionAnswers(state, s.skill).length < totalFor(s.skill))?.skill
 
 /** Rebuilt from the answers, one rating per session by its worst answer, so 8 questions never count as 8 reviews. */
@@ -53,6 +54,10 @@ export function recordAnswer(state: Snapshot, answer: Answer & { q?: string }, s
     plan: finished ? [...state.plan, ...next.map((s) => (state.plan.some((x) => x.id === s.id) ? { ...s, id: `${s.id}-${NOW.getTime()}` } : s))] : state.plan,
   }
 }
+
+/** The next test the student added, for an account's countdown. */
+export const nextTest = ({ deadlines }: Pick<Snapshot, 'deadlines'>) => deadlines
+  .filter((d) => !d.done && d.day >= TODAY && (d.topics || /\b(tests?|exams?|midterms?|finals)\b/i.test(d.title))).sort((a, b) => a.day - b.day)[0]
 
 // Fictional numbers for the demo student. gradeWeight is a percent of the course grade.
 const DEMO_LATE_WORK = [
