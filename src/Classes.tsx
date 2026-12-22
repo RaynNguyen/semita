@@ -215,7 +215,7 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
         </div>
         <div className="flex shrink-0 gap-2 phone:flex-wrap">
           {todo.length > 0 && <button onClick={() => { const next = markKnown(getState(), todo), freed = study.plan.length - next.plan.length; update(next); setNote(freed ? `${s(freed, 'session')} removed from your week.` : '') }} className={quiet}>I know this unit</button>}
-          <button disabled={!open.length} onClick={plan} className={primary}>{todo.length && !open.length ? 'Unit planned' : 'Plan this unit'}</button>
+          <button disabled={!open.length} onClick={plan} className={primary}>{todo.length && !open.length ? 'Unit planned' : open.length < todo.length ? 'Plan the rest' : 'Plan this unit'}</button>
         </div>
       </div>
       <ol className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface">
@@ -225,7 +225,7 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
             <li key={t.n} className="flex items-center gap-4 px-6 py-3.5 phone:flex-wrap phone:gap-x-3 phone:gap-y-2 phone:px-4">
               <StatusDot status={statusAt(study, key)} />
               <a href={linkTo(key)} className="group flex min-w-0 flex-1 gap-3 phone:min-h-11 phone:items-center phone:gap-2"><span className="tnum w-9 shrink-0 text-muted phone:w-7">{t.n}</span><span className="font-medium group-hover:underline">{t.name}{study.markers?.[ap] === t.n && <span className="block text-sm font-normal text-accent">Your class is here</span>}</span></a>
-              <span className="tnum w-20 shrink-0 text-sm phone:order-last phone:w-full phone:pl-9 phone:empty:hidden">{session && <a href="#plan" className="text-accent hover:underline phone:inline-flex phone:min-h-11 phone:items-center">{DAYS[session.day]} {fmtTime(session.start)}</a>}{!session && statusAt(study, key) !== 'known' && study.later?.includes(key) && <span className="text-muted">Next week</span>}</span>
+              <span className="tnum w-20 shrink-0 text-sm phone:-mt-3 phone:w-full phone:pl-17 phone:empty:hidden">{session && <a href="#plan" className="text-accent hover:underline phone:inline-flex phone:min-h-11 phone:items-center">{DAYS[session.day]} {fmtTime(session.start)}</a>}{!session && statusAt(study, key) !== 'known' && study.later?.includes(key) && <span className="text-muted">Next week</span>}</span>
               <Watch topicKey={key} videos={t.videos} />
             </li>
           )

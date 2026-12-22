@@ -278,7 +278,7 @@ export function Planner() {
       <header className="flex items-start justify-between phone:flex-col phone:gap-3">
         <div>
           <h1 className="font-display text-[30px] font-medium">{month(TODAY, 'long')} {dateOf(TODAY).getUTCFullYear()}</h1>
-          <p className="tnum mt-1 text-sm text-muted">
+          <p className="tnum mt-1 text-sm text-muted phone:min-h-10">
             <span aria-live="polite" className="text-ink">{squeezed.length > 0 && <>
               {left.filter((s) => now(s)!.day >= 0).length} moved{shorter > 0 && ` · ${shorter} shorter`} · {loose.length ? <span className="text-miss">{loose.length} without a slot</span> : `all ${plan.length} kept`}
               {over.length > 0 && <span className="text-miss"> · {over.join(' and ')} over {DAY_LIMIT} min</span>}
