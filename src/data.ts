@@ -1,3 +1,5 @@
+import type { Study } from './engine/types'
+
 // Fictional demo student "Linh", week of Mon Jan 11 2027. Unit 4 Stats test is Mon Jan 18.
 export type Course = 'stats' | 'chem' | 'lit' | 'span'
 export type Session = { id: string; day: number; title: string; start: number; dur: number; course: Course; moved?: boolean; why?: string }
@@ -23,20 +25,9 @@ export const before: Session[] = [
   { id: 'light', day: 6, title: 'Light review', start: t(17), dur: 30, course: 'stats' },
 ]
 
-// Mon and Tue blocked: same 11 sessions squeezed into Wed to Sun, each a little shorter.
-export const after: Session[] = [
-  { id: 'se', day: 2, title: 'Review · SE', start: t(16), dur: 30, course: 'stats', moved: true, why: 'Mon and Tue are blocked. Your weakest skill moves first, so it keeps the earliest slot.' },
-  { id: 'lab', day: 2, title: 'Catch-up: Lab 3', start: t(16, 40), dur: 35, course: 'chem', moved: true, why: 'Lab 3 is due Thursday, so it has to land before then.' },
-  { id: 'prev', day: 2, title: 'Preview: Unit 5', start: t(19), dur: 15, course: 'stats' },
-  { id: 'hw', day: 2, title: 'Catch-up: Unit 5 HW', start: t(19, 30), dur: 30, course: 'chem' },
-  { id: 'set', day: 3, title: 'Practice set', start: t(16), dur: 35, course: 'stats', moved: true, why: 'Two fewer days, so reviews sit closer together. Shorter, but nothing was dropped.' },
-  { id: 'binom', day: 3, title: 'Review · Binomial', start: t(16, 45), dur: 25, course: 'stats' },
-  { id: 'vocab', day: 3, title: 'Vocab review', start: t(20), dur: 15, course: 'span' },
-  { id: 'essay', day: 4, title: 'Essay outline', start: t(16), dur: 35, course: 'lit', moved: true, why: 'Friday afternoon was the free slot you use most often.' },
-  { id: 'mixed', day: 4, title: 'Mixed practice', start: t(17), dur: 35, course: 'stats' },
-  { id: 'test', day: 5, title: 'Practice test', start: t(14), dur: 75, course: 'stats' },
-  { id: 'light', day: 6, title: 'Light review', start: t(17), dur: 25, course: 'stats' },
-]
+// The same week with what the planner needs: Lab 3 is due Thursday, SE is the weakest skill.
+export const demoWeek: Study[] = before.map((s) =>
+  s.id === 'lab' ? { ...s, beforeDay: 3 } : s.id === 'se' ? { ...s, skill: 'SE', mastery: 0.41 } : s)
 
 export const deadlines: { day: number; title: string; course: Course }[] = [
   { day: 3, title: 'Lab 3 report due', course: 'chem' },
@@ -53,6 +44,3 @@ export const mastery: [string, number][] = [
 export const dayMinutes = (s: Session[]) => DAYS.map((_, d) => s.filter((x) => x.day === d).reduce((a, x) => a + x.dur, 0))
 export const fmtDur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`)
 export const fmtTime = (m: number) => `${Math.floor(m / 60) > 12 ? Math.floor(m / 60) - 12 : Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`
-
-// Self-check: the squeeze keeps every session and frees Mon/Tue.
-console.assert(after.length === before.length && after.every((s) => s.day >= 2), 'squeeze must keep all sessions off busy days')

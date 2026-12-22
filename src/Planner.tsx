@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { after, before, DAY_LIMIT, dayMinutes, DAYS, deadlines, FIRST_DATE, fmtDur, fmtTime, TODAY, type Session } from './data'
+import { DAY_LIMIT, dayMinutes, DAYS, deadlines, demoWeek, FIRST_DATE, fmtDur, fmtTime, TODAY } from './data'
+import { squeeze } from './engine/planner'
 
 const H0 = 14, H1 = 22, PXH = 68, GUT = 56
 const tone: Record<string, string> = {
@@ -9,16 +10,23 @@ const tone: Record<string, string> = {
 const col = (d: number) => `calc(${GUT}px + (100% - ${GUT}px) * ${d} / 7)`
 const colW = `calc((100% - ${GUT}px) / 7)`
 
+// "I'm busy the next 2 days", counted from today.
+const block = { type: 'block', from: TODAY, to: TODAY + 1 } as const
+const blocked = DAYS.map((_, d) => d).filter((d) => d >= block.from && d <= block.to)
+const label = (d: number) => `${DAYS[d]} ${FIRST_DATE + d}`
+
 export function Planner() {
   const [squeezed, setSqueezed] = useState(false)
   const [asking, setAsking] = useState(false)
   const [open, setOpen] = useState<string | null>('se')
-  const data: Session[] = squeezed ? after : before
-  const busy = squeezed ? [0, 1] : []
+  const result = useMemo(() => squeeze(demoWeek, block, { today: TODAY }), [])
+  // Render in a fixed order so each block keeps its element and slides to its new slot.
+  const data = squeezed ? demoWeek.map((s) => result.plan.find((x) => x.id === s.id)!) : demoWeek
+  const busy = squeezed ? blocked : []
   const mins = dayMinutes(data)
   const total = mins.reduce((a, b) => a + b, 0)
 
-  const squeeze = () => { setSqueezed(true); setAsking(false); setOpen('se') }
+  const apply = () => { setSqueezed(true); setAsking(false); setOpen('se') }
 
   return (
     <div className="flex h-full flex-col px-8 pt-6 pb-4">
@@ -26,7 +34,7 @@ export function Planner() {
         <div>
           <h1 className="font-display text-[28px] font-medium">January 2027</h1>
           <p className="tnum mt-1 text-sm text-muted">
-            {squeezed ? 'Squeezed into 5 days' : 'Jan 11 – 17'} · {data.length} sessions · {fmtDur(total)} · Unit 4 test in 7 days
+            {squeezed ? `Squeezed into ${DAYS.length - blocked.length} days` : 'Jan 11 – 17'} · {data.length} sessions · {fmtDur(total)} · Unit 4 test in 7 days
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -76,7 +84,7 @@ export function Planner() {
             </div>
           ))}
           {asking && !squeezed && (
-            <div className="absolute top-[-96px] bottom-0 rounded-md border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]" style={{ left: col(0), width: `calc(${colW} * 2)` }} />
+            <div className="absolute top-[-96px] bottom-0 rounded-md border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]" style={{ left: col(block.from), width: `calc(${colW} * ${blocked.length})` }} />
           )}
 
           {data.map((s) => {
@@ -85,8 +93,8 @@ export function Planner() {
             const hasWhy = !!s.why && (squeezed ? s.moved : true)
             return (
               <div key={s.id} className="ev absolute" style={{ top, height: h, left: `calc(${col(s.day)} + 3px)`, width: `calc(${colW} - 6px)` }}>
-                <button onClick={() => hasWhy && setOpen(open === s.id ? null : s.id)} className={`size-full overflow-hidden rounded-md px-2 text-left ${h < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
-                  <span className="block truncate text-xs font-medium">{s.title}</span>
+                <button onClick={() => hasWhy && setOpen(open === s.id ? null : s.id)} className={`flex size-full flex-col items-start overflow-hidden rounded-md px-2 text-left ${h < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
+                  <span className={`block w-full shrink-0 truncate text-xs font-medium ${hasWhy ? 'pr-3' : ''}`}>{s.title}</span>
                   {h >= 36 && <span className="tnum block text-[11px] opacity-75">{fmtTime(s.start)} – {fmtTime(s.start + s.dur)}</span>}
                   {hasWhy && <span className="absolute top-1.5 right-1.5 size-[7px] rounded-full bg-why" aria-label="Why this moved" />}
                 </button>
@@ -106,11 +114,11 @@ export function Planner() {
             <input autoFocus defaultValue="I'm busy the next 2 days" className="w-full rounded-[10px] border-[1.5px] border-accent bg-surface px-3.5 py-2.5 text-[15px] outline-none" />
             <div className="mt-3.5 flex items-center gap-2">
               <div className="flex-1">
-                <p className="text-[15px] font-medium">Block Mon 11 and Tue 12?</p>
-                <p className="text-[13px] text-muted">4 sessions move. The test date stays.</p>
+                <p className="text-[15px] font-medium">Block {blocked.map(label).join(' and ')}?</p>
+                <p className="text-[13px] text-muted">{result.moved.length} sessions move. The test date stays.</p>
               </div>
               <button onClick={() => setAsking(false)} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Pick dates</button>
-              <button onClick={squeeze} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Squeeze my week</button>
+              <button onClick={apply} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Squeeze my week</button>
             </div>
           </div>
         )}
