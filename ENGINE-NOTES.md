@@ -93,3 +93,13 @@ All three new tests failed before implementation. `toView(generateQuestion('se',
 ## Task 3. Manual calendar edits
 
 Three new tests failed before implementation. Moving Essay outline to Wed 4 pm returns “Overlaps Preview: Unit 5.” At 7 pm it succeeds with “Wed has 105 minutes, above your 100-minute limit.” A 3:10 pm start snaps to 3:15 pm. A 43-minute duration snaps to 45 and can end exactly when the 4 pm session begins.
+
+## Task 4. Missed work and catch-up
+
+All three new tests failed before implementation. With `demoWeek`, Tue 3 pm and missed IDs se and lab, Lab 3 goes to Wed 5:50–6:30 pm before Thursday's deadline. SE goes to Thu 4:40–5:20 pm, the earliest remaining day with room. Nine sessions stay fixed. No warnings. At Sun 9:50 pm an unplaceable SE review remains in the plan with a warning.
+
+On an empty plan at Tue 3 pm the overdue Quiz scores 15 (grade weight 5, two dependent topics) and lands Tue 4 pm. Notes scores 1.5 (grade weight 1, zero dependent topics) and lands Wed 4 pm.
+
+### Open questions
+
+- Both functions in `planner.ts` take `now` as a Slot, e.g. `{ day: 1, start: 900 }`. Earlier unaffected sessions stay put. Pass the selected late tasks with unique IDs and durations. Their due days affect ranking, never a hard cutoff for overdue work. Read `ranked` for each task's score and reason.

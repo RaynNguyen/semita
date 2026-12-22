@@ -1,3 +1,4 @@
+import type { CatchUpTask, Recovery } from './recovery'
 import { DAYS, DAY_LIMIT } from '../data'
 import { catchUpScore, weights } from './learning'
 import type { Change, History, Options, RankedSlot, Result, Skill, Slot, Study } from './types'
@@ -57,15 +58,38 @@ function windowFor(opts: Options) {
 }
 
 export function squeeze(plan: readonly Study[], change: Change, opts: Options = {}): Result {
+  return schedule(plan, change, opts)
+}
+
+export function rebuildMissed(plan: readonly Study[], missedIds: readonly string[], now: Slot) {
+  if (!Number.isInteger(now.day) || !DAYS[now.day] || !Number.isInteger(now.start) || now.start < 0 || now.start >= 1440)
+    throw new RangeError('Expected a weekday and minute in this week')
+  return schedule(plan, { type: 'missed', ids: new Set(missedIds), now }, { today: now.day })
+}
+
+export function catchUpPlan(tasks: readonly CatchUpTask[], plan: readonly Study[], now: Slot) {
+  const sessions = tasks.map(({ id, title, course, dur, ...task }) => ({
+    id, title, course, dur, task, day: -1, start: -1,
+  }))
+  const ids = sessions.map(s => s.id)
+  if (new Set(ids).size !== ids.length || plan.some(s => ids.includes(s.id)))
+    throw new RangeError('Catch-up sessions require unique IDs')
+  const ranked = sessions.map(s => ({ id: s.id, ...catchUpScore(s.task, now.day) }))
+    .sort((a, b) => b.score - a.score)
+  return { ...rebuildMissed([...plan, ...sessions], ids, now), ranked }
+}
+
+function schedule(plan: readonly Study[], change: Change | Recovery, opts: Options): Result {
   const { today = 0, minSessionMin = minimum, dayLimitMin = DAY_LIMIT } = opts
   const window = windowFor(opts)
   const ranks = rankSlots(opts.history ?? [])
   const days = DAYS.map((_, i) => i).filter(d => d >= today && (change.type === 'block'
-    ? d < change.from || d > change.to : d < change.date))
+    ? d < change.from || d > change.to : change.type === 'missed' || d < change.date))
   if (!Number.isInteger(dayLimitMin) || dayLimitMin < 0) throw new RangeError('Invalid daily limit')
   if (!Number.isInteger(minSessionMin) || minSessionMin < 1 || plan.some(s => !Number.isInteger(s.dur) || s.dur <= 0))
     throw new RangeError('Expected positive whole minutes')
-  const allowed = (s: Study) => days.includes(s.day) && s.day < (s.beforeDay ?? Infinity)
+  const allowed = (s: Study) => change.type === 'missed' ? !change.ids.has(s.id)
+    : days.includes(s.day) && s.day < (s.beforeDay ?? Infinity)
   const fixed = plan.filter(allowed)
   const score = (s: Study) => s.task ? catchUpScore(s.task, today).score : 0
   // Deadline work first, then skill reviews, which lose value the longer they wait.
@@ -79,7 +103,8 @@ export function squeeze(plan: readonly Study[], change: Change, opts: Options = 
     const busy = [...fixed, ...placed].filter(item => item.day === day).sort((a, b) => a.start - b.start)
     const load = busy.reduce((sum, item) => sum + item.dur, 0)
     const repeat = !!s.skill && busy.some(item => item.course === s.course && item.skill === s.skill)
-    const open = Math.max(window[0], day < 5 ? schoolEnd : 0)
+    const earliest = change.type === 'missed' && day === today ? change.now.start : 0
+    const open = Math.max(window[0], day < 5 ? schoolEnd : 0, earliest)
     const cuts = new Map<Study, number>()
     const room = dayLimitMin - load
     let excess = Math.max(0, minSessionMin - room)
@@ -118,8 +143,8 @@ export function squeeze(plan: readonly Study[], change: Change, opts: Options = 
       excess -= cut
     }
     const occupied = busy.map(item => ({ ...item, dur: item.dur - (cuts.get(item) ?? 0) }))
-    const slot = findSlot(occupied, [day], dur, ranks, window, day < 5 ? preferredStart : 0) ??
-      (day < 5 ? findSlot(occupied, [day], dur, ranks, window) : undefined)
+    const slot = findSlot(occupied, [day], dur, ranks, window, day < 5 ? Math.max(preferredStart, open) : open) ??
+      (day < 5 ? findSlot(occupied, [day], dur, ranks, window, open) : undefined)
     if (!slot) return
     const rank = ranks.findIndex(r => r.day === day && r.start === slot.start && r.hits && r.misses < missed)
     return { day, start: slot.start, dur, cuts, load, repeat, excess,
