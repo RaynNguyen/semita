@@ -95,7 +95,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
               <li key={s.id} className="tnum flex items-center gap-2 text-sm">
                 <span className={`size-2 shrink-0 rounded-full ${dot[s.course]}`} />
                 <span className="min-w-0 flex-1">{s.title}{s.dur !== s.was.dur && <span className="text-muted"> · {s.was.dur} to {s.dur} min</span>}</span>
-                <span className="flex items-center gap-1 text-muted">{DAYS[s.was.day] ?? 'None'}<ArrowRight size={14} strokeWidth={1.75} aria-label="to" /><span className="text-ink">{DAYS[s.day] ?? 'None'}</span></span>
+                <span className="flex items-center gap-1 text-muted">{DAYS[s.was.day] ?? 'No slot'}<ArrowRight size={14} strokeWidth={1.75} aria-label="to" /><span className="text-ink">{DAYS[s.day] ?? 'No slot'}</span></span>
               </li>
             ))}
           </ul>
@@ -133,7 +133,7 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
             : <Marked text={body} quotes={changes?.map((c) => c.quote) ?? []} />}
         </div>
         <div className="mt-6 flex flex-wrap gap-2">
-          <button disabled={busy || !body.trim()} onClick={run} className={primary}>{busy ? 'Reading…' : changes ? 'Read again' : 'Read this email'}</button>
+          <button disabled={busy || !body.trim()} onClick={run} className={changes ? quiet : primary}>{busy ? 'Reading…' : changes ? 'Read again' : 'Read this email'}</button>
           {own && !!changes?.length && <button onClick={() => show(null)} className={quiet}>Edit text</button>}
           <button disabled={busy} onClick={() => show([blank])} className={quiet}>Add it myself</button>
         </div>
