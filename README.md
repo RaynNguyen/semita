@@ -21,7 +21,7 @@ Semita is a free study planner for high school students: type "I'm busy the next
 ## What it does
 
 - **Today:** what is next, how close the test is, and late work in order of importance.
-- **Plan:** a week you can add to, drag, resize and squeeze. Each moved session has a "Why here?" note, and a squeeze can be undone. **Due dates** lists every deadline, and one click plans 45 minutes for it at the best free time.
+- **Plan:** a week you can add to, drag, resize and squeeze. Each moved session has a "Why here?" note, and a squeeze can be undone. **Due dates** lists every deadline, and one click plans up to 45 minutes for it at the best free time.
 - **Practice:** eight AP Statistics questions on standard error. Each wrong choice stands for a known mistake, such as dividing by n when the formula needs √n. Finishing a review shows your score and puts the next review in the plan.
 - **Inbox:** finds tests and deadlines in an email you paste, or in the samples, and highlights the sentence it used.
 - **Notes:** copies a photo of your notes into text you can correct, then drafts questions from it, marked "may be wrong".
@@ -98,7 +98,7 @@ npm test
 npm run build
 ```
 
-The first runs the unit tests: 105 in 22 files. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
+The first runs the unit tests: 106 in 22 files. The second checks the types and builds the app into `dist/`. Engine rules and worked examples are in [ENGINE-NOTES.md](ENGINE-NOTES.md), and design rules are in [DESIGN.md](DESIGN.md).
 
 ## Run the optional local AI
 

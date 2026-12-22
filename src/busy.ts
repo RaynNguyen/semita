@@ -72,9 +72,14 @@ export function missSession(state: Snapshot, id: string) {
   return replan(state, blocked, testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start }, blocked, state.events))
 }
 
-/** The session that already works toward a deadline, if there is one. */
+// A single course can have several assignments due on the same day.
+// The demo uses a shortened name for the Lab 3 catch-up session.
+export const matchesDeadline = (s: Study, d: Deadline) =>
+  s.course === d.course && (s.beforeDay === undefined || s.beforeDay === d.day) &&
+  (s.title === d.title || (s.id === 'lab' && d.title === 'Lab 3 report due'))
+
 export const sessionFor = ({ plan }: Snapshot, d: Deadline) =>
-  plan.find((s) => s.course === d.course && s.day >= 0 && (s.title === d.title || (d.day <= LAST && s.beforeDay === d.day)))
+  plan.find((s) => s.day >= 0 && matchesDeadline(s, d))
 
 /** Adds a 45-minute session for a deadline at the best free time this week, or null when none is left before it. */
 export function planTime(state: Snapshot, d: Deadline) {

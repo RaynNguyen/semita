@@ -1,5 +1,5 @@
 import type { EmailChange } from './ai/types'
-import { squeezeWeek } from './busy'
+import { matchesDeadline, squeezeWeek } from './busy'
 import { DAY_LIMIT, DAYS, dayMinutes, dayOf, LAST_DATE_DAY, ME, type Deadline } from './data'
 import { isDone } from './progress'
 import type { Snapshot } from './store'
@@ -38,8 +38,10 @@ export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapsh
   if (!course || !title.trim() || Number.isNaN(day) || day > LAST_DATE_DAY) return {}
   const patch: Partial<Snapshot> = old?.day === day || (test && !old) ? {} : { deadlines: [...rest, { ...(old?.src && { src: old.src, edited: true }), title: old?.title ?? title.trim(), course, day }] }
   if (test) return day === state.testDay ? patch : { ...patch, testDay: day, plan: squeezeWeek(state, state.blocked, day).plan }
-  if (!old || old.day === day || !state.plan.some((s) => s.course === course && s.beforeDay === old.day)) return patch
-  const plan = state.plan.map((s) => (s.course === course && s.beforeDay === old.day ? { ...s, beforeDay: day } : s))
+  if (!old || old.day === day) return patch
+  const linked = state.plan.filter((s) => s.beforeDay === old.day && matchesDeadline(s, old))
+  if (!linked.length) return patch
+  const plan = state.plan.map((s) => linked.includes(s) ? { ...s, beforeDay: day } : s)
   return { ...patch, plan: squeezeWeek({ ...state, plan }, state.blocked, state.testDay).plan }
 }
 

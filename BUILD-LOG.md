@@ -136,6 +136,8 @@ I asked for a place to enter all my courses and connect my accounts: "shouldn't 
 - Practice ended without a score. It now shows one.
 - The first screen did not say that the student is made up. It does now.
 
+I also had Codex test the fixed version separately. It rehearsed the whole demo and found that two assignments for the same course on the same day counted as one, so the second never got study time, and changing one date changed both. Its fix and its test are in the app.
+
 **What was not fixed.** Homework gets time only when you ask for it. The planner still covers one week. There is no phone layout. When a test moves earlier, the practice test gets shorter to fit.
 
 ## Everything I asked for

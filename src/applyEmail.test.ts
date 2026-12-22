@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { EmailChange } from './ai/types'
 import { applyEmail, problems } from './applyEmail'
-import { squeezeWeek } from './busy'
+import { planTime, sessionFor, squeezeWeek } from './busy'
 import { deadlines, demoWeek } from './data'
 import { squeeze } from './engine/planner'
 import type { Snapshot } from './store'
@@ -50,6 +50,18 @@ test('ordinary deadlines are added, moved and cancelled without duplicates', () 
   expect(applyEmail(state, email({ kind: 'cancelled', title: 'Grammar quiz', course: 'span', date: null }))).toEqual({}) // not the vocab quiz
   expect(applyEmail(state, email({ kind: 'new', title: 'Essay', course: null }))).toEqual({})
   expect(applyEmail(state, email({ title: 'Unit 5 test' })).testDay).toBeUndefined()
+})
+
+test('two chemistry assignments on Thursday keep separate sessions and dates', () => {
+  const prelab = { course: 'chem' as const, title: 'Titration pre-lab', day: 3 }
+  const week = { ...state, deadlines: [...deadlines, prelab] }
+  expect(sessionFor(week, deadlines[0])?.id).toBe('lab')
+  expect(sessionFor(week, prelab)).toBeUndefined()
+  const plan = planTime(week, prelab)!
+  expect(sessionFor({ ...week, plan }, prelab)).toMatchObject({ title: prelab.title, day: 2, dur: 40 })
+  const changed = applyEmail({ ...week, plan }, email({ title: prelab.title, course: 'chem' }))
+  expect(changed.plan!.find(s => s.title === prelab.title)?.beforeDay).toBe(4)
+  expect(changed.plan!.find(s => s.id === 'lab')?.beforeDay).toBe(3)
 })
 
 test('Inbox and Plan give the same week for the same test date, and only stats work moves', () => {
