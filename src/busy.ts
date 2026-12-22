@@ -16,7 +16,7 @@ export function parseBusy(text: string): BusyChange | null {
 /** The model's answer is data: keep it only if it names real days from today on. */
 export function checkBusy(change: unknown): BusyChange | null {
   const c = change as BusyChange | null
-  if (c?.type === 'deadline') return Number.isInteger(c.date) && c.date > TODAY ? { type: 'deadline', date: c.date } : null
+  if (c?.type === 'deadline') return Number.isInteger(c.date) && c.date > TODAY && c.date <= 365 ? { type: 'deadline', date: c.date } : null
   if (c?.type !== 'block' || !Number.isInteger(c.from) || !Number.isInteger(c.to) || c.from > c.to) return null
   const from = Math.max(TODAY, c.from), to = Math.min(LAST, c.to)
   return from <= to ? { type: 'block', from, to } : null

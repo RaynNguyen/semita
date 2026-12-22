@@ -12,7 +12,7 @@ test('only plain "next N days", today and tomorrow are read without the model', 
 
 test('model answers outside the week or malformed are dropped', () => {
   expect(checkBusy({ type: 'block', from: -1, to: 9 })).toEqual({ type: 'block', from: 0, to: 6 })
-  for (const c of [null, { type: 'block', from: 4, to: 2 }, { type: 'block', from: 8, to: 9 }, { type: 'block', from: 1.5, to: 2 }, { type: 'deadline', date: 0 }, { type: 'x' }])
+  for (const c of [null, { type: 'block', from: 4, to: 2 }, { type: 'block', from: 8, to: 9 }, { type: 'block', from: 1.5, to: 2 }, { type: 'deadline', date: 0 }, { type: 'deadline', date: 1e12 }, { type: 'x' }])
     expect(checkBusy(c)).toBeNull()
   expect(checkBusy({ type: 'deadline', date: 4 })).toEqual({ type: 'deadline', date: 4 })
 })
