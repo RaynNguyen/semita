@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-88 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+89 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -344,6 +344,7 @@ Each row is one request, or several sent together.
 | 19:22 | `9b4d37f` | Claude | Remove the notes box beside the video, and give the video the space |
 | 19:38 | `90295ff` | Claude | Put "I'm busy" on Today, undo for a removed class, and clearer AI and score lines |
 | 19:53 | `5b0db64` | Claude | Read emails in two steps, tested on 72 new emails, and show where a moved session was before |
+| 19:59 | `e352e67` | Claude | A cancelled email removes the right due date and says which one, and phone fixes |
 
 ### The planning folder
 
