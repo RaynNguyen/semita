@@ -1,7 +1,13 @@
-import { useMemo, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { DAY_LIMIT, dayMinutes, DAYS, deadlines, demoWeek, FIRST_DATE, fmtDur, fmtTime, TODAY } from './data'
-import { squeeze } from './engine/planner'
+import { type PointerEvent, useEffect, useRef, useState } from 'react'
+import { Check } from 'lucide-react'
+import { missSession, squeezeWeek } from './busy'
+import { DAY_LIMIT, dayMinutes, DAYS, FIRST_DATE, fmtDur, fmtTime, TODAY } from './data'
+import { addSession, type EditResult, moveSession, removeSession } from './engine/edits'
+import type { History, Study } from './engine/types'
+import { type Ask, PlannerBusyBar } from './PlannerBusyBar'
+import { type Fields, PlannerPopover, type Slot } from './PlannerPopover'
+import { isDone } from './progress'
+import { update, useStudy } from './state'
 
 const H0 = 14, H1 = 22, PXH = 68, GUT = 56
 const tone: Record<string, string> = {
@@ -9,44 +15,231 @@ const tone: Record<string, string> = {
 }
 const col = (d: number) => `calc(${GUT}px + (100% - ${GUT}px) * ${d} / 7)`
 const colW = `calc((100% - ${GUT}px) / 7)`
-
-// "I'm busy the next 2 days", counted from today.
-const block = { type: 'block', from: TODAY, to: TODAY + 1 } as const
-const blocked = DAYS.map((_, d) => d).filter((d) => d >= block.from && d <= block.to)
+const box = ({ day, start, dur }: Slot) => ({
+  top: ((start - H0 * 60) / 60) * PXH + 1, height: (dur / 60) * PXH - 2, left: `calc(${col(day)} + 3px)`, width: `calc(${colW} - 6px)`,
+})
 const label = (d: number) => `${DAYS[d]} ${FIRST_DATE + d}`
+const down15 = (m: number) => Math.floor(m / 15) * 15
+const snap = (m: number) => Math.round(m / 15) * 15
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
+const beside = ({ day, start }: Slot) =>
+  `${day >= 5 ? 'right-[calc(100%+8px)]' : 'left-[calc(100%+8px)]'} ${start >= 18 * 60 ? 'bottom-[-4px]' : 'top-[-4px]'}`
+
+type Week = { plan: Study[]; blocked: number[]; testDay: number }
+type Gesture = { mode: 'move' | 'resize' | 'new'; id: string; x: number; y: number; from: Slot; moved: boolean }
+// Kept outside the component so Undo survives a visit to another screen. An entry only applies while its result is still the saved week,
+// and only until another session is finished: history finds a session by its time, so undoing past that would reopen it.
+const undos: { label: string; before: Week; after: Week; history: History[] }[] = []
 
 export function Planner() {
-  const [squeezed, setSqueezed] = useState(false)
-  const [asking, setAsking] = useState(false)
-  const [open, setOpen] = useState<string | null>('se')
-  const result = useMemo(() => squeeze(demoWeek, block, { today: TODAY }), [])
-  // Render in a fixed order so each block keeps its element and slides to its new slot.
-  const data = squeezed ? demoWeek.map((s) => result.plan.find((x) => x.id === s.id)!) : demoWeek
-  const busy = squeezed ? blocked : []
-  const mins = dayMinutes(data)
-  const total = mins.reduce((a, b) => a + b, 0)
+  const state = useStudy()
+  const { plan, blocked, deadlines, testDay, history } = state
+  // Blocks keep one DOM order for the whole visit, so a plan sorted by time still slides instead of jumping.
+  const [order] = useState(() => plan.map((s) => s.id))
+  const rank = (s: Study) => { const i = order.indexOf(s.id); return i < 0 ? order.length : i }
+  const sessions = [...plan].sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1))
+  const loose = sessions.filter((s) => s.day < 0)
 
-  const apply = () => { setSqueezed(true); setAsking(false); setOpen('se') }
+  const [ask, setAsk] = useState<Ask | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
+  const [draft, setDraft] = useState<(Slot & { ready: boolean }) | null>(null)
+  const [preview, setPreview] = useState<(Slot & { id: string }) | null>(null)
+  const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(null)
+  const root = useRef<HTMLDivElement>(null)
+  const grid = useRef<HTMLDivElement>(null)
+  const gesture = useRef<Gesture | null>(null)
+  const swallow = useRef(false) // the click that follows a drag must not open the popover
+
+  const asked = ask && (ask.testDay !== testDay || DAYS.some((_, d) => ask.days.includes(d) !== blocked.includes(d)))
+    ? squeezeWeek(state, ask.days, ask.testDay) : null
+  const mins = dayMinutes(plan)
+  const last = undos.at(-1)
+  const undo = last && last.after.plan === plan && last.after.blocked === blocked && last.after.testDay === testDay && last.history === history ? last : undefined
+
+  const focus = (selector: string) => requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(selector)?.focus())
+  const focusSession = (id: string) => focus(`[data-id="${CSS.escape(id)}"]`)
+  const say = (warnings: string[]) => setNotice(warnings.length ? { text: warnings.join(' ') } : null)
+  const commit = (patch: Partial<Week>, name = 'Undo') => {
+    const before = { plan, blocked, testDay }
+    undos.push({ label: name, before, after: { ...before, ...patch }, history })
+    update(patch)
+  }
+  const startDraft = (slot: Slot) => { setAsk(null); setDraft({ ...slot, ready: true }) }
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), 5000)
+    return () => clearTimeout(timer)
+  }, [notice])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (gesture.current) { swallow.current = true; cancel() }
+      else if (open) { setOpen(null); focusSession(open) }
+      else if (draft) { setDraft(null); focus(`[data-day="${draft.day}"]`) }
+      else if (ask) closeAsk()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  function cancel() {
+    if (gesture.current?.mode === 'new') setDraft(null)
+    gesture.current = null
+    setPreview(null)
+  }
+  function closeAsk() { setAsk(null); focus('[data-busy]') }
+
+  function edit(result: EditResult, id: string) {
+    if (!result.ok) return result.reason
+    // The planner's reason no longer describes a session the student placed.
+    commit({ plan: result.plan.map((s) => (s.id === id ? { ...s, moved: undefined, why: undefined } : s)) })
+    say(result.warnings)
+  }
+
+  function change(s: Study, to: Slot) {
+    const changes = Object.fromEntries((['day', 'start', 'dur'] as const).filter((k) => to[k] !== s[k]).map((k) => [k, to[k]]))
+    if (Object.keys(changes).length) return edit(moveSession(plan, s.id, changes, blocked), s.id)
+  }
+
+  function add({ title, course, day, start, dur }: Fields) {
+    const id = crypto.randomUUID()
+    const refused = edit(addSession(plan, { id, title, course, day, start, dur }, blocked), id)
+    if (refused) return refused
+    setDraft(null)
+    focusSession(id)
+  }
+
+  function remove(s: Study) {
+    const result = removeSession(plan, s.id)
+    if (!result.ok) return
+    commit({ plan: result.plan })
+    setOpen(null)
+    setNotice({ text: `Deleted ${s.title}.` })
+    focus('[data-undo]')
+  }
+
+  function missed(s: Study) {
+    const result = missSession(state, s.id)
+    commit({ plan: result.plan })
+    say(result.warnings)
+    focusSession(s.id)
+  }
+
+  function squeezeNow() {
+    if (!ask || !asked) return
+    commit({ plan: asked.plan, blocked: ask.days, testDay: ask.testDay }, 'Undo squeeze')
+    const changed = asked.plan.filter((s) => s.day >= 0 && plan.find((x) => x.id === s.id)!.day !== s.day)
+    setOpen((changed.find((s) => s.id === 'se') ?? changed[0])?.id ?? null)
+    setNotice(null)
+    closeAsk()
+  }
+
+  function takeBack() {
+    if (!undo) return
+    undos.pop()
+    update(undo.before)
+    setOpen(null)
+    setNotice(null)
+    focus('[data-busy]')
+  }
+
+  // First half hour that is free, for a session added from the keyboard.
+  const freeSlot = (day: number, dur = 30): Slot => {
+    const starts = Array.from({ length: 32 }, (_, i) => 840 + ((i * 15 + 120) % 480))
+    const fits = (start: number) => addSession(plan, { id: '', title: '', course: 'stats', day, start, dur }, blocked).ok
+    return { day, start: starts.find(fits) ?? 960, dur }
+  }
+
+  const point = (e: PointerEvent) => {
+    const r = grid.current!.getBoundingClientRect()
+    return { x: e.clientX, y: e.clientY - r.top, day: clamp(Math.floor((e.clientX - r.left - GUT) / ((r.width - GUT) / 7)), 0, 6) }
+  }
+  const minute = (y: number) => H0 * 60 + (y / PXH) * 60
+
+  function slotAt(g: Gesture, e: PointerEvent): Slot {
+    const p = point(e), { from } = g
+    if (g.mode === 'new') {
+      const open = from.day < 5 ? 915 : H0 * 60
+      const a = clamp(down15(minute(g.y)), open, H1 * 60 - 15), b = clamp(down15(minute(p.y)), open, H1 * 60 - 15)
+      return { day: from.day, start: Math.min(a, b), dur: Math.abs(a - b) + 15 }
+    }
+    const by = snap(((p.y - g.y) / PXH) * 60)
+    if (g.mode === 'resize') return { ...from, dur: by ? clamp(snap(from.dur + by), 15, down15(H1 * 60 - from.start)) : from.dur }
+    return { ...from, day: p.day, start: by ? clamp(snap(from.start + by), H0 * 60, down15(H1 * 60 - from.dur)) : from.start }
+  }
+
+  const track = (mode: Gesture['mode'], id: string, from: Slot) => ({
+    onPointerDown: (e: PointerEvent) => {
+      if (e.button || gesture.current) return
+      swallow.current = false
+      if (mode === 'new' && (open || draft)) { setOpen(null); setDraft(null); return }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      const p = point(e)
+      gesture.current = { mode, id, x: p.x, y: p.y, from, moved: false }
+    },
+    onPointerMove: (e: PointerEvent) => {
+      const g = gesture.current
+      if (!g) return
+      const p = point(e)
+      if (!g.moved && Math.hypot(p.x - g.x, p.y - g.y) < 5) return
+      if (!g.moved) { g.moved = true; setOpen(null); setNotice(null) }
+      const to = slotAt(g, e)
+      if (g.mode === 'new') setDraft({ ...to, ready: false })
+      else setPreview({ ...to, id })
+    },
+    onPointerUp: (e: PointerEvent) => {
+      const g = gesture.current
+      if (!g) return
+      gesture.current = null
+      const to = slotAt(g, e)
+      if (g.mode === 'new') return startDraft(g.moved ? to : { ...to, dur: Math.min(30, H1 * 60 - to.start) })
+      setPreview(null)
+      if (!g.moved) return
+      swallow.current = true
+      const s = plan.find((x) => x.id === id)
+      const refused = s && change(s, to)
+      if (refused) setNotice({ text: refused, bad: true })
+    },
+    onPointerCancel: cancel,
+  })
+
+  const popover = (s: Study, slot: Slot, place: string) => (
+    <PlannerPopover key={`${s.day}/${s.start}/${s.dur}`} session={s} slot={slot} blocked={blocked} place={place} done={isDone(state, s)}
+      onSave={(f) => { const refused = change(s, f); if (!refused) { setOpen(null); focusSession(s.id) } return refused }}
+      onClose={() => { setOpen(null); focusSession(s.id) }} onRemove={() => remove(s)}
+      onMissed={s.day >= 0 && s.day <= TODAY ? () => missed(s) : undefined} />
+  )
 
   return (
-    <div className="flex h-full flex-col px-8 pt-6 pb-4">
+    <div ref={root} className="flex h-full flex-col px-8 pt-6 pb-4">
       <header className="flex items-start justify-between">
         <div>
           <h1 className="font-display text-[28px] font-medium">January 2027</h1>
           <p className="tnum mt-1 text-sm text-muted">
-            {squeezed ? `Squeezed into ${DAYS.length - blocked.length} days` : 'Jan 11 – 17'} · {data.length} sessions · {fmtDur(total)} · Unit 4 test in 7 days
+            {blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : 'Jan 11 – 17'} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}
+            {testDay >= TODAY && ` · Unit 4 test ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2" aria-label="Previous week"><ChevronLeft size={18} /></button>
-          <button className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2" aria-label="Next week"><ChevronRight size={18} /></button>
-          {squeezed ? (
-            <button onClick={() => { setSqueezed(false); setOpen('se') }} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Undo squeeze</button>
-          ) : (
-            <button onClick={() => { setAsking(true); setOpen(null) }} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">I'm busy…</button>
-          )}
+          {undo && <button data-undo onClick={takeBack} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">{undo.label}</button>}
+          <button data-busy onClick={() => { setAsk({ text: '', pick: false, days: blocked, testDay, ...(!blocked.length && { text: "I'm busy the next 2 days", days: [TODAY, TODAY + 1] }) }); setOpen(null); setDraft(null); setNotice(null) }}
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">I'm busy…</button>
         </div>
       </header>
+
+      {loose.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-miss">No free slot</span>
+          {loose.map((s) => (
+            <div key={s.id} className="relative">
+              <button data-id={s.id} aria-expanded={open === s.id} onClick={() => { setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }} className={`rounded-md px-2 py-1 text-xs font-medium ${tone[s.course]}`}>{s.title}</button>
+              {open === s.id && popover(s, freeSlot(DAYS.findIndex((_, d) => d >= TODAY && !blocked.includes(d)), s.dur), 'top-[calc(100%+6px)] left-0 z-40')}
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="relative mt-5 flex-1">
         {/* day headers */}
@@ -58,69 +251,80 @@ export function Planner() {
               <span className="mt-2 h-1 w-[calc(100%-28px)] overflow-hidden rounded-full bg-surface-2" title={`${mins[i]} min planned`}>
                 <span className={`block h-full rounded-full transition-[width] duration-500 ${mins[i] > DAY_LIMIT ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${Math.min(100, (mins[i] / 120) * 100)}%` }} />
               </span>
+              <div className="mt-1.5 flex w-full gap-0.5 px-[3px] text-[11px] font-medium">
+                {i === testDay && <span title="Unit 4 test" className="min-w-0 truncate rounded bg-miss-wash px-1.5 py-0.5 text-miss">Unit 4 test</span>}
+                {deadlines.filter((x) => x.day === i).map((x, n) => <span key={n} title={x.title} className={`min-w-0 truncate rounded px-1.5 py-0.5 ${tone[x.course]}`}>{x.title}</span>)}
+              </div>
             </div>
-          ))}
-          {deadlines.map((x) => (
-            <span key={x.title} className={`absolute top-[70px] truncate rounded px-1.5 py-0.5 text-[11px] font-medium ${tone[x.course]}`} style={{ left: `calc(${col(x.day)} + 3px)`, maxWidth: `calc(${colW} - 6px)` }}>{x.title}</span>
           ))}
         </div>
 
         {/* time grid */}
-        <div className="relative" style={{ height: (H1 - H0) * PXH }}>
+        <div ref={grid} className="relative" style={{ height: (H1 - H0) * PXH }}>
           {Array.from({ length: H1 - H0 + 1 }, (_, i) => (
             <div key={i} className="absolute right-0 border-t border-line" style={{ top: i * PXH, left: GUT }}>
               {i < H1 - H0 && <span className="absolute -top-2 -left-[52px] w-11 text-right text-[11px] text-muted">{H0 + i - 12} PM</span>}
             </div>
           ))}
           {Array.from({ length: 8 }, (_, i) => <div key={i} className="absolute top-[-92px] bottom-0 border-l border-line" style={{ left: col(i) }} />)}
-          {[0, 1, 2, 3, 4].filter((d) => !busy.includes(d)).map((d) => (
+          {[0, 1, 2, 3, 4].filter((d) => !blocked.includes(d)).map((d) => (
             <div key={d} className="hatch absolute top-0" style={{ left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)`, height: (70 / 60) * PXH }}>
               {d === 0 && <span className="ml-2 text-[11px] text-muted">School</span>}
             </div>
           ))}
-          {busy.map((d) => (
+          {blocked.map((d) => (
             <div key={d} className="hatch absolute inset-y-0 grid place-items-center" style={{ left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)` }}>
               <span className="rounded bg-bg px-2 py-0.5 text-sm font-medium text-muted">Busy</span>
             </div>
           ))}
-          {asking && !squeezed && (
-            <div className="absolute top-[-96px] bottom-0 rounded-md border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]" style={{ left: col(block.from), width: `calc(${colW} * ${blocked.length})` }} />
-          )}
+          {DAYS.map((_, d) => !blocked.includes(d) && (
+            <button key={d} data-day={d} aria-label={`Add a session on ${label(d)}`} className="absolute inset-y-0 touch-none" style={{ left: col(d), width: colW }}
+              {...track('new', '', { day: d, start: 0, dur: 0 })}
+              onClick={(e) => { if (e.detail === 0) { setOpen(null); setAsk(null); startDraft(freeSlot(d)) } }} />
+          ))}
+          {ask && DAYS.map((d, i) => {
+            const on = ask.days.includes(i)
+            const look = `absolute top-[-96px] bottom-0 rounded-md ${on ? 'border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]' : ''}`
+            const style = { left: col(i), width: colW }
+            if (!ask.pick) return on && !blocked.includes(i) && <div key={d} className={`${look} pointer-events-none`} style={style} />
+            return <button key={d} aria-label={`Busy on ${label(i)}`} aria-pressed={on} className={`${look} z-20 hover:bg-accent/[.07]`} style={style}
+              onClick={() => setAsk({ ...ask, days: DAYS.map((_, x) => x).filter((x) => ask.days.includes(x) !== (x === i)) })} />
+          })}
 
-          {data.map((s) => {
-            const top = ((s.start - H0 * 60) / 60) * PXH + 1
-            const h = (s.dur / 60) * PXH - 2
-            const hasWhy = !!s.why && (squeezed ? s.moved : true)
+          {sessions.filter((s) => s.day >= 0).map((s) => {
+            const done = isDone(state, s)
+            const dragging = preview?.id === s.id
+            const at = dragging ? preview : s
+            const b = box(at)
             return (
-              <div key={s.id} className="ev absolute" style={{ top, height: h, left: `calc(${col(s.day)} + 3px)`, width: `calc(${colW} - 6px)` }}>
-                <button onClick={() => hasWhy && setOpen(open === s.id ? null : s.id)} className={`flex size-full flex-col items-start overflow-hidden rounded-md px-2 text-left ${h < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
-                  <span className={`block w-full shrink-0 truncate text-xs font-medium ${hasWhy ? 'pr-3' : ''}`}>{s.title}</span>
-                  {h >= 36 && <span className="tnum block text-[11px] opacity-75">{fmtTime(s.start)} – {fmtTime(s.start + s.dur)}</span>}
-                  {hasWhy && <span className="absolute top-1.5 right-1.5 size-[7px] rounded-full bg-why" aria-label="Why this moved" />}
+              <div key={s.id} className={`ev absolute ${dragging ? 'z-30 rounded-md shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)]' : ''}`} style={{ ...b, ...(dragging && { transition: 'none' }) }}>
+                <button data-id={s.id} aria-expanded={open === s.id} {...(!done && track('move', s.id, s))}
+                  aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)} PM${done ? ', done' : ''}`}
+                  onClick={(e) => { if (swallow.current && e.detail) { swallow.current = false; return } setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }}
+                  className={`flex size-full touch-none flex-col items-start overflow-hidden rounded-md px-2 text-left ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
+                  <span className={`block w-full shrink-0 truncate text-xs font-medium ${s.why || done ? 'pr-3' : ''}`}>{s.title}</span>
+                  {b.height >= 36 && <span className="tnum block text-[11px] opacity-75">{fmtTime(at.start)} – {fmtTime(at.start + at.dur)}</span>}
+                  {done ? <Check size={14} className="absolute top-1 right-1" />
+                    : s.why && <span className="absolute top-1.5 right-1.5 size-[7px] rounded-full bg-why" />}
                 </button>
-                {open === s.id && hasWhy && (
-                  <div className={`absolute top-[-4px] z-20 w-[248px] rounded-[10px] bg-surface px-3.5 pt-3 pb-3.5 shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)] ${s.day >= 5 ? 'right-[calc(100%+8px)]' : 'left-[calc(100%+8px)]'}`}>
-                    <p className="flex items-center gap-1.5 text-[13px] font-medium text-why"><span className="size-[7px] rounded-full bg-why" />Why here?</p>
-                    <p className="mt-1 text-sm leading-[1.45]">{s.why}</p>
-                  </div>
-                )}
+                {!done && <div data-resize className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize touch-none" {...track('resize', s.id, s)} />}
+                {open === s.id && popover(s, s, beside(s))}
               </div>
             )
           })}
+
+          {draft && (
+            <div className="absolute rounded-md border-[1.5px] border-accent bg-accent-wash" style={box(draft)}>
+              <span className="tnum block truncate px-2 text-[11px] text-accent">{fmtTime(draft.start)} – {fmtTime(draft.start + draft.dur)}</span>
+              {draft.ready && <PlannerPopover slot={draft} blocked={blocked} place={beside(draft)} onSave={add} onChange={startDraft}
+                onClose={() => { setDraft(null); focus(`[data-day="${draft.day}"]`) }} />}
+            </div>
+          )}
         </div>
 
-        {asking && !squeezed && (
-          <div className="glass absolute bottom-2 left-1/2 z-30 w-[600px] -translate-x-1/2 rounded-2xl border border-white/60 p-4 shadow-[0_2px_6px_rgb(30_25_20/.08),0_16px_40px_-8px_rgb(30_25_20/.18)]">
-            <input autoFocus defaultValue="I'm busy the next 2 days" className="w-full rounded-[10px] border-[1.5px] border-accent bg-surface px-3.5 py-2.5 text-[15px] outline-none" />
-            <div className="mt-3.5 flex items-center gap-2">
-              <div className="flex-1">
-                <p className="text-[15px] font-medium">Block {blocked.map(label).join(' and ')}?</p>
-                <p className="text-[13px] text-muted">{result.moved.length} sessions move. The test date stays.</p>
-              </div>
-              <button onClick={() => setAsking(false)} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Pick dates</button>
-              <button onClick={apply} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Squeeze my week</button>
-            </div>
-          </div>
+        {ask && <PlannerBusyBar ask={ask} setAsk={setAsk} blocked={blocked} testDay={testDay} result={asked} onApply={squeezeNow} onClose={closeAsk} />}
+        {notice && !ask && (
+          <p role={notice.bad ? 'alert' : 'status'} className={`absolute bottom-2 left-1/2 z-40 -translate-x-1/2 rounded-lg bg-surface px-4 py-2 text-sm shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)] ${notice.bad ? 'text-miss' : ''}`}>{notice.text}</p>
         )}
       </div>
     </div>

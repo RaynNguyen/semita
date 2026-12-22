@@ -1,0 +1,59 @@
+import type { BusyChange } from './ai/types'
+import { DAYS, NOW, TODAY } from './data'
+import { rebuildMissed, squeeze } from './engine/planner'
+import type { Result, Study } from './engine/types'
+import { isDone, skillName } from './progress'
+import type { Snapshot } from './store'
+
+const LAST = DAYS.length - 1
+const clock = NOW.getUTCHours() * 60 + NOW.getUTCMinutes()
+
+/** Reads only a whole sentence like "I'm busy the next 2 days". Anything with more meaning goes to the model. */
+export function parseBusy(text: string): BusyChange | null {
+  const m = /^(?:(?:i['’]?m|i am) )?(?:busy )?(?:for )?(?:the )?(?:next (\d+) days?|(today)|(tomorrow))[.!]?$/i.exec(text.trim())
+  if (!m) return null
+  const from = m[3] ? TODAY + 1 : TODAY
+  return checkBusy({ type: 'block', from, to: m[1] ? TODAY + Number(m[1]) - 1 : from })
+}
+
+/** The model's answer is data: keep it only if it names real days from today on. */
+export function checkBusy(change: unknown): BusyChange | null {
+  const c = change as BusyChange | null
+  if (c?.type === 'deadline') return Number.isInteger(c.date) && c.date > TODAY && c.date <= 365 ? { type: 'deadline', date: c.date } : null
+  if (c?.type !== 'block' || !Number.isInteger(c.from) || !Number.isInteger(c.to) || c.from > c.to) return null
+  const from = Math.max(TODAY, c.from), to = Math.min(LAST, c.to)
+  return from <= to ? { type: 'block', from, to } : null
+}
+
+/** Runs a replan on what is still to do, with stats work due before the test and mastery as Practice last saved it. */
+function replan(state: Snapshot, blocked: readonly number[], testDay: number, run: (plan: Study[]) => Result) {
+  const { plan, mastery } = state
+  // Finished work keeps its place: with no deadline the engine leaves it alone, and on a busy day it stays out of the replan.
+  const done = new Set(plan.filter((s) => isDone(state, s)).map((s) => s.id))
+  const aside = plan.filter((s) => done.has(s.id) && blocked.includes(s.day))
+  const result = run(plan.filter((s) => !aside.includes(s)).map((s) => ({
+    ...s, mastery: s.skill ? mastery[skillName(s.skill)] ?? s.mastery : s.mastery,
+    beforeDay: done.has(s.id) ? undefined : s.course === 'stats' && testDay <= LAST ? Math.min(testDay, s.beforeDay ?? testDay) : s.beforeDay,
+  })))
+  const old = new Map(plan.map((s) => [s.id, s]))
+  return {
+    plan: [...aside, ...result.plan.map(({ id, day, start, dur, moved, why }): Study => ({ ...old.get(id)!, day, start, dur, moved, why }))]
+      .sort((a, b) => a.day - b.day || a.start - b.start),
+    moved: result.moved.filter((m) => m.toDay >= 0).length,
+    unplaced: result.moved.filter((m) => m.toDay < 0).length,
+    warnings: result.warnings,
+  }
+}
+
+/** The week with every day in `blocked` empty and stats work before the test. */
+export const squeezeWeek = (state: Snapshot, blocked: readonly number[], testDay: number) =>
+  // `blocked` says it all, so the engine's own range is one past Sunday.
+  replan(state, blocked, testDay, (p) => squeeze(p, { type: 'block', from: LAST + 1, to: LAST + 1 }, { today: TODAY, now: clock, blocked }))
+
+/** Moves one missed session to the next possible time; for one today, that is after it would have ended. */
+export function missSession(state: Snapshot, id: string) {
+  const { plan, blocked, testDay } = state
+  const s = plan.find((x) => x.id === id)!
+  const start = s.day === TODAY ? Math.max(clock, s.start + s.dur) : clock
+  return replan(state, blocked, testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start }, blocked))
+}
