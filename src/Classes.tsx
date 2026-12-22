@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowUpRight, Check, ChevronRight, X } from 'lucide-react'
 import { channels } from './channels'
-import { dateOf, DAYS, dayOf, dot, fmtTime, isoOf, LAST_DATE_DAY, TODAY } from './data'
+import { courseIds, courseName, dateOf, DAYS, dayOf, dot, fmtTime, isoOf, LAST_DATE_DAY, TODAY } from './data'
 import { TopicPage } from './TopicPage'
 import { classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, markKnown, pace, planKeys, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
 import { getState, update, useStudy } from './state'
@@ -39,15 +39,18 @@ export const classLink = (ap: string, more = '') => `#classes/${encodeURICompone
 function ClassList() {
   const study = useStudy()
   const aps = classes(study)
+  const [gone, setGone] = useState<{ ap: string; before: string[] } | null>(null)
+  const others = courseIds.filter((id) => !aps.some((ap) => courseFor(ap) === id))
   return (
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <div className="flex items-center justify-between gap-6 phone:flex-wrap phone:gap-3">
         <h1 className="font-display text-[30px] font-medium">Classes</h1>
-        <select aria-label="Add an AP class" value="" onChange={(e) => update({ aps: [...aps, e.target.value] })} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
+        <select aria-label="Add an AP class" value="" onChange={(e) => { update({ aps: [...aps, e.target.value] }); setGone(null) }} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
           <option value="" disabled>Add an AP class</option>
           {Object.keys(channels).filter((ap) => !aps.includes(ap)).map((ap) => <option key={ap}>{ap}</option>)}
         </select>
       </div>
+      {gone && <p role="status" className="mt-4 flex items-center gap-3 text-sm text-muted">AP {gone.ap} removed. <button onClick={() => { update({ aps: gone.before }); setGone(null) }} className={quiet}>Undo</button></p>}
       {!aps.length && <p className="mt-6 text-muted">Add your AP classes to see their units and videos.</p>}
       <ul className="mt-6 grid grid-cols-2 gap-5 phone:grid-cols-[minmax(0,1fr)] phone:gap-3">
         {aps.map((ap) => {
@@ -61,11 +64,12 @@ function ClassList() {
                   <Blocks ap={ap} />
                 </> : <span className="mt-1 block text-sm text-muted">{channels[ap].length ? s(channels[ap].length, 'YouTube channel') : 'No channel worth recommending yet.'}</span>}
               </a>
-              <button aria-label={`Remove AP ${ap}`} onClick={() => update({ aps: aps.filter((x) => x !== ap) })} className="absolute top-4 right-4 grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"><X size={16} /></button>
+              <button aria-label={`Remove AP ${ap}`} onClick={() => { update({ aps: aps.filter((x) => x !== ap) }); setGone({ ap, before: aps }) }} className="absolute top-4 right-4 grid size-8 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"><X size={16} /></button>
             </li>
           )
         })}
       </ul>
+      {others.length > 0 && <p className="mt-6 text-sm text-muted">Your other courses: <a href="#connections" className="font-medium text-accent hover:underline phone:inline-flex phone:min-h-11 phone:items-center">{others.map((id) => courseName[id]).join(', ')}</a></p>}
     </div>
   )
 }

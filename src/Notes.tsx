@@ -92,7 +92,7 @@ export function Notes() {
   return (
     <div className="flex min-h-full flex-col px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <h1 className="font-display text-[30px] font-medium">Notes</h1>
-      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read photos or write questions now.' : 'No AI is running here, so only the sample page can be read, from a recorded answer.'}</p>}
+      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read photos or write questions now.' : 'Recorded answers from Ministral 3 14B, an open AI model that runs on your own Mac. Here, only the sample page can be read.'}</p>}
       {error && <p role="alert" className="mt-4 rounded-lg bg-miss-wash px-4 py-2.5 text-sm text-miss">{error}</p>}
       <div className="mt-6 grid flex-1 grid-cols-2 gap-6 phone:grid-cols-[minmax(0,1fr)]">
         <section aria-label="Photo of your notes" className="flex flex-col" onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
@@ -123,7 +123,7 @@ export function Notes() {
           </div>
         </section>
       </div>
-      {replayed.has(SAMPLE_PAGE) && text && <p role="status" className="mt-4 text-sm text-muted">Recorded answer from the same AI.</p>}
+      {replayed.has(SAMPLE_PAGE) && text && <p role="status" className="mt-4 text-sm text-muted">Recorded answer from Ministral 3 14B.</p>}
       {questions && (
         <section aria-label="Questions from your notes" className="mx-auto mt-10 max-w-[720px]">
           {questions.length ? <ol className="space-y-6">{questions.map(({ q, id }, i) => <Question key={id} q={q} n={i + 1} discard={() => setQuestions(questions.filter((x) => x.id !== id))} />)}</ol>

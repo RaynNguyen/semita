@@ -144,7 +144,7 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
       </section>
       {changes && (
         <section aria-label="What this email changes" aria-live="polite" className="w-[330px] shrink-0 space-y-4 phone:w-full">
-          {replayed.has(body) && <p className="text-sm text-muted">Recorded answer from the same AI.</p>}
+          {replayed.has(body) && <p className="text-sm text-muted">Recorded answer from Ministral 3 14B.</p>}
           {!changes.length && <p className="rounded-2xl border border-line bg-surface p-5 font-display text-xl font-medium">No schoolwork found</p>}
           {changes.map((c, i) => <Change key={`${read}-${i}`} id={`${email.id}-${read}-${i}`} change={c} set={(n) => setChanges(changes.map((x, j) => (j === i ? n : x)))} {...shared} />)}
         </section>
@@ -167,7 +167,7 @@ export function Inbox() {
     <div className="flex min-h-full flex-col px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <h1 className="font-display text-[30px] font-medium">Inbox</h1>
       <p className="mt-1 text-sm text-muted">{ME ? 'Paste a school email.' : 'Sample emails.'} Gmail is not connected.</p>
-      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read emails now. You can still add a change yourself.' : 'No AI is running here, so the sample emails show recorded answers. For your own email, add the change yourself.'}</p>}
+      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read emails now. You can still add a change yourself.' : 'Recorded answers from Ministral 3 14B, an open AI model that runs on your own Mac. For your own email, add the change yourself.'}</p>}
       <div className="mt-6 flex flex-1 items-stretch gap-6 phone:flex-col phone:gap-4">
         <ul className="w-[240px] shrink-0 space-y-1 phone:w-full">
           {[...emails, pasted].map((e) => (

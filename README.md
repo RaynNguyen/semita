@@ -10,24 +10,13 @@ Semita is a free study planner for high school students: type "I'm busy the next
 
 **[semita.ryanguyen.com](https://semita.ryanguyen.com)**
 
-1. Open **Plan** and press **I'm busy…**. The sentence "I'm busy the next 2 days" is already typed.
+1. On **Today**, press **I'm busy…**. The sentence "I'm busy the next 2 days" is already typed.
 2. Press **Squeeze my week**. Four sessions move, one gets five minutes shorter, and all 11 stay.
 3. Click a session with an amber dot to read "Why here?".
 4. Open **Practice** and pick a wrong answer to see which mistake it stands for.
 5. Open **Inbox** and press **Read this email**. The website replays an answer recorded from the real AI model.
 
 **This is a demo with made-up data.** Linh, the emails, the grades and the school files are fictional. The clock is fixed at Monday, January 11, 2027, 4:00 PM. The demo connects to no accounts. The AI model runs only on a Mac you set it up on. The website shows recorded answers from that same model for the four sample emails and one sample page of notes, and says so. It sends nothing you type or upload to any server. For your own email, you add the change by hand.
-
-## What it does
-
-- **Today:** what is next, how close the test is, and late work in order of importance.
-- **Plan:** a week you can add to, drag, resize and squeeze. Each moved session has a "Why here?" note, and a squeeze can be undone. **Due dates** lists every deadline, and one click plans up to 45 minutes for it at the best free time.
-- **Practice:** eight AP Statistics questions on standard error. Each wrong choice stands for a known mistake, such as dividing by n when the formula needs √n. Finishing a review shows your score and puts the next review in the plan.
-- **Inbox:** finds tests and deadlines in an email you paste, or in the samples, and highlights the sentence it used.
-- **Notes:** copies a photo of your notes into text you can correct, then drafts questions from it, marked "may be wrong".
-- **Classes:** AP Chemistry, Statistics, Microeconomics and Macroeconomics, unit by unit and topic by topic: 26 units and 224 official topics, each with at least one video that names it. Open a topic to watch. 44 calculation topics also have practice questions with new numbers each time, worked out by code, so they need no AI. A wrong answer sends you back to the video and brings the topic back for review. **Plan this unit** puts its topics into free time in order and says how many fit. The rest wait for next week. You can also set where your class is, and make a test from a range of topics to see what is still weak. The other AP classes list YouTube channels from `src/channels.ts`.
-- **Courses & accounts:** type in your courses and bring in a Schoology calendar file (`.ics`) or a CSV of assignments.
-- **Setup and Settings:** import files, back up, restore and delete. Setup offers a start sentence on Today. Evidence for start sentences is mixed for high schoolers, so it is off until you turn it on. You can also have mistakes explained by diagram or text. Semita never labels you as a type of learner.
 
 ## Where AI is used, and where plain code decides
 
@@ -46,6 +35,17 @@ I wanted to rely on AI as little as possible. One open model, Ministral 3 14B (A
 | Review dates | [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), through the `ts-fsrs` library |
 
 In a squeeze, sessions on free days stay put. For the ones that must move, deadline work goes first, then reviews by weakest skill, then the rest on the lightest day. Topics of one class that move stay in teaching order. A day above 100 minutes gets a warning. A session that cannot fit stays on the list with a warning.
+
+## What it does
+
+- **Today:** what is next, how close the test is, and late work in order of importance.
+- **Plan:** a week you can add to, drag, resize and squeeze. Each moved session has a "Why here?" note, and a squeeze can be undone. **Due dates** lists every deadline, and one click plans up to 45 minutes for it at the best free time.
+- **Practice:** eight AP Statistics questions on standard error. Each wrong choice stands for a known mistake, such as dividing by n when the formula needs √n. Finishing a review shows your score and puts the next review in the plan.
+- **Inbox:** finds tests and deadlines in an email you paste, or in the samples, and highlights the sentence it used.
+- **Notes:** copies a photo of your notes into text you can correct, then drafts questions from it, marked "may be wrong".
+- **Classes:** AP Chemistry, Statistics, Microeconomics and Macroeconomics, unit by unit and topic by topic: 26 units and 224 official topics, each with at least one video that names it. Open a topic to watch. 44 calculation topics also have practice questions with new numbers each time, worked out by code, so they need no AI. A wrong answer sends you back to the video and brings the topic back for review. **Plan this unit** puts its topics into free time in order and says how many fit. The rest wait for next week. You can also set where your class is, and make a test from a range of topics to see what is still weak. The other AP classes list YouTube channels from `src/channels.ts`.
+- **Courses & accounts:** type in your courses and bring in a Schoology calendar file (`.ics`) or a CSV of assignments.
+- **Setup and Settings:** import files, back up, restore and delete. Setup offers a start sentence on Today. Evidence for start sentences is mixed for high schoolers, so it is off until you turn it on. You can also have mistakes explained by diagram or text. Semita never labels you as a type of learner.
 
 ## Architecture
 

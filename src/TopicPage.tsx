@@ -49,7 +49,10 @@ export function TopicPage({ ap, unit, topic, video }: { ap: string; unit: Unit; 
   const status = statusOf(saved), session = plannedFor(study, key)
   const all = topicsOf(ap), at = all.findIndex((t) => t.n === topic.n)
   const save = (patch: Parameters<typeof saveTopic>[2]) => update(saveTopic(getState(), key, patch))
-  const practise = () => { save({ questions: drill(key) }); setRound(round + 1) }
+  const practise = () => {
+    save({ questions: drill(key) }); setRound(round + 1)
+    requestAnimationFrame(() => document.querySelector('[aria-label="Questions"]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
+  }
   const step = (t: Topic | undefined, name: string, Icon: typeof ChevronLeft) => t
     ? <a href={linkTo(keyOf(ap, t.n))} aria-label={`${name}: ${t.n} ${t.name}`} title={`${t.n} ${t.name}`} className={`${quiet} px-2 phone:grid phone:size-11 phone:place-items-center`}><Icon size={18} /></a>
     : <span className={`${quiet} px-2 opacity-40 phone:grid phone:size-11 phone:place-items-center`}><Icon size={18} /></span>
@@ -78,11 +81,11 @@ export function TopicPage({ ap, unit, topic, video }: { ap: string; unit: Unit; 
         </section>
       )}
       {questions.length > 0 && (
-        <section aria-label="Questions" className="mx-auto mt-10 max-w-[720px]">
+        <section aria-label="Questions" className="mx-auto mt-10 max-w-[720px] scroll-mt-6">
           <ol className="space-y-6">{questions.map((q, i) => <Question key={`${round}/${q.prompt}`} q={q} n={i + 1} discard={() => update(discardQuestion(getState(), key, i))}
             onCheck={(right) => update(answerTopic(getState(), key, i, right))}
             again={<button onClick={() => document.querySelector('[aria-label="Watch"]')?.scrollIntoView({ block: 'center' })} className="flex items-center gap-1.5 text-sm font-medium text-accent hover:underline phone:min-h-11"><Play size={14} />Watch {topic.n} again</button>} />)}</ol>
-          <p role="status" className="tnum mt-6 flex items-center justify-between text-sm text-muted"><span>{questions.filter((q) => q.right).length} of {questions.length} right{saved.card && session && ` · Back ${DAYS[session.day]} ${fmtTime(session.start)}`}</span>
+          <p role="status" className="tnum mt-6 flex items-center justify-between text-sm text-muted"><span>{questions.filter((q) => q.right).length} right of {questions.filter((q) => q.at).length} answered{saved.card && session && ` · Back ${DAYS[session.day]} ${fmtTime(session.start)}`}</span>
             {questions.every((q) => q.at) && <button onClick={() => setRound(round + 1)} className={quiet}>Try them again</button>}</p>
         </section>
       )}

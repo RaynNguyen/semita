@@ -58,7 +58,9 @@ export function Planner() {
   const span = (d: number) => (phone ? whole(0) : { left: col(d), width: colW })
   const inside = (d: number) => (phone ? whole(1, 0) : { left: `calc(${col(d)} + 1px)`, width: `calc(${colW} - 1px)` })
   const [wave, setWave] = useState<string[]>([]) // sessions still sliding after a squeeze, in the order they leave
-  const [ask, setAsk] = useState<Ask | null>(null)
+  const askBusy = (): Ask => ({ text: '', pick: false, days: blocked, testDay, ...(!blocked.length && { text: "I'm busy the next 2 days", days: [TODAY, TODAY + 1].filter((d) => DAYS[d]) }) })
+  const [ask, setAsk] = useState<Ask | null>(() => (location.hash === '#plan/busy' ? askBusy() : null)) // from the button on Today
+  useEffect(() => { if (location.hash === '#plan/busy') window.history.replaceState(null, '', '#plan') }, [])
   const [open, setOpen] = useState<string | null>(null)
   const [draft, setDraft] = useState<(Slot & { ready: boolean }) | null>(null)
   const [preview, setPreview] = useState<(Slot & { id: string }) | null>(null)
@@ -283,7 +285,7 @@ export function Planner() {
         <div className="flex items-center gap-2 phone:flex-wrap">
           {undo && <button data-undo onClick={takeBack} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium phone:px-3">{undo.label}</button>}
           <DueDates />
-          <button data-busy onClick={() => { setAsk({ text: '', pick: false, days: blocked, testDay, ...(!blocked.length && { text: "I'm busy the next 2 days", days: [TODAY, TODAY + 1].filter((d) => DAYS[d]) }) }); setOpen(null); setDraft(null); setNotice(null) }}
+          <button data-busy onClick={() => { setAsk(askBusy()); setOpen(null); setDraft(null); setNotice(null) }}
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent phone:px-3">I'm busy…</button>
         </div>
       </header>
