@@ -82,3 +82,15 @@ test('an email never moves finished work or calls it a problem', () => {
 test('a date more than a year away changes nothing', () => {
   expect(applyEmail(state, email({ date: '2030-01-15' }))).toEqual({})
 })
+
+test('an email finds the right due date among several like it', () => {
+  const quiz = (title: string, day: number, course: 'chem' | 'span' = 'chem') => ({ title, day, course })
+  const all = { ...state, deadlines: [quiz('Unit 5 quiz', 2), quiz('Unit 6 quiz', 9), quiz('Lab report', 3), quiz('Vocab quiz', 4, 'span')] }
+  const left = (patch: Partial<EmailChange>) => (applyEmail(all, email({ kind: 'cancelled', course: 'chem', ...patch })).deadlines ?? all.deadlines).map((d) => d.title)
+  expect(left({ title: 'Unit 6 quiz', date: null })).toEqual(['Unit 5 quiz', 'Lab report', 'Vocab quiz'])
+  expect(left({ title: 'Quiz', date: '2027-01-20' })).toEqual(['Unit 5 quiz', 'Lab report', 'Vocab quiz']) // the date says which one
+  expect(left({ title: 'Quiz', date: '2027-01-13' })).toEqual(['Unit 6 quiz', 'Lab report', 'Vocab quiz'])
+  expect(left({ title: 'Unit 7 quiz', date: null })).toHaveLength(4) // another unit is another quiz
+  expect(left({ title: 'Essay', date: '2027-01-13' })).toHaveLength(4) // the same day is not enough
+  expect(left({ title: 'Reports', date: null })).toEqual(['Unit 5 quiz', 'Unit 6 quiz', 'Vocab quiz']) // a plural still matches
+})

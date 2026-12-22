@@ -172,6 +172,8 @@ export function Planner() {
     const result = missSession(state, s.id)
     commit({ plan: result.plan })
     say(result.warnings)
+    const to = result.plan.find((x) => x.id === s.id)
+    if (to && to.day >= 0) setShown(to.day)
     focusSession(s.id)
   }
 

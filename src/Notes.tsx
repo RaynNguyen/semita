@@ -20,7 +20,7 @@ export function Question({ q, n, discard, onCheck, again }: { q: ConceptQuestion
         <span className="text-sm text-muted">{q.by === 'code' ? 'Worked out by code' : 'Drafted by AI, may be wrong'}</span>
         <button onClick={discard} aria-label={`Discard question ${n}`} className="ml-auto text-sm text-muted hover:text-ink hover:underline">Discard</button>
       </div>
-      <p id={`q${n}`} className="mt-5 font-display text-[21px] leading-[1.45]">{q.prompt}</p>
+      <p id={`q${n}`} className="mt-5 font-display text-[21px] leading-[1.45]">{q.prompt.replaceAll(' = ', '\u00a0=\u00a0')}</p>
       <div role="group" aria-labelledby={`q${n}`} className="mt-6 space-y-2.5">
         {q.choices.map((c) => {
           const isPick = picked === c.k, isRight = checked && c.k === q.correct, isWrong = checked && isPick && !isRight

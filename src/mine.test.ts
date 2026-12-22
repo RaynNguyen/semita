@@ -58,3 +58,14 @@ test('topics that do not fit this week are planned in order when the next one st
   expect(waited.map((s) => s.topic)).toEqual(later.slice(1))
   for (const a of next.plan) for (const b of next.plan) if (a !== b && a.day === b.day) expect(a.start + a.dur <= b.start || b.start + b.dur <= a.start).toBe(true)
 })
+
+test('a new week moves calendar events, due dates and task dates on by seven days', () => {
+  const event = (day: number) => ({ day, start: 1020, dur: 60, title: 'Match ' + day })
+  const task: Study = { id: 'task', title: 'Essay', course: 'lit', day: 5, start: 960, dur: 30, beforeDay: 9, task: { due: 9 } as unknown as Study['task'] }
+  const next = rollWeek(base({ plan: [task], events: [event(6), event(7), event(13)], deadlines: [{ title: 'Past', course: 'lit', day: 6 }, { title: 'Next', course: 'lit', day: 7 + 9 }] }), 1)
+  expect(next.events!.map((e) => [e.title, e.day])).toEqual([['Match 7', 0], ['Match 13', 6]])
+  expect(next.deadlines).toEqual([{ title: 'Next', course: 'lit', day: 9 }])
+  const s = next.plan.find((x) => x.id === 'task')!
+  expect([s.task!.due, s.beforeDay]).toEqual([2, 2])
+  for (const e of next.events!) expect(next.plan.every((x) => x.day !== e.day || x.start + x.dur <= e.start || x.start >= e.start + e.dur)).toBe(true)
+})

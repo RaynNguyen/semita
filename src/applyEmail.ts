@@ -14,13 +14,14 @@ export function isUnit4Test({ kind, title, course }: EmailChange) {
 }
 
 /** The saved deadline an email is about: same course, no conflicting number, and every word of the shorter title in the other. */
-export function findDeadline(state: Snapshot, { kind, title, course }: EmailChange) {
+export function findDeadline(state: Snapshot, { kind, title, course, date }: EmailChange) {
   if (kind === 'new') return state.deadlines.find((d) => d.course === course && words(d.title).join() === words(title).join())
   const wanted = words(title)
   const shared = (other: string) => words(other).filter((a) => wanted.some((b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))))).length
+  const dated = (d: Deadline) => +(kind === 'cancelled' && !!date && d.day === dayOf(date)) // a cancelled one's date says which of two it is
   return state.deadlines
     .filter((d) => d.course === course && shared(d.title) && shared(d.title) >= Math.min(wanted.length, words(d.title).length) && (!numbers(d.title) || !numbers(title) || numbers(d.title) === numbers(title)))
-    .sort((a, b) => shared(b.title) - shared(a.title))[0]
+    .sort((a, b) => shared(b.title) - shared(a.title) || dated(b) - dated(a))[0]
 }
 
 /** Removes a deadline. A Schoology one is also marked, or the next sync would bring it back. */

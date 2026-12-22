@@ -179,7 +179,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
                 <p className="font-medium text-miss">{pick.rule}</p>
                 {html ? <div className="q mt-3 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: worked }} /> : <Numbers pick={+pick.v} answer={+answer} all={choices.map((c) => +c.v)} text={study.explain === 'text'} />}
                 {!html && <p className="tnum mt-2 text-sm">{worked}</p>}
-                {topic && <a href={linkTo(topic)} className="mt-3 flex items-center gap-1.5 text-sm font-medium text-miss hover:underline phone:min-h-11"><Play size={14} />Watch {topicOf(topic)!.n} and see your notes</a>}
+                {topic && <a href={linkTo(topic)} className="mt-3 flex items-center gap-1.5 text-sm font-medium text-miss hover:underline phone:min-h-11"><Play size={14} />Watch {topicOf(topic)!.n}</a>}
               </div>
             ) : (
               <div className="rounded-2xl bg-accent-wash p-5">

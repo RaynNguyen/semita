@@ -88,6 +88,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
       {!missing && !past && !nothing && from !== undefined && kind !== 'cancelled' && (
         <p className="tnum mt-4 flex items-center gap-2 text-sm"><span className="text-muted line-through">{dateName(from)}</span><ArrowRight size={16} strokeWidth={1.75} aria-label="to" className="text-muted" />{dateName(day)}</p>
       )}
+      {kind === 'cancelled' && !missing && !past && !nothing && old && <p className="tnum mt-4 text-sm">{old.title}, <span className="line-through">{dateName(old.day)}</span></p>}
       {!missing && kind === 'moved' && !nothing && from === undefined && <p className="mt-4 text-sm text-muted">This was not in your week yet, so it is added.</p>}
 
       {patch.plan && (
