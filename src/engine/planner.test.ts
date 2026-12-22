@@ -38,6 +38,17 @@ test('blocking Mon and Tue moves only four sessions across four days within budg
   expect(result.moved.every(m => m.reason.length > 0)).toBe(true)
 })
 
+test('a displaced review takes the earliest day with room, after deadline work', () => {
+  const week = demo.map(s => s.id === 'se' ? { ...s, skill: 'SE', mastery: 0.41 } : s)
+  const { plan, warnings } = squeeze(week, block)
+  const day = (id: string) => plan.find(s => s.id === id)!.day
+  expect([day('lab'), day('se')]).toEqual([2, 3])
+  expect(plan.find(s => s.id === 'se')).toMatchObject({ dur: 40, why: expect.stringMatching(/earliest/) })
+  expect(plan).toHaveLength(11)
+  expect(dayMinutes(plan).every(total => total <= 100)).toBe(true)
+  expect(warnings).toEqual([])
+})
+
 test('earlier deadline compresses review spacing without dropping sessions', () => {
   const { plan } = squeeze(before, { type: 'deadline', date: 1 })
   expect(plan).toHaveLength(11)
@@ -91,7 +102,7 @@ test('a routine review cannot take the last pre-exam slot from a weak skill', ()
   expect(result.plan.find(s => s.mastery === 0.3)?.day).toBe(2)
 })
 
-test('separate reviews of the same skill and use a learned slot on a tied day', () => {
+test('separate reviews of the same skill, and use a learned slot when other work ties', () => {
   const review = { ...before[0], skill: 'SE' }
   const fixed = { ...review, id: 'other', day: 2, dur: 15 }
   const input = [review, fixed, { ...before[1], day: 3, dur: 25 }, { ...before[2], day: 4, dur: 25 }]
@@ -99,8 +110,8 @@ test('separate reviews of the same skill and use a learned slot on a tied day', 
     history: [{ day: 4, start: 1080, done: true }],
     today: 2,
   })
-  expect(plan.find(s => s.id === 'se')?.day).toBe(5)
-  const result = squeeze([{ ...review, beforeDay: 5 }, ...input.slice(1)], block, {
+  expect(plan.find(s => s.id === 'se')?.day).toBe(3)
+  const result = squeeze([{ ...before[0], beforeDay: 5 }, { ...fixed, dur: 25 }, ...input.slice(2)], block, {
     history: [{ day: 4, start: 1080, done: true }],
   })
   expect(result.plan.find(s => s.id === 'se')).toMatchObject({ day: 4, start: 1080 })

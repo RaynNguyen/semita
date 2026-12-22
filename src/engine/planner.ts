@@ -68,8 +68,10 @@ export function squeeze(plan: readonly Study[], change: Change, opts: Options = 
   const allowed = (s: Study) => days.includes(s.day) && s.day < (s.beforeDay ?? Infinity)
   const fixed = plan.filter(allowed)
   const score = (s: Study) => s.task ? catchUpScore(s.task, today).score : 0
+  // Deadline work first, then skill reviews, which lose value the longer they wait.
+  const tier = (s: Study) => s.beforeDay !== undefined ? 0 : s.skill ? 1 : 2
   const displaced = plan.filter(s => !allowed(s)).sort((a, b) =>
-    (a.mastery ?? 1) - (b.mastery ?? 1) || score(b) - score(a))
+    tier(a) - tier(b) || (a.mastery ?? 1) - (b.mastery ?? 1) || score(b) - score(a))
   const placed: (Study & { why: string })[] = []
   const warnings: string[] = []
 
@@ -129,7 +131,7 @@ export function squeeze(plan: readonly Study[], change: Change, opts: Options = 
       .map(day => candidate(s, day)).filter(option => option !== undefined)
     const best = options.sort((a, b) => a.excess - b.excess ||
       Number(a.repeat) - Number(b.repeat) || Number(a.shortened) - Number(b.shortened) ||
-      a.load - b.load || a.rank - b.rank || a.day - b.day)[0]
+      (s.skill ? a.day - b.day : 0) || a.load - b.load || a.rank - b.rank || a.day - b.day)[0]
     const deadline = Math.min(s.beforeDay ?? Infinity, change.type === 'deadline' ? change.date : Infinity)
     if (!best) {
       const why = deadline < Infinity ? 'No free slot remains before the deadline.' : 'No free slot remains.'
@@ -139,7 +141,7 @@ export function squeeze(plan: readonly Study[], change: Change, opts: Options = 
     }
     const { day, start, dur, cuts, rank } = best
     for (const [item, cut] of cuts) item.dur -= cut
-    let why = DAYS[day] + ' is the lightest available day.'
+    let why = DAYS[day] + (s.skill ? ' is the earliest day with room for this review.' : ' is the lightest available day.')
     if (deadline < Infinity) why = DAYS[day] + ' fits before the ' + (DAYS[deadline] ?? 'new') + ' deadline.'
     if (!best.repeat && options.some(o => o.repeat && o.load < best.load))
       why += ' This keeps reviews of the same skill on separate days.'

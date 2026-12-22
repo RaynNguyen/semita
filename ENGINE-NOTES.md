@@ -5,27 +5,27 @@ All functions live in `src/engine/`. Shared types are in `types.ts`. No network,
 ## Planner contract and defaults
 
 - `squeeze(plan, change, opts)` uses Monday 0 through Sunday 6, today 0 by default. Blocks include both endpoints. Deadlines and per-session `beforeDay` exclude the specified day. Linh's Jan 18 test is day 7. Times are minutes from midnight. Supply mastery as a fraction and task metadata on each session. Missing mastery sorts as 1 and missing task scores 0. Ties preserve input order.
-- Keep every session on an allowed day unchanged, including its duration. Order only displaced sessions by mastery and catch-up score. The default window is 2–10 pm with 10-minute gaps. Weekday placements prefer 4 pm or later and can start as early as 3:10 pm after school.
-- Prefer days that can stay within the 100-minute limit. Avoid a second review with the same course and skill, prefer full duration, then choose the lightest eligible day. Learned slots break ties. If necessary, shorten the incoming session first, then other displaced work on that day, down to 15 minutes each. Warn if the day still exceeds the limit.
+- Keep every session on an allowed day unchanged, including its duration. Order only displaced sessions: ones with `beforeDay` first, then ones with a `skill` (reviews), then the rest, each by mastery and catch-up score. The default window is 2–10 pm with 10-minute gaps. Weekday placements prefer 4 pm or later and can start as early as 3:10 pm after school.
+- Prefer days that can stay within the 100-minute limit. Avoid a second review with the same course and skill, prefer full duration, then choose the earliest day for a review and the lightest eligible day for anything else. Learned slots break ties. If necessary, shorten the incoming session first, then other displaced work on that day, down to 15 minutes each. Warn if the day still exceeds the limit.
 - Placement is greedy. If no eligible gap can accommodate the minimum, keep the session with day and start −1 and a warning. Check these before indexing DAYS.
 - `rankSlots` groups by weekday modulo 7 and exact start minute. Prefer completion fraction, then hits, then earlier day and time. Demote at 3 misses. Search by single minutes when preferred times fail. A neighboring minute counts as a different slot. Preferences can yield to capacity.
 - Research candidates in `planner.ts` and `data.ts` include the floor, daily limit, gap, miss threshold and slot granularity. School and study hours come from the demo.
 
 ## Demo week of Jan 11–17, 2027
 
-With Monday and Tuesday blocked, all 11 sessions fit without warnings. **Bold sessions moved**. Times are local, all pm. This is the output of `squeeze` on `before` with Lab 3 given `beforeDay: 3` in the test fixture.
+With Monday and Tuesday blocked, all 11 sessions fit without warnings. **Bold sessions moved**. Times are local, all pm. This is the output of `squeeze` on `before` with Lab 3 given `beforeDay: 3` and SE given `skill: 'SE'` and mastery 0.41 in the test fixture. The UI must supply these fields.
 
 | Day | Sessions | Minutes |
 | --- | --- | ---: |
 | Mon | Blocked | 0 |
 | Tue | Blocked | 0 |
 | Wed | 4:00–4:20 Preview: Unit 5 · 5:00–5:40 Catch-up: Unit 5 HW · **5:50–6:30 Catch-up: Lab 3** | 100 |
-| Thu | 4:00–4:30 Review · Binomial · **4:40–5:25 Essay outline** · 8:00–8:20 Vocab review | 95 |
-| Fri | 4:00–4:45 Mixed practice · **4:55–5:40 Practice set** | 90 |
+| Thu | 4:00–4:30 Review · Binomial · **4:40–5:20 Spaced review · SE** · 8:00–8:20 Vocab review | 90 |
+| Fri | 4:00–4:45 Mixed practice · **4:55–5:40 Essay outline** | 90 |
 | Sat | 2:00–3:30 Practice test | 90 |
-| Sun | **2:00–2:40 Spaced review · SE** · 5:00–5:30 Light review | 70 |
+| Sun | **2:00–2:45 Practice set** · 5:00–5:30 Light review | 75 |
 
-Wednesday was the only day available before Lab 3's Thursday deadline. Its two fixed sessions already took 60 minutes, so Lab 3 went from 45 to 40 minutes. The other three moves each landed on the lightest day available at placement time.
+Wednesday was the only day available before Lab 3's Thursday deadline. Its two fixed sessions already took 60 minutes, so Lab 3 went from 45 to 40 minutes. The SE review took the earliest day with room. The other two moves landed on the lightest day available at placement time.
 
 Blocking Sunday alone moves only Light review, to Friday from 4:55 to 5:25 pm.
 
