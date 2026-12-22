@@ -3,9 +3,9 @@ import { CalendarDays, GraduationCap, type LucideIcon, NotebookPen } from 'lucid
 import { readGrades, tableRows } from './connect/grades'
 import type { Assignment } from './connect/imports'
 import { disconnect, type Kind, sync, useConnections } from './links'
-import { courseIds, courseName, dateOf, dayOf, dot, LAST_DATE_DAY, TODAY, type Course } from './data'
+import { courseIds, courseName, dateOf, dot, LAST_DATE_DAY, TODAY, type Course } from './data'
 import { getState, update, useStudy } from './state'
-import { courseOf, syncSchoology } from './sync'
+import { courseOf, dueDay, syncSchoology } from './sync'
 
 const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium disabled:opacity-40'
 const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
@@ -57,7 +57,7 @@ function Link({ kind, icon, name, what, steps, children }: { kind: Kind; icon: L
 
 function Work() {
   const study = useStudy()
-  const items = useConnections().work.map((x) => ({ x, day: dayOf(x.dueDate), course: courseOf(study, x) }))
+  const items = useConnections().work.map((x) => ({ x, day: dueDay(x), course: courseOf(study, x) }))
     .filter(({ day, course }) => day >= TODAY && day <= LAST_DATE_DAY && course !== 'skip').sort((a, b) => a.day - b.day)
   const pick = ({ course }: Assignment, choice: Course | 'skip') => {
     const picks = { ...study.picks, [course]: choice }

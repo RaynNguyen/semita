@@ -29,7 +29,7 @@ export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapsh
   const old = findDeadline(state, change)
   const rest = state.deadlines.filter((d) => d !== old)
   const test = isUnit4Test(change)
-  if (kind === 'cancelled') return old && !test ? { deadlines: rest } : {}
+  if (kind === 'cancelled') return old && !test ? { deadlines: rest, ...(old.src && { picks: { ...state.picks, [old.src]: 'skip' as const } }) } : {} // or the next Schoology sync would bring it back
   const day = date ? dayOf(date) : NaN
   if (!course || !title.trim() || Number.isNaN(day) || day > LAST_DATE_DAY) return {}
   const patch: Partial<Snapshot> = old?.day === day || (test && !old) ? {} : { deadlines: [...rest, { ...(old?.src && { src: old.src, edited: true }), title: old?.title ?? title.trim(), course, day }] }

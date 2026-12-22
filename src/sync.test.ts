@@ -34,3 +34,15 @@ test('a calendar sync replaces old events and moves a covered session', () => {
   const { patch, moved } = syncEvents(base({ plan, events: [{ title: 'gone', day: 2, start: 960, dur: 60 }] }), [{ title: 'Dentist', date: '2027-01-12', start: 960, dur: 60 }])
   expect([moved, patch.events]).toEqual([1, [{ title: 'Dentist', day: 1, start: 960, dur: 60 }]])
 })
+
+test('work due at a time lands on the student’s own day', () => {
+  const { deadlines } = parseSchoology('BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:t\nSUMMARY:Chemistry quiz\nDTSTART:20270113T230000Z\nEND:VEVENT\nEND:VCALENDAR')
+  expect([syncSchoology(base(), deadlines, 'Asia/Ho_Chi_Minh')[0].day, syncSchoology(base(), deadlines, 'America/New_York')[0].day]).toEqual([3, 2])
+})
+
+test('work a teacher cancelled by email stays cancelled', () => {
+  const items = feed(['q', 'Chemistry quiz', '20270114'], ['r', 'Chemistry lab', '20270115'])
+  const one = sync(base(), items)
+  const after = { ...one, ...applyEmail(one, { kind: 'cancelled', title: 'Chemistry quiz', course: 'chem', date: null, quote: '' }) }
+  expect(sync(after, items).deadlines).toMatchObject([{ src: 'r' }])
+})

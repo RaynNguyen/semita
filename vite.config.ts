@@ -4,12 +4,12 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
 import { connect } from './server/connect.ts'
 
-// Without this, any website open in the browser could load the private questions as a script. Only following a link here is allowed.
+// Without this, any website or other local app open in the browser could load the private questions as a script. Only following a link here is allowed.
 const localOnly: Plugin = {
   name: 'local-only',
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
-      if (req.headers['sec-fetch-site'] !== 'cross-site' || req.headers['sec-fetch-mode'] === 'navigate') return next()
+      if (!['cross-site', 'same-site'].includes(String(req.headers['sec-fetch-site'])) || req.headers['sec-fetch-mode'] === 'navigate') return next()
       res.statusCode = 403
       res.end()
     })
