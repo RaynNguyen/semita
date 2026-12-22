@@ -55,7 +55,7 @@ Each course color is used as text on its own wash. Never put white text on a cou
   - the question card follows Bluebook: a number box, a "Mark for review" bookmark, an ABC button for crossing out choices, and 4 choices with circled letters
   - confidence is just **Not sure / Sure**
   - the feedback column (the mistake, the number line showing how far off the answer was, the mastery change and the next review) appears only after Check. No diagram before the student answers.
-- **Classes:** plain lists, never a drawn path. One block per topic: accent for known, 35% accent for started, sunken surface for not started. The same three states are a 20px dot in lists, always with a text label for screen readers. A topic page has the video on the left and notes on the right, at equal widths. The video is a play button until it is pressed.
+- **Classes:** plain lists, never a drawn path. One block per topic: accent for known, 35% accent for started, sunken surface for not started. The same three states are a 20px dot in lists, always with a text label for screen readers. A topic page has the video on the left, at two thirds of the width, and the list of videos and the practice button on the right. The video is a play button until it is pressed.
 - **Cards:** 16px radius, 1px line border, never one card inside another. Floating things (popover, glass bar) use a soft two-layer shadow instead of a border.
 - **Logo:** `src/Logo.tsx`. The path makes an S and bends around a busy day, the amber square. Flat, two colors, mark left of the Newsreader wordmark. The browser icon is the same drawing on a green tile.
 - **Icons:** lucide at 16–18px with a 1.75 stroke, colored like their text.

@@ -49,7 +49,7 @@ export function PlannerPopover({ session, slot, blocked, place, done, onSave, on
           <p className="mt-1 text-sm leading-[1.45]">{session.why}</p>
         </div>
       )}
-      {session?.topic && <a href={linkTo(session.topic)} className="mt-2 block w-fit text-sm font-medium text-accent hover:underline phone:flex phone:min-h-11 phone:items-center">Open videos and notes</a>}
+      {session?.topic && <a href={linkTo(session.topic)} className="mt-2 block w-fit text-sm font-medium text-accent hover:underline phone:flex phone:min-h-11 phone:items-center">Open the videos</a>}
       {done ? <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-accent"><Check size={16} strokeWidth={1.75} />Done{onDone && <button type="button" onClick={onDone} className="ml-auto text-muted hover:text-ink hover:underline">Not done</button>}</p> : <>
       {!session && (
         <select name="course" aria-label="Course" className={`${field} mt-2 w-full`}>

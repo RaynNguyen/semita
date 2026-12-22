@@ -73,7 +73,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice') => void }) {
               ) : <p className="font-display text-2xl font-medium">Nothing left this week</p>}
               {canStart
                 ? <button onClick={() => go('practice')} className="mt-auto flex w-fit items-center gap-2 phone:mt-4 phone:min-h-11 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> {answered ? 'Continue' : 'Start'} session</button>
-                : next?.topic ? <a href={linkTo(next.topic)} className="mt-auto flex w-fit items-center gap-2 phone:mt-4 phone:min-h-11 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> Open videos and notes</a>
+                : next?.topic ? <a href={linkTo(next.topic)} className="mt-auto flex w-fit items-center gap-2 phone:mt-4 phone:min-h-11 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent"><Play size={14} fill="currentColor" /> Open the videos</a>
                 : <button onClick={() => go('plan')} className="mt-auto w-fit phone:mt-4 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Open plan</button>}
             </div>
         </section>
