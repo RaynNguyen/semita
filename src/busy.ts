@@ -1,5 +1,5 @@
 import type { BusyChange } from './ai/types'
-import { DAYS, CLOCK, GOAL, LAST_DATE_DAY, ME, TODAY } from './data'
+import { DAYS, CLOCK, GOAL, LAST_DATE_DAY, ME, TODAY, type Deadline } from './data'
 import { rebuildMissed, squeeze } from './engine/planner'
 import type { Result, Study } from './engine/types'
 import { isDone, skillName } from './progress'
@@ -7,12 +7,20 @@ import type { Snapshot } from './store'
 
 const LAST = DAYS.length - 1
 
-/** Reads only a whole sentence like "I'm busy the next 2 days". Anything with more meaning goes to the model. */
+const COUNT = ['one', 'two', 'three', 'four', 'five', 'six', 'seven']
+const DAY = '(today|tomorrow|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs(?:day)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)'
+const BUSY = new RegExp(`^(?:(?:i['’]?m|i am|i['’]?ll be|i will be) )?(?:(?:busy|away|sick) )?(?:(?:for|on|from|all|all day|all day on) )?(?:(?:the|this) )?(?:next (\\d+|${COUNT.join('|')}) days?|(weekend)|${DAY}(?:( ?[-–] ?| to | through | and )${DAY})?)[.!]?$`, 'i')
+const dayIn = (word: string) => /^to/i.test(word) ? TODAY + Number(/^tom/i.test(word)) : DAYS.findIndex((d) => word.toLowerCase().startsWith(d.toLowerCase()))
+
+/** Reads only a whole sentence like "I'm busy the next 2 days" or "busy Friday". Anything with more meaning goes to the model. */
 export function parseBusy(text: string): BusyChange | null {
-  const m = /^(?:(?:i['’]?m|i am) )?(?:busy )?(?:for )?(?:the )?(?:next (\d+) days?|(today)|(tomorrow))[.!]?$/i.exec(text.trim())
-  if (!m) return null
-  const from = m[3] ? TODAY + 1 : TODAY
-  return checkBusy({ type: 'block', from, to: m[1] ? TODAY + Number(m[1]) - 1 : from })
+  const [, count, weekend, first, join, second] = BUSY.exec(text.trim()) ?? []
+  if (count) return checkBusy({ type: 'block', from: TODAY, to: TODAY + (Number(count) || COUNT.indexOf(count.toLowerCase()) + 1) - 1 })
+  if (weekend) return checkBusy({ type: 'block', from: 5, to: 6 })
+  if (!first) return null
+  const from = dayIn(first), to = second ? dayIn(second) : from
+  // "Tuesday and Thursday" has a gap, so the student picks those days.
+  return join?.trim().toLowerCase() === 'and' && to !== from + 1 ? null : checkBusy({ type: 'block', from, to })
 }
 
 /** The model's answer is data: keep it only if it names real days from today on. */
@@ -26,16 +34,16 @@ export function checkBusy(change: unknown): BusyChange | null {
 
 /** Why a sentence the model understood must not change the plan: only the Unit 4 test moves here, and free time is not busy time. */
 export function refusal(text: string, { type }: BusyChange): string | null {
-  if (type === 'deadline') return !ME && /\bunit (4|four)\b|\bstat(s|istics)?\b|^\s*((my|the) )?(test|exam)\b/i.test(text) ? null : ME ? 'Add tests and due dates in Inbox.' : `Only the ${GOAL.test} moves here. Use Inbox for other work.`
+  if (type === 'deadline') return !ME && !/\b(homework|hw|quiz|essay|project|lab|assignment|worksheet)\b/i.test(text) && /\bunit (4|four)\b|\bstat(s|istics)?\b|^\s*((my|the) )?(test|exam)\b/i.test(text) ? null : ME ? 'Add tests and due dates in Inbox.' : `Only the ${GOAL.test} moves here. Use Inbox for other work.`
   return /(?<!\bnot |n['’]t )(?<!n['’]t be )\bfree\b|(\bnot|n['’]t) busy\b/i.test(text) ? 'That sounds like free time. Pick the days you are busy.' : null
 }
 
 /** Runs a replan on what is still to do, with stats work due before the test and mastery as Practice last saved it. */
 function replan(state: Snapshot, blocked: readonly number[], testDay: number, run: (plan: Study[]) => Result) {
   const { plan, mastery } = state
-  // Finished work keeps its place: with no deadline the engine leaves it alone, and on a busy day it stays out of the replan.
+  // Finished work keeps its place: with no deadline the engine leaves it alone, and on a busy or past day it stays out of the replan.
   const done = new Set(plan.filter((s) => isDone(state, s)).map((s) => s.id))
-  const aside = plan.filter((s) => done.has(s.id) && blocked.includes(s.day))
+  const aside = plan.filter((s) => done.has(s.id) && (blocked.includes(s.day) || s.day < TODAY))
   const result = run(plan.filter((s) => !aside.includes(s)).map((s) => ({
     ...s, mastery: s.skill ? mastery[skillName(s.skill)] ?? s.mastery : s.mastery,
     beforeDay: done.has(s.id) ? undefined : s.course === 'stats' && testDay <= LAST ? Math.min(testDay, s.beforeDay ?? testDay) : s.beforeDay,
@@ -62,6 +70,17 @@ export function missSession(state: Snapshot, id: string) {
   const s = plan.find((x) => x.id === id)!
   const start = s.day === TODAY ? Math.max(CLOCK, s.start + s.dur) : CLOCK
   return replan(state, blocked, testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start }, blocked, state.events))
+}
+
+/** The session that already works toward a deadline, if there is one. */
+export const sessionFor = ({ plan }: Snapshot, d: Deadline) =>
+  plan.find((s) => s.course === d.course && s.day >= 0 && (s.title === d.title || (d.day <= LAST && s.beforeDay === d.day)))
+
+/** Adds a 45-minute session for a deadline at the best free time this week, or null when none is left before it. */
+export function planTime(state: Snapshot, d: Deadline) {
+  const session: Study = { id: crypto.randomUUID(), title: d.title, course: d.course, day: -1, start: -1, dur: 45, ...(d.day <= LAST && { beforeDay: d.day }) }
+  const { plan, unplaced } = replan({ ...state, plan: [...state.plan, session] }, state.blocked, state.testDay, (p) => rebuildMissed(p, [session.id], { day: TODAY, start: CLOCK }, state.blocked, state.events))
+  return unplaced ? null : plan
 }
 
 /** Moves the sessions still to come that a calendar event now covers. */

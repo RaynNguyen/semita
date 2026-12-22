@@ -11,11 +11,12 @@ export const courseOf = (state: Snapshot, x: Assignment): Course | 'skip' | null
 
 /** Replaces what the last sync added, so work moved or removed in Schoology is too. What the student added stays. */
 export function syncSchoology(state: Snapshot, items: readonly Assignment[]): Deadline[] {
-  const own = state.deadlines.filter((d) => !d.src)
+  // Schoology drops past work from its list, so a date an email moved later is kept even when the item is gone.
+  const own = state.deadlines.filter((d) => !d.src || (d.edited && d.day >= 0 && !items.some((x) => x.uid === d.src)))
   return [...own, ...items.flatMap((x): Deadline[] => {
-    const course = courseOf(state, x), day = dayOf(x.dueDate)
-    if (!course || course === 'skip' || day < 0 || day > LAST_DATE_DAY) return []
     const edited = state.deadlines.find((d) => d.src === x.uid && d.edited)
+    const course = courseOf(state, x), day = edited?.day ?? dayOf(x.dueDate)
+    if (!course || course === 'skip' || day < 0 || day > LAST_DATE_DAY) return []
     const found = edited ?? { day, title: x.title, course, src: x.uid }
     return own.some((d) => same(d, found)) ? [] : [found]
   })]

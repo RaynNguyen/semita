@@ -47,6 +47,7 @@ test('ordinary deadlines are added, moved and cancelled without duplicates', () 
   expect(applyEmail(next, added)).toEqual({})
   expect(applyEmail(state, email({ kind: 'cancelled', title: 'Vocabulary quiz', course: 'span', date: null })).deadlines).toEqual([deadlines[0]])
   expect(applyEmail(state, email({ kind: 'cancelled', title: 'Lab 4 report', course: 'chem', date: null }))).toEqual({})
+  expect(applyEmail(state, email({ kind: 'cancelled', title: 'Grammar quiz', course: 'span', date: null }))).toEqual({}) // not the vocab quiz
   expect(applyEmail(state, email({ kind: 'new', title: 'Essay', course: null }))).toEqual({})
   expect(applyEmail(state, email({ title: 'Unit 5 test' })).testDay).toBeUndefined()
 })

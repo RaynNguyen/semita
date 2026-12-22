@@ -1,5 +1,5 @@
 import { mergeTasks, parsePowerSchool, parseSchoology, type Assignment } from './connect/imports'
-import { courseId, courseName, dayOf, DAYS, type Course, type Deadline } from './data'
+import { courseId, courseName, dayOf, LAST_DATE_DAY, type Course, type Deadline } from './data'
 
 export type SchoolFile = { name: string; text: string }
 export type Row = Assignment & { status: 'new' | 'known' | 'outside' | 'choose' }
@@ -37,7 +37,7 @@ export function addSchoolwork(items: readonly Assignment[], old: readonly Deadli
   const rows = items.map((x): Row => {
     const course = courseId(x.course) ?? picks[x.course]
     const day = dayOf(x.dueDate)
-    if (!DAYS[day]) return { ...x, status: 'outside' }
+    if (!(day >= 0 && day <= LAST_DATE_DAY)) return { ...x, status: 'outside' }
     if (!course) return { ...x, status: 'choose' }
     const found = { day, title: x.title, course }
     if (deadlines.some((d) => key(d) === key(found))) return { ...x, status: 'known' }

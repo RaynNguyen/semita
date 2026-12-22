@@ -6,14 +6,14 @@ import { addSchoolwork, readFiles } from './imports'
 
 const samples = [{ name: 'schoology.ics', text: ics }, { name: 'powerschool.csv', text: csv }]
 
-test('samples add only what the week does not have, and a second run adds nothing', () => {
+test('samples add only what is not there yet, later weeks included, and a second run adds nothing', () => {
   const { items, errors } = readFiles(samples)
   expect(errors).toEqual([])
   expect(items.find((x) => x.title === 'Lab 3 report')?.sources).toEqual(['Schoology', 'PowerSchool'])
   const first = addSchoolwork(items, deadlines, {})
   expect(first.rows.map((r) => [r.title, r.status])).toEqual([
-    ['Lab 3 report', 'known'], ['Essay outline', 'new'], ['Reading quiz', 'outside'], ['Vocab quiz', 'known']])
-  expect(first.deadlines).toEqual([...deadlines, { day: 6, title: 'Essay outline', course: 'lit' }])
+    ['Lab 3 report', 'known'], ['Essay outline', 'new'], ['Reading quiz', 'new'], ['Vocab quiz', 'known']])
+  expect(first.deadlines).toEqual([...deadlines, { day: 6, title: 'Essay outline', course: 'lit' }, { day: 9, title: 'Reading quiz', course: 'lit' }])
   expect(deadlines).toHaveLength(2)
   expect(addSchoolwork(items, first.deadlines, {}).deadlines).toEqual(first.deadlines)
 })
@@ -43,6 +43,9 @@ test('a typed-in course is matched, and a known subject gets its own slot back',
   setCourses(list)
   expect(['Biology S1', 'Văn học 11', 'AP Stats', 'Art'].map(courseId)).toEqual(['c1', 'c2', 'stats', null])
   expect(() => addCourse(list, 'ap biology')).toThrow('already')
+  setCourses(addCourse(addCourse(addCourse(takenCourses(), 'Calculus BC'), 'C++'), 'Art'))
+  expect(['AP Calculus BC', 'AP Statistics: FRQ part C', 'AP Chemistry: state of the art lab', 'C++ project'].map(courseId)).toEqual(['calc', 'stats', null, 'c1'])
+  setCourses(list)
   list = list.map((c) => (c.id === 'stats' || c.id === 'c1' ? { ...c, off: true } : c))
   setCourses(list)
   expect([courseId('AP Biology'), courseId('Statistics'), courseIds.includes('c1')]).toEqual([null, null, false])

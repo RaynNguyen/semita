@@ -95,13 +95,15 @@ export const dot: Record<Course, string> = {
 }
 
 const subjects = [['stats', /\bstat(s|istics)?\b/i], ['chem', /\bchem(istry)?\b/i], ['lit', /\b(lit(erature)?|english)\b/i], ['span', /\bspan(ish)?\b/i], ['calc', /\b(pre-?)?calc(ulus)?\b/i], ['econ', /\b(econ(omics)?|(macro|micro)(economics)?)\b/i]] as const
-const words = (text: string) => ` ${text.toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter((w) => w && !/^(ap|ib|honou?rs)$/.test(w)).join(' ')} `
-/** Free text from an import or an email to one of the student's courses, or null so they can choose. A course they typed in wins over a subject. */
+const words = (text: string) => ` ${text.toLowerCase().split(/[^\p{L}\p{M}\p{N}+#]+/u).filter((w) => w && !/^(ap|ib|honou?rs)$/.test(w)).join(' ')} `
+/** Free text from an import or an email to one of the student's courses, or null so they can choose. A course's full name wins; a typed-in course and a subject that both fit are a choice. */
 export const courseId = (text: string): Course | null => {
+  const exact = courseIds.filter((id) => words(text).trim() && words(courseName[id]) === words(text))
+  if (exact.length === 1) return exact[0]
   const typed = own.filter((id) => courseIds.includes(id) && words(courseName[id]).trim() && words(text).includes(words(courseName[id])))
-  if (typed.length) return typed.length === 1 ? typed[0] : null
-  const hit = subjects.filter(([id, re]) => courseIds.includes(id) && re.test(text))
-  return hit.length === 1 ? hit[0][0] : null
+  const hit = subjects.filter(([id, re]) => courseIds.includes(id) && re.test(text)).map(([id]) => id)
+  const all = [...typed, ...hit]
+  return all.length === 1 ? all[0] : null
 }
 
 /** The list with one more course. Throws when it is already there or the list is full. */

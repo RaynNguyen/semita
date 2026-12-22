@@ -4,7 +4,7 @@ import type { Row } from './imports'
 import type { Import } from './useImport'
 
 const status: Record<Row['status'], string> = {
-  new: 'New', known: 'Already in your week', outside: 'Outside this week', choose: 'Needs a course',
+  new: 'New', known: 'Already added', outside: 'Past or too far off', choose: 'Needs a course',
 }
 const date = (d: string) =>
   new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })

@@ -20,6 +20,9 @@ test('a date a teacher changed by email survives the next sync', () => {
   const one = sync(base(), items)
   const moved = { ...one, ...applyEmail(one, { kind: 'moved', title: 'Chemistry quiz', course: 'chem', date: '2027-01-15', quote: '' }) }
   expect(sync(moved, items).deadlines).toMatchObject([{ day: 4, src: 'q' }])
+  // Schoology still shows the old date once it has passed, then drops the item.
+  expect(sync(moved, feed(['q', 'Chemistry quiz', '20270108'])).deadlines).toMatchObject([{ day: 4, src: 'q' }])
+  expect(sync(moved, []).deadlines).toMatchObject([{ day: 4, src: 'q' }])
 })
 
 test('work that names no course waits, then follows the student’s choice', () => {

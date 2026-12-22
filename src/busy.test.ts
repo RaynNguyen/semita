@@ -1,18 +1,20 @@
 import { expect, test } from 'vitest'
 import { deadlines, demoWeek } from './data'
 import { squeeze } from './engine/planner'
-import { checkBusy, missSession, parseBusy, squeezeWeek, refusal } from './busy'
+import { checkBusy, missSession, parseBusy, planTime, sessionFor, squeezeWeek, refusal } from './busy'
 import type { Snapshot } from './store'
 
 const week = (patch: Partial<Snapshot> = {}): Snapshot => ({
   plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: { 'Standard error': 0.41 }, testDay: 7, ready: true, startPlan: false, explain: 'diagram', ...patch,
 })
 
-test('only plain "next N days", today and tomorrow are read without the model', () => {
+test('only a plain sentence about whole days is read without the model', () => {
   expect(parseBusy("I'm busy the next 2 days")).toEqual({ type: 'block', from: 0, to: 1 })
   expect(parseBusy('busy for the next 30 days.')).toEqual({ type: 'block', from: 0, to: 6 })
   expect(parseBusy('I’m busy tomorrow')).toEqual({ type: 'block', from: 1, to: 1 })
-  for (const s of ["I'm not busy tomorrow", 'busy today after 6', 'my test is tomorrow', 'next 0 days', 'busy Friday', '']) expect(parseBusy(s)).toBeNull()
+  for (const s of ["I'm not busy tomorrow", 'busy today after 6', 'my test is tomorrow', 'next 0 days', 'busy next Friday', 'Tuesday and Thursday', 'soccer Tuesday', 'free Friday', '']) expect(parseBusy(s)).toBeNull()
+  for (const [s, from, to] of [['busy Friday', 4, 4], ["I'll be away this weekend", 5, 6], ['sick today', 0, 0], ['for the next two days', 0, 1], ['Wednesday and Thursday', 2, 3], ['busy from tue to fri', 1, 4], ['today and tomorrow', 0, 1]] as const)
+    expect(parseBusy(s)).toEqual({ type: 'block', from, to })
 })
 
 test('model answers outside the week or malformed are dropped', () => {
@@ -85,7 +87,7 @@ test('a squeeze never uses the part of today that has passed', () => {
 
 test('the busy bar refuses other courses’ dates and sentences about free time', () => {
   const move = { type: 'deadline', date: 4 } as const, block = { type: 'block', from: 1, to: 1 } as const
-  for (const text of ['My chemistry lab report moved to Friday', 'My chem quiz got pushed to Friday', 'My United States History test moved to Friday'])
+  for (const text of ['My chemistry lab report moved to Friday', 'My chem quiz got pushed to Friday', 'My United States History test moved to Friday', 'My stats homework is now due Thursday'])
     expect(refusal(text, move)).toMatch(/Inbox/)
   for (const text of ['The Unit 4 test moved to Friday', 'my stats test is now Friday', 'the test is Friday', 'Test moved to Friday']) expect(refusal(text, move)).toBeNull()
   for (const text of ["I'm free tomorrow", "I'm not busy tomorrow", 'I am free again on Tuesday']) expect(refusal(text, block)).toMatch(/busy/)
@@ -95,4 +97,16 @@ test('the busy bar refuses other courses’ dates and sentences about free time'
 test('the preview counts sessions that get shorter', () => {
   expect(squeezeWeek(week(), [0, 1], 7).shorter).toBe(1) // Lab 3, 45 to 40
   expect(squeezeWeek(week(), [0, 1, 2, 3, 4], 7).shorter).toBeGreaterThan(1)
+})
+
+test('a due date gets one session before it, moving nothing, or none when the week is full', () => {
+  const quiz = { day: 4, title: 'Grammar quiz', course: 'span' as const }
+  const plan = planTime(week(), quiz)!
+  const added = plan.find((s) => s.title === quiz.title)!
+  expect(added).toMatchObject({ course: 'span', dur: 45, beforeDay: 4 })
+  expect(added.day >= 0 && added.day < 4).toBe(true)
+  expect(plan.filter((s) => s !== added)).toEqual(expect.arrayContaining(demoWeek))
+  expect(sessionFor(week({ plan }), quiz)).toEqual(added)
+  expect(planTime(week(), { ...quiz, day: 0 })).toBeNull()
+  expect(planTime(week(), { ...quiz, day: 20 })!.find((s) => s.title === quiz.title)!.beforeDay).toBeUndefined()
 })

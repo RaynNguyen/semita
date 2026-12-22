@@ -85,7 +85,7 @@ export function Onboarding({ done }: { done: () => void }) {
         )}
         <div className="mt-auto flex gap-2 pt-8">
           {step > 0 && <button onClick={() => setStep(step - 1)} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Back</button>}
-          <button onClick={next} className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-on-accent">Continue</button>
+          <button onClick={next} className="rounded-lg bg-accent px-5 py-2 text-sm font-medium text-on-accent">{step === 1 && !work.files.length ? 'Skip for now' : 'Continue'}</button>
         </div>
       </div>
       <Desk />

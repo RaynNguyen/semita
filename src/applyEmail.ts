@@ -1,6 +1,6 @@
 import type { EmailChange } from './ai/types'
 import { squeezeWeek } from './busy'
-import { DAY_LIMIT, DAYS, dayMinutes, dayOf, LAST_DATE_DAY, ME } from './data'
+import { DAY_LIMIT, DAYS, dayMinutes, dayOf, LAST_DATE_DAY, ME, type Deadline } from './data'
 import { isDone } from './progress'
 import type { Snapshot } from './store'
 
@@ -13,15 +13,19 @@ export function isUnit4Test({ kind, title, course }: EmailChange) {
   return !ME && course === 'stats' && /\b(test|exam)\b/i.test(title) && (unit === '4' || unit === 'four' || (!unit && kind === 'moved'))
 }
 
-/** The saved deadline an email is about: same course, no conflicting number, most words in common. */
+/** The saved deadline an email is about: same course, no conflicting number, and every word of the shorter title in the other. */
 export function findDeadline(state: Snapshot, { kind, title, course }: EmailChange) {
   if (kind === 'new') return state.deadlines.find((d) => d.course === course && words(d.title).join() === words(title).join())
   const wanted = words(title)
   const shared = (other: string) => words(other).filter((a) => wanted.some((b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))))).length
   return state.deadlines
-    .filter((d) => d.course === course && shared(d.title) && (!numbers(d.title) || !numbers(title) || numbers(d.title) === numbers(title)))
+    .filter((d) => d.course === course && shared(d.title) && shared(d.title) >= Math.min(wanted.length, words(d.title).length) && (!numbers(d.title) || !numbers(title) || numbers(d.title) === numbers(title)))
     .sort((a, b) => shared(b.title) - shared(a.title))[0]
 }
+
+/** Removes a deadline. A Schoology one is also marked, or the next sync would bring it back. */
+export const dropDeadline = (state: Snapshot, d: Deadline): Partial<Snapshot> =>
+  ({ deadlines: state.deadlines.filter((x) => x !== d), ...(d.src && { picks: { ...state.picks, [d.src]: 'skip' as const } }) })
 
 /** What a confirmed email changes. Empty when a detail is missing or the week already matches. */
 export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapshot> {
@@ -29,7 +33,7 @@ export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapsh
   const old = findDeadline(state, change)
   const rest = state.deadlines.filter((d) => d !== old)
   const test = isUnit4Test(change)
-  if (kind === 'cancelled') return old && !test ? { deadlines: rest, ...(old.src && { picks: { ...state.picks, [old.src]: 'skip' as const } }) } : {} // or the next Schoology sync would bring it back
+  if (kind === 'cancelled') return old && !test ? dropDeadline(state, old) : {}
   const day = date ? dayOf(date) : NaN
   if (!course || !title.trim() || Number.isNaN(day) || day > LAST_DATE_DAY) return {}
   const patch: Partial<Snapshot> = old?.day === day || (test && !old) ? {} : { deadlines: [...rest, { ...(old?.src && { src: old.src, edited: true }), title: old?.title ?? title.trim(), course, day }] }

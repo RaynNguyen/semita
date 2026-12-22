@@ -76,11 +76,12 @@ function Google() {
 
 function Work() {
   const study = useStudy()
-  const items = useConnections().work.map((x) => ({ x, day: dayOf(x.dueDate), course: courseOf(study, x) }))
+  const { work } = useConnections()
+  const items = work.map((x) => ({ x, day: dayOf(x.dueDate), course: courseOf(study, x) }))
     .filter(({ day, course }) => day >= TODAY && day <= LAST_DATE_DAY && course !== 'skip').sort((a, b) => a.day - b.day)
   const pick = ({ course }: Assignment, choice: Course | 'skip') => {
     const picks = { ...study.picks, [course]: choice }
-    update({ picks, deadlines: syncSchoology({ ...getState(), picks }, items.map((i) => i.x)) })
+    update({ picks, deadlines: syncSchoology({ ...getState(), picks }, work) })
   }
   if (!items.length) return <p className="text-sm text-muted">Nothing due yet. New work shows up here.</p>
   return (
@@ -122,7 +123,7 @@ function DemoAccounts() {
       <input type="file" accept={accept} aria-label={`Choose a ${name} file`} className="sr-only" onChange={(e) => { setNote(''); void work.add([...e.target.files ?? []]); e.target.value = '' }} />
     </label>
   )
-  const save = () => { update({ deadlines: work.deadlines }); work.clear(); setNote(`${fresh} added to your week.`) }
+  const save = () => { update({ deadlines: work.deadlines }); work.clear(); setNote(`${fresh} added. Plan lists them under Due dates.`) }
   return (
     <>
       <Row icon={NotebookPen} name="Schoology" status="Add your calendar file (.ics) to bring in due dates." actions={choose('Schoology', '.ics')} />
@@ -134,7 +135,7 @@ function DemoAccounts() {
           <button onClick={() => { setNote(''); void work.sample() }} className={quiet}>Use sample files</button>
         </div>
         <FoundWork work={work} />
-        {work.files.length > 0 && <button disabled={!fresh} onClick={save} className={`${primary} mt-4`}>{fresh ? `Add ${fresh} to my week` : 'Nothing new to add'}</button>}
+        {work.files.length > 0 && <button disabled={!fresh} onClick={save} className={`${primary} mt-4`}>{fresh ? `Add ${fresh} due date${fresh === 1 ? '' : 's'}` : work.rows.some((r) => r.status === 'choose') ? 'Choose a course first' : 'Nothing new to add'}</button>}
       </div>
     </>
   )
