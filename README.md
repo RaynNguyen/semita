@@ -191,3 +191,7 @@ The set is small. The notes used handwriting-style fonts, so real handwriting ma
 **Libraries and model:** React, Vite, Tailwind CSS, ts-fsrs, ical.js, csv-parse, the Temporal polyfill, Lucide icons, the Newsreader and Geist fonts, Vitest, mlx-vlm and Ministral 3 14B.
 
 AP is a trademark of College Board. Semita is not affiliated with College Board, Schoology, PowerSchool, Google or the YouTube channels it lists.
+
+## Licence
+
+[MIT](LICENSE). Third-party licences are in [public/THIRD-PARTY-NOTICES.txt](public/THIRD-PARTY-NOTICES.txt).
