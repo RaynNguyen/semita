@@ -35,7 +35,7 @@ Each course color is used as text on its own wash. Never put white text on a cou
 ## Phones (under 800px)
 - The sidebar becomes a top line (logo, "Made-up student: Linh") and a bottom bar: Today, Plan, Classes, Practice, More.
 - Screens are one column. Plan shows one day on the same grid, picked from seven day buttons (date, load bar, session count). Sessions move through their popover, not by dragging.
-- Popovers, the "Did you mean?" bar, notices and Due dates are sheets above the bottom bar.
+- Popovers, the "Did you mean?" bar, and notices are sheets above the bottom bar.
 - Touch targets are 44px, inputs 16px, no text under 12px. From 800px up nothing differs from the desktop layout.
 
 ## Texture

@@ -1,10 +1,14 @@
 import { useSyncExternalStore } from 'react'
-import { dayOf, deadlines, demoWeek, isoOf, mastery, ME, setCourses } from './data'
+import { dayOf, deadlines, demoWeek, isoOf, LAST_DATE_DAY, mastery, ME, setCourses } from './data'
+import { ACCOUNT, REAL } from './mode'
 import { rollWeek, starterWeek } from './mine'
 import { demoTopics } from './demoTopics'
 import { deleteAll, importAll, key, load, save, type Snapshot } from './store'
 
-const demo = (): Snapshot => ME ? {
+const demo = (): Snapshot => ACCOUNT ? {
+  plan: [], answers: [], cards: {}, history: [], blocked: [], deadlines: [], mastery: {}, courses: [], aps: [],
+  testDay: LAST_DATE_DAY, ready: false, startPlan: false, explain: 'text', weekStart: isoOf(0),
+} : ME ? {
   plan: starterWeek(ME.skills), answers: [], cards: {}, history: [], blocked: [], deadlines: [], mastery: {},
   testDay: dayOf(ME.exam), ready: false, startPlan: false, explain: 'text', weekStart: isoOf(0),
 } : {
@@ -18,18 +22,26 @@ let state = demo()
 const listeners = new Set<() => void>()
 const emit = () => { setCourses(state.courses); listeners.forEach((f) => f()) }
 const attempt = (f: () => void) => { try { f(); error = null } catch (e) { error = e instanceof Error ? e.message : String(e) } }
+/** Moves a save from an earlier week on to this one. An account does it after reading the newest save, or each device would roll its own copy. */
+export function roll() {
+  attempt(() => {
+    const weeks = REAL && state.weekStart ? Math.round(-dayOf(state.weekStart) / 7) : 0
+    if (weeks > 0) { state = { ...rollWeek(state, weeks), weekStart: isoOf(0) }; save(state) }
+  })
+  emit()
+}
 attempt(() => {
   const saved = load()
   state = saved ?? state
   if (ME && !saved) save(state) // or a reload would plan the first week again and hide what was missed
-  const weeks = ME && state.weekStart ? Math.round(-dayOf(state.weekStart) / 7) : 0
-  if (weeks > 0) { state = { ...rollWeek(state, weeks), weekStart: isoOf(0) }; save(state) }
 })
+if (!ACCOUNT) roll()
 setCourses(state.courses)
 // Another window saved: take its version, so this one cannot write old data over it.
 globalThis.addEventListener?.('storage', (e) => { if (e.key === key || e.key === null) { attempt(() => { state = load() ?? demo() }); emit() } })
 
-const subscribe = (f: () => void) => { listeners.add(f); return () => listeners.delete(f) }
+/** Calls back after every change, whoever made it. */
+export const subscribe = (f: () => void) => { listeners.add(f); return () => listeners.delete(f) }
 /** The student's saved week. Every screen reads this; none keeps its own copy. */
 export const useStudy = () => useSyncExternalStore(subscribe, () => state)
 /** The week as it is now, for code that waited on the network. */

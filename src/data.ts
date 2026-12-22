@@ -1,12 +1,10 @@
 import type { Study } from './engine/types'
+import { ME } from './me'
+import { REAL } from './mode'
+export { ME, type Item } from './me'
 
 // Fictional demo student "Linh", week of Mon Jan 11 2027. Unit 4 Stats test is Mon Jan 18.
 export type Course = 'stats' | 'chem' | 'lit' | 'span' | 'calc' | 'econ' | 'c1' | 'c2' | 'c3' | 'c4' | 'c5' | 'c6' // c1 to c6 hold courses the student types in
-/** A student's own private file (see docs/PRIVATE-COPY.md), or null for the demo. */
-export type Item = { id: string; skill: string; stem: string; choices: string[]; answer: string; explain: string; source: string; note: string } // stem, choices and explain are HTML
-type Me = { exam: string; noSchool: [string, string][]; skills: string[]; items: Item[] }
-declare const __ME__: Me | null
-export const ME = __ME__
 export type Session = { id: string; day: number; title: string; start: number; dur: number; course: Course; moved?: boolean; why?: string }
 
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -33,10 +31,11 @@ export const before: Session[] = [
 export const demoWeek: Study[] = before.map((s) =>
   s.id === 'lab' ? { ...s, beforeDay: 3 } : s.id === 'se' ? { ...s, skill: 'SE', mastery: 0.41 } : s.id === 'prev' ? { ...s, topic: 'Statistics 5.1' } : s)
 
-export type Deadline = { day: number; title: string; course: Course; src?: string; edited?: boolean; topics?: string[] } // topics: what a test covers; src: its id in Schoology; edited: an email changed it, so a sync leaves it alone
+export type Deadline = { day: number; title: string; course: Course; src?: string; edited?: boolean; topics?: string[]; done?: boolean } // done: ticked off in Homework; topics: what a test covers; src: its id in Schoology; edited: an email changed it, so a sync leaves it alone
 export const deadlines: Deadline[] = [
   { day: 3, title: 'Lab 3 report due', course: 'chem' },
   { day: 4, title: 'Vocab quiz', course: 'span' },
+  { day: -3, title: 'Unit 5 HW', course: 'chem' },
 ]
 
 export const mastery: [string, number][] = [
@@ -49,7 +48,7 @@ export const mastery: [string, number][] = [
 // One date rule for the whole app: local wall time stored in UTC fields, so no time zone can shift a day.
 // The demo clock is fixed. A real one is read when the page loads, to the quarter hour; App reloads when it is stale.
 const real = new Date()
-export const NOW = ME
+export const NOW = REAL
   ? new Date(Date.UTC(real.getFullYear(), real.getMonth(), real.getDate(), real.getHours(), Math.floor(real.getMinutes() / 15) * 15))
   : new Date(Date.UTC(2027, 0, 11, 16))
 export const TODAY = (NOW.getUTCDay() + 6) % 7
@@ -62,17 +61,17 @@ export const dayOf = (date: string) => Math.round((Date.parse(date + 'T00:00:00Z
 export const noSchool = (day: number) => !!ME?.noSchool.some(([from, to]) => from <= isoOf(day) && isoOf(day) <= to)
 
 /** First minute a session can start: after school, or 9 AM on a real day without school. */
-export const opens = (day: number) => ME ? (day > 4 || noSchool(day) ? 540 : 910) : day < 5 ? 910 : 840
+export const opens = (day: number) => REAL ? (day > 4 || noSchool(day) ? 540 : 910) : day < 5 ? 910 : 840
 
 /** What the plan works toward. */
-export const GOAL = ME ? { test: 'AP Stats exam', skills: 'AP Statistics topics' } : { test: 'Unit 4 test', skills: 'Unit 4 skills' }
+export const GOAL = REAL && !ME ? { test: 'next test', skills: 'Your topics' } : ME ? { test: 'AP Stats exam', skills: 'AP Statistics topics' } : { test: 'Unit 4 test', skills: 'Unit 4 skills' }
 
 const given = { stats: 'AP Statistics', chem: 'AP Chemistry', lit: 'World Literature', span: 'Spanish', calc: 'Pre-Calculus', econ: 'AP Economics' }
 const own = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'] as const
 /** One course on the student's list. A removed one keeps its name, because planned sessions may still use it. */
 export type Taken = { id: Course; name: string; off?: boolean }
 export const takenCourses = (saved?: Taken[]): Taken[] =>
-  saved ?? (Object.keys(given) as (keyof typeof given)[]).slice(0, ME ? 6 : 4).map((id) => ({ id, name: given[id] }))
+  saved ?? (REAL && !ME ? [] : (Object.keys(given) as (keyof typeof given)[]).slice(0, ME ? 6 : 4).map((id) => ({ id, name: given[id] })))
 
 // Filled from the saved list by setCourses, which state.ts calls before every redraw.
 export const courseName = {} as Record<Course, string>

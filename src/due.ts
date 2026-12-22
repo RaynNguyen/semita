@@ -1,0 +1,59 @@
+import { dropDeadline } from './applyEmail'
+import { matchesDeadline } from './busy'
+import { TODAY, type Deadline } from './data'
+import type { Study } from './engine/types'
+import { OVERDUE_DAYS } from './imports'
+import { isDone } from './progress'
+import type { Snapshot } from './store'
+
+export { OVERDUE_DAYS }
+
+export const testKind = ({ title }: Deadline) => {
+  const word = /\b(quiz(?:zes)?|tests?|exams?|midterms?|finals)\b/i.exec(title)?.[1].toLowerCase()
+  return !word ? null : word.startsWith('quiz') ? 'Quiz' : word.startsWith('test') ? 'Test' : 'Exam'
+}
+
+/** The page's groups in order, empty ones left out. */
+export function groupsOf(list: readonly Deadline[], today = TODAY) {
+  const open = list.filter((d) => !d.done).sort((a, b) => a.day - b.day)
+  return ([
+    ['Overdue', open.filter((d) => d.day < today)],
+    ['Today', open.filter((d) => d.day === today)],
+    ['Tomorrow', open.filter((d) => d.day === today + 1)],
+    ['Next 7 days', open.filter((d) => d.day > today + 1 && d.day <= today + 7)],
+    ['Later', open.filter((d) => d.day > today + 7)],
+    ['Done', list.filter((d) => d.done).sort((a, b) => b.day - a.day)],
+  ] as const).filter(([, items]) => items.length)
+}
+
+// The demo's catch-up sessions put "Catch-up: " before the work's title.
+const isFor = (s: Study, d: Deadline) => matchesDeadline(s, d) || (s.course === d.course && s.title === `Catch-up: ${d.title}`)
+export const sessionOf = ({ plan }: Snapshot, d: Deadline) => plan.find((s) => s.day >= 0 && isFor(s, d))
+
+/** The plan without the unfinished sessions for this work. One that another open item could claim too stays. */
+const without = (state: Snapshot, d: Deadline) => state.plan.filter((s) => isDone(state, s) || !isFor(s, d) ||
+  (s.beforeDay !== d.day && state.deadlines.some((o) => o !== d && !o.done && isFor(s, o))))
+
+export const markDone = (state: Snapshot, d: Deadline, done: boolean): Partial<Snapshot> => ({
+  deadlines: state.deadlines.map((x) => x === d ? { ...x, done: done || undefined } : x),
+  ...(done && { plan: without(state, d) }),
+})
+
+export const removeWork = (state: Snapshot, d: Deadline): Partial<Snapshot> => ({ ...dropDeadline(state, d), plan: without(state, d) })
+
+/** Takes back one tick or removal: the work and its sessions return to where they were, and later changes stay. */
+export function takeBack(state: Snapshot, before: Snapshot, after: Partial<Snapshot>, d: Deadline): Partial<Snapshot> {
+  const at = before.deadlines.indexOf(d)
+  const changed = after.deadlines!.filter((x) => !before.deadlines.includes(x))
+  // A sync may have rebuilt the Schoology item since, so it is matched by its id too.
+  const deadlines = state.deadlines.filter((x) => !changed.includes(x) && !(d.src && x.src === d.src))
+  deadlines.splice(at, 0, d)
+  const plan = [...state.plan]
+  before.plan.forEach((s, i) => { if (after.plan && !after.plan.includes(s) && !plan.some((x) => x.id === s.id)) plan.splice(i, 0, s) })
+  const picks = { ...state.picks }
+  for (const key of Object.keys(after.picks ?? {})) if (before.picks?.[key] !== after.picks![key]) {
+    if (before.picks?.[key]) picks[key] = before.picks[key]
+    else delete picks[key]
+  }
+  return { deadlines, plan, ...(after.picks && { picks }) }
+}

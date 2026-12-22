@@ -62,7 +62,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
   const confirm = () => {
     const { plan, deadlines, testDay, picks } = study
     setUndo({ key: id, patch: { plan, deadlines, testDay, picks } })
-    setApplied(sentence + (patch.deadlines && day > 6 ? '. Plan lists it under Due dates.' : ''))
+    setApplied(sentence + (patch.deadlines ? '. Homework lists it.' : ''))
     update(patch)
   }
   return (

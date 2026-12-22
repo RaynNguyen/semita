@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { NOW } from './data'
 import { nextReview } from './engine/learning'
 import type { Study } from './engine/types'
@@ -35,7 +35,7 @@ test('a new week drops finished work, keeps the rest and never calls new work do
   expect(next.plan.every((x) => x.day >= 0)).toBe(true)
   expect(next.plan.find((x) => x.id === 'left')?.skill).toBe('A')
   expect(next.history).toEqual([{ day: -7, start: 960, done: true }])
-  expect([next.blocked, next.deadlines, next.testDay]).toEqual([[], [{ day: 2, title: 'next', course: 'chem' }], 133])
+  expect([next.blocked, next.deadlines, next.testDay]).toEqual([[], [{ day: -4, title: 'past', course: 'chem' }, { day: 2, title: 'next', course: 'chem' }], 133])
   expect(rollWeek(old, 3).testDay).toBe(119)
 })
 
@@ -64,8 +64,35 @@ test('a new week moves calendar events, due dates and task dates on by seven day
   const task: Study = { id: 'task', title: 'Essay', course: 'lit', day: 5, start: 960, dur: 30, beforeDay: 9, task: { due: 9 } as unknown as Study['task'] }
   const next = rollWeek(base({ plan: [task], events: [event(6), event(7), event(13)], deadlines: [{ title: 'Past', course: 'lit', day: 6 }, { title: 'Next', course: 'lit', day: 7 + 9 }] }), 1)
   expect(next.events!.map((e) => [e.title, e.day])).toEqual([['Match 7', 0], ['Match 13', 6]])
-  expect(next.deadlines).toEqual([{ title: 'Next', course: 'lit', day: 9 }])
+  expect(next.deadlines.map((d) => [d.title, d.day])).toEqual([['Past', -1], ['Next', 9]])
   const s = next.plan.find((x) => x.id === 'task')!
   expect([s.task!.due, s.beforeDay]).toEqual([2, 2])
   for (const e of next.events!) expect(next.plan.every((x) => x.day !== e.day || x.start + x.dur <= e.start || x.start >= e.start + e.dur)).toBe(true)
+})
+
+test('a new week keeps overdue work for four weeks and finished work until its week is over', () => {
+  const d = (title: string, day: number, done?: boolean) => ({ title, day, course: 'chem' as const, done })
+  const next = rollWeek(base({ deadlines: [d('owed', -20), d('too old', -22), d('finished', 6, true), d('finished, still ahead', 7, true)] }), 1)
+  expect(next.deadlines.map((x) => [x.title, x.day])).toEqual([['owed', -27], ['finished, still ahead', 0]])
+})
+
+test('a new week leaves an account’s missing test date alone', async () => {
+  vi.resetModules()
+  vi.doMock('./mode', () => ({ ACCOUNT: true, REAL: true }))
+  const account = await import('./mine')
+  expect(account.rollWeek(base({ testDay: 365 }), 2).testDay).toBe(365)
+  vi.doUnmock('./mode')
+})
+
+test('an account’s topics stay in class order when a new week starts, waiting ones last', async () => {
+  vi.resetModules()
+  vi.doMock('./mode', () => ({ ACCOUNT: true, REAL: true }))
+  const account = await import('./mine')
+  const keys = maps.Chemistry![0].topics.map((t) => keyOf('Chemistry', t.n))
+  const plan: Study[] = keys.slice(0, -2).map((topic, i) => ({ id: 't' + i, title: topic, topic, course: 'chem', day: 1 + (i % 6), start: 900 + i, dur: 30 }))
+  plan.sort((a, b) => a.day - b.day || a.start - b.start)
+  const order = plan.map((s) => s.topic)
+  const next = account.rollWeek(base({ plan, later: keys.slice(-2), courses: [{ id: 'chem', name: 'AP Chemistry' }] }), 1)
+  expect([...next.plan].sort((a, b) => a.day - b.day || a.start - b.start).map((s) => s.topic)).toEqual([...order, ...keys.slice(-2)])
+  vi.doUnmock('./mode')
 })

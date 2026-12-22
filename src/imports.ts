@@ -1,5 +1,5 @@
 import { mergeTasks, parsePowerSchool, parseSchoology, type Assignment } from './connect/imports'
-import { courseId, courseName, dayOf, LAST_DATE_DAY, type Course, type Deadline } from './data'
+import { courseId, courseName, dayOf, isoOf, LAST_DATE_DAY, type Course, type Deadline } from './data'
 
 export type SchoolFile = { name: string; text: string }
 export type Row = Assignment & { status: 'new' | 'known' | 'outside' | 'choose' }
@@ -26,11 +26,16 @@ export function readFiles(files: readonly SchoolFile[], zone = Intl.DateTimeForm
 }
 
 // "Lab 3 report" and "Lab 3 report due", or "Vocab quiz" and "Vocabulary quiz", are the same work on the same day.
-const key = (d: Deadline) => [d.course, d.day,
-  d.title.toLowerCase().replace(/\bvocabulary\b/g, 'vocab').replace(/\s+/g, ' ').trim().replace(/ due$/, '')].join('/')
+/** Overdue work is dropped after four weeks: by then it is graded or given up, and keeping it for ever only grows the save. */
+export const OVERDUE_DAYS = 28
+
+const cleaned = (title: string) => title.toLowerCase().replace(/\bvocabulary\b/g, 'vocab').replace(/\s+/g, ' ').trim().replace(/ due$/, '')
+export const workKey = (d: Deadline) => [d.course, d.day, cleaned(d.title)].join('/')
+/** Marks removed work in `picks`, by date, so no sync or file brings it back, in any week. */
+export const goneKey = (d: Deadline) => ['gone', d.course, isoOf(d.day), cleaned(d.title)].join('/')
 
 /** What happens to each item, and the deadlines that result. `picks` maps unknown course text to a course. */
-export function addSchoolwork(items: readonly Assignment[], old: readonly Deadline[], picks: Record<string, Course>) {
+export function addSchoolwork(items: readonly Assignment[], old: readonly Deadline[], picks: Record<string, Course>, saved: Record<string, Course | 'skip'> = {}) {
   const deadlines = [...old]
   const rows = items.map((x): Row => {
     const course = courseId(x.course) ?? picks[x.course]
@@ -38,7 +43,7 @@ export function addSchoolwork(items: readonly Assignment[], old: readonly Deadli
     if (!(day >= 0 && day <= LAST_DATE_DAY)) return { ...x, status: 'outside' }
     if (!course) return { ...x, status: 'choose' }
     const found = { day, title: x.title, course }
-    if (deadlines.some((d) => key(d) === key(found))) return { ...x, status: 'known' }
+    if (saved[goneKey(found)] || deadlines.some((d) => workKey(d) === workKey(found))) return { ...x, status: 'known' }
     deadlines.push(found)
     return { ...x, status: 'new' }
   })

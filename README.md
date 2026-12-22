@@ -23,7 +23,8 @@ Everything in the demo is made up: Linh, the emails, the grades and the school f
 | ![A wrong answer marked "Forgot to divide", with a number line](docs/screenshots/practice.png) | ![An email with the sentence about the new test date highlighted](docs/screenshots/inbox.png) | ![AP Chemistry Unit 6 with five topics planned this week](docs/screenshots/unit.png) |
 
 - **Today:** what is next, how close the test is, and late work in order of importance.
-- **Plan:** a week you can add to, drag, resize, squeeze and undo. **Due dates** lists every deadline, and one click plans up to 45 minutes for it.
+- **Plan:** a week you can add to, drag, resize, squeeze and undo.
+- **Homework:** everything due, with late work at the top. Tick it off, or plan up to 45 minutes for it in one click.
 - **Practice:** choose a course and a topic, or start the planned review: eight AP Statistics questions on standard error. Each wrong choice stands for a known mistake, such as dividing by n when the formula needs √n. Finishing a review plans the next one.
 - **Classes:** AP Chemistry, Statistics, Microeconomics and Macroeconomics, with 26 units and 224 official topics. Every topic has at least one video, and 44 calculation topics have questions with new numbers each time. Preview a video for five seconds, watch it in a pop-up, or open a unit as a YouTube playlist. Tick the units and topics you have finished, and one click plans the rest of a unit in order.
 - **Inbox:** finds tests and deadlines in an email and highlights the sentence it used.
@@ -75,7 +76,7 @@ npm run dev
 
 Open the address it prints, normally `http://localhost:5173`.
 
-**Test it:** `npm test` runs 190 unit tests in 26 files. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
+**Test it:** `npm test` runs 203 unit tests in 27 files. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
 
 **Add the AI (optional):** this needs an Apple silicon Mac, Python 3.12 and a download of several gigabytes. The model server listens only on your Mac and refuses other websites. Steps are in [ai/README.md](ai/README.md).
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, CalendarDays, Ellipsis, House, Link2, Lock, Mail, Moon, NotebookText, PencilLine, SlidersHorizontal, Sun } from 'lucide-react'
+import { BookOpen, CalendarDays, Ellipsis, ListChecks, House, Link2, Lock, Mail, Moon, NotebookText, PencilLine, SlidersHorizontal, Sun } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
 import { Practice } from './Practice'
@@ -10,19 +10,23 @@ import { Settings } from './Settings'
 import { Connections } from './Connections'
 import { Classes } from './Classes'
 import { Logo } from './Logo'
+import { Homework } from './Homework'
+import { Account } from './Account'
+import { startCloud } from './cloud'
+import { ACCOUNT, REAL } from './mode'
 import { start } from './links'
-import { ME } from './data'
 import { update, useStorageError } from './state'
 import { usePhone } from './phone'
 import { setTheme, useDark } from './theme'
 
-const screens = ['today', 'plan', 'classes', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup'] as const
+const screens = ['today', 'plan', 'homework', 'classes', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup'] as const
 export type Screen = (typeof screens)[number]
 const screenOf = (path: string) => screens.find((s) => s === path.split('/')[0]) ?? 'today'
 const current = () => screenOf(location.hash.slice(1))
-const nav = [
+const all = [
   { id: 'today', label: 'Today', icon: House },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
+  { id: 'homework', label: 'Homework', icon: ListChecks },
   { id: 'classes', label: 'Classes', icon: BookOpen },
   { id: 'practice', label: 'Practice', icon: PencilLine },
   { id: 'inbox', label: 'Inbox', icon: Mail },
@@ -30,10 +34,12 @@ const nav = [
   { id: 'connections', label: 'Courses & accounts', icon: Link2 },
   { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
 ] as const
+// Reading emails and photos needs the AI, which the website does not have.
+const nav = all.filter(({ id }) => !ACCOUNT || (id !== 'inbox' && id !== 'notes'))
 const tabs = nav.slice(0, 4), more = nav.slice(4)
 
 // A real day moves on while the page is open. Only screens with nothing half-typed reload.
-const stale = (s: Screen) => ME && (s === 'today' || s === 'plan') && Date.now() - loaded > 15 * 60000
+const stale = (s: Screen) => REAL && (s === 'today' || s === 'plan' || s === 'homework') && Date.now() - loaded > 15 * 60000
 const loaded = Date.now()
 
 function ThemeButton() {
@@ -58,6 +64,7 @@ export default function App() {
     const follow = () => setPath(location.hash.slice(1))
     const wake = () => { if (document.visibilityState === 'visible' && stale(current())) location.reload() }
     void start()
+    if (ACCOUNT) void startCloud()
     addEventListener('hashchange', follow)
     document.addEventListener('visibilitychange', wake)
     return () => { removeEventListener('hashchange', follow); document.removeEventListener('visibilitychange', wake) }
@@ -69,12 +76,12 @@ export default function App() {
       {phone && (
         <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 border-b border-line bg-surface/60 px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5">
           <Logo size={22} />
-          <div className="-my-1 -mr-3 flex items-center gap-1">{!ME && <p className="text-xs text-muted">Made-up student: Linh</p>}<ThemeButton /></div>
+          <div className="-my-1 -mr-3 flex items-center gap-1">{!REAL && <p className="text-xs text-muted">Made-up student: Linh</p>}<ThemeButton /></div>
         </header>
       )}
       <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface/60 px-4 py-6 phone:hidden">
         <div className="flex items-center justify-between pl-2"><Logo size={24} /><ThemeButton /></div>
-        {!ME && <p className="mt-3 px-2 text-xs text-muted">Made-up student: Linh</p>}
+        {!REAL && <p className="mt-3 px-2 text-xs text-muted">Made-up student: Linh</p>}
         <nav className="mt-8 flex flex-1 flex-col gap-1">
           {nav.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => go(id)} aria-current={screen === id ? 'page' : undefined}
@@ -83,14 +90,16 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <p className="mt-3 flex gap-2.5 border-t border-line px-2.5 pt-4 text-xs text-muted"><Lock size={17} strokeWidth={1.75} className="shrink-0" /> Your school data stays on this device.</p>
+        <Account />
+        <p className="mt-3 flex gap-2.5 border-t border-line px-2.5 pt-4 text-xs text-muted"><Lock size={17} strokeWidth={1.75} className="shrink-0" /> {ACCOUNT ? 'Only you can open your saved week.' : 'Your school data stays on this device.'}</p>
       </aside>
       <main key={path} ref={main} tabIndex={-1} className="flex-1 overflow-auto outline-none phone:min-h-0">
         {storageError && <p role="alert" className="bg-miss-wash px-8 py-2 text-sm text-miss phone:px-4">{storageError} Changes are not being saved.</p>}
         {screen === 'today' && <Dashboard go={go} />}
         {screen === 'plan' && <Planner />}
-        {screen === 'inbox' && <Inbox />}
-        {screen === 'notes' && <Notes />}
+        {screen === 'homework' && <Homework />}
+        {screen === 'inbox' && (ACCOUNT ? <Homework /> : <Inbox />)}
+        {screen === 'notes' && (ACCOUNT ? <Homework /> : <Notes />)}
         {screen === 'classes' && <Classes path={path.split('/').slice(1)} />}
         {screen === 'connections' && <Connections />}
         {screen === 'settings' && <Settings />}
@@ -114,7 +123,8 @@ export default function App() {
                 <Icon size={18} strokeWidth={1.75} /> {label}
               </button>
             ))}
-            <p className="mt-1 flex gap-2.5 border-t border-line px-3 pt-3 pb-1 text-xs text-muted"><Lock size={16} strokeWidth={1.75} className="shrink-0" /> Your school data stays on this device.</p>
+            <Account />
+            <p className="mt-1 flex gap-2.5 border-t border-line px-3 pt-3 pb-1 text-xs text-muted"><Lock size={16} strokeWidth={1.75} className="shrink-0" /> {ACCOUNT ? 'Only you can open your saved week.' : 'Your school data stays on this device.'}</p>
           </div>
         </nav>
       )}

@@ -1,12 +1,12 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { addHours, missSession, squeezeWeek } from './busy'
-import { dateNum, dateOf, DAY_LIMIT, dayMinutes, DAYS, fmtDur, fmtTime, GOAL, noSchool, opens, TODAY, tone } from './data'
-import { DueDates } from './DueDates'
+import { courseIds, dateNum, dateOf, DAY_LIMIT, dayMinutes, DAYS, fmtDur, fmtTime, GOAL, noSchool, opens, TODAY, tone } from './data'
 import { addSession, type EditResult, moveSession, removeSession } from './engine/edits'
 import type { Event, History, Study } from './engine/types'
 import { type Ask, PlannerBusyBar } from './PlannerBusyBar'
 import { type Fields, PlannerPopover, type Slot } from './PlannerPopover'
+import { ACCOUNT } from './mode'
 import { usePhone } from './phone'
 import { isDone, toggleDone } from './progress'
 import { update, useStudy } from './state'
@@ -93,12 +93,16 @@ export function Planner() {
     undos.push({ label: name, before, after: { ...before, ...patch }, history })
     update(patch)
   }
-  const startDraft = (slot: Slot) => { setAsk(null); setShown(slot.day); setDraft({ ...slot, ready: true }) }
+  const startDraft = (slot: Slot) => {
+    // A session needs a course, and a new account has none yet.
+    if (!courseIds.length) { setDraft(null); location.hash = 'connections'; return }
+    setAsk(null); setShown(slot.day); setDraft({ ...slot, ready: true })
+  }
   const showDay = (d: number) => { setShown(d); setOpen(null); setDraft(null) }
   const toggleBusy = (i: number) => ask && setAsk({ ...ask, days: DAYS.map((_, x) => x).filter((x) => ask.days.includes(x) !== (x === i)) })
   const chips = (i: number) => <>
     {i === testDay && <span title={GOAL.test} className="min-w-0 truncate rounded bg-miss-wash px-1.5 py-0.5 text-miss">{GOAL.test}</span>}
-    {deadlines.filter((x) => x.day === i).map((x, n) => <span key={n} title={x.title} className={`min-w-0 truncate rounded px-1.5 py-0.5 ${tone[x.course]}`}>{x.title}</span>)}
+    {deadlines.filter((x) => x.day === i && !x.done).map((x, n) => <span key={n} title={x.title} className={`min-w-0 truncate rounded px-1.5 py-0.5 ${tone[x.course]}`}>{x.title}</span>)}
   </>
 
   useEffect(() => {
@@ -283,14 +287,14 @@ export function Planner() {
               {left.filter((s) => now(s)!.day >= 0).length} moved{shorter > 0 && ` · ${shorter} shorter`} · {loose.length ? <span className="text-miss">{loose.length} without a slot</span> : `all ${plan.length} kept`}
               {over.length > 0 && <span className="text-miss"> · {over.join(' and ')} over {DAY_LIMIT} min</span>}
             </>}</span>
-            {!squeezed.length && <>{blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : range} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}</>}
+            {!squeezed.length && (ACCOUNT && !plan.length ? <>Nothing planned yet · <a href="#classes" className="font-medium text-accent underline phone:inline-flex phone:min-h-11 phone:items-center">Plan a unit</a></> : <>{blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : range} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}</>)}
             {squeezed.length > 0 && left.some((s) => now(s)!.why) && <> · <span className="inline-block size-2.5 rounded-full bg-why" /> Tap to see why</>}
-            {(!squeezed.length || undo?.before.testDay !== testDay) && testDay >= TODAY && ` · ${GOAL.test} ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
+            {!ACCOUNT && (!squeezed.length || undo?.before.testDay !== testDay) && testDay >= TODAY && ` · ${GOAL.test} ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
           </p>
         </div>
         <div className="flex items-center gap-2 phone:flex-wrap">
           {undo && <button data-undo onClick={takeBack} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium phone:px-3">{undo.label}</button>}
-          <DueDates />
+          <a href="#homework" className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium phone:min-h-11 phone:px-3">Homework <span className="tnum text-muted">{deadlines.filter((d) => !d.done).length}</span></a>
           <button data-busy onClick={() => { setAsk(askBusy()); setOpen(null); setDraft(null); setNotice(null) }}
             className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent phone:px-3">I'm busy…</button>
         </div>

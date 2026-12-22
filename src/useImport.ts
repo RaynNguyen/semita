@@ -5,12 +5,12 @@ import { useStudy } from './state'
 
 /** Files the student gave, and what they would add. Nothing is saved here. */
 export function useImport() {
-  const { deadlines } = useStudy()
+  const { deadlines, picks: saved } = useStudy()
   const [files, setFiles] = useState<SchoolFile[]>([])
   const [picks, setPicks] = useState<Record<string, Course>>({})
   const [problem, setProblem] = useState('')
   const found = readFiles(files)
-  const result = addSchoolwork(found.items, deadlines, picks)
+  const result = addSchoolwork(found.items, deadlines, picks, saved)
 
   // A file with the same name replaces the earlier one.
   const keep = (next: SchoolFile[]) => setFiles((old) => [...old.filter((f) => !next.some((n) => n.name === f.name)), ...next])

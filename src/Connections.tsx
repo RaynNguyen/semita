@@ -123,7 +123,7 @@ function DemoAccounts() {
       <input type="file" accept={accept} aria-label={`Choose a ${name} file`} className="sr-only" onChange={(e) => { setNote(''); void work.add([...e.target.files ?? []]); e.target.value = '' }} />
     </label>
   )
-  const save = () => { update({ deadlines: work.deadlines }); work.clear(); setNote(`${fresh} added. Plan lists them under Due dates.`) }
+  const save = () => { update({ deadlines: work.deadlines }); work.clear(); setNote(`${fresh} added. They are on the Homework page.`) }
   return (
     <>
       <Row icon={NotebookPen} name="Schoology" status="Add your calendar file (.ics) to bring in due dates." actions={choose('Schoology', '.ics')} />

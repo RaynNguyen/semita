@@ -2,6 +2,7 @@ import type { Card } from 'ts-fsrs'
 import type { Course, Deadline, Taken } from '../data'
 import type { Answer, Event, History, Study } from '../engine/types'
 import type { Saved } from '../topics'
+import { ACCOUNT } from '../mode'
 
 export type Snapshot = {
   plan: Study[]
@@ -26,7 +27,7 @@ export type Snapshot = {
   weekStart?: string // the Monday that day 0 stands for
 }
 
-export const key = 'semita.study'
+export const key = ACCOUNT ? 'semita.account' : 'semita.study' // the demo and an account never share a save
 const version = 1
 const courses = ['stats', 'chem', 'lit', 'span', 'calc', 'econ', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6']
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -87,7 +88,7 @@ function decode(raw: string): Snapshot {
       !Array.isArray(blocked) || !blocked.every(d => integer(d, 0, 6)) ||
       !Array.isArray(deadlines) || !deadlines.every(d => record(d) && Number.isInteger(d.day) &&
         typeof d.title === 'string' && courses.includes(d.course as string) &&
-        (d.src === undefined || typeof d.src === 'string') && (d.edited === undefined || typeof d.edited === 'boolean') &&
+        (d.src === undefined || typeof d.src === 'string') && (d.edited === undefined || typeof d.edited === 'boolean') && (d.done === undefined || typeof d.done === 'boolean') &&
         (d.topics === undefined || Array.isArray(d.topics) && d.topics.every(k => typeof k === 'string'))) ||
       (events !== undefined && !(Array.isArray(events) && events.every(e => record(e) && typeof e.title === 'string' && (e.own === undefined || e.own === true) &&
         integer(e.day, 0) && integer(e.start, 0, 1439) && integer(e.dur, 1, 1440)))) ||

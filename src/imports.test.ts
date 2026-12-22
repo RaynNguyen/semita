@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest'
 import ics from '../public/samples/schoology.ics?raw'
 import csv from '../public/samples/powerschool.csv?raw'
-import { addCourse, courseId, courseIds, deadlines, setCourses, takenCourses } from './data'
+import { addCourse, courseId, courseIds, deadlines as demo, setCourses, takenCourses } from './data'
 import { addSchoolwork, readFiles } from './imports'
 
 const samples = [{ name: 'schoology.ics', text: ics }, { name: 'powerschool.csv', text: csv }]
+const deadlines = demo.filter((d) => d.day >= 0) // the work still ahead
 
 test('samples add only what is not there yet, later weeks included, and a second run adds nothing', () => {
   const { items, errors } = readFiles(samples)
