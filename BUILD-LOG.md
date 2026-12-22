@@ -163,6 +163,10 @@ I also had Codex test the fixed version separately. It rehearsed the whole demo 
 
 All of these are fixed.
 
+**What two cold testers found.** Two AI agents used the live site with no introduction, one as a judge and one as a student. The judge nearly missed "I'm busy", so it is now on Today. One tap could remove a class for good, so there is now an undo (`90295ff`).
+
+**Tricks in emails.** One line in the prompt, meant to stop hidden instructions, also made the AI drop real schoolwork. The reader now removes lines written to a machine first (`5b0db64`). On 24 emails it had not seen, it resisted all 10 tricks and got 10 of 14 ordinary emails right.
+
 **What was not fixed.** The limits are listed in the README. No student has used Semita for real studying yet.
 
 ## Everything I asked for
@@ -241,10 +245,12 @@ Each row is one request, or several sent together.
 | 17:17 | Research missing features. Split AP classes into units and topics with videos, practice and notes | Section 12 |
 | 17:21 | Build it for all the AP classes I take, and use that for the demo | `a2924e7` |
 | 17:54 | Keep working until I am back: test, try to break in, fix, add features and improve the script | Section 12 |
+| 19:20 | Remove the notes box beside the video, because it is a useless feature | `9b4d37f` |
+| 19:24 | Ask if Semita can use the Gmail API | Not built yet |
 
 ## Every commit
 
-83 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+88 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -333,6 +339,11 @@ Each row is one request, or several sent together.
 | 18:51 | `5efedc4` | Claude | Block part of a day: "busy tomorrow 4 to 6" |
 | 18:56 | `cf19d52` | Claude | Stop endless calendar repeats, and let only Semita's own page use the local AI |
 | 19:01 | `23590da` | Claude | Topics that do not fit wait for next week, and a new course never renames a removed one's sessions |
+| 19:08 | `5dbae41` | Claude | Show a loading line on slow connections instead of a blank page |
+| 19:16 | `88c0823` | Claude | Fit tablets and half-width windows, and keep the focus ring off the whole page |
+| 19:22 | `9b4d37f` | Claude | Remove the notes box beside the video, and give the video the space |
+| 19:38 | `90295ff` | Claude | Put "I'm busy" on Today, undo for a removed class, and clearer AI and score lines |
+| 19:53 | `5b0db64` | Claude | Read emails in two steps, tested on 72 new emails, and show where a moved session was before |
 
 ### The planning folder
 
