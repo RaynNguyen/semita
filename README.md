@@ -30,6 +30,7 @@ Everything in the demo is made up: Linh, the emails, the grades and the school f
 - **Inbox:** finds tests and deadlines in an email and highlights the sentence it used.
 - **Notes:** copies a photo of your notes into text you can correct, then drafts questions marked "may be wrong".
 - **Courses & accounts** and **Settings:** add courses, import a Schoology calendar (`.ics`) or a CSV of assignments, back up, restore and delete. Switch between light and dark at any time.
+- **Browser extension (optional, with an account):** brings your own courses, grades, teachers and due dates from Schoology and PowerSchool while you are signed in there, and your phone shows them too. Download it in Courses & accounts. Steps, terms and limits are in [extension/README.md](extension/README.md).
 - **Accounts (optional):** sign in with Google to start your own empty week, with real dates. It saves online and opens on your other devices. If two devices disagree, you choose which week to keep, and the other is downloaded first. You can delete your account and saved week in Settings.
 
 ## How it works
@@ -77,7 +78,7 @@ npm run dev
 
 Open the address it prints, normally `http://localhost:5173`.
 
-**Test it:** `npm test` runs 268 unit tests in 31 files. Two browser tests in `e2e/` cover a new student's first weeks, and signing in, saving, two devices and deleting an account against a stand-in for Supabase. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
+**Test it:** `npm test` runs 287 unit tests in 32 files. Three browser tests in `e2e/` cover a new student's first weeks; signing in, saving, two devices and deleting an account against a stand-in for Supabase; and the extension on made-up school sites. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
 
 **Add the AI (optional):** this needs an Apple silicon Mac, Python 3.12 and a download of several gigabytes. The model server listens only on your Mac and refuses other websites. Steps are in [ai/README.md](ai/README.md).
 
@@ -108,6 +109,7 @@ It still makes mistakes. The reader misses or mislabels some ordinary schoolwork
 - **Sessions can shrink.** When a test moves earlier, sessions can get shorter to fit, and one shortened by a squeeze does not grow back when you free the day.
 - **Order can slip.** A later topic on a free day stays there, even when an earlier one has to move behind it.
 - **Devices.** The phone layout was tested in phone-sized browser windows, not on a real phone. Screen readers are not tested; an automatic axe-core check of 11 screens found no unnamed buttons or contrast problems.
+- **The extension is new.** Its page reading was checked on one real school's Schoology and PowerSchool, mine. Other schools' pages may differ. PowerSchool's terms do not allow automated reading without permission, so ask your school first.
 - **Not built:** Gmail reading and a hosted AI. The AI does not run on the website, signed in or not.
 
 **Privacy:** without signing in, your week, answers and settings stay in this browser. Signed in, they are also saved in a Supabase database in Singapore. Other students cannot open them, but I own the database and could technically see them. With the local AI, emails and photos go only to the model on your own computer. Nothing loads from YouTube until you open a topic’s previews or press play. YouTube then sees that visit like any other.
@@ -115,7 +117,7 @@ It still makes mistakes. The reader misses or mislabels some ordinary schoolwork
 ## Prior work and AI assistance
 
 - **During the event:** the event opened on December 21, 2026 at 00:00 Vietnam time. The first commit here is from December 22, 03:18.
-- **Before the event:** I had tools that collect my own Schoology and PowerSchool data, and a private AP practice site. My private copy uses the tools, and they are not in this repo.
+- **Before the event:** I had tools that collect my own Schoology and PowerSchool data, and a private AP practice site. My private copy uses the tools, and they are not in this repo. The extension was written during the event, using what those tools had taught me about the pages.
 - **Who did what:** I chose the idea, features, look and rules, and rejected versions I did not like. Claude Code wrote most of the code. OpenAI Codex wrote much of the first planning engine, the first file parsers and the first storage code, and did some of the research. Claude and Codex did most of the testing. [BUILD-LOG.md](BUILD-LOG.md) marks who wrote each commit.
 - **Built with:** React, Vite, Tailwind CSS, ts-fsrs, ical.js, csv-parse, the Temporal polyfill, Lucide icons, Newsreader and Geist, Vitest, mlx-vlm and Ministral 3 14B (Apache 2.0). Design rules are in [DESIGN.md](DESIGN.md).
 

@@ -328,6 +328,8 @@ export const startCloud = (): Promise<boolean> => cloud.start(() => {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloud.hidden(); else void cloud.sync(true) })
   addEventListener('pagehide', () => cloud.hidden())
 })
+/** Gets what another device saved, before something here changes the week. */
+export const pull = async (): Promise<void> => { await cloud.sync(true) }
 /** Sends anything unsent now. Throws if it could not. */
 export const flush = (): Promise<void> => cloud.flush()
 /** Ends a conflict. The week not chosen is downloaded as a backup file first. */

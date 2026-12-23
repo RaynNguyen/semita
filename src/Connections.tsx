@@ -2,6 +2,8 @@ import { type ReactNode, useState } from 'react'
 import { CalendarDays, GraduationCap, type LucideIcon, NotebookPen } from 'lucide-react'
 import type { Assignment } from './connect/imports'
 import { Courses } from './Courses'
+import { GetExtension, SchoolSync } from './SchoolPage'
+import { useSchool } from './school'
 import { FoundWork } from './SetupSchoolwork'
 import { useImport } from './useImport'
 import { disconnect, sync, useConnections } from './links'
@@ -14,7 +16,7 @@ const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-m
 const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
 const dateName = (day: number) => dateOf(day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
 
-function Row({ icon: Icon, name, status, error, actions, children }: { icon: LucideIcon; name: string; status: ReactNode; error?: string; actions: ReactNode; children?: ReactNode }) {
+export function Row({ icon: Icon, name, status, error, actions, children }: { icon: LucideIcon; name: string; status: ReactNode; error?: string; actions: ReactNode; children?: ReactNode }) {
   return (
     <section aria-label={name} className="py-5">
       <div className="flex items-center gap-4 phone:flex-wrap phone:gap-y-3">
@@ -117,6 +119,7 @@ const fileButton = `${quiet} phone:flex phone:min-h-11 phone:items-center cursor
 /** The demo signs in to nothing: it reads the files Schoology and PowerSchool export. */
 function DemoAccounts() {
   const work = useImport()
+  const { school } = useStudy(), { read } = useSchool()
   const [note, setNote] = useState('')
   const fresh = work.rows.filter((r) => r.status === 'new').length
   const choose = (name: string, accept: string) => (
@@ -125,8 +128,11 @@ function DemoAccounts() {
     </label>
   )
   const save = () => { update({ deadlines: work.deadlines }); work.clear(); setNote(`${fresh} added. Homework lists them.`) }
+  // A student without the extension can set it up, or add files.
+  if (ACCOUNT && (school || read)) return <SchoolSync />
   return (
     <>
+      {ACCOUNT && <GetExtension />}
       <Row icon={NotebookPen} name="Schoology" status="Add your calendar file (.ics) to bring in due dates." actions={choose('Schoology', '.ics')} />
       <Row icon={GraduationCap} name="PowerSchool" status="Add a file of your assignments (.csv)." actions={choose('PowerSchool', '.csv')} />
       {!ACCOUNT && <Row icon={CalendarDays} name="Google Calendar" status="Not connected in this demo. It connects when you run your own copy." actions={null} />}

@@ -1,0 +1,140 @@
+import * as fc from 'fast-check'
+import { beforeEach, expect, test, vi } from 'vitest'
+vi.mock('./mode', () => ({ ME: null, ACCOUNT: true, REAL: true, SIGN_IN: true }))
+const box = new Map<string, string>()
+vi.stubGlobal('localStorage', { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => box.set(k, v), removeItem: (k: string) => box.delete(k) })
+vi.stubGlobal('addEventListener', () => {})
+const { isoOf, TODAY } = await import('./data')
+const { getState, reset, update } = await import('./state')
+const { load } = await import('./store')
+const { about, merge, newer, place, readMessage, stranger, unasked, unplaced } = await import('./school')
+
+const soon = isoOf(TODAY + 2), past = isoOf(TODAY - 9)
+const site = (more: object) => ({ site: 'https://school.example', who: 'aa11', at: 1000, state: 'ok', missed: [], ...more })
+const message = (power: object = {}, schoology?: object) => ({ version: 1, powerschool: site({
+  courses: [{ name: 'AP Chemistry', teacher: 'Teacher, Alex', email: 'alex@school.example', room: 'B12', terms: [{ term: 'Q1', grade: 'A 95' }, { term: 'S1', grade: 'C 74' }, { term: 'Q3', grade: 'B 84' }] }],
+  work: [{ id: 'p1', title: 'Lab report', course: 'AP Chemistry', due: soon, score: '' }, { id: 'p2', title: 'Old quiz', course: 'AP Chemistry', due: past, score: '18/20' }],
+  history: [{ course: 'Geometry', grade: 'A-', date: '06/2026' }], ...power,
+}), ...(schoology && { schoology: site({ who: 'bb22', ...schoology }) }) })
+const read = (m: unknown = message()) => readMessage(m)!
+const take = (m?: unknown) => update(merge(getState(), read(m)))
+beforeEach(() => { box.clear(); reset(); update({ courses: [{ id: 'chem', name: 'AP Chemistry' }], deadlines: [], ready: true }) })
+
+test('what was read is still there after the save is opened again', () => {
+  take()
+  expect(load()).toEqual(getState())
+  expect(getState().school!.work).toHaveLength(2)
+  expect(getState().grades).toEqual({ chem: 'B 84 (Q3)' })
+  expect(about(getState(), 'chem')!.power!.teacher).toBe('Teacher, Alex')
+})
+test('only open work becomes homework, and a score ticks it off', () => {
+  take()
+  expect(getState().deadlines.map((d) => [d.title, d.done])).toEqual([['Lab report', undefined]])
+  take(message({ at: 2000, work: [{ id: 'p1', title: 'Lab report', course: 'AP Chemistry', due: soon, score: '19/20' }] }))
+  expect(getState().deadlines.map((d) => [d.title, d.done])).toEqual([['Lab report', true]])
+})
+test('missing work with a zero is still owed', () => {
+  take(message({ work: [{ id: 'p1', title: 'Sheet', course: 'AP Chemistry', due: soon, score: '0/20', flags: ['missing'] }] }))
+  expect(getState().deadlines).toHaveLength(1)
+})
+test('the same work in both places is one item, and the student’s tick stays when the source changes', () => {
+  take()
+  update({ deadlines: getState().deadlines.map((d) => ({ ...d, done: true })) })
+  take(message({ at: 2000 }, { work: [{ id: 's9', title: 'Lab Report due', course: 'AP Chemistry', due: soon, link: '/assignment/9' }], courses: [{ name: 'AP Chemistry' }] }))
+  expect(getState().deadlines.map((d) => d.done)).toEqual([true])
+})
+test('a site that gave nothing this time keeps what it gave before', () => {
+  take()
+  take({ version: 1, powerschool: { state: 'signedOut', site: 'https://school.example' } })
+  expect(getState().school!.work).toHaveLength(2)
+  expect(getState().deadlines).toHaveLength(1)
+})
+test('another student is noticed', () => {
+  take()
+  expect(stranger(getState(), read(message({ who: 'cc33' })))).toBe('powerschool')
+  expect(stranger(getState(), read())).toBeUndefined()
+})
+test('a course with two names is offered once, then remembered', () => {
+  const m = message({ courses: [{ name: 'AP Chemistry' }, { name: 'Ceramics', terms: [{ term: 'Q1', grade: 'A' }] }, { name: 'Advisory' }, { name: 'Clay' }], work: [] }, { courses: [{ name: 'Ceramics: Section 2' }, { name: 'Clay: Block C' }], work: [] })
+  const waiting = unplaced(getState(), read(m))
+  expect(waiting.map((w) => [w.name, w.names.length, w.suggest])).toEqual([['Ceramics', 2, 'new'], ['Clay', 2, 'skip'], ['Advisory', 1, 'skip']])
+  update(place(getState(), waiting, { Clay: 'chem' })); take(m)
+  expect(getState().courses!.map((c) => c.name)).toEqual(['AP Chemistry', 'Ceramics'])
+  expect(getState().picks!['Clay: Block C']).toBe('chem')
+  expect(unplaced(getState(), read(m))).toEqual([])
+})
+test('the course page shows the same work once, with the link and the score', () => {
+  take(message({ work: [{ id: 'p1', title: 'Lab report', course: 'AP Chemistry', due: soon, score: '19/20' }] }, { courses: [{ name: 'AP Chemistry: Section 1' }], work: [{ id: 's9', title: 'Lab report', course: 'AP Chemistry: Section 1', due: soon, link: '/assignment/9' }] }))
+  expect(about(getState(), 'chem')!.graded).toMatchObject([{ score: '19/20', link: 'https://school.example/assignment/9' }])
+})
+test('work graded in PowerSchool is not homework, even when Schoology shows no score', () => {
+  const schoology = { courses: [], work: [{ id: 's9', title: 'Lab report', course: 'AP Chemistry: Section 1', due: soon }] }
+  const graded = { work: [{ id: 'p1', title: 'Lab report', course: 'AP Chemistry', due: soon, score: '19/20' }] }
+  take(message(graded, schoology))
+  expect(getState().deadlines).toEqual([])
+  update({ school: undefined }); take(message({ work: [] }, schoology)); take(message(graded, schoology))
+  expect(getState().deadlines.map((d) => d.done)).toEqual([true])
+})
+test('an older read from another computer changes nothing', () => {
+  take(message({ at: 2000 }))
+  expect(newer(getState(), read(message({ at: 1000 }))).at).toEqual({})
+  expect(newer(getState(), read(message({ at: 3000 }))).work).toHaveLength(2)
+})
+test('a second site is asked about before it is added', () => {
+  take()
+  const both = read(message({ at: 3000 }, { courses: [], work: [{ id: 's9', title: 'x', course: 'AP Chemistry', due: soon }] }))
+  expect(unasked(getState(), both)).toEqual(['schoology'])
+  expect(newer(getState(), both).work.map((w) => w.id[0])).toEqual(['p', 'p'])
+})
+test('"Missing" where the score goes is not a score, and one missing mark wins over a zero elsewhere', () => {
+  const one = (score: string) => ({ courses: [], work: [{ id: 's9', title: 'Lab report', course: 'AP Chemistry', due: soon, score }] })
+  take(message({ work: [] }, one('Missing')))
+  expect(getState().deadlines.map((d) => d.done)).toEqual([undefined])
+  take(message({ at: 2000, work: [{ id: 'p1', title: 'Lab report', course: 'AP Chemistry', due: soon, score: '0/20', flags: ['missing'] }] }, one('0')))
+  expect(getState().deadlines.map((d) => d.done)).toEqual([undefined])
+})
+test('an empty course that was left out is offered when work appears, and one the student left out is not', () => {
+  const m = (work: object[]) => read(message({ courses: [{ name: 'Advisory' }, { name: 'Ceramics', terms: [{ term: 'Q1', grade: 'A' }] }], work }))
+  update(place(getState(), unplaced(getState(), m([])), { Ceramics: 'skip' })); update(merge(getState(), m([])))
+  expect(unplaced(getState(), m([]))).toEqual([])
+  expect(unplaced(getState(), m([{ id: 'p5', title: 'Form', course: 'Advisory', due: soon }])).map((w) => w.name)).toEqual(['Advisory'])
+})
+test('a removed course takes no new work, and its school grade goes with a dropped class', () => {
+  update({ courses: [{ id: 'chem', name: 'AP Chemistry' }, { id: 'c1', name: 'Ceramics' }], picks: { Clay: 'c1' } })
+  const clay = { courses: [{ name: 'Clay', terms: [{ term: 'Q1', grade: 'A' }] }], work: [{ id: 'p5', title: 'Pot', course: 'Clay', due: soon }] }
+  take(message(clay))
+  expect(getState().grades).toEqual({ 'c1': 'A (Q1)' })
+  take(message({ at: 2000, courses: [{ name: 'AP Chemistry' }], work: [] }))
+  expect(getState().grades).toEqual({})
+  update({ deadlines: [], courses: [{ id: 'chem', name: 'AP Chemistry' }, { id: 'c1', name: 'Ceramics', off: true }] })
+  take(message({ at: 3000, ...clay }))
+  expect(getState().deadlines).toEqual([])
+})
+test('with too much work, the newest stays', () => {
+  const work = Array.from({ length: 2500 }, (_, i) => ({ id: 'p' + i, title: 'w' + i, course: 'AP Chemistry', due: i < 2499 ? past : soon }))
+  expect(read(message({ work })).work[0].id).toBe('p2499')
+})
+test('work with no course name does not stop the save', () => {
+  take(message({ work: [{ id: 'p1', title: 'x', due: soon }] }))
+  expect(load()!.school!.work).toEqual([])
+})
+test('a link that is not a web page is dropped', () => {
+  const links = ['javascript:alert(1)', 'data:text/html,x', 'http://school.example/x', '/assignment/1', '//other.example/x'].map((link, i) => ({ id: 's' + i, title: 'x', course: 'c', link }))
+  expect(read(message({}, { work: links, courses: [] })).work.filter((w) => w.id[0] === 's').map((w) => w.link)).toEqual([undefined, undefined, undefined, 'https://school.example/assignment/1', 'https://other.example/x'])
+})
+test('the busiest student still fits in the online save, which stops at 1 MB', () => {
+  const many = (letter: string) => Array.from({ length: 2000 }, (_, i) => ({ id: letter + i, title: 'Bài tập '.repeat(12) + i, course: 'AP Chemistry', due: soon, score: '10/10', group: 'Homework and classwork', link: '/course/1234567890/materials/gp/' + i }))
+  take(message({ work: many('p') }, { courses: [], work: many('s'), materials: { 1: { items: many('m') } } }))
+  expect(new TextEncoder().encode(JSON.stringify(load())).length).toBeLessThan(700_000)
+})
+test('anything at all from the extension is refused or can be saved', () => {
+  const junk = fc.anything({ maxDepth: 4 })
+  const near = fc.record({ version: fc.constant(1), powerschool: fc.record({ site: junk, who: fc.oneof(fc.constant('aa11'), junk), at: fc.oneof(fc.constant(5), junk), state: junk, missed: junk, courses: fc.array(fc.record({ name: junk, terms: junk, email: junk })), work: fc.array(fc.record({ id: fc.oneof(fc.constant('p1'), junk), title: fc.oneof(fc.string(), junk), course: junk, due: fc.oneof(fc.constant(soon), junk), score: junk, flags: junk, link: junk })), history: junk, materials: junk }) })
+  fc.assert(fc.property(fc.oneof(junk, near), (m) => {
+    box.clear(); reset(); update({ courses: [{ id: 'chem', name: 'AP Chemistry' }], ready: true })
+    const r = readMessage(m)
+    if (!r) return
+    update(merge(getState(), r))
+    expect(load()).toEqual(getState())
+  }), { numRuns: 300 })
+})

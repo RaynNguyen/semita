@@ -1,3 +1,4 @@
+import { ask } from './extension'
 import { useSyncExternalStore } from 'react'
 import type { SupabaseClient, Session } from '@supabase/supabase-js'
 import { flush } from './cloud'
@@ -99,6 +100,7 @@ export async function signIn(): Promise<void> {
 
 /** Removes everything of this student's from the device and starts the page again. The demo and the colors stay. */
 async function leave() {
+  void ask('forget') // or the next student at this computer is offered this one's grades
   // The session goes first: while it lives, a pending save here or in another tab could still be sent.
   await revoke(client().then((db) => {
     // Fires once the session is dropped, before the server answers: closing the page then leaves nothing behind.

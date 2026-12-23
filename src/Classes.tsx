@@ -5,6 +5,8 @@ import { courseIds, courseName, dateOf, DAYS, dayOf, dot, fmtTime, isoOf, LAST_D
 import { TopicPage } from './TopicPage'
 import { apClass, apsFor, classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, markKnown, markUnknown, pace, planKeys, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
 import { ACCOUNT } from './mode'
+import { CourseDetails, courseLink } from './SchoolPage'
+import { about } from './school'
 import { getState, update, useStudy } from './state'
 import { playlistLink, Previews, VideoPopup } from './Videos'
 
@@ -63,7 +65,7 @@ function ClassList() {
               <a href={classLink(ap)} className="block h-full min-h-[150px] rounded-2xl border border-line bg-surface p-6 hover:border-muted phone:min-h-0 phone:p-4">
                 <span className="flex items-center gap-2.5 pr-8 font-display text-2xl font-medium"><span className={`size-2.5 rounded-full ${course ? dot[course] : 'bg-muted'}`} />AP {ap}</span>
                 {all.length ? <>
-                  <span className="tnum mt-1 mb-6 block text-sm text-muted">{s(maps[ap]!.length, 'unit')} · {knownIn(study, all)} of {all.length} topics known</span>
+                  <span className="tnum mt-1 mb-6 block text-sm text-muted">{s(maps[ap]!.length, 'unit')} · {knownIn(study, all)} of {all.length} topics known{study.school && course && study.grades?.[course] && ` · ${study.grades[course]}`}</span>
                   <Blocks ap={ap} />
                 </> : <span className="mt-1 block text-sm text-muted">{channels[ap].length ? s(channels[ap].length, 'YouTube channel') : 'No channel worth recommending yet.'}</span>}
               </a>
@@ -75,9 +77,9 @@ function ClassList() {
           const due = study.deadlines.filter((d) => d.course === id && !d.done).length
           return (
             <li key={id}>
-              <a href="#homework" className="block h-full rounded-2xl border border-line bg-surface p-6 hover:border-muted phone:p-4">
+              <a href={about(study, id) ? courseLink(id) : '#homework'} className="block h-full rounded-2xl border border-line bg-surface p-6 hover:border-muted phone:p-4">
                 <span className="flex items-center gap-2.5 font-display text-2xl font-medium"><span className={`size-2.5 shrink-0 rounded-full ${dot[id]}`} /><span className="min-w-0 break-words">{courseName[id]}</span></span>
-                <span className="tnum mt-1 block text-sm text-muted">{due ? `${due} due in Homework` : 'Nothing due'}</span>
+                <span className="tnum mt-1 block text-sm text-muted">{[study.school && study.grades?.[id], due ? `${due} due in Homework` : 'Nothing due'].filter(Boolean).join(' · ')}</span>
               </a>
             </li>
           )
@@ -197,7 +199,7 @@ function ClassPage({ ap }: { ap: string }) {
   const opener = useRef<HTMLButtonElement>(null)
   const units = maps[ap]
   const where = pace(study, ap)
-  const here = study.markers?.[ap]
+  const here = study.markers?.[ap], course = courseFor(ap)
   if (!units) return (
     <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4"><Crumbs items={[['Classes', '#classes']]} /><h1 className="mt-1 mb-6 font-display text-[30px] font-medium">AP {ap}</h1><Channels ap={ap} /></div>
   )
@@ -210,6 +212,7 @@ function ClassPage({ ap }: { ap: string }) {
           <p role="status" className="tnum text-sm text-muted">{where ? [where.behind && `${s(where.behind, 'topic')} to catch up`, where.ahead && `${s(where.ahead, 'topic')} ahead of class`].filter(Boolean).join(' · ') || 'Level with your class' : 'Choose where your class is to see if you are ahead.'}{note && ` · ${note}`}</p>
         </div>
         <div className="flex shrink-0 items-center gap-4 phone:flex-col phone:items-stretch phone:gap-3">
+          {course && about(study, course) && <a href={courseLink(course)} className={`${quiet} text-center`}>Grades and work</a>}
         <button ref={opener} aria-expanded={ticking} onClick={() => { setTicking(!ticking); setNote('') }} className={`${quiet} py-2 phone:min-h-11`}>Add what I’ve finished</button>
         <label className="flex items-center gap-2 text-sm phone:flex-col phone:items-stretch phone:gap-1">My class is on
           <select value={here ?? ''} onChange={(e) => update({ markers: { ...study.markers, [ap]: e.target.value } })} className="w-[280px] phone:w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
@@ -307,6 +310,8 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
 
 /** #classes, #classes/Chemistry, /6, /6.4 and /6.4/video. A path that names nothing goes to the closest page above it. */
 export function Classes({ path }: { path: string[] }) {
+  const own = path[0] === 'course' && courseIds.find((id) => id === path[1])
+  if (own) return <CourseDetails id={own} />
   const ap = Object.keys(channels).find((x) => encodeURIComponent(x) === path[0] || x === path[0]), at = path[1] ?? ''
   if (!ap) return <ClassList />
   const unit = maps[ap]?.find((u) => String(u.n) === at.split('.')[0])

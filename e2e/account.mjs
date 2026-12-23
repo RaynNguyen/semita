@@ -13,6 +13,7 @@ const cloud = `import { roll } from '/src/state.ts'
 export const useSaveState = () => ({ at: 'saved' })
 export async function startCloud() { roll(); return false } // false: setup is reached through Today here
 export async function flush() {}
+export async function pull() {}
 export async function choose() {}`
 let bad = 0
 const ok = (c, what) => { if (!c) { bad++; console.log('FAIL', what) } }
