@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-113 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+114 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -369,6 +369,7 @@ Each row is one request, or several sent together.
 | 18:22 | `25cca1a` | Claude | Finish the planned tests; fix lost homework on a double click, a freeze on big files, and planned time left behind when school moves a date |
 | 18:55 | `db5ecf5` | Claude | Daily plans: paste a teacher's plan, an open model on Cloudflare finds the homework and tests, and you choose what to add |
 | 20:37 | `7b62296` | Claude | README rewritten around using the website, with running a copy further down |
+| 20:50 | `a818599` | Claude | Daily plans: sheets with a row between the column names and the first date keep their block names, due dates and first homework |
 
 ### The planning folder
 
