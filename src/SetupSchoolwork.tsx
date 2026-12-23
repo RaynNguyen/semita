@@ -3,6 +3,7 @@ import { courseId, courseIds, courseName, ME, tone, type Course } from './data'
 import type { Row } from './imports'
 import { ACCOUNT, REAL } from './mode'
 import type { Import } from './useImport'
+import { field, quiet } from './ui'
 
 const status: Record<Row['status'], string> = {
   new: 'New', known: 'Already added', outside: 'Past or too far off', choose: 'Needs a course',
@@ -14,14 +15,14 @@ export function SetupSchoolwork({ work }: { work: Import }) {
   const { add, sample } = work
   return (
     <div className="mt-8">
-      <div className="flex items-center gap-3 rounded-2xl border border-dashed border-line bg-surface p-4 phone:flex-col phone:items-stretch">
+      <div className="flex items-center gap-3 rounded-2xl border border-dashed border-edge bg-surface p-4 phone:flex-col phone:items-stretch">
         <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-lg p-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
-          <Upload size={18} strokeWidth={1.75} className="shrink-0 text-accent" />
+          <Upload size={18} strokeWidth={1.75} className="shrink-0 text-ink" />
           <span className="text-[15px]">Drop or choose files <span className="text-sm text-muted">Schoology .ics, PowerSchool .csv</span></span>
           <input type="file" multiple accept=".ics,.csv" className="sr-only"
             onChange={(e) => { add([...e.target.files ?? []]); e.target.value = '' }} />
         </label>
-        {!REAL && <button onClick={sample} className="shrink-0 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Use sample files</button>}
+        {!REAL && <button onClick={sample} className={`${quiet} shrink-0`}>Use sample files</button>}
       </div>
       <FoundWork work={work} />
       {!ACCOUNT && <p className="mt-4 text-sm text-muted">{ME ? 'Connect Schoology and Google Calendar later, in Courses & accounts.' : 'Google Calendar and Gmail are not connected in this version.'}</p>}
@@ -44,7 +45,7 @@ export function FoundWork({ work: { files, rows, errors, picks, pick, remove } }
         </ul>
       )}
       {errors.length > 0 && (
-        <ul role="alert" className="mt-3 max-h-28 space-y-1 overflow-auto rounded-lg bg-miss-wash px-3.5 py-2.5 text-sm break-words text-miss">
+        <ul role="alert" className="mt-3 max-h-28 space-y-1 overflow-auto rounded-lg border border-line bg-surface px-3.5 py-2.5 text-sm break-words text-miss">
           {errors.map((e, i) => <li key={i}>{e}</li>)}
         </ul>
       )}
@@ -56,13 +57,13 @@ export function FoundWork({ work: { files, rows, errors, picks, pick, remove } }
             return (
               <li key={i} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-2 ${r.status === 'new' || r.status === 'choose' ? '' : 'text-muted'}`}>
                 <span className="truncate font-medium" title={r.title}>{r.title}</span>
-                <span className={`text-right text-sm ${r.status === 'new' ? 'font-medium text-accent' : r.status === 'choose' ? 'font-medium text-miss' : ''}`}>{status[r.status]}</span>
+                <span className={`text-right text-sm ${r.status === 'new' ? 'font-medium text-ink' : r.status === 'choose' ? 'font-medium text-miss' : ''}`}>{status[r.status]}</span>
                 <span className="mt-1 flex min-w-0 items-center gap-2 text-sm">
                   {courseId(r.course) ? <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${tone[course]}`}>{courseName[course]}</span> : (
                     <>
                       <span className="truncate">{r.course}</span>
                       <select aria-label={`Course for ${r.title}`} value={course ?? ''} onChange={(e) => pick(r.course, (e.target.value || undefined) as Course | undefined)}
-                        className="rounded border border-line bg-surface px-1.5 py-0.5 text-ink phone:min-w-0">
+                        className={`${field} px-1.5 py-0.5 text-ink`}>
                         <option value="">Choose a course</option>
                         {courseIds.map((id) => <option key={id} value={id}>{courseName[id]}</option>)}
                       </select>

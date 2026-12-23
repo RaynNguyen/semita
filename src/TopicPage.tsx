@@ -7,9 +7,9 @@ import { REAL } from './mode'
 import { Question } from './Notes'
 import { getState, update, useStudy } from './state'
 import { answerTopic, discardQuestion, keyOf, linkTo, markKnown, newNumbers, plannedFor, saveTopic, statusOf, topicOfSkill, topicsOf, type Topic, type Unit, type Video } from './topics'
+import { card, primary, quiet, small, title } from './ui'
 
-const quiet = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium'
-const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
+const arrow = 'grid h-8 w-9 place-items-center rounded-full border phone:size-11'
 
 /** Nothing loads from YouTube until the student presses play. */
 function Player({ videos, start, children }: { videos: Video[]; start?: string; children: ReactNode }) {
@@ -17,14 +17,14 @@ function Player({ videos, start, children }: { videos: Video[]; start?: string; 
   // A link followed inside the app was a click. An address that was pasted or reloaded was not, so it waits.
   const [on, setOn] = useState(() => (navigator.userActivation?.hasBeenActive ? asked : undefined))
   const first = asked ?? videos.find((v) => !v.away) ?? videos[0]
-  const row = 'flex w-full items-center gap-3 py-2.5 text-left text-sm phone:min-h-11'
-  const text = (v: Video) => <><span className="min-w-0 flex-1"><span className={`line-clamp-2 ${v === on ? 'font-medium text-accent' : 'font-medium'}`}>{v.title}</span><span className="tnum block text-muted">{v.by} · {v.min} min</span></span></>
+  const row = '-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-[10px] px-2 py-2.5 text-left text-sm hover:bg-surface-2 phone:min-h-11'
+  const text = (v: Video) => <><span className="min-w-0 flex-1"><span className={`line-clamp-2 ${v === on ? 'font-semibold' : 'font-medium'}`}>{v.title}</span><span className="tnum block text-muted">{v.by} · {v.min} min</span></span></>
   return (
-    <section aria-label="Watch" className="mt-6 grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] overflow-hidden rounded-2xl border border-line bg-surface phone:grid-cols-[minmax(0,1fr)]">
+    <section aria-label="Watch" className={`${card} mt-6 grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] overflow-hidden phone:grid-cols-[minmax(0,1fr)]`}>
       <div className="aspect-video bg-surface-2">
         {on ? <iframe key={on.id} src={`https://www.youtube-nocookie.com/embed/${on.id}?autoplay=1&rel=0`} title={on.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="size-full" />
           : first.away ? null : (
-            <button onClick={() => setOn(first)} className="group grid size-full place-items-center" aria-label={`${first.by} · ${first.min} min: play ${first.title}`}>
+            <button onClick={() => setOn(first)} className="grid size-full place-items-center focus-visible:-outline-offset-4!" aria-label={`${first.by} · ${first.min} min: play ${first.title}`}>
               <span className="flex flex-col items-center gap-3"><span className="grid size-16 place-items-center rounded-full bg-accent text-on-accent"><Play size={26} fill="currentColor" className="ml-1" /></span><span className="tnum text-sm text-muted">{first.by} · {first.min} min</span></span>
             </button>
           )}
@@ -32,8 +32,8 @@ function Player({ videos, start, children }: { videos: Video[]; start?: string; 
       <div className="flex flex-col px-5 py-2 phone:px-4">
       <ul className="divide-y divide-line">
         {videos.map((v) => <li key={v.id}>{v.away
-          ? <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" title={v.title} className={`${row} hover:text-accent`}>{text(v)}<ArrowUpRight size={16} className="shrink-0 text-muted" aria-label="Opens YouTube" /></a>
-          : <button onClick={() => setOn(v)} title={v.title} aria-pressed={v === on} className={`${row} hover:text-accent`}>{text(v)}<Play size={15} className="shrink-0 text-muted" /></button>}</li>)}
+          ? <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" title={v.title} className={row}>{text(v)}<ArrowUpRight size={16} className="shrink-0 text-muted" aria-label="Opens YouTube" /></a>
+          : <button onClick={() => setOn(v)} title={v.title} aria-pressed={v === on} className={`${row} ${v === on ? 'bg-surface-2' : ''}`}>{text(v)}<Play size={15} fill={v === on ? 'currentColor' : 'none'} className={`shrink-0 ${v === on ? '' : 'text-muted'}`} /></button>}</li>)}
       </ul>
       <div className="mt-auto flex flex-wrap gap-2 py-3 empty:hidden">{children}</div>
       </div>
@@ -53,7 +53,7 @@ export function TopicQuestions({ ap, topic, again, more }: { ap: string; topic: 
       <ol className="space-y-6">{questions.map((q, i) => <Question key={`${round}/${q.prompt}`} q={q} n={i + 1} discard={() => update(discardQuestion(getState(), key, i))}
         onCheck={(right) => update(answerTopic(getState(), key, i, right))} again={again} />)}</ol>
       <div className="mt-6 flex items-center justify-between gap-3 text-sm text-muted phone:flex-wrap"><p role="status" className="tnum">{questions.filter((q) => q.right).length} right of {questions.filter((q) => q.at).length} answered{card && session && ` · Back ${DAYS[session.day]} ${fmtTime(session.start)}`}</p>
-        {questions.every((q) => q.at) && <span className="flex gap-2"><button onClick={() => setRound(round + 1)} className={quiet}>Try them again</button>{more}</span>}</div>
+        {questions.every((q) => q.at) && <span className="flex gap-2"><button onClick={() => setRound(round + 1)} className={small}>Try them again</button>{more}</span>}</div>
     </section>
   )
 }
@@ -72,34 +72,34 @@ export function TopicPage({ ap, unit, topic, video }: { ap: string; unit: Unit; 
     requestAnimationFrame(() => document.querySelector('[aria-label="Questions"]')?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
   }
   const step = (t: Topic | undefined, name: string, Icon: typeof ChevronLeft) => t
-    ? <a href={linkTo(keyOf(ap, t.n))} aria-label={`${name}: ${t.n} ${t.name}`} title={`${t.n} ${t.name}`} className={`${quiet} px-2 phone:grid phone:size-11 phone:place-items-center`}><Icon size={18} /></a>
-    : <span className={`${quiet} px-2 opacity-40 phone:grid phone:size-11 phone:place-items-center`}><Icon size={18} /></span>
+    ? <a href={linkTo(keyOf(ap, t.n))} aria-label={`${name}: ${t.n} ${t.name}`} title={`${t.n} ${t.name}`} className={`${arrow} border-line bg-surface`}><Icon size={18} /></a>
+    : <span className={`${arrow} border-transparent bg-surface-2 text-muted`}><Icon size={18} /></span>
   return (
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-2">
       <Crumbs items={[['Classes', '#classes'], [`AP ${ap}`, classLink(ap)], [`Unit ${unit.n}`, classLink(ap, `/${unit.n}`)]]} />
       <div className="mt-1 flex items-start justify-between gap-6 phone:flex-col phone:items-stretch phone:gap-3">
         <div>
-          <h1 className="font-display text-[30px] leading-tight font-medium"><span className="tnum text-muted">{topic.n}</span> {topic.name}</h1>
+          <h1 className={`${title} leading-tight`}><span className="tnum text-muted">{topic.n}</span> {topic.name}</h1>
           <p className="mt-1.5 flex items-center gap-2 text-sm text-muted phone:flex-wrap"><StatusDot status={status} />{status === 'known' ? 'Known' : status === 'started' ? 'Started' : 'Not started'}
             {session && <span className="tnum ml-3 flex items-center gap-1.5"><CalendarClock size={16} />{session.title.startsWith('Review') ? 'Back' : 'Planned'} {DAYS[session.day]} {fmtTime(session.start)}</span>}</p>
         </div>
         <div className="flex shrink-0 gap-2 phone:flex-wrap">
-          {status !== 'known' ? <button onClick={() => update(markKnown(getState(), [key]))} className={quiet}>I know this</button> : saved.known && <button onClick={() => save({ known: false })} className={quiet}>I don’t know this yet</button>}
+          {status !== 'known' ? <button onClick={() => update(markKnown(getState(), [key]))} className={small}>I know this</button> : saved.known && <button onClick={() => save({ known: false })} className={small}>I don’t know this yet</button>}
           {step(all[at - 1], 'Previous topic', ChevronLeft)}{step(all[at + 1], 'Next topic', ChevronRight)}
         </div>
       </div>
       <Player videos={topic.videos} start={video}>
         {drillTopics.includes(key) && <button onClick={practise} className={primary}>{questions[0]?.by === 'code' ? 'New numbers' : 'Practice questions'}</button>}
-        {!REAL && key === topicOfSkill('SE') && <a href="#practice/review" className={`${quiet} py-2 phone:flex phone:min-h-11 phone:items-center`}>Practise standard error</a>}
+        {!REAL && key === topicOfSkill('SE') && <a href="#practice/review" className={`${quiet} phone:flex phone:min-h-11 phone:items-center`}>Practise standard error</a>}
       </Player>
       {notes.trim() && (
-        <section aria-label="Your notes" className="mt-6 rounded-2xl border border-line bg-surface p-5 phone:mt-4 phone:p-4">
+        <section aria-label="Your notes" className={`${card} mt-6 p-5 phone:mt-4 phone:p-4`}>
           <h2 className="text-sm text-muted">Your notes</h2>
           <p className="mt-2 max-w-[70ch] leading-relaxed break-words whitespace-pre-wrap">{notes}</p>
         </section>
       )}
       <TopicQuestions key={draws} ap={ap} topic={topic}
-        again={<button onClick={() => document.querySelector('[aria-label="Watch"]')?.scrollIntoView({ block: 'center' })} className="flex items-center gap-1.5 text-sm font-medium text-accent hover:underline phone:min-h-11"><Play size={14} />Watch {topic.n} again</button>} />
+        again={<button onClick={() => document.querySelector('[aria-label="Watch"]')?.scrollIntoView({ block: 'center' })} className="flex items-center gap-1.5 py-0.5 text-sm font-medium text-accent underline underline-offset-2 phone:min-h-11"><Play size={14} />Watch {topic.n} again</button>} />
     </div>
   )
 }

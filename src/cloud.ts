@@ -110,7 +110,7 @@ export function createCloud(net: Net, device: Device) {
     const data = local(), here = data === null ? null : hash(data), there = hash(row.data)
     // Our own save (reply lost) is checked before a clean take, or undoing a change would be overwritten by it.
     if (here === there || (here !== null && there === r.sent)) remember({ ...r, rev: row.rev, base: there, sent: there })
-    else if (here === null || here === r.base) take(r, row)
+    else if (here === null || (here === r.base && !unconfirmed(r))) take(r, row)
     // Only the rev moved. After a send without a reply, two steps may also mean: ours landed, then another device took it back out.
     else if (there === r.base && !(unconfirmed(r) && row.rev > r.rev + 1)) remember({ ...r, rev: row.rev, sent: there })
     else { set({ at: 'conflict', theirs: row.at }); return false }

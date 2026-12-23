@@ -4,12 +4,15 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#272729" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" />
     <title>Semita</title>
   </head>
   <body>
     <style>
       /* Seen only on a slow connection, before the app starts. */
-      .loading { margin: 0; padding-top: 40vh; text-align: center; font: 18px system-ui, sans-serif; color: #5f665f; animation: show 0s .8s both }
+      .loading { margin: 0; padding-top: 40vh; text-align: center; font: 18px system-ui, sans-serif; animation: show 0s .8s both }
       @keyframes show { from { visibility: hidden } }
     </style>
     <div id="root"><p class="loading">Loading Semita…</p></div>

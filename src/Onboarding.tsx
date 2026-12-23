@@ -6,6 +6,7 @@ import { ACCOUNT, REAL } from './mode'
 import { SetupSchoolwork } from './SetupSchoolwork'
 import { update, useStudy } from './state'
 import { useImport } from './useImport'
+import { primary, quiet } from './ui'
 
 // Isometric line drawing in the Hairline manner: one stroke weight, no fills but the page, one accent stroke.
 const P = (x: number, y: number, z: number) => `${200 + (x - y) * 0.866},${170 + (x + y) * 0.5 - z}`
@@ -40,8 +41,8 @@ const steps = ['Your courses', 'Bring in your schoolwork', 'How can Semita help?
 
 function Seg({ label, opts, val, set }: { label: string; opts: string[]; val: string; set: (v: string) => void }) {
   return (
-    <div role="group" aria-label={label} className="flex shrink-0 rounded-full bg-surface-2 p-0.5">
-      {opts.map((o) => <button key={o} aria-pressed={val === o} onClick={() => set(o)} className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${val === o ? 'bg-surface font-medium shadow-[0_1px_2px_rgb(0_0_0/.08)]' : 'text-muted'}`}>{o}</button>)}
+    <div role="group" aria-label={label} className="flex shrink-0 rounded-[10px] bg-surface-2 p-0.5">
+      {opts.map((o) => <button key={o} aria-pressed={val === o} onClick={() => set(o)} className={`rounded-lg border px-3.5 py-1.5 text-sm transition-colors ${val === o ? 'border-edge bg-surface font-semibold' : 'border-transparent text-muted'}`}>{o}</button>)}
     </div>
   )
 }
@@ -68,8 +69,8 @@ export function Onboarding({ done }: { done: () => void }) {
       className="mx-auto grid min-h-screen max-w-[1120px] grid-cols-[minmax(0,1fr)_380px] items-center gap-16 px-10 phone:min-h-dvh phone:grid-cols-[minmax(0,1fr)] phone:items-stretch phone:px-4 phone:pt-[env(safe-area-inset-top)] phone:pb-[env(safe-area-inset-bottom)]">
       <div className="flex min-h-[688px] flex-col py-6 phone:min-h-0">
         <p><Logo size={20} /></p>
-        <div role="img" aria-label={`Step ${step + 1} of ${steps.length}`} className="mt-6 flex gap-1.5">{steps.map((s, i) => <span key={s} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-accent' : 'bg-surface-2'}`} />)}</div>
-        <h1 ref={title} tabIndex={-1} className="mt-8 font-display text-[40px] leading-tight font-medium outline-none phone:text-[32px]">{steps[step]}</h1>
+        <div role="img" aria-label={`Step ${step + 1} of ${steps.length}`} className="mt-6 flex gap-1.5">{steps.map((s, i) => <span key={s} className={`h-1 flex-1 rounded-full ${i <= step ? 'mark bg-accent' : 'border border-edge'}`} />)}</div>
+        <h1 ref={title} tabIndex={-1} className="mt-8 text-[40px] leading-tight font-semibold tracking-tight outline-none phone:text-[32px]">{steps[step]}</h1>
         {step === 0 && <div className="mt-8"><Courses /></div>}
         {step === 1 && <SetupSchoolwork work={work} />}
         {step === 2 && (
@@ -85,8 +86,8 @@ export function Onboarding({ done }: { done: () => void }) {
           </div>
         )}
         <div className="mt-auto flex gap-2 pt-8">
-          {step > 0 && <button onClick={() => setStep(step - 1)} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium">Back</button>}
-          <button onClick={next} disabled={ACCOUNT && !courseIds.length} className="disabled:opacity-40 rounded-lg bg-accent px-5 py-2 text-sm font-medium text-on-accent">{step === 1 && !work.files.length ? 'Skip for now' : 'Continue'}</button>
+          {step > 0 && <button onClick={() => setStep(step - 1)} className={quiet}>Back</button>}
+          <button onClick={next} disabled={ACCOUNT && !courseIds.length} className={primary}>{step === 1 && !work.files.length ? 'Skip for now' : 'Continue'}</button>
         </div>
       </div>
       <Desk />

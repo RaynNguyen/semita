@@ -5,10 +5,10 @@ import { groupsOf, markDone, OVERDUE_DAYS, removeWork, takeBack, testKind } from
 import { PlanTime } from './PlanTime'
 import { getState, update, useStudy } from './state'
 import type { Snapshot } from './store'
+import { card, field, float, primary, quiet, title as pageTitle } from './ui'
 
 const date = (day: number) => dateOf(day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
-const button = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium phone:min-h-11'
-const field = 'min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-sm'
+const input = `${field} px-3 py-2`
 
 type Change = { said: string; before: Snapshot; after: Partial<Snapshot>; work: Deadline }
 
@@ -50,13 +50,13 @@ export function Homework() {
         </label>
         <div className={`min-w-0 flex-1 ${d.done ? '' : 'phone:basis-[calc(100%-52px)]'}`}>
           <p className={`break-words ${d.done ? 'text-muted line-through' : kind ? 'font-medium' : ''}`}>
-            {kind && !d.done && <span className="mr-1.5 rounded bg-miss-wash px-1.5 py-0.5 text-xs font-medium text-miss">{kind}</span>}{d.title}
+            {kind && !d.done && <span className="mr-1.5 rounded-md bg-miss-wash px-1.5 py-0.5 text-xs font-medium text-miss">{kind}</span>}{d.title}
           </p>
-          <p className="flex items-center gap-1.5 text-muted"><span className={`size-2 shrink-0 rounded-full ${dot[d.course]}`} /><span className="truncate">{courseName[d.course]}</span><span className="tnum shrink-0">· {date(d.day)}</span></p>
+          <p className="flex items-center gap-1.5 text-muted"><span className={`mark size-2 shrink-0 rounded-full ${dot[d.course]}`} /><span className="truncate">{courseName[d.course]}</span><span className="tnum shrink-0">· {date(d.day)}</span></p>
         </div>
         {!d.done && <PlanTime key={`${d.day} ${d.title}`} deadline={d} />}
         {/* The second click of a double click on Add lands here, because the form above has closed. */}
-        <button onClick={(e) => e.detail < 2 && change(d, `Removed ${d.title}.`, removeWork(study, d))} aria-label={`Remove ${d.title}`} className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink phone:size-11"><X size={16} strokeWidth={1.75} /></button>
+        <button onClick={(e) => e.detail < 2 && change(d, `Removed ${d.title}.`, removeWork(study, d))} aria-label={`Remove ${d.title}`} className="grid size-9 shrink-0 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink phone:size-11"><X size={16} strokeWidth={1.75} /></button>
       </li>
     )
   }
@@ -74,29 +74,29 @@ export function Homework() {
   const groups = groupsOf(study.deadlines)
   return (
     <div ref={root} className="mx-auto max-w-[820px] px-8 pt-8 pb-12 phone:px-4 phone:pt-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-[30px] font-medium">Homework</h1>
-        <div className="flex gap-2"><a href="#classes/plans" className={`${button} phone:flex phone:items-center`}>Daily plans</a><button data-add aria-expanded={adding} onClick={() => setAdding(!adding)} className={button}>Add homework</button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className={pageTitle}>Homework</h1>
+        <div className="flex gap-2"><a href="#classes/plans" className={`${quiet} phone:flex phone:min-h-11 phone:items-center`}>Daily plans</a><button data-add aria-expanded={adding} onClick={() => setAdding(!adding)} className={`${quiet} phone:min-h-11`}>Add homework</button></div>
       </div>
 
       {adding && (courseIds.length ? (
-        <form onSubmit={add} aria-label="Add homework" className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-surface p-4">
-          <label className="flex min-w-0 flex-[2_1_200px] flex-col gap-1 text-sm">Title<input name="title" required autoFocus maxLength={200} className={field} /></label>
-          <label className="flex min-w-0 flex-[1_1_160px] flex-col gap-1 text-sm">Course<select name="course" className={field}>{courseIds.map((id) => <option key={id} value={id}>{courseName[id]}</option>)}</select></label>
-          <label className="flex flex-col gap-1 text-sm phone:flex-[1_0_150px]">Due<input type="date" name="date" required defaultValue={isoOf(TODAY + 1)} min={isoOf(TODAY - OVERDUE_DAYS)} max={isoOf(LAST_DATE_DAY)} className={field} /></label>
-          <button className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent phone:min-h-11">Add</button>
+        <form onSubmit={add} aria-label="Add homework" className={`${card} mt-4 flex flex-wrap items-end gap-3 p-4`}>
+          <label className="flex min-w-0 flex-[2_1_200px] flex-col gap-1 text-sm">Title<input name="title" required autoFocus maxLength={200} className={input} /></label>
+          <label className="flex min-w-0 flex-[1_1_160px] flex-col gap-1 text-sm">Course<select name="course" className={input}>{courseIds.map((id) => <option key={id} value={id}>{courseName[id]}</option>)}</select></label>
+          <label className="flex flex-col gap-1 text-sm phone:flex-[1_0_150px]">Due<input type="date" name="date" required defaultValue={isoOf(TODAY + 1)} min={isoOf(TODAY - OVERDUE_DAYS)} max={isoOf(LAST_DATE_DAY)} className={input} /></label>
+          <button className={`${primary} phone:min-h-11`}>Add</button>
         </form>
-      ) : <p className="mt-4 rounded-2xl border border-line bg-surface p-4 text-sm">Add a course first. <a href="#connections" className="font-medium text-accent underline">Courses & accounts</a></p>)}
+      ) : <p className={`${card} mt-4 p-4 text-sm`}>Add a course first. <a href="#connections" className="font-medium text-accent underline phone:inline-flex phone:min-h-11 phone:items-center">Courses & accounts</a></p>)}
 
       {groups.map(([name, items]) => name === 'Done' ? (
         <details key={name} className="mt-6">
           <summary className="cursor-pointer py-2 text-sm font-medium text-muted phone:min-h-11">Done <span className="tnum">{items.length}</span></summary>
-          <ul aria-label="Done" className="mt-1 divide-y divide-line rounded-2xl border border-line bg-surface px-3">{items.map(row)}</ul>
+          <ul aria-label="Done" className={`${card} mt-1 divide-y divide-line px-3`}>{items.map(row)}</ul>
         </details>
       ) : (
         <section key={name} className="mt-6">
           <h2 className={`text-sm font-medium ${name === 'Overdue' ? 'text-miss' : 'text-muted'}`}>{name}</h2>
-          <ul aria-label={name} className="mt-2 divide-y divide-line rounded-2xl border border-line bg-surface px-3">{items.map(row)}</ul>
+          <ul aria-label={name} className={`${card} mt-2 divide-y divide-line px-3`}>{items.map(row)}</ul>
         </section>
       ))}
       {!study.deadlines.some((d) => !d.done) && <p className="mt-6 text-sm text-muted">Nothing due.</p>}
@@ -104,9 +104,9 @@ export function Homework() {
       {/* Stays in view, so Undo is one tap from a long list too. */}
       <div role="status" className="sticky bottom-3 mt-4">
         {last && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface py-1.5 pr-2 pl-4 text-sm shadow-[0_2px_6px_rgb(30_25_20/.08),0_16px_40px_-8px_rgb(30_25_20/.18)]">
-            <p className="min-w-0 truncate">{last.said}</p>
-            <button data-undo onClick={undo} className="shrink-0 rounded-lg px-3 py-1.5 font-medium text-accent hover:bg-surface-2 phone:min-h-11">Undo</button>
+          <div className={`${float} flex items-center justify-between gap-3 rounded-xl py-1.5 pr-2 pl-4 text-sm`}>
+            <p className="min-w-0 break-words">{last.said}</p>
+            <button data-undo onClick={undo} className="shrink-0 rounded-full px-3 py-1.5 font-medium text-accent hover:bg-surface-2 phone:min-h-11">Undo</button>
           </div>
         )}
       </div>

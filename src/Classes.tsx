@@ -10,28 +10,27 @@ import { CourseDetails, courseLink } from './SchoolPage'
 import { about } from './school'
 import { getState, update, useStudy } from './state'
 import { playlistLink, Previews, VideoPopup } from './Videos'
+import { card, field, primary, quiet, small, title } from './ui'
 
-const quiet = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium'
-const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
-const field = 'min-w-0 rounded-lg border border-line bg-surface px-2 py-1.5 text-sm'
 const outside = { target: '_blank', rel: 'noreferrer' } as const
 const keys = (ap: string, unit?: Unit) => (unit?.topics ?? topicsOf(ap)).map((t) => keyOf(ap, t.n))
 const label: Record<Status, string> = { new: 'Not started', started: 'Started', known: 'Known' }
 const s = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 export function StatusDot({ status }: { status: Status }) {
-  return <span role="img" aria-label={label[status]} title={label[status]} className={`grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] ${status === 'known' ? 'border-accent bg-accent text-on-accent' : status === 'started' ? 'border-accent' : 'border-line'}`}>
+  return <span role="img" aria-label={label[status]} title={label[status]} className={`grid size-5 shrink-0 place-items-center rounded-full border-[1.5px] ${status === 'known' ? 'mark border-accent bg-accent text-on-accent' : status === 'started' ? 'mark border-accent' : 'border-edge'}`}>
     {status === 'known' ? <Check size={12} strokeWidth={3} /> : status === 'started' && <span className="size-2 rounded-full bg-accent" />}
   </span>
 }
 
-/** One small block for each topic. */
+/** One small block for each topic. Height tells the state apart without colour: full known, half started, a baseline not started.
+ *  A whole class is too many blocks to count on a narrow screen, so there they join into one shape. */
 function Blocks({ ap, unit }: { ap: string; unit?: Unit }) {
   const study = useStudy()
   const all = keys(ap, unit)
   return (
-    <div role="img" aria-label={`${knownIn(study, all)} of ${all.length} topics known`} className={`flex h-2 ${unit ? 'gap-0.5' : 'gap-px'}`}>
-      {all.map((k) => { const status = statusAt(study, k); return <span key={k} className={`flex-1 rounded-[2px] ${status === 'known' ? 'bg-accent' : status === 'started' ? 'bg-accent/35' : 'bg-surface-2'}`} /> })}
+    <div role="img" aria-label={`${knownIn(study, all)} of ${all.length} topics known, ${all.filter((k) => statusAt(study, k) === 'started').length} started`} className={`flex h-2 items-end ${unit ? 'gap-0.5' : 'gap-px max-[1180px]:gap-0 max-[1180px]:*:rounded-none'}`}>
+      {all.map((k) => { const status = statusAt(study, k); return <span key={k} className={`mark flex-1 ${status === 'known' ? 'h-full rounded-[2px] bg-accent' : status === 'started' ? 'h-1/2 rounded-[1px] bg-accent' : 'h-0.5 bg-edge'}`} /> })}
     </div>
   )
 }
@@ -50,22 +49,22 @@ function ClassList() {
   return (
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <div className="flex items-center justify-between gap-6 phone:flex-wrap phone:gap-3">
-        <h1 className="font-display text-[30px] font-medium">Classes</h1>
-        <div className="flex flex-wrap items-center gap-3"><a href="#classes/plans" className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium phone:flex phone:min-h-11 phone:items-center">Daily plans</a>
-        <select aria-label="Add an AP class" value="" onChange={(e) => { update({ aps: [...aps, e.target.value] }); setGone(null) }} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
+        <h1 className={title}>Classes</h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-3"><a href="#classes/plans" className={`${quiet} phone:flex phone:min-h-11 phone:items-center`}>Daily plans</a>
+        <select aria-label="Add an AP class" value="" onChange={(e) => { update({ aps: [...aps, e.target.value] }); setGone(null) }} className={`${field} max-w-full px-3 py-2 font-medium`}>
           <option value="" disabled>Add an AP class</option>
           {Object.keys(channels).filter((ap) => !aps.includes(ap)).map((ap) => <option key={ap}>{ap}</option>)}
         </select></div>
       </div>
-      {gone && <p role="status" className="mt-4 flex items-center gap-3 text-sm text-muted">AP {gone.ap} removed. <button onClick={() => { update({ aps: gone.before }); setGone(null) }} className={quiet}>Undo</button></p>}
+      {gone && <p role="status" className="mt-4 flex items-center gap-3 text-sm text-muted">AP {gone.ap} removed. <button key={gone.ap} autoFocus onClick={() => { update({ aps: gone.before }); setGone(null) }} className={small}>Undo</button></p>}
       {!aps.length && <p className="mt-6 text-muted">Add your AP classes to see their units and videos.</p>}
       <ul className="mt-6 grid grid-cols-2 gap-5 phone:grid-cols-[minmax(0,1fr)] phone:gap-3">
         {aps.map((ap) => {
           const course = courseFor(ap), all = keys(ap)
           return (
             <li key={ap} className="relative">
-              <a href={classLink(ap)} className="block h-full min-h-[150px] rounded-2xl border border-line bg-surface p-6 hover:border-muted phone:min-h-0 phone:p-4">
-                <span className="flex items-center gap-2.5 pr-8 font-display text-2xl font-medium"><span className={`size-2.5 rounded-full ${course ? dot[course] : 'bg-muted'}`} />AP {ap}</span>
+              <a href={classLink(ap)} className={`${card} block h-full min-h-[150px] p-6 hover:border-muted phone:min-h-0 phone:p-4`}>
+                <span className="flex items-center gap-2.5 pr-8 text-2xl font-semibold tracking-tight"><span className={`mark size-2.5 rounded-full ${course ? dot[course] : 'bg-muted'}`} />AP {ap}</span>
                 {all.length ? <>
                   <span className="tnum mt-1 mb-6 block text-sm text-muted">{s(maps[ap]!.length, 'unit')} · {knownIn(study, all)} of {all.length} topics known{study.school && course && study.grades?.[course] && ` · ${study.grades[course]}`}</span>
                   <Blocks ap={ap} />
@@ -79,8 +78,8 @@ function ClassList() {
           const due = study.deadlines.filter((d) => d.course === id && !d.done).length
           return (
             <li key={id}>
-              <a href={about(study, id) ? courseLink(id) : '#homework'} className="block h-full rounded-2xl border border-line bg-surface p-6 hover:border-muted phone:p-4">
-                <span className="flex items-center gap-2.5 font-display text-2xl font-medium"><span className={`size-2.5 shrink-0 rounded-full ${dot[id]}`} /><span className="min-w-0 break-words">{courseName[id]}</span></span>
+              <a href={about(study, id) ? courseLink(id) : '#homework'} className={`${card} block h-full p-6 hover:border-muted phone:p-4`}>
+                <span className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight"><span className={`mark size-2.5 shrink-0 rounded-full ${dot[id]}`} /><span className="min-w-0 break-words">{courseName[id]}</span></span>
                 <span className="tnum mt-1 block text-sm text-muted">{[study.school && study.grades?.[id], due ? `${due} due in Homework` : 'Nothing due'].filter(Boolean).join(' · ')}</span>
               </a>
             </li>
@@ -107,13 +106,13 @@ function Tests({ ap }: { ap: string }) {
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
   }
   return (
-    <section aria-label="Tests" className="rounded-2xl border border-line bg-surface p-6 phone:p-4">
-      <div className="flex items-center justify-between"><h2 className="font-display text-xl font-medium">Tests</h2><button aria-expanded={open} onClick={() => { setOpen(!open); setError('') }} className={quiet}>{open ? 'Cancel' : 'Add a test'}</button></div>
+    <section aria-label="Tests" className={`${card} p-6 phone:p-4`}>
+      <div className="flex items-center justify-between"><h2 className="text-xl font-semibold tracking-tight">Tests</h2><button aria-expanded={open} onClick={() => { setOpen(!open); setError('') }} className={small}>{open ? 'Cancel' : 'Add a test'}</button></div>
       {open && (
         <form onSubmit={(e) => { e.preventDefault(); add(new FormData(e.currentTarget)) }} onChange={() => setError('')} className="mt-4 grid grid-cols-[auto_1fr] items-center gap-2 text-sm">
-          <label htmlFor="from">From</label><select id="from" name="from" className={field}><TopicOptions ap={ap} /></select>
-          <label htmlFor="to">To</label><select id="to" name="to" className={field}><TopicOptions ap={ap} /></select>
-          <label htmlFor="date">Date</label><input id="date" name="date" type="date" required min={isoOf(TODAY + 1)} max={isoOf(LAST_DATE_DAY)} className={field} />
+          <label htmlFor="from">From</label><select id="from" name="from" className={`${field} px-2 py-1.5`}><TopicOptions ap={ap} /></select>
+          <label htmlFor="to">To</label><select id="to" name="to" className={`${field} px-2 py-1.5`}><TopicOptions ap={ap} /></select>
+          <label htmlFor="date">Date</label><input id="date" name="date" type="date" required min={isoOf(TODAY + 1)} max={isoOf(LAST_DATE_DAY)} className={`${field} px-2 py-1.5`} />
           <button className={`${primary} col-start-2 w-fit`}>Add test</button>
           {error && <p role="alert" className="col-span-2 text-miss">{error}</p>}
         </form>
@@ -137,8 +136,8 @@ function Tests({ ap }: { ap: string }) {
 
 function Channels({ ap }: { ap: string }) {
   return (
-    <section aria-label="YouTube channels" className="rounded-2xl border border-line bg-surface px-6 pt-6 pb-3 phone:px-4 phone:pt-4">
-      <h2 className="font-display text-xl font-medium">YouTube channels</h2>
+    <section aria-label="YouTube channels" className={`${card} px-6 pt-6 pb-3 phone:px-4 phone:pt-4`}>
+      <h2 className="text-xl font-semibold tracking-tight">YouTube channels</h2>
       {channels[ap].length ? (
         <ul className="mt-2 divide-y divide-line">
           {channels[ap].map(([name, handle, good]) => (
@@ -169,8 +168,8 @@ function Finished({ ap, close }: { ap: string; close: (note?: string) => void })
   }
   const box = 'size-5 shrink-0 accent-accent'
   return (
-    <form aria-label="What have you finished?" onSubmit={(e) => { e.preventDefault(); save() }} className="rounded-2xl border border-line bg-surface">
-      <h2 className="px-6 pt-5 pb-3 font-display text-xl font-medium phone:px-4">What have you finished?</h2>
+    <form aria-label="What have you finished?" onSubmit={(e) => { e.preventDefault(); save() }} className={card}>
+      <h2 className="px-6 pt-5 pb-3 text-xl font-semibold tracking-tight phone:px-4">What have you finished?</h2>
       <ol className="divide-y divide-line border-y border-line">
         {maps[ap]!.map((u) => {
           const own = keys(ap, u), n = own.filter((k) => ticked.has(k)).length
@@ -203,32 +202,32 @@ function ClassPage({ ap }: { ap: string }) {
   const where = pace(study, ap)
   const here = study.markers?.[ap], course = courseFor(ap)
   if (!units) return (
-    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4"><Crumbs items={[['Classes', '#classes']]} /><h1 className="mt-1 mb-6 font-display text-[30px] font-medium">AP {ap}</h1><Channels ap={ap} /></div>
+    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4"><Crumbs items={[['Classes', '#classes']]} /><h1 className={`mt-1 mb-6 ${title}`}>AP {ap}</h1><Channels ap={ap} /></div>
   )
   return (
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-2">
       <Crumbs items={[['Classes', '#classes']]} />
-      <div className="mt-1 flex items-end justify-between gap-6 phone:flex-col phone:items-stretch phone:gap-3">
+      <div className="mt-1 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 phone:flex-nowrap phone:flex-col phone:items-stretch phone:gap-3">
         <div>
-          <h1 className="font-display text-[30px] font-medium">AP {ap}</h1>
+          <h1 className={title}>AP {ap}</h1>
           <p role="status" className="tnum text-sm text-muted">{where ? [where.behind && `${s(where.behind, 'topic')} to catch up`, where.ahead && `${s(where.ahead, 'topic')} ahead of class`].filter(Boolean).join(' · ') || 'Level with your class' : 'Choose where your class is to see if you are ahead.'}{note && ` · ${note}`}</p>
         </div>
         <div className="flex shrink-0 items-center gap-4 phone:flex-col phone:items-stretch phone:gap-3">
           {course && about(study, course) && <a href={courseLink(course)} className={`${quiet} text-center`}>Grades and work</a>}
-        <button ref={opener} aria-expanded={ticking} onClick={() => { setTicking(!ticking); setNote('') }} className={`${quiet} py-2 phone:min-h-11`}>Add what I’ve finished</button>
+        <button ref={opener} aria-expanded={ticking} onClick={() => { setTicking(!ticking); setNote('') }} className={`${quiet} phone:min-h-11`}>Add what I’ve finished</button>
         <label className="flex items-center gap-2 text-sm phone:flex-col phone:items-stretch phone:gap-1">My class is on
-          <select value={here ?? ''} onChange={(e) => update({ markers: { ...study.markers, [ap]: e.target.value } })} className="w-[280px] phone:w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
+          <select value={here ?? ''} onChange={(e) => update({ markers: { ...study.markers, [ap]: e.target.value } })} className={`${field} w-[280px] px-3 py-2 font-medium phone:w-full`}>
             <option value="" disabled>Choose a topic</option><TopicOptions ap={ap} />
           </select>
         </label>
         </div>
       </div>
       <div className="mt-6 grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-start gap-5 phone:grid-cols-[minmax(0,1fr)]">
-        {ticking ? <Finished ap={ap} close={(said = '') => { setTicking(false); setNote(said); opener.current?.focus() }} /> : <ol className="divide-y divide-line rounded-2xl border border-line bg-surface">
+        {ticking ? <Finished ap={ap} close={(said = '') => { setTicking(false); setNote(said); opener.current?.focus() }} /> : <ol className={`${card} divide-y divide-line`}>
           {units.map((u) => (
             <li key={u.n}>
               <a href={classLink(ap, `/${u.n}`)} className="group grid grid-cols-[36px_1fr_190px_16px] min-[1000px]:max-[1180px]:grid-cols-[36px_minmax(0,1fr)_110px_16px] items-center gap-4 px-6 py-4 phone:grid-cols-[28px_minmax(0,1fr)_16px] phone:gap-x-3 phone:gap-y-2 phone:px-4">
-                <span className="tnum font-display text-2xl text-muted">{u.n}</span>
+                <span className="tnum text-2xl font-semibold tracking-tight text-muted">{u.n}</span>
                 <span><span className="block font-medium group-hover:underline">{u.name}</span>{here?.startsWith(`${u.n}.`) && <span className="block text-sm text-accent">Your class is here</span>}</span>
                 <span className="phone:col-start-2 phone:row-start-2"><Blocks ap={ap} unit={u} /><span className="tnum mt-1.5 block text-xs text-muted">{knownIn(study, keys(ap, u))} of {u.topics.length} known</span></span>
                 <ChevronRight size={16} className="text-muted phone:col-start-3 phone:row-start-1" />
@@ -239,7 +238,7 @@ function ClassPage({ ap }: { ap: string }) {
         <div className="space-y-5">
           <Tests ap={ap} />
           <Channels ap={ap} />
-          <a href={`https://apcentral.collegeboard.org/courses/ap-${ap.toLowerCase()}/exam/past-exam-questions`} {...outside} className="flex items-center justify-between rounded-2xl border border-line bg-surface px-6 py-4 text-sm font-medium hover:underline phone:gap-3 phone:px-4">Past exam questions from College Board<ArrowUpRight size={16} className="text-muted" aria-label="Opens College Board" /></a>
+          <a href={`https://apcentral.collegeboard.org/courses/ap-${ap.toLowerCase()}/exam/past-exam-questions`} {...outside} className={`${card} flex items-center justify-between px-6 py-4 text-sm font-medium hover:underline phone:gap-3 phone:px-4`}>Past exam questions from College Board<ArrowUpRight size={16} className="text-muted" aria-label="Opens College Board" /></a>
         </div>
       </div>
     </div>
@@ -251,7 +250,7 @@ function Watch({ topicKey, videos, play }: { topicKey: string; videos: Video[]; 
   const chip = 'tnum rounded-full border border-line px-3 py-1 text-sm whitespace-nowrap hover:border-accent hover:text-accent phone:flex phone:min-h-11 phone:items-center phone:gap-1 phone:px-2.5 phone:text-xs'
   return <div className="flex w-[400px] shrink-0 flex-wrap gap-2 min-[1000px]:max-[1180px]:w-52 phone:order-1 phone:w-full">{[...new Set(videos.map((v) => v.by))].map((by) => {
     const own = videos.filter((v) => v.by === by), [first] = own, min = own.reduce((sum, v) => sum + v.min, 0)
-    const props = { title: first.title, className: chip, 'aria-label': `${by} ${min} min: watch ${topicOf(topicKey)!.name}` }
+    const props = { title: first.title, className: chip, 'aria-label': `${by} ${min} min: watch ${topicOf(topicKey)!.name}${first.away ? ', opens YouTube' : ''}` }
     const text = <>{by} <span className="text-muted">{min} min{first.away && ' ↗'}</span></>
     return first.away ? <a key={by} href={`https://www.youtube.com/watch?v=${first.id}`} {...outside} {...props}>{text}</a> : <button key={by} onClick={() => play(first)} {...props}>{text}</button>
   })}</div>
@@ -277,7 +276,7 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
       <Crumbs items={[['Classes', '#classes'], [`AP ${ap}`, classLink(ap)]]} />
       <div className="mt-1 flex items-end justify-between gap-6 phone:flex-col phone:items-stretch phone:gap-3">
         <div>
-          <h1 className="font-display text-[30px] leading-tight font-medium">Unit {unit.n}: {unit.name}</h1>
+          <h1 className={`${title} leading-tight`}>Unit {unit.n}: {unit.name}</h1>
           <p role="status" className="tnum text-sm text-muted">{knownIn(study, all)} of {all.length} known{note && ` · ${note}`}</p>
         </div>
         <div className="flex shrink-0 gap-2 phone:flex-wrap">
@@ -285,7 +284,7 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
           <button disabled={!open.length} onClick={plan} className={primary}>{todo.length && !open.length ? 'Unit planned' : open.length < todo.length ? 'Plan the rest' : 'Plan this unit'}</button>
         </div>
       </div>
-      <ol className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface">
+      <ol className={`${card} mt-6 divide-y divide-line`}>
         {unit.topics.map((t) => {
           const key = keyOf(ap, t.n), session = plannedFor(study, key)
           return (
@@ -302,9 +301,9 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
       </ol>
       {playing && <VideoPopup title={sessionTitle(keyOf(ap, playing.t.n))} videos={playing.t.videos} first={playing.video} link={linkTo(keyOf(ap, playing.t.n))} close={() => setPlaying(null)} />}
       <div className="mt-5 flex flex-wrap gap-3 phone:flex-col">
-        {teachers.map(({ by, own }) => <a key={by} href={playlistLink(own)} {...outside} className={`${quiet} tnum flex items-center gap-2 phone:min-h-11`}><ListVideo size={16} className="text-accent" />Unit playlist · {by} · {s(own.length, 'video')}<ArrowUpRight size={16} className="ml-auto text-muted" aria-label="Opens YouTube" /></a>)}
-        <a href={`https://www.youtube.com/watch?v=${unit.review.id}`} {...outside} title={unit.review.title} className={`${quiet} tnum flex items-center gap-2 phone:min-h-11 phone:justify-between`}>Whole unit in {unit.review.min} min · {unit.review.by}<ArrowUpRight size={16} className="text-muted" aria-label="Opens YouTube" /></a>
-        <a href={unit.khan} {...outside} className={`${quiet} flex items-center gap-2 phone:min-h-11 phone:justify-between`}>Practice on Khan Academy<ArrowUpRight size={16} className="text-muted" aria-label="Opens Khan Academy" /></a>
+        {teachers.map(({ by, own }) => <a key={by} href={playlistLink(own)} {...outside} className={`${small} tnum flex items-center gap-2 phone:min-h-11`}><ListVideo size={16} className="text-accent" />Unit playlist · {by} · {s(own.length, 'video')}<ArrowUpRight size={16} className="ml-auto text-muted" aria-label="Opens YouTube" /></a>)}
+        <a href={`https://www.youtube.com/watch?v=${unit.review.id}`} {...outside} title={unit.review.title} className={`${small} tnum flex items-center gap-2 phone:min-h-11 phone:justify-between`}>Whole unit in {unit.review.min} min · {unit.review.by}<ArrowUpRight size={16} className="text-muted" aria-label="Opens YouTube" /></a>
+        <a href={unit.khan} {...outside} className={`${small} flex items-center gap-2 phone:min-h-11 phone:justify-between`}>Practice on Khan Academy<ArrowUpRight size={16} className="text-muted" aria-label="Opens Khan Academy" /></a>
       </div>
     </div>
   )

@@ -9,18 +9,17 @@ import { useImport } from './useImport'
 import { disconnect, sync, useConnections } from './links'
 import { courseIds, courseName, dateOf, dayOf, dot, LAST_DATE_DAY, ME, TODAY, type Course } from './data'
 import { ACCOUNT } from './mode'
+import { field, primary, quiet, title } from './ui'
 import { getState, update, useStudy } from './state'
 import { courseOf, syncSchoology } from './sync'
 
-const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium disabled:opacity-40'
-const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
 const dateName = (day: number) => dateOf(day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
 
 export function Row({ icon: Icon, name, status, error, actions, children }: { icon: LucideIcon; name: string; status: ReactNode; error?: string; actions: ReactNode; children?: ReactNode }) {
   return (
     <section aria-label={name} className="py-5">
       <div className="flex items-center gap-4 phone:flex-wrap phone:gap-y-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-wash text-accent"><Icon size={19} strokeWidth={1.75} /></span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-ink"><Icon size={19} strokeWidth={1.75} /></span>
         <div className="min-w-0 flex-1">
           <h3 className="font-medium">{name}</h3>
           <p role="status" className="tnum text-sm text-muted">{status}</p>
@@ -67,7 +66,7 @@ function Google() {
           </ol>
           <div className="mt-4 flex gap-2">
             {/* Hidden like a password: the link opens the calendar for anyone who sees it. */}
-            <input name="link" type="password" required autoFocus autoComplete="off" aria-label="Google Calendar link" placeholder="Paste the link" className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm" />
+            <input name="link" type="password" required autoFocus autoComplete="off" aria-label="Google Calendar link" placeholder="Paste the link" className={`${field} w-full px-3 py-2`} />
             <button disabled={busy} className={`${primary} shrink-0`}>{busy ? 'Checking…' : 'Connect'}</button>
           </div>
           <p className="mt-2 text-sm text-muted">The link is private. Semita keeps it on this Mac.</p>
@@ -91,10 +90,10 @@ function Work() {
     <ul aria-label="Due in Schoology" className="divide-y divide-line">
       {items.map(({ x, day, course }) => (
         <li key={x.uid} className="flex items-center gap-3 py-2 text-sm phone:flex-wrap">
-          <span className={`size-2 shrink-0 rounded-full ${course ? dot[course as Course] : 'bg-line'}`} />
+          <span className={`size-2 shrink-0 rounded-full ${course ? `mark ${dot[course as Course]}` : 'bg-edge'}`} />
           <span className="min-w-0 flex-1 truncate" title={x.title}>{x.title}</span>
           {!course && (
-            <select aria-label={`Course for ${x.title}`} value="" onChange={(e) => pick(x, e.target.value as Course | 'skip')} className="rounded border border-line bg-surface px-1.5 py-1">
+            <select aria-label={`Course for ${x.title}`} value="" onChange={(e) => pick(x, e.target.value as Course | 'skip')} className={`${field} px-1.5 py-1`}>
               <option value="" disabled>Choose a course</option>
               {courseIds.map((id) => <option key={id} value={id}>{courseName[id]}</option>)}
               <option value="skip">Not schoolwork</option>
@@ -111,7 +110,7 @@ function Grades() {
   const { grades = {} } = useStudy()
   const list = courseIds.filter((id) => grades[id])
   if (!list.length) return <p className="text-sm text-muted">No grades posted yet.</p>
-  return <ul aria-label="Grades" className="divide-y divide-line text-sm">{list.map((id) => <li key={id} className="flex items-center gap-3 py-2"><span className={`size-2 rounded-full ${dot[id]}`} /><span className="flex-1">{courseName[id]}</span><span className="tnum">{grades[id]}</span></li>)}</ul>
+  return <ul aria-label="Grades" className="divide-y divide-line text-sm">{list.map((id) => <li key={id} className="flex items-center gap-3 py-2"><span className={`mark size-2 rounded-full ${dot[id]}`} /><span className="flex-1">{courseName[id]}</span><span className="tnum">{grades[id]}</span></li>)}</ul>
 }
 
 const fileButton = `${quiet} phone:flex phone:min-h-11 phone:items-center cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`
@@ -137,7 +136,7 @@ function DemoAccounts() {
       <Row icon={GraduationCap} name="PowerSchool" status="Add a file of your assignments (.csv)." actions={choose('PowerSchool', '.csv')} />
       {!ACCOUNT && <Row icon={CalendarDays} name="Google Calendar" status="Not connected in this demo. It connects when you run your own copy." actions={null} />}
       <div className="py-5">
-        {ACCOUNT ? <p role="status" className="text-sm text-muted empty:hidden">{note}</p> : <div className="flex items-center justify-between gap-6 phone:flex-col phone:items-start phone:gap-3">
+        {ACCOUNT ? <p role="status" className="text-sm text-muted empty:sr-only">{note}</p> : <div className="flex items-center justify-between gap-6 phone:flex-col phone:items-start phone:gap-3">
           <p role="status" className="text-sm text-muted">{note || 'No school files here? Try it with made-up ones.'}</p>
           <button onClick={() => { setNote(''); void work.sample() }} className={quiet}>Use sample files</button>
         </div>}
@@ -151,10 +150,10 @@ function DemoAccounts() {
 export function Connections() {
   return (
     <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
-      <h1 className="font-display text-[30px] font-medium">Courses & accounts</h1>
-      <h2 className="mt-6 mb-3 font-display text-xl font-medium">Your courses</h2>
+      <h1 className={title}>Courses & accounts</h1>
+      <h2 className="mt-6 mb-3 text-xl font-semibold tracking-tight">Your courses</h2>
       <Courses />
-      <h2 className="mt-10 font-display text-xl font-medium">{ACCOUNT ? 'Your schoolwork' : 'Your accounts'}</h2>
+      <h2 className="mt-10 text-xl font-semibold tracking-tight">{ACCOUNT ? 'Your schoolwork' : 'Your accounts'}</h2>
       <div className="mt-1 divide-y divide-line">
         {ME ? <>
           <School kind="schoology" icon={NotebookPen} name="Schoology"><Work /></School>

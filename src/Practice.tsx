@@ -12,6 +12,7 @@ import { isDone, practiceSkill, recordAnswer, sessionAnswers, SKILL, skillName, 
 import { getState, update, useStudy } from './state'
 import { TopicQuestions } from './TopicPage'
 import { askable, classes, courseFor, keyOf, linkTo, maps, newNumbers, statusAt, topicOf, topicOfSkill, type Topic } from './topics'
+import { card, primary, quiet, small, title } from './ui'
 
 const FIRST_SEED = 2380164672 // shuffles the approved first question into A 12, B 2, C 0.33, D 2.03
 
@@ -37,16 +38,18 @@ function NumberLine({ picked, correct, all }: { picked: number; correct: number;
   const away = Math.abs(picked - correct).toFixed(2)
   const mid = (X(picked) + X(correct)) / 2
   return (
-    <svg viewBox="0 0 320 64" className="w-full" role="img" aria-label={`Your answer is ${away} away from the correct answer`}>
-      <line x1="12" y1="36" x2="308" y2="36" stroke="var(--line)" strokeWidth="1.5" />
+    <svg viewBox="0 0 320 64" className="w-full text-[13px] max-[380px]:text-[16px]" role="img" aria-label={`Your answer is ${away} away from the correct answer. Your answer: ${picked}. Correct answer: ${correct}.`}>
+      <line x1="12" y1="36" x2="308" y2="36" stroke="var(--edge)" strokeWidth="1.5" />
       {[0, 1, 2, 3, 4].map((i) => (i * max) / 4).map((t) => (
-        <g key={t}><line x1={X(t)} y1="32" x2={X(t)} y2="40" stroke="var(--line)" /><text x={X(t)} y="58" textAnchor="middle" fontSize="13" fill="var(--muted)">{t}</text></g>
+        <g key={t}><line x1={X(t)} y1="32" x2={X(t)} y2="40" stroke="var(--edge)" /><text x={X(t)} y="58" textAnchor="middle" fill="var(--muted)">{t}</text></g>
       ))}
       <path d={`M${X(picked)} 28 Q ${mid} 10 ${X(correct)} 28`} fill="none" stroke="var(--miss)" strokeWidth="1.5" strokeLinecap="round" />
-      <text x={Math.max(30, mid)} y="11" textAnchor="middle" fontSize="13" fontWeight="500" fill="var(--miss)">{away} away</text>
+      <text x={Math.max(30, mid)} y="12" textAnchor="middle" fontWeight="500" fill="var(--miss)">{away} away</text>
       {all.filter((v) => v !== correct && v !== picked).map((v) => <circle key={v} cx={X(v)} cy="36" r="4" fill="var(--surface)" stroke="var(--muted)" strokeWidth="1.5" />)}
-      <circle cx={X(correct)} cy="36" r="6" fill="var(--accent)" />
-      <circle cx={X(picked)} cy="36" r="5.5" fill="var(--miss)" />
+      {/* Different shapes, not only colours: a dot with a check for correct, a cross for yours. */}
+      <circle className="mark" cx={X(correct)} cy="36" r="7" fill="var(--ok)" />
+      <path className="mark" d={`M${X(correct) - 3.5} 36l2.5 2.5 4.5-5`} fill="none" stroke="var(--surface)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path className="mark" d={`M${X(picked) - 5} 31l10 10m0-10l-10 10`} fill="none" stroke="var(--miss)" strokeWidth="3" strokeLinecap="round" />
     </svg>
   )
 }
@@ -55,8 +58,6 @@ const Numbers = ({ pick, answer, all, text }: { pick: number; answer: number; al
   ? <p className="tnum mt-3 text-sm">You chose {pick}. The answer is {answer}, so you were {Math.abs(pick - answer).toFixed(2)} away.</p>
   : <div className="mt-3"><NumberLine picked={pick} correct={answer} all={all} /></div>
 
-const quiet = 'rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium'
-const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent'
 const practiceLink = (...path: string[]) => ['#practice', ...path.map(encodeURIComponent)].join('/')
 const named = (from: readonly string[], part?: string) => from.find((x) => x === part || encodeURIComponent(x) === part)
 const mySkills = [...new Set(ME?.items.map((i) => i.skill))]
@@ -79,21 +80,21 @@ function Choose({ aps, ap }: { aps: string[]; ap?: string }) {
   const row = 'group flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-2 phone:min-h-11'
   return (
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
-      <h1 className="font-display text-[30px] font-medium">Practice</h1>
+      <h1 className={title}>Practice</h1>
       {due && answered < total && (
-        <section aria-label="Planned review" className="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-6 phone:flex-col phone:items-stretch phone:p-4">
-          <div><p className="text-sm text-muted">Planned review · AP Statistics</p><p className="mt-1 font-display text-2xl font-medium">{skillName(due)}</p></div>
+        <section aria-label="Planned review" className={`${card} mt-6 flex items-center justify-between gap-4 p-6 phone:flex-col phone:items-stretch phone:p-4`}>
+          <div><p className="text-sm text-muted">Planned review · AP Statistics</p><p className="mt-1 text-2xl font-semibold tracking-tight">{skillName(due)}</p></div>
           <a href="#practice/review" className={`${primary} tnum flex shrink-0 items-center justify-center gap-2 phone:min-h-11`}><Play size={14} fill="currentColor" />{answered ? `Continue, ${total - answered} left` : `Start ${total} questions`}</a>
         </section>
       )}
       {ap ? <>
-        <h2 className="mt-8 font-display text-xl font-medium phone:mt-6">Choose a course</h2>
+        <h2 className="mt-8 text-xl font-semibold tracking-tight phone:mt-6">Choose a course</h2>
         <nav aria-label="Courses" className="mt-3 flex flex-wrap gap-2">
           {aps.map((x) => { const course = courseFor(x); return (
-            <a key={x} href={practiceLink(x)} aria-current={x === ap ? 'true' : undefined} className={`flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium phone:min-h-11 ${x === ap ? 'border-accent bg-accent-wash text-accent' : 'border-line bg-surface hover:border-muted'}`}>
-              <span className={`size-2.5 rounded-full ${course ? dot[course] : 'bg-muted'}`} />AP {x}</a>) })}
+            <a key={x} href={practiceLink(x)} aria-current={x === ap ? 'true' : undefined} className={`flex items-center gap-2 rounded-[10px] text-sm phone:min-h-11 ${x === ap ? 'border-2 border-ink bg-surface-2 px-[15px] py-[7px] font-semibold' : 'border border-edge bg-surface px-4 py-2 font-medium hover:border-muted'}`}>
+              <span className={`mark size-2.5 rounded-full ${course ? dot[course] : 'bg-muted'}`} />AP {x}</a>) })}
         </nav>
-        <ul aria-label={`AP ${ap} topics`} className="mt-5 divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ul aria-label={`AP ${ap} topics`} className={`${card} mt-5 divide-y divide-line`}>
           {ap === 'Statistics' && mySkills.length > 0 && (
             <li className="grid grid-cols-[240px_minmax(0,1fr)] gap-x-4 px-6 py-3 phone:grid-cols-[minmax(0,1fr)] phone:px-2">
               <h3 className="py-2 text-sm font-medium phone:px-3">Your own questions</h3>
@@ -118,13 +119,13 @@ function TopicPractice({ ap, topic }: { ap: string; topic: Topic }) {
   const key = keyOf(ap, topic.n)
   const [draws, setDraws] = useState(0)
   useEffect(() => { if (!getState().topics?.[key]?.questions?.length && drillTopics.includes(key)) update(newNumbers(getState(), key)) }, [key])
-  const redraw = drillTopics.includes(key) && <button onClick={() => { update(newNumbers(getState(), key)); setDraws(draws + 1); document.querySelector('main')?.scrollTo(0, 0) }} className={quiet}>New numbers</button>
+  const redraw = drillTopics.includes(key) && <button onClick={() => { update(newNumbers(getState(), key)); setDraws(draws + 1); document.querySelector('main')?.scrollTo(0, 0) }} className={small}>New numbers</button>
   const watch = 'flex items-center gap-1.5 text-sm font-medium text-accent hover:underline phone:min-h-11'
   return (
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-2">
       <Crumbs items={[['Practice', '#practice'], [`AP ${ap}`, practiceLink(ap)]]} />
       <div className="mt-1 flex items-start justify-between gap-6 phone:flex-col phone:gap-3">
-        <h1 className="font-display text-[30px] leading-tight font-medium"><span className="tnum text-muted">{topic.n}</span> {topic.name}</h1>
+        <h1 className={`${title} leading-tight`}><span className="tnum text-muted">{topic.n}</span> {topic.name}</h1>
         <div className="flex shrink-0 items-center gap-4"><a href={linkTo(key)} className={watch}><Play size={14} />Watch {topic.n}</a>{redraw}</div>
       </div>
       <TopicQuestions key={draws} ap={ap} topic={topic} more={redraw} again={<a href={linkTo(key)} className={watch}><Play size={14} />Watch {topic.n}</a>} />
@@ -137,8 +138,8 @@ function Review({ chosen, done }: { chosen?: string; done: () => void }) {
   const [skill] = useState(() => chosen ?? practiceSkill(study)) // held for the visit: finishing a topic makes the next one current
   if (!skill) return (
     <div className="px-8 pt-6 phone:px-4 phone:pt-4">
-      <h1 className="font-display text-[30px] font-medium">Nothing left to practice this week</h1>
-      <button onClick={done} className="mt-6 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent">Back to Today</button>
+      <h1 className={title}>Nothing left to practice this week</h1>
+      <button onClick={done} className={`${primary} mt-6`}>Back to Today</button>
     </div>
   )
   return <Session skill={skill} done={done} />
@@ -163,11 +164,11 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
   const todays = sessionAnswers(study, skill)
   if (index >= TOTAL) return (
     <div className="px-8 pt-6 phone:px-4 phone:pt-4">
-      <h1 ref={top} tabIndex={-1} className="font-display text-[30px] font-medium">Review done</h1>
-      <p className="tnum mt-6 font-display text-[44px] leading-none font-medium">{todays.filter((a) => a.correct).length} <span className="text-2xl text-muted">of {TOTAL} right</span></p>
+      <h1 ref={top} tabIndex={-1} className={title}>Review done</h1>
+      <p className="tnum mt-6 text-[44px] leading-none font-semibold tracking-tight">{todays.filter((a) => a.correct).length} <span className="text-2xl text-muted">of {TOTAL} right</span></p>
       <p className="tnum mt-4 text-sm">{skillName(skill)} is now {pct(study.mastery[skillName(skill)])}%.</p>
       <p className="mt-2 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(study.cards[skill].due)}</p>
-      <div className="mt-6 flex items-center gap-3"><button onClick={done} className={primary}>Back to Today</button><a href="#practice" className={`${quiet} py-2 phone:flex phone:min-h-11 phone:items-center`}>Practice something else</a></div>
+      <div className="mt-6 flex items-center gap-3"><button onClick={done} className={primary}>Back to Today</button><a href="#practice" className={`${quiet} phone:flex phone:min-h-11 phone:items-center`}>Practice something else</a></div>
     </div>
   )
   const { id, prompt, html, worked, source, choices, correct } = questions[index]
@@ -191,29 +192,30 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
 
   return (
     <div className="flex h-full flex-col">
+      <p role="status" className="sr-only">{checked ? wrong ? `Not right. The answer is ${correct}.` : 'Right.' : ''}</p>
       <header className="flex items-center justify-between px-8 pt-6 phone:flex-col phone:items-start phone:gap-2 phone:px-4 phone:pt-4">
-        <h1 ref={top} tabIndex={-1} className="scroll-mt-4 font-display text-[30px] font-medium">{skillName(skill)} review</h1>
+        <h1 ref={top} tabIndex={-1} className={`scroll-mt-4 ${title}`}>{skillName(skill)} review</h1>
         <div className="flex items-center gap-3" aria-label={`Question ${index + 1} of ${TOTAL}`}>
-          <div className="flex gap-1">{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={`h-1.5 w-5 rounded-full ${i < index ? 'bg-accent' : i === index ? 'bg-ink' : 'bg-surface-2'}`} />)}</div>
+          <div className="flex gap-1">{Array.from({ length: TOTAL }, (_, i) => <span key={i} className={`mark w-5 self-center rounded-full ${i < index ? 'h-1.5 bg-accent' : i === index ? 'h-2.5 bg-ink' : 'h-1.5 border border-edge'}`} />)}</div>
           <span className="tnum text-sm text-muted">{index + 1} of {TOTAL}</span>
         </div>
       </header>
 
       <div className={`mx-auto mt-[5vh] flex w-full items-start gap-6 px-8 pb-8 phone:mt-4 phone:flex-col phone:items-stretch phone:gap-4 phone:px-4 ${checked ? 'max-w-[1040px]' : 'max-w-[720px]'}`}>
-        <section className="flex-1 rounded-2xl border border-line bg-surface p-7 phone:p-4">
+        <section className={`${card} flex-1 p-7 phone:p-4`}>
           <div className="flex items-center gap-3 border-b border-dashed border-line pb-3">
             <span className="tnum grid size-7 place-items-center rounded bg-ink text-sm font-medium text-bg">{index + 1}</span>
-            <button onClick={() => setMarked(!marked)} aria-pressed={marked} className={`flex items-center gap-1.5 text-sm phone:min-h-11 ${marked ? 'text-ink' : 'text-muted'}`}>
+            <button onClick={() => setMarked(!marked)} aria-pressed={marked} className={`flex min-h-6 items-center gap-1.5 text-sm phone:min-h-11 ${marked ? 'text-ink' : 'text-muted'}`}>
               <Bookmark size={16} fill={marked ? 'currentColor' : 'none'} /> Mark for review
             </button>
-            <button onClick={() => setElim(!elim)} aria-pressed={elim} aria-label="Cross out choices" className={`ml-auto rounded-md border px-2 py-0.5 text-xs font-medium line-through ${elim ? 'border-ink text-ink' : 'border-line text-muted'} phone:min-h-11`}>ABC</button>
+            <button onClick={() => setElim(!elim)} aria-pressed={elim} aria-label="Cross out choices" className={`ml-auto min-h-6 rounded-md border px-2 py-0.5 text-xs font-medium line-through ${elim ? 'border-ink bg-surface-2 text-ink' : 'border-edge text-muted'} phone:min-h-11`}>ABC</button>
           </div>
 
           {/* The HTML comes only from the student's own file. docs/PRIVATE-COPY.md says to use only questions you trust. */}
-          {html ? <div className="q mt-5 font-display text-[21px] leading-[1.45]" dangerouslySetInnerHTML={{ __html: prompt }} />
-            : <p className="mt-5 font-display text-[21px] leading-[1.45]">{prompt}</p>}
+          {html ? <div className="q mt-5 text-[21px] leading-[1.45]" dangerouslySetInnerHTML={{ __html: prompt }} />
+            : <p className="mt-5 text-[21px] leading-[1.45]">{prompt}</p>}
 
-          <div className="mt-6 space-y-2.5">
+          <div role="group" aria-label="Choices" className="mt-6 space-y-2.5">
             {choices.map((c) => {
               const isPick = picked === c.k, isRight = checked && c.k === correct, isWrong = checked && isPick && c.k !== correct
               const out = crossed.includes(c.k)
@@ -224,17 +226,17 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
                     onClick={() => setPicked(c.k)}
                     aria-pressed={isPick}
                     className={`flex flex-1 items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors phone:min-w-0 phone:flex-wrap phone:gap-x-3 phone:px-3 ${
-                      isRight ? 'border-accent bg-accent-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-muted'
-                    } ${out ? 'opacity-45' : ''}`}
+                      isRight ? 'border-ok bg-ok-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-edge hover:border-muted'
+                    } ${out && !checked ? 'opacity-60' : ''}`}
                   >
-                    <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'border-ink bg-ink text-bg' : isRight ? 'border-accent bg-accent text-on-accent' : isWrong ? 'border-miss bg-miss text-surface' : 'border-muted'}`}>{c.k}</span>
-                    {html ? <span className={`font-display text-lg leading-snug ${out ? 'line-through' : ''}`} dangerouslySetInnerHTML={{ __html: c.v }} />
-                      : <span className={`tnum font-display text-xl ${out ? 'line-through' : ''}`}>{c.v}</span>}
-                    {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-accent"><Check size={16} /> Correct</span>}
+                    <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'mark border-ink bg-ink text-bg' : isRight ? 'mark border-ok bg-ok text-surface' : isWrong ? 'mark border-miss bg-miss text-surface' : 'border-muted'}`}>{c.k}</span>
+                    {html ? <span className={`text-lg leading-snug ${out ? 'line-through' : ''}`} dangerouslySetInnerHTML={{ __html: c.v }} />
+                      : <span className={`tnum text-xl ${out ? 'line-through' : ''}`}>{c.v}</span>}
+                    {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-ok"><Check size={16} /> Correct</span>}
                     {isWrong && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-miss"><X size={16} /> Your answer</span>}
                   </button>
                   {elim && !checked && (
-                    <button onClick={() => setCrossed(out ? crossed.filter((x) => x !== c.k) : [...crossed, c.k])} aria-label={out ? `Undo crossing out ${c.k}` : `Cross out ${c.k}`} className="w-12 text-xs text-muted underline-offset-2 hover:underline">{out ? 'Undo' : <span className="line-through">{c.k}</span>}</button>
+                    <button onClick={() => setCrossed(out ? crossed.filter((x) => x !== c.k) : [...crossed, c.k])} aria-label={out ? `Undo crossing out ${c.k}` : `Cross out ${c.k}`} className="min-h-6 w-12 text-xs text-muted underline-offset-2 hover:underline">{out ? 'Undo' : <span className="line-through">{c.k}</span>}</button>
                   )}
                 </div>
               )
@@ -245,10 +247,12 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
             {!checked ? (
               <>
                 <span className="text-sm text-muted phone:basis-full">How sure are you?</span>
-                {[['Not sure', false], ['Sure', true]].map(([label, v]) => (
-                  <button key={String(label)} onClick={() => setSure(v as boolean)} aria-pressed={sure === v} className={`rounded-full border px-3 py-1 text-sm ${sure === v ? 'border-ink bg-ink text-bg' : 'border-line'}`}>{label}</button>
-                ))}
-                <button disabled={!picked || sure === null} onClick={check} className="ml-auto rounded-lg bg-accent px-5 py-2 text-sm font-medium text-on-accent disabled:opacity-40">Check</button>
+                <div role="group" aria-label="How sure are you" className="flex gap-2">
+                  {[['Not sure', false], ['Sure', true]].map(([label, v]) => (
+                    <button key={String(label)} onClick={() => setSure(v as boolean)} aria-pressed={sure === v} className={`rounded-[10px] border px-3 py-1 text-sm ${sure === v ? 'mark border-ink bg-ink text-bg' : 'border-edge'}`}>{label}</button>
+                  ))}
+                </div>
+                <button disabled={!picked || sure === null} onClick={check} className={`${primary} ml-auto min-w-24`}>Check</button>
               </>
             ) : (
               <span className="text-xs text-muted">{source ?? 'Made by Semita. The answer is computed, not written by AI.'}</span>
@@ -259,28 +263,30 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
         {result && (
           <aside ref={phone ? bringUp : undefined} className="scroll-mt-4 sticky top-6 w-[340px] shrink-0 space-y-4 phone:static phone:w-full">
             {wrong && pick ? (
-              <div className="rounded-2xl bg-miss-wash p-5 phone:px-3">
+              <div className={`${card} p-5 phone:px-3`}>
                 <p className="font-medium text-miss">{pick.rule}</p>
                 {html ? <div className="q mt-3 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: worked }} /> : <Numbers pick={+pick.v} answer={+answer} all={choices.map((c) => +c.v)} text={study.explain === 'text'} />}
                 {!html && <p className="tnum mt-2 text-sm">{worked}</p>}
-                {topic && <a href={linkTo(topic)} className="mt-3 flex items-center gap-1.5 text-sm font-medium text-miss hover:underline phone:min-h-11"><Play size={14} />Watch {topicOf(topic)!.n}</a>}
+                {topic && <a href={linkTo(topic)} className="mt-3 flex min-h-6 items-center gap-1.5 text-sm font-medium text-accent hover:underline phone:min-h-11"><Play size={14} />Watch {topicOf(topic)!.n}</a>}
               </div>
             ) : (
-              <div className="rounded-2xl bg-accent-wash p-5">
-                <p className="font-medium text-accent">{sure === false ? 'Right, but you were not sure' : 'Right'}</p>
+              <div className="rounded-2xl bg-ok-wash p-5">
+                <p className="font-medium text-ok">{sure === false ? 'Right, but you were not sure' : 'Right'}</p>
                 {sure === false && <p className="mt-1 text-sm">It still comes back soon, so a lucky guess does not count as mastered.</p>}
                 {html && <div className="q mt-3 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: worked }} />}
               </div>
             )}
-            <div className="rounded-2xl border border-line bg-surface p-5">
+            <div className={`${card} p-5`}>
               <div className="flex justify-between text-sm"><span>{skillName(skill)}</span><span className="tnum">{result.from === undefined ? 'New' : pct(result.from)} → {pct(result.to)}%</span></div>
               <div className="relative mt-2 h-1.5 rounded-full bg-surface-2">
                 <span className="absolute inset-y-0 left-0 rounded-full bg-muted/30" style={{ width: `${pct(result.from ?? 0)}%` }} />
-                <span className={`absolute inset-y-0 left-0 rounded-full ${wrong ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${pct(result.to)}%` }} />
+                <span className={`mark absolute inset-y-0 left-0 rounded-full ${wrong ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${pct(result.to)}%` }} />
+                {/* A tick where mastery was before this answer: the pale fill alone is too faint. */}
+                {result.from !== undefined && <span className="mark absolute -inset-y-1 w-0.5 bg-ink" style={{ left: `calc(${pct(result.from)}% - 1px)` }} />}
               </div>
               <p className="mt-4 flex items-center gap-2 text-sm"><CalendarClock size={16} className="text-muted" />Back {back(result.due)}</p>
             </div>
-            <button autoFocus={!phone} onClick={next} className="w-full rounded-lg bg-accent py-2.5 text-sm font-medium text-on-accent">{last ? 'Finish' : 'Next question'}</button>
+            <button autoFocus={!phone} onClick={next} className={`${primary} min-h-10 w-full`}>{last ? 'Finish' : 'Next question'}</button>
           </aside>
         )}
       </div>

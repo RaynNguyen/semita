@@ -5,6 +5,7 @@ import { reread } from './links'
 import { ACCOUNT } from './mode'
 import { getState, update, useStudy } from './state'
 import { apsFor, maps } from './topics'
+import { quiet } from './ui'
 
 /** The student's own list of courses. Setup and Courses & accounts both show it, and every change is saved at once. */
 export function Courses() {
@@ -38,7 +39,7 @@ export function Courses() {
       <ul aria-label="Your courses" className="grid grid-cols-2 gap-2 phone:grid-cols-[minmax(0,1fr)]">
         {courseIds.map((id) => (
           <li key={id} className="flex h-11 phone:h-12 min-w-0 items-center gap-3 rounded-lg border border-line bg-surface pr-1.5 pl-3.5">
-            <span className={`size-2.5 shrink-0 rounded-full ${dot[id]}`} />
+            <span className={`mark size-2.5 shrink-0 rounded-full ${dot[id]}`} />
             <span className="min-w-0 flex-1 truncate" title={courseName[id]}>{courseName[id]}</span>
             {courseIds.length > 1 && <button type="button" onClick={() => remove(id)} aria-label={`Remove ${courseName[id]}`} className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"><X size={16} /></button>}
           </li>
@@ -46,12 +47,12 @@ export function Courses() {
       </ul>
       {offered.length > 0 && (
         <div role="group" aria-label="AP courses with units" className="mt-3 flex flex-wrap gap-2">
-          {offered.map((ap) => <button key={ap} type="button" onClick={() => tryAdd(`AP ${ap}`)} className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium phone:min-h-11"><Plus size={14} />AP {ap}</button>)}
+          {offered.map((ap) => <button key={ap} type="button" onClick={() => tryAdd(`AP ${ap}`)} className={`${quiet} flex items-center gap-1.5 phone:min-h-11`}><Plus size={14} />AP {ap}</button>)}
         </div>
       )}
       <form onSubmit={submit} className="mt-3 flex gap-2 phone:flex-col">
-        <input name="name" required pattern=".*\S.*" maxLength={60} autoComplete="off" aria-label="Course name" placeholder="Add a course, like AP Biology" onChange={() => setError('')} className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3.5 phone:flex-none" />
-        <button className="shrink-0 rounded-lg border border-line bg-surface px-4 text-sm font-medium">Add course</button>
+        <input name="name" required pattern=".*\S.*" maxLength={60} autoComplete="off" aria-label="Course name" placeholder="Add a course, like AP Biology" onChange={() => setError('')} className="h-11 min-w-0 flex-1 rounded-[10px] border border-edge bg-surface px-3.5 phone:flex-none" />
+        <button className={`${quiet} shrink-0`}>Add course</button>
       </form>
       {error && <p role="alert" className="mt-2 text-sm text-miss">{error}</p>}
       <p className="mt-2 text-sm text-muted">Sessions you planned stay when you remove a course.</p>

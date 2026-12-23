@@ -21,6 +21,7 @@ import { start } from './links'
 import { getState, update, useStorageError } from './state'
 import { usePhone } from './phone'
 import { setTheme, useDark } from './theme'
+import { float } from './ui'
 
 const screens = ['today', 'plan', 'homework', 'classes', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup', 'privacy'] as const
 export type Screen = (typeof screens)[number]
@@ -83,19 +84,19 @@ export default function App() {
   return (
     <div className="flex h-screen pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] phone:h-dvh phone:flex-col">
       {phone && (
-        <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 border-b border-line bg-surface/60 px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5">
+        <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 border-b border-line bg-surface px-4 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5">
           <Logo size={22} />
           <div className="-my-1 -mr-3 flex items-center gap-1">{!REAL && <p className="text-xs text-muted">Made-up student: Linh</p>}{SIGN_IN && !ACCOUNT && <button onClick={() => void signIn()} className="min-h-11 px-1.5 text-sm font-medium text-accent">Sign in</button>}<ThemeButton /></div>
         </header>
       )}
-      <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface/60 px-4 py-6 phone:hidden">
+      <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface px-4 py-6 phone:hidden">
         <div className="flex items-center justify-between pl-2"><Logo size={24} /><ThemeButton /></div>
         {!REAL && <p className="mt-3 px-2 text-xs text-muted">Made-up student: Linh</p>}
         <nav className="mt-8 flex flex-1 flex-col gap-1">
           {nav.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => go(id)} aria-current={screen === id ? 'page' : undefined}
-              className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm last:mt-auto ${screen === id ? 'bg-accent-wash font-medium text-accent' : 'text-muted hover:bg-surface-2 hover:text-ink'}`}>
-              <Icon size={17} strokeWidth={1.75} /> {label}
+              className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm last:mt-auto ${screen === id ? 'bg-surface-2 font-semibold text-ink' : 'text-muted hover:bg-surface-2 hover:text-ink'}`}>
+              <Icon size={17} strokeWidth={screen === id ? 2.5 : 1.75} /> {label}
             </button>
           ))}
         </nav>
@@ -119,18 +120,18 @@ export default function App() {
         <nav className="flex shrink-0 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
           {tabs.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => go(id)} aria-current={screen === id ? 'page' : undefined}
-              className={`flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${screen === id ? 'font-medium text-accent' : 'text-muted'}`}>
-              <Icon size={20} strokeWidth={1.75} /> {label}
+              className={`flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${screen === id ? 'font-semibold text-ink' : 'text-muted'}`}>
+              <Icon size={20} strokeWidth={screen === id ? 2.5 : 1.75} /> {label}
             </button>
           ))}
-          <button popoverTarget="more" className={`flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${more.some((n) => n.id === screen) ? 'font-medium text-accent' : 'text-muted'}`}>
-            <Ellipsis size={20} strokeWidth={1.75} /> More
+          <button popoverTarget="more" className={`flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${more.some((n) => n.id === screen) ? 'font-semibold text-ink' : 'text-muted'}`}>
+            <Ellipsis size={20} strokeWidth={more.some((n) => n.id === screen) ? 2.5 : 1.75} /> More
           </button>
-          <div id="more" popover="auto" aria-label="More" className="fixed inset-auto right-2 bottom-[calc(var(--tabs)+8px)] m-0 w-64 rounded-2xl border border-line bg-surface p-2 text-ink shadow-[0_2px_6px_rgb(30_25_20/.08),0_16px_40px_-8px_rgb(30_25_20/.18)]">
+          <div id="more" popover="auto" aria-label="More" className={`fixed inset-auto right-2 bottom-[calc(var(--tabs)+8px)] m-0 w-64 rounded-2xl p-2 text-ink ${float}`}>
             {more.map(({ id, label, icon: Icon }) => (
               <button key={id} popoverTarget="more" popoverTargetAction="hide" onClick={() => go(id)} aria-current={screen === id ? 'page' : undefined}
-                className={`flex h-12 w-full items-center gap-3 rounded-lg px-3 text-sm ${screen === id ? 'bg-accent-wash font-medium text-accent' : ''}`}>
-                <Icon size={18} strokeWidth={1.75} /> {label}
+                className={`flex h-12 w-full items-center gap-3 rounded-lg px-3 text-sm ${screen === id ? 'bg-surface-2 font-semibold text-ink' : ''}`}>
+                <Icon size={18} strokeWidth={screen === id ? 2.5 : 1.75} /> {label}
               </button>
             ))}
             <Account />

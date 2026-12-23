@@ -151,7 +151,7 @@ I chose the idea, features, look and rules, and rejected versions I did not like
 
 Before the event I had tools that collect my own Schoology and PowerSchool data, and a private AP practice site. My private copy uses the tools, and they are not in this repo. The extension was written during the event, using what those tools had taught me about the pages.
 
-Semita is built with React, TypeScript, Vite, Tailwind CSS, Supabase, Cloudflare Workers AI, ts-fsrs, ical.js, csv-parse, the Temporal polyfill, Lucide icons, Newsreader and Geist, Vitest, mlx-vlm, Gemma 4 26B and Ministral 3 14B (Apache 2.0). Design rules are in [DESIGN.md](DESIGN.md).
+Semita is built with React, TypeScript, Vite, Tailwind CSS, Supabase, Cloudflare Workers AI, ts-fsrs, ical.js, csv-parse, the Temporal polyfill, Lucide icons, Geist, Vitest, mlx-vlm, Gemma 4 26B and Ministral 3 14B (Apache 2.0). Design rules are in [DESIGN.md](DESIGN.md).
 
 *Semita* is Latin for "a path". AP is a trademark of College Board. Semita is not affiliated with College Board, Khan Academy, Schoology, PowerSchool, Google or the YouTube channels it lists.
 

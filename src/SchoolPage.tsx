@@ -5,9 +5,8 @@ import { Row } from './Connections'
 import { courseIds, courseName, dot, type Course } from './data'
 import { about, accept, disconnectSchool, plainName, sites, siteName, stranger, toAdd, unasked, unplaced, useSchool, type Choice, type Read, type Site, type Unplaced, type Work } from './school'
 import { useStudy } from './state'
+import { card, field, primary, quiet, title } from './ui'
 
-const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium disabled:opacity-40'
-const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
 const outside = { target: '_blank', rel: 'noreferrer' } as const
 const icons = { schoology: NotebookPen, powerschool: GraduationCap }
 export const courseLink = (id: Course) => `#classes/course/${id}`
@@ -55,9 +54,9 @@ export function SchoolSync() {
       {sites.map((site) => {
         const from = read?.from[site] || old?.from[site]
         return <Row key={site} icon={icons[site]} name={siteName[site]} status={status(site)}
-          actions={from && read && <a href={from} {...outside} className={`${quiet} flex items-center gap-1.5`}>Open <ExternalLink size={14} /></a>} />
+          actions={from && read && <a href={from} {...outside} className={`${quiet} flex items-center gap-1.5 text-accent phone:min-h-11`}>Open <ExternalLink size={14} /></a>} />
       })}
-      <div className="py-5 empty:hidden">
+      <div className="py-5 empty:py-0">
         {other && <p role="alert" className="text-sm text-miss">Someone else is signed in to {siteName[other]} on this computer. Nothing of theirs was added.</p>}
         {read && !other && (asking.length > 0 || waiting.length > 0) && <Agree key={[...asking.map((s) => read.who[s]), ...waiting.map((w) => w.name)].join()} read={read} waiting={waiting} asked={asking} />}
         {read && !!read.missed.length && <p className="mt-3 text-sm text-muted">Not read this time: {read.missed.join(', ')}.</p>}
@@ -94,7 +93,7 @@ function Agree({ read, waiting, asked }: { read: Read; waiting: Unplaced[]; aske
           {waiting.map(({ name }) => (
             <li key={name} className="flex items-center gap-3 py-2.5 phone:flex-wrap">
               <span className="min-w-0 flex-1 break-words phone:basis-full">{name}</span>
-              <select aria-label={`Where ${name} goes`} value={choices[name]} onChange={(e) => setChoices({ ...choices, [name]: e.target.value as Choice })} className="rounded-lg border border-line bg-surface px-2 py-1.5 phone:min-h-11 phone:w-full">
+              <select aria-label={`Where ${name} goes`} value={choices[name]} onChange={(e) => setChoices({ ...choices, [name]: e.target.value as Choice })} className={`${field} px-2 py-1.5 phone:min-h-11 phone:w-full`}>
                 <option value="new">Add as a course</option>
                 {courseIds.map((id) => <option key={id} value={id}>Same as {courseName[id]}</option>)}
                 <option value="skip">Leave out</option>
@@ -113,7 +112,7 @@ function History() {
   if (!list.length) return null
   return (
     <details className="mt-1">
-      <summary className="cursor-pointer font-medium">Grade history</summary>
+      <summary className="cursor-pointer font-medium phone:py-2.5">Grade history</summary>
       <ul className="mt-3 divide-y divide-line text-sm">
         {list.map((h, i) => <li key={i} className="flex gap-4 py-2"><span className="min-w-0 flex-1 break-words">{h.course}</span><span className="tnum text-muted">{h.date}</span><span className="tnum w-12 text-right font-medium">{h.grade}</span></li>)}
       </ul>
@@ -127,7 +126,7 @@ function WorkRow({ w }: { w: Work }) {
   return (
     <li className="flex items-baseline gap-4 py-2.5 text-sm">
       <span className="tnum w-14 shrink-0 text-muted">{w.on && date(w.on)}</span>
-      <span className="min-w-0 flex-1 break-words">{w.link ? <a href={w.link} {...outside} className="underline decoration-line underline-offset-4 hover:decoration-muted">{w.title}</a> : w.title}
+      <span className="min-w-0 flex-1 break-words">{w.link ? <a href={w.link} {...outside} className="text-accent underline decoration-muted underline-offset-4 hover:decoration-accent phone:inline-block phone:py-3">{w.title}</a> : w.title}
         {(w.group || flags) && <span className="block text-muted">{w.group}{w.group && flags && ' · '}{flags && <span className={w.flags?.includes('missing') ? 'text-miss' : ''}>{flags}</span>}</span>}</span>
       <span className="tnum shrink-0 font-medium">{w.score}</span>
     </li>
@@ -141,16 +140,16 @@ export function CourseDetails({ id }: { id: Course }) {
   return (
     <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <Crumbs items={[['Classes', '#classes']]} />
-      <h1 className="mt-1 flex items-center gap-3 font-display text-[30px] font-medium"><span className={`size-3 shrink-0 rounded-full ${dot[id]}`} /><span className="min-w-0 break-words">{courseName[id]}</span></h1>
+      <h1 className={`mt-1 flex items-center gap-3 ${title}`}><span className={`mark size-3 shrink-0 rounded-full ${dot[id]}`} /><span className="min-w-0 break-words">{courseName[id]}</span></h1>
       {!found ? <p className="mt-4 text-muted">Nothing from Schoology or PowerSchool yet.</p> : <>
-        {teacher && <p className="mt-1 text-sm text-muted">{[teacher.teacher?.split(', ').reverse().join(' '), teacher.room && `Room ${teacher.room}`, teacher.period].filter(Boolean).join(' · ')}{teacher.email && <> · <a href={`mailto:${teacher.email}`} className="underline underline-offset-4">Email</a></>}</p>}
+        {teacher && <p className="mt-1 text-sm text-muted">{[teacher.teacher?.split(', ').reverse().join(' '), teacher.room && `Room ${teacher.room}`, teacher.period].filter(Boolean).join(' · ')}{teacher.email && <> · <a href={`mailto:${teacher.email}`} className="text-accent underline underline-offset-4">Email</a></>}</p>}
         {(terms.length > 0 || found.schoology?.grade) && (
           <dl className="mt-6 flex flex-wrap gap-3">
-            {[...terms, ...(terms.length ? [] : [{ term: 'Schoology', grade: found.schoology!.grade! }])].map(({ term, grade }) => <div key={term} className="min-w-24 rounded-xl border border-line bg-surface px-4 py-3"><dt className="text-sm text-muted">{term}</dt><dd className="tnum font-display text-2xl font-medium">{grade}</dd></div>)}
+            {[...terms, ...(terms.length ? [] : [{ term: 'Schoology', grade: found.schoology!.grade! }])].map(({ term, grade }) => <div key={term} className={`${card} min-w-24 px-4 py-3`}><dt className="text-sm text-muted">{term}</dt><dd className="tnum text-2xl font-semibold tracking-tight">{grade}</dd></div>)}
           </dl>
         )}
-        {found.graded.length > 0 && <><h2 className="mt-8 font-display text-xl font-medium">Work</h2><ul className="mt-2 divide-y divide-line">{found.graded.map((w) => <WorkRow key={w.id} w={w} />)}</ul></>}
-        {found.materials.length > 0 && <details className="mt-8"><summary className="cursor-pointer font-display text-xl font-medium">Course materials</summary><ul className="mt-2 divide-y divide-line">{found.materials.map((w) => <WorkRow key={w.id} w={w} />)}</ul></details>}
+        {found.graded.length > 0 && <><h2 className="mt-8 text-xl font-semibold tracking-tight">Work</h2><ul className="mt-2 divide-y divide-line">{found.graded.map((w) => <WorkRow key={w.id} w={w} />)}</ul></>}
+        {found.materials.length > 0 && <details className="mt-8"><summary className="cursor-pointer text-xl font-semibold tracking-tight phone:py-2">Course materials</summary><ul className="mt-2 divide-y divide-line">{found.materials.map((w) => <WorkRow key={w.id} w={w} />)}</ul></details>}
       </>}
     </div>
   )

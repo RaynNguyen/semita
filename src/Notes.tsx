@@ -1,47 +1,51 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Check, ImagePlus, X } from 'lucide-react'
 import { aiReady, draftQuestions, readNotes, replayed, SAMPLE_PAGE } from './ai/client'
 import type { ConceptQuestion } from './ai/types'
 import { ME } from './data'
 import { getState, update, useStudy } from './state'
 import { addToTopic, classes, keyOf, linkTo, maps, sessionTitle } from './topics'
-
-const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium'
-const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40'
+import { card, field, primary, quiet, title } from './ui'
 
 export function Question({ q, n, discard, onCheck, again }: { q: ConceptQuestion; n: number; discard: () => void; onCheck?: (right: boolean) => void; again?: ReactNode }) {
   const [picked, setPicked] = useState<string | null>(null)
   const [checked, setChecked] = useState(false)
   const mistake = q.choices.find((c) => c.k === picked && c.k !== q.correct)?.mistake
+  // Check goes away once pressed, so focus moves to what it brought.
+  const result = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (checked) result.current?.focus() }, [checked])
   return (
-    <li className="rounded-2xl border border-line bg-surface p-7 phone:p-4">
+    <li className={`${card} p-7 phone:p-4`}>
       <div className="flex items-center gap-3 border-b border-dashed border-line pb-3">
         <span className="tnum grid size-7 place-items-center rounded bg-ink text-sm font-medium text-bg">{n}</span>
         <span className="text-sm text-muted">{q.by === 'code' ? 'Worked out by code' : 'Drafted by AI, may be wrong'}</span>
-        <button onClick={discard} aria-label={`Discard question ${n}`} className="ml-auto text-sm text-muted hover:text-ink hover:underline">Discard</button>
+        <button onClick={discard} aria-label={`Discard question ${n}`} className="ml-auto min-h-6 text-sm text-muted hover:text-ink hover:underline">Discard</button>
       </div>
-      <p id={`q${n}`} className="mt-5 font-display text-[21px] leading-[1.45]">{q.prompt.replaceAll(' = ', '\u00a0=\u00a0')}</p>
+      <p id={`q${n}`} className="mt-5 text-[21px] leading-[1.45]">{q.prompt.replaceAll(' = ', '\u00a0=\u00a0')}</p>
       <div role="group" aria-labelledby={`q${n}`} className="mt-6 space-y-2.5">
         {q.choices.map((c) => {
           const isPick = picked === c.k, isRight = checked && c.k === q.correct, isWrong = checked && isPick && !isRight
           return (
             <button key={c.k} disabled={checked} aria-pressed={isPick} onClick={() => setPicked(c.k)}
-              className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors phone:flex-wrap phone:gap-x-3 phone:px-3 ${isRight ? 'border-accent bg-accent-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-muted'}`}>
-              <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'border-ink bg-ink text-bg' : isRight ? 'border-accent bg-accent text-on-accent' : isWrong ? 'border-miss bg-miss text-surface' : 'border-muted'}`}>{c.k}</span>
-              <span className="font-display text-lg leading-snug phone:max-w-[calc(100%-2.5rem)]">{c.text}</span>
-              {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-accent"><Check size={16} /> Correct</span>}
+              className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors phone:flex-wrap phone:gap-x-3 phone:px-3 ${isRight ? 'border-ok bg-ok-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-edge hover:border-muted'}`}>
+              <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'mark border-ink bg-ink text-bg' : isRight ? 'mark border-ok bg-ok text-surface' : isWrong ? 'mark border-miss bg-miss text-surface' : 'border-muted'}`}>{c.k}</span>
+              <span className="text-lg leading-snug phone:max-w-[calc(100%-2.5rem)]">{c.text}</span>
+              {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-ok"><Check size={16} /> Correct</span>}
               {isWrong && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-miss"><X size={16} /> Your answer</span>}
             </button>
           )
         })}
       </div>
-      {checked ? (
-        <div role="status" className="mt-6 space-y-3">
+      {/* Always there, so a screen reader hears what is put into it. */}
+      <div ref={result} role="status" tabIndex={-1} className={checked ? 'mt-6 space-y-3' : 'sr-only'}>
+        {checked && <>
+          <p className="sr-only">{picked === q.correct ? 'Right.' : 'Wrong.'}</p>
           {mistake && <p className="text-miss">{mistake}</p>}
           <div className="rounded-xl bg-surface-2 px-4 py-3"><p className="text-sm text-muted">{q.by === 'code' ? 'How to get it' : 'From your notes'}</p><p className="mt-1 whitespace-pre-wrap">{q.quote}</p></div>
-          {mistake && again}
-        </div>
-      ) : <button disabled={!picked} onClick={() => { setChecked(true); onCheck?.(picked === q.correct) }} className={`${primary} mt-6 ml-auto block`}>Check</button>}
+        </>}
+      </div>
+      {checked ? mistake && again && <div className="mt-3">{again}</div>
+        : <button disabled={!picked} onClick={() => { setChecked(true); onCheck?.(picked === q.correct) }} className={`${primary} mt-6 ml-auto block`}>Check</button>}
     </li>
   )
 }
@@ -92,13 +96,13 @@ export function Notes() {
 
   return (
     <div className="flex min-h-full flex-col px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
-      <h1 className="font-display text-[30px] font-medium">Notes</h1>
-      {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read photos or write questions now.' : 'Recorded answers from Ministral 3 14B, an open AI model that runs on your own Mac. Here, only the sample page can be read.'}</p>}
-      {error && <p role="alert" className="mt-4 rounded-lg bg-miss-wash px-4 py-2.5 text-sm text-miss">{error}</p>}
+      <h1 className={title}>Notes</h1>
+      {ai === false && <p role="status" className="mt-4 rounded-[10px] bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read photos or write questions now.' : 'Recorded answers from Ministral 3 14B, an open AI model that runs on your own Mac. Here, only the sample page can be read.'}</p>}
+      {error && <p role="alert" className="mt-4 rounded-[10px] bg-miss-wash px-4 py-2.5 text-sm text-miss">{error}</p>}
       <div className="mt-6 grid flex-1 grid-cols-2 gap-6 phone:grid-cols-[minmax(0,1fr)]">
         <section aria-label="Photo of your notes" className="flex flex-col" onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files[0]) }}>
-          <label className={`relative grid min-h-[400px] flex-1 phone:min-h-[220px] cursor-pointer place-items-center overflow-hidden rounded-2xl border bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${over ? 'border-accent bg-accent-wash' : photo ? 'border-line' : 'border-dashed border-muted'}`}>
+          <label className={`relative grid min-h-[400px] flex-1 phone:min-h-[220px] cursor-pointer place-items-center overflow-hidden rounded-2xl focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${over ? 'border-2 border-accent bg-accent-wash' : photo ? 'border border-line bg-surface' : 'border border-dashed border-muted bg-surface'}`}>
             <input type="file" accept="image/*" disabled={!!busy} aria-label={photo ? 'Choose another photo' : 'Add a photo of your notes'} className="absolute inset-0 cursor-pointer opacity-0"
               onChange={(e) => { choose(e.target.files?.[0]); e.target.value = '' }} />
             {photo ? <img src={photo.url} alt="Your page of notes" className="pointer-events-none absolute inset-0 size-full object-contain" onError={() => { setPhoto(null); setError('This photo cannot be opened here. Try a JPEG or PNG.') }} />
@@ -112,11 +116,11 @@ export function Notes() {
         </section>
         <section className="flex flex-col">
           <textarea aria-label="Your notes as text" placeholder="Your notes as text" disabled={!!busy} value={text} onChange={(e) => { setText(e.target.value); setKept('') }}
-            className="block min-h-[400px] w-full flex-1 phone:min-h-[220px] resize-none rounded-2xl border border-line bg-surface p-5 leading-relaxed placeholder:text-muted" />
+            className="block min-h-[400px] w-full flex-1 phone:min-h-[220px] resize-none rounded-[10px] border border-edge bg-surface p-5 leading-relaxed placeholder:text-muted" />
           <div className="mt-4 flex items-center gap-2 phone:flex-wrap">
-            <button disabled={!text.trim() || !!busy} onClick={draft} className={primary}>{busy === 'questions' ? 'Writing questions…' : questions ? 'Write new questions' : 'Make questions'}</button>
-            {kept ? <p role="status" className="text-sm">Saved to <a href={linkTo(kept)} className="font-medium text-accent hover:underline">{sessionTitle(kept)}</a></p> : (
-              <select aria-label="Save these notes to a topic" value="" disabled={!text.trim() || !!busy} onChange={(e) => keep(e.target.value)} className={`${quiet} max-w-[220px] disabled:opacity-40`}>
+            <button disabled={!text.trim() || !!busy} onClick={draft} className={`${primary} shrink-0`}>{busy === 'questions' ? 'Writing questions…' : questions ? 'Write new questions' : 'Make questions'}</button>
+            {kept ? <p role="status" className="text-sm">Saved to <a href={linkTo(kept)} className="font-medium text-accent underline underline-offset-2">{sessionTitle(kept)}</a></p> : (
+              <select aria-label="Save these notes to a topic" value="" disabled={!text.trim() || !!busy} onChange={(e) => keep(e.target.value)} className={`${field} max-w-[220px] px-4 py-2 font-medium disabled:bg-surface-2 disabled:text-muted`}>
                 <option value="" disabled>Save to a topic</option>
                 {classes(study).flatMap((ap) => maps[ap]?.map((u) => <optgroup key={ap + u.n} label={`AP ${ap}, Unit ${u.n}`}>{u.topics.map((t) => <option key={t.n} value={keyOf(ap, t.n)}>{t.n} {t.name}</option>)}</optgroup>) ?? [])}
               </select>

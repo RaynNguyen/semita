@@ -1,15 +1,26 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { planTime } from './busy'
 import { DAYS, fmtDur, fmtTime, type Deadline } from './data'
 import { sessionOf } from './due'
 import { update, useStudy } from './state'
+import { small } from './ui'
 
 /** One click from a due date to time in the week. */
 export function PlanTime({ deadline }: { deadline: Deadline }) {
   const study = useStudy()
-  const [full, setFull] = useState(false)
+  const [state, setState] = useState<'planned' | 'full'>()
+  const move = useRef(false) // the button goes away, so focus moves to what replaced it
   const session = sessionOf(study, deadline)
-  if (session) return <span className="tnum shrink-0 text-sm text-accent">Planned {DAYS[session.day]} {fmtTime(session.start)} · {fmtDur(session.dur)}</span>
-  if (full) return <span role="status" className="shrink-0 text-sm text-miss">No free time left</span>
-  return <button onClick={() => { const plan = planTime(study, deadline); if (plan) update({ plan }); else setFull(true) }} aria-label={`Plan time for ${deadline.title}`} className="shrink-0 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium phone:min-h-11">Plan time</button>
+  const plan = () => {
+    const next = planTime(study, deadline)
+    if (next) { move.current = true; update({ plan: next }) }
+    setState(next ? 'planned' : 'full')
+  }
+  return (
+    <span className="flex shrink-0">
+      {session ? <span tabIndex={-1} ref={(el) => { if (el && move.current) { move.current = false; el.focus() } }} className="tnum text-sm text-muted">Planned {DAYS[session.day]} {fmtTime(session.start)} · {fmtDur(session.dur)}</span>
+        : state !== 'full' && <button onClick={plan} aria-label={`Plan time for ${deadline.title}`} className={`${small} phone:min-h-11`}>Plan time</button>}
+      <span role="status" className={!session && state === 'full' ? 'text-sm text-miss' : 'sr-only'}>{session ? state === 'planned' && `Time planned for ${deadline.title}.` : state === 'full' && 'No free time left'}</span>
+    </span>
+  )
 }

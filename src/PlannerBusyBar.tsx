@@ -7,13 +7,14 @@ import { checkBusy, parseBusy, parseHours, refusal, type squeezeWeek } from './b
 import type { Event } from './engine/types'
 import { dateNum, dateOf, DAYS, dayOf, fmtTime, isoOf, LAST_DATE_DAY, TODAY } from './data'
 import { ACCOUNT, REAL } from './mode'
+import { field, float, primary, quiet } from './ui'
 
 /** What the student is asking for: the full set of busy days and the test day, or busy hours on one day. */
 export type Ask = { text: string; pick: boolean; days: number[]; testDay: number; hours?: Event }
 
 const list = new Intl.ListFormat('en')
 const names = (days: number[]) => list.format(days.map((d) => `${DAYS[d]} ${dateNum(d)}`))
-const plain = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium'
+const big = field.replace('text-sm', 'text-[15px]') // the sheet's fields are a size up
 
 export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply, onClose }: {
   ask: Ask
@@ -72,17 +73,17 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (!ask.pick) void read() }}
-      className="glass absolute bottom-2 left-1/2 z-30 w-[600px] -translate-x-1/2 rounded-2xl border border-white/60 p-4 shadow-[0_2px_6px_rgb(30_25_20/.08),0_16px_40px_-8px_rgb(30_25_20/.18)] dark:border-line phone:fixed phone:inset-x-2 phone:bottom-[calc(var(--tabs)+8px)] phone:z-[45] phone:w-auto phone:translate-x-0">
+      className={`absolute bottom-2 left-1/2 z-30 w-[600px] -translate-x-1/2 rounded-2xl ${float} p-4 phone:fixed phone:inset-x-2 phone:bottom-[calc(var(--tabs)+8px)] phone:z-[45] phone:w-auto phone:translate-x-0`}>
       <div className="flex items-center gap-2">
         {ask.pick && REAL ? <p className="flex-1 text-[15px]">Click the days you are busy.</p> : ask.pick ? (
           <label className="flex flex-1 items-center gap-3 text-[15px]">Test date
             <input type="date" autoFocus={!phone} min={isoOf(TODAY + 1)} max={isoOf(LAST_DATE_DAY)} defaultValue={isoOf(ask.testDay)}
               onChange={(e) => { const day = dayOf(e.target.value); setAsk({ ...ask, testDay: day > TODAY && day <= LAST_DATE_DAY ? day : testDay }) }}
-              className="tnum rounded-[10px] border border-line bg-surface px-3 py-2 text-[15px]" />
+              className={`${big} tnum px-3 py-2`} />
           </label>
         ) : (
           <input autoFocus={!phone} onFocus={(e) => e.currentTarget.select()} value={ask.text} onChange={(e) => type(e.target.value)} maxLength={300} aria-label="When are you busy?" placeholder="Busy tomorrow 4 to 6"
-            className="min-w-0 flex-1 rounded-[10px] border border-line bg-surface px-3.5 py-2.5 text-[15px]" />
+            className={`${big} flex-1 px-3.5 py-2.5`} />
         )}
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2"><X size={18} strokeWidth={1.75} /></button>
       </div>
@@ -100,10 +101,10 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, result, onApply,
           ) : error ? <p role="alert" className="text-sm text-miss">{error}</p>
             : ask.pick && <p className="text-[15px] font-medium">Which days are busy?</p>}
         </div>
-        {!ask.pick && <button type="button" onClick={() => { reset(); setAsk({ ...ask, pick: true, hours: undefined }) }} className={plain}>Pick dates</button>}
+        {!ask.pick && <button type="button" onClick={() => { reset(); setAsk({ ...ask, pick: true, hours: undefined }) }} className={quiet}>Pick dates</button>}
         {result || ask.pick
-          ? <button type="button" disabled={!result} onClick={onApply} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-50">Squeeze my week</button>
-          : <button disabled={!ask.text.trim() || reading} className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-50">{reading ? 'Reading…' : 'Read'}</button>}
+          ? <button type="button" disabled={!result} onClick={onApply} className={primary}>Squeeze my week</button>
+          : <button disabled={!ask.text.trim() || reading} className={primary}>{reading ? 'Reading…' : 'Read'}</button>}
       </div>
     </form>
   )

@@ -9,8 +9,10 @@ function saved(): Theme {
   try { const t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : 'device' } catch { return 'device' }
 }
 let theme = saved()
+/** The browser's own bar: index.html has one theme-color per device scheme, and a chosen theme overrides both. */
+const bar = () => document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => { m.content = (theme === 'device' ? m.media.includes('dark') : theme === 'dark') ? '#272729' : '#ffffff' })
 /** index.css reads the attribute; without it the colors follow the device. */
-const show = () => { if (theme === 'device') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; listeners.forEach((f) => f()) }
+const show = () => { if (theme === 'device') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; bar(); listeners.forEach((f) => f()) }
 show()
 device.addEventListener('change', show)
 addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) { theme = saved(); show() } }) // changed in another tab

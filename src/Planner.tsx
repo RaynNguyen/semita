@@ -1,7 +1,7 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { addHours, missSession, squeezeWeek } from './busy'
-import { courseIds, dateNum, dateOf, DAY_LIMIT, dayMinutes, DAYS, fmtDur, fmtTime, GOAL, noSchool, opens, TODAY, tone } from './data'
+import { courseIds, courseName, dateNum, dateOf, DAY_LIMIT, dayMinutes, DAYS, fmtDur, fmtTime, GOAL, noSchool, opens, TODAY, tone } from './data'
 import { addSession, type EditResult, moveSession, removeSession } from './engine/edits'
 import type { Event, History, Study } from './engine/types'
 import { type Ask, PlannerBusyBar } from './PlannerBusyBar'
@@ -11,6 +11,7 @@ import { usePhone } from './phone'
 import { isDone, toggleDone } from './progress'
 import { update, useStudy } from './state'
 import { firstStep } from './topics'
+import { float, primary, quiet, title } from './ui'
 
 const H0 = Math.min(...DAYS.map((_, d) => Math.floor(opens(d) / 60)), 14), H1 = 22, GUT = 56, HEAD = 104
 const OPEN = DAYS.map((_, d) => Math.ceil(opens(d) / 15) * 15)
@@ -34,6 +35,8 @@ const beside = ({ day, start }: Slot) =>
 const whole = (inset: number, gap = inset) => ({ left: GUT + inset, width: `calc(100% - ${GUT + inset + gap}px)` })
 // An hour on a phone: tall enough that a half-hour session is a 44px touch target.
 const PHONE_HOUR = 96
+// Over the daily limit the bar is dashed, so it does not depend on colour.
+const load = (min: number) => ({ className: `block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500 ${min > DAY_LIMIT ? 'bg-[repeating-linear-gradient(90deg,var(--miss)_0_5px,transparent_5px_7px)]' : 'bg-accent'}`, style: { width: `${Math.min(100, (min / 120) * 100)}%` } })
 
 type Week = { plan: Study[]; blocked: number[]; testDay: number; events?: Event[] } // events only when the step changed them: a calendar sync must not be undone
 type Gesture = { mode: 'move' | 'resize' | 'new'; id: string; x: number; y: number; from: Slot; moved: boolean }
@@ -103,7 +106,7 @@ export function Planner() {
   const toggleBusy = (i: number) => ask && setAsk({ ...ask, days: DAYS.map((_, x) => x).filter((x) => ask.days.includes(x) !== (x === i)) })
   const chips = (i: number) => <>
     {i === testDay && <span title={GOAL.test} className="min-w-0 truncate rounded bg-miss-wash px-1.5 py-0.5 text-miss">{GOAL.test}</span>}
-    {deadlines.filter((x) => x.day === i && !x.done).map((x, n) => <span key={n} title={x.title} className={`min-w-0 truncate rounded px-1.5 py-0.5 ${tone[x.course]}`}>{x.title}</span>)}
+    {deadlines.filter((x) => x.day === i && !x.done).map((x, n) => <span key={n} title={[x.title, courseName[x.course]].filter(Boolean).join(', ')} className={`min-w-0 truncate rounded px-1.5 py-0.5 ${tone[x.course]}`}>{x.title}{courseName[x.course] && <span className="sr-only">, {courseName[x.course]}</span>}</span>)}
   </>
 
   useEffect(() => {
@@ -282,22 +285,22 @@ export function Planner() {
     <div ref={root} className="flex h-full flex-col px-8 pt-6 pb-4 phone:h-auto phone:px-3 phone:pt-4">
       <header className="flex items-start justify-between phone:flex-col phone:gap-3">
         <div>
-          <h1 className="font-display text-[30px] font-medium">{month(TODAY, 'long')} {dateOf(TODAY).getUTCFullYear()}</h1>
+          <h1 className={title}>{month(TODAY, 'long')} {dateOf(TODAY).getUTCFullYear()}</h1>
           <p className="tnum mt-1 text-sm text-muted phone:min-h-10">
             <span aria-live="polite" className="text-ink">{squeezed.length > 0 && <>
               {left.filter((s) => now(s)!.day >= 0).length} moved{shorter > 0 && ` · ${shorter} shorter`} · {loose.length ? <span className="text-miss">{loose.length} without a slot</span> : `all ${plan.length} kept`}
               {over.length > 0 && <span className="text-miss"> · {over.join(' and ')} over {DAY_LIMIT} min</span>}
             </>}</span>
             {!squeezed.length && (ACCOUNT && !plan.length ? <>Nothing planned yet · <a href={firstStep(state).href} className="font-medium text-accent underline phone:inline-flex phone:min-h-11 phone:items-center">{firstStep(state).text}</a></> : <>{blocked.length === DAYS.length ? 'No free days' : blocked.length ? `Squeezed into ${DAYS.length - blocked.length} days` : range} · {plan.length} {plan.length === 1 ? 'session' : 'sessions'} · {fmtDur(mins.reduce((a, b) => a + b, 0))}</>)}
-            {squeezed.length > 0 && left.some((s) => now(s)!.why) && <> · <span className="inline-block size-2.5 rounded-full bg-why" /> Tap to see why</>}
+            {squeezed.length > 0 && left.some((s) => now(s)!.why) && <> · <span className="mark inline-block size-2.5 rounded-full bg-why" /> Tap to see why</>}
             {!ACCOUNT && (!squeezed.length || undo?.before.testDay !== testDay) && testDay >= TODAY && ` · ${GOAL.test} ${testDay === TODAY ? 'today' : testDay === TODAY + 1 ? 'tomorrow' : `in ${testDay - TODAY} days`}`}
           </p>
         </div>
         <div className="flex items-center gap-2 phone:flex-wrap">
-          {undo && <button data-undo onClick={takeBack} className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium phone:px-3">{undo.label}</button>}
-          <a href="#homework" className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium phone:min-h-11 phone:px-3">Homework <span className="tnum text-muted">{deadlines.filter((d) => !d.done).length}</span></a>
+          {undo && <button data-undo onClick={takeBack} className={`${quiet} phone:px-2.5`}>{undo.label}</button>}
+          <a href="#homework" className={`flex items-center gap-1.5 ${quiet} phone:min-h-11 phone:px-2.5`}>Homework <span className="tnum text-muted">{deadlines.filter((d) => !d.done).length}</span></a>
           <button data-busy onClick={() => { setAsk(askBusy()); setOpen(null); setDraft(null); setNotice(null) }}
-            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent phone:px-3">I'm busy…</button>
+            className={`${primary} phone:px-2.5`}>I'm busy…</button>
         </div>
       </header>
 
@@ -322,13 +325,14 @@ export function Planner() {
                 const marked = !!ask && ask.days.includes(i), count = plan.filter((s) => s.day === i).length
                 const busy = blocked.includes(i)
                 return (
-                  <button key={d} aria-label={ask?.pick ? `Busy on ${label(i)}` : `${label(i)}, ${count} ${count === 1 ? 'session' : 'sessions'}, ${mins[i]} min${busy ? ', busy' : ''}`}
+                  <button key={d} aria-label={ask?.pick ? `Busy on ${label(i)}` : `${label(i)}, ${count} ${count === 1 ? 'session' : 'sessions'}, ${mins[i]} min${busy ? ', busy' : ''}${mins[i] > DAY_LIMIT ? ', over the daily limit' : ''}`}
+                    aria-current={i === TODAY ? 'date' : undefined}
                     aria-pressed={ask?.pick ? marked : shown === i} onClick={() => (ask?.pick ? toggleBusy(i) : showDay(i))}
-                    className={`flex min-w-0 flex-1 flex-col items-center rounded-xl border-[1.5px] py-1.5 ${marked ? 'border-dashed border-accent/60 bg-accent/[.07]' : shown === i ? 'border-ink bg-surface' : 'border-transparent'} ${busy ? 'hatch' : ''}`}>
+                    className={`flex min-w-0 flex-1 flex-col items-center rounded-xl border-[1.5px] py-1.5 ${marked ? 'border-dashed border-accent/80 bg-accent/[.07]' : shown === i ? 'border-ink bg-surface forced-colors:outline-2 forced-colors:-outline-offset-4' : 'border-transparent'} ${busy ? 'hatch' : ''}`}>
                     <span className="text-xs text-muted">{d}</span>
-                    <span className={`tnum mt-0.5 grid size-8 place-items-center rounded-full text-lg ${i === TODAY ? 'bg-accent text-on-accent' : ''}`}>{dateNum(i)}</span>
-                    <span className="mt-1 h-1 w-7 overflow-hidden rounded-full bg-surface-2">
-                      <span className={`block h-full rounded-full transition-[width] duration-500 ${mins[i] > DAY_LIMIT ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${Math.min(100, (mins[i] / 120) * 100)}%` }} />
+                    <span className={`tnum mt-0.5 grid size-8 place-items-center rounded-full text-lg ${i === TODAY ? 'mark bg-accent text-on-accent' : ''}`}>{dateNum(i)}</span>
+                    <span className="mark mt-1 h-1 w-7 overflow-hidden rounded-full bg-surface-2">
+                      <span {...load(mins[i])} />
                     </span>
                     <span className="tnum mt-1 text-xs text-muted">{count}</span>
                   </button>
@@ -340,12 +344,13 @@ export function Planner() {
           </>
         ) : <div className="relative" style={{ height: HEAD }}>
           {DAYS.map((d, i) => (
-            <div key={d} className="absolute top-0 flex flex-col items-center" style={{ left: col(i), width: colW }}>
+            <div key={d} aria-current={i === TODAY ? 'date' : undefined} className="absolute top-0 flex flex-col items-center" style={{ left: col(i), width: colW }}>
               <span className="text-xs text-muted">{d}</span>
-              <span className={`tnum mt-1 grid size-9 place-items-center rounded-full text-xl ${i === TODAY ? 'bg-accent text-on-accent' : ''}`}>{dateNum(i)}</span>
-              <span className="mt-2 h-1 w-[calc(100%-28px)] overflow-hidden rounded-full bg-surface-2" title={`${mins[i]} min planned`}>
-                <span className={`block h-full rounded-full transition-[width] duration-500 ${mins[i] > DAY_LIMIT ? 'bg-miss' : 'bg-accent'}`} style={{ width: `${Math.min(100, (mins[i] / 120) * 100)}%` }} />
+              <span className={`tnum mt-1 grid size-9 place-items-center rounded-full text-xl ${i === TODAY ? 'mark bg-accent text-on-accent' : ''}`}>{dateNum(i)}</span>
+              <span className="mark mt-2 h-1 w-[calc(100%-28px)] overflow-hidden rounded-full bg-surface-2" title={`${mins[i]} min planned`}>
+                <span {...load(mins[i])} />
               </span>
+              {mins[i] > DAY_LIMIT && <span className="sr-only">over the daily limit</span>}
               <div className="mt-2 flex w-full gap-0.5 px-[3px] text-xs font-medium">
                 {chips(i)}
               </div>
@@ -363,7 +368,7 @@ export function Planner() {
           {Array.from({ length: phone ? 1 : 8 }, (_, i) => <div key={i} className="absolute bottom-0 border-l border-line" style={{ left: col(i), top: phone ? 0 : -HEAD }} />)}
           {[0, 1, 2, 3, 4].filter((d) => shows(d) && !blocked.includes(d) && !noSchool(d)).map((d, i) => (
             <div key={d} className="hatch absolute top-0" style={{ ...inside(d), height: ((opens(d) - H0 * 60) / 60) * PXH }}>
-              {i === 0 && <span className="mt-1 ml-2 inline-block text-xs text-muted">School</span>}
+              {i === 0 && <span className="mt-0.5 ml-0.5 inline-block rounded bg-bg px-1.5 py-0.5 text-xs text-muted">School</span>}
             </div>
           ))}
           {blocked.filter(shows).map((d) => (
@@ -392,18 +397,18 @@ export function Planner() {
                 startDraft({ day: d, start, dur: Math.min(30, H1 * 60 - start) })
               }} />
           ))}
-          {ask?.hours && !taken && shows(ask.hours.day) && ask.hours.start < H1 * 60 && ask.hours.start + ask.hours.dur > H0 * 60 && <div aria-hidden className="pointer-events-none absolute z-20 rounded-md border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]"
+          {ask?.hours && !taken && shows(ask.hours.day) && ask.hours.start < H1 * 60 && ask.hours.start + ask.hours.dur > H0 * 60 && <div aria-hidden className="pointer-events-none absolute z-20 rounded-md border-[1.5px] border-dashed border-accent/80 bg-accent/[.07]"
             style={box({ day: ask.hours.day, start: Math.max(ask.hours.start, H0 * 60), dur: Math.min(ask.hours.start + ask.hours.dur, H1 * 60) - Math.max(ask.hours.start, H0 * 60) })} />}
           {!phone && ask && DAYS.map((d, i) => {
             const on = ask.days.includes(i)
-            const look = `absolute bottom-0 rounded-md ${on ? 'border-[1.5px] border-dashed border-accent/60 bg-accent/[.07]' : ''}`
+            const look = `absolute bottom-0 rounded-md ${on ? 'border-[1.5px] border-dashed border-accent/80 bg-accent/[.07]' : ''}`
             const style = { left: col(i), width: colW, top: -HEAD - 4 }
             if (!ask.pick) return on && !blocked.includes(i) && <div key={d} className={`${look} pointer-events-none`} style={style} />
             return <button key={d} aria-label={`Busy on ${label(i)}`} aria-pressed={on} className={`${look} z-20 hover:bg-accent/[.07]`} style={style}
               onClick={() => toggleBusy(i)} />
           })}
 
-          {left.filter((s) => shows(s.day)).map((s) => <div key={s.id} aria-hidden className="pointer-events-none absolute rounded-md border-[1.5px] border-dashed opacity-60" style={{ ...box(s), borderColor: `var(--${s.course})` }} />)}
+          {left.filter((s) => shows(s.day)).map((s) => <div key={s.id} aria-hidden className={`pointer-events-none absolute rounded-md border-[1.5px] border-dashed border-current opacity-80 ${tone[s.course].split(' ')[1]}`} style={box(s)} />)}
           {sessions.filter((s) => s.day >= 0 && shows(s.day)).map((s) => {
             const done = isDone(state, s)
             const dragging = preview?.id === s.id
@@ -412,16 +417,17 @@ export function Planner() {
             const b = box(at)
             // A short session grows to a 44px target on phones, but never into whatever starts next.
             if (phone) b.height = Math.max(b.height, Math.min(44, ((Math.min(H1 * 60, ...[...plan, ...events].filter((x) => x !== s && x.day === s.day && x.start >= s.start + s.dur).map((x) => x.start)) - s.start) / 60) * PXH - 2))
+            const about = [courseName[s.course], s.why && 'has a reason'].filter(Boolean).map((x) => `, ${x}`).join('')
             return (
-              <div key={s.id} className={`ev absolute ${turn < 0 ? '' : 'moved z-10'} ${dragging ? 'z-30 rounded-md shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)]' : ''}`} style={{ ...b, ...(turn >= 0 && { transitionDelay: `${200 + turn * 80}ms` }), ...(dragging && { transition: 'none' }) }}>
-                <button data-id={s.id} title={s.title} aria-expanded={open === s.id} {...(!done && !phone && track('move', s.id, s))}
-                  aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)}${s.start + s.dur < 720 ? '' : ' PM'}${done ? ', done' : ''}`}
+              <div key={s.id} className={`ev absolute ${turn < 0 ? '' : 'moved z-10'} ${dragging ? 'z-30 rounded-md shadow-[0_2px_6px_rgb(0_0_0/.08),0_12px_32px_-6px_rgb(0_0_0/.12)]' : ''}`} style={{ ...b, ...(turn >= 0 && { transitionDelay: `${200 + turn * 80}ms` }), ...(dragging && { transition: 'none' }) }}>
+                <button data-id={s.id} title={s.title + about} aria-expanded={open === s.id} {...(!done && !phone && track('move', s.id, s))}
+                  aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)}${s.start + s.dur < 720 ? '' : ' PM'}${done ? ', done' : ''}${about}`}
                   onClick={(e) => { if (swallow.current && e.detail) { swallow.current = false; return } setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }}
-                  className={`flex size-full touch-none phone:touch-auto flex-col items-start overflow-hidden rounded-md px-2 text-left ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
+                  className={`flex size-full touch-none phone:touch-auto flex-col items-start overflow-hidden rounded-md border-l-[3px] border-current pr-2 pl-[5px] text-left outline-1 -outline-offset-1 outline-transparent ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
                   <span className={`block w-full shrink-0 truncate text-[13px] leading-4 font-medium ${s.why || done ? 'pr-4' : ''}`}>{s.title}</span>
-                  {b.height >= 36 && <span className="tnum block text-xs">{fmtTime(at.start)} – {fmtTime(at.start + at.dur)}</span>}
+                  {b.height >= 36 && <span className="tnum block text-xs whitespace-nowrap">{fmtTime(at.start)} – {fmtTime(at.start + at.dur)}</span>}
                   {done ? <Check size={14} className="absolute top-1 right-1" />
-                    : s.why && <span className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-why ring-2 ring-surface" />}
+                    : s.why && <span className="mark absolute top-1.5 right-1.5 size-2.5 rounded-full bg-why ring-2 ring-surface" />}
                 </button>
                 {!done && !phone && <div data-resize className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize touch-none" {...track('resize', s.id, s)} />}
                 {open === s.id && popover(s, s, beside(s))}
@@ -440,7 +446,7 @@ export function Planner() {
 
         {ask && <PlannerBusyBar ask={ask} setAsk={setAsk} blocked={blocked} testDay={testDay} result={asked} onApply={squeezeNow} onClose={closeAsk} />}
         {notice && !ask && (
-          <p role={notice.bad ? 'alert' : 'status'} className={`absolute bottom-2 left-1/2 z-40 -translate-x-1/2 rounded-lg bg-surface px-4 py-2 text-sm shadow-[0_2px_6px_rgb(30_25_20/.08),0_12px_32px_-6px_rgb(30_25_20/.12)] ${notice.bad ? 'text-miss' : ''} phone:fixed phone:inset-x-3 phone:bottom-[calc(var(--tabs)+8px)] phone:translate-x-0`}>{notice.text}</p>
+          <p role={notice.bad ? 'alert' : 'status'} className={`absolute bottom-2 left-1/2 z-40 -translate-x-1/2 ${float} rounded-2xl px-4 py-2 text-sm ${notice.bad ? 'text-miss' : ''} phone:fixed phone:inset-x-3 phone:bottom-[calc(var(--tabs)+8px)] phone:translate-x-0`}>{notice.text}</p>
         )}
       </div>
     </div>

@@ -1,12 +1,12 @@
-:root { color-scheme: light dark; --ink: #22302a; --muted: #5b6963; --page: #f7f5ef; --line: #d9d7cd; --accent: #2f6b54; --on: #fff }
-@media (prefers-color-scheme: dark) { :root { --ink: #e8e9e4; --muted: #a3aca7; --page: #1c201e; --line: #3a413d; --accent: #8fcbb0; --on: #14201a } }
+:root { color-scheme: light dark; --ink: #1d1d1f; --muted: #636368; --page: #f5f5f7; --surface: #fff; --line: #d9d9de; --edge: #86868b; --accent: #0066cc; --on: #fff }
+@media (prefers-color-scheme: dark) { :root { --ink: #f0f0f2; --muted: #a8a8ad; --page: #1c1c1e; --surface: #272729; --line: #3e3e42; --edge: #7c7c82; --accent: #4da3ff; --on: #071a2e } }
 body { width: 300px; margin: 0; padding: 18px; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, sans-serif }
-h1 { margin: 0 0 10px; font: 500 22px Georgia, serif }
+h1 { margin: 0 0 10px; font: 600 22px system-ui, sans-serif }
 ul { list-style: none; margin: 0 0 12px; padding: 0 }
 li { padding: 8px 0; border-bottom: 1px solid var(--line) }
 li small, p { display: block; color: var(--muted); margin: 0 0 12px; font-size: 14px }
 li small { margin: 0 }
-button, a { display: block; box-sizing: border-box; width: 100%; margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: none; color: inherit; font: inherit; font-weight: 500; text-align: center; text-decoration: none; cursor: pointer }
+button, a { display: block; box-sizing: border-box; width: 100%; margin-top: 8px; padding: 10px; border: 1px solid var(--edge); border-radius: 99px; background: var(--surface); color: inherit; font: inherit; font-weight: 500; text-align: center; text-decoration: none; cursor: pointer }
 #connect { background: var(--accent); border-color: var(--accent); color: var(--on) }
 [hidden] { display: none }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
