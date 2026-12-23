@@ -86,6 +86,7 @@ test('a new week leaves an account’s missing test date alone', async () => {
 
 test('an account’s topics stay in class order when a new week starts, waiting ones last', async () => {
   vi.resetModules()
+  vi.setSystemTime(new Date(2026, 11, 21, 16)) // a Monday: on a weekend the last two would keep waiting
   vi.doMock('./mode', () => ({ ACCOUNT: true, REAL: true }))
   const account = await import('./mine')
   const keys = maps.Chemistry![0].topics.map((t) => keyOf('Chemistry', t.n))
@@ -94,16 +95,19 @@ test('an account’s topics stay in class order when a new week starts, waiting 
   const order = plan.map((s) => s.topic)
   const next = account.rollWeek(base({ plan, later: keys.slice(-2), courses: [{ id: 'chem', name: 'AP Chemistry' }] }), 1)
   expect([...next.plan].sort((a, b) => a.day - b.day || a.start - b.start).map((s) => s.topic)).toEqual([...order, ...keys.slice(-2)])
+  vi.useRealTimers()
   vi.doUnmock('./mode')
 })
 
 test('class order never puts a topic on the day it must come before', async () => {
   vi.resetModules()
+  vi.setSystemTime(new Date(2026, 11, 23, 16)) // a Wednesday: class order would put 6.2 on Thursday, its own deadline
   vi.doMock('./mode', () => ({ ACCOUNT: true, REAL: true }))
   const account = await import('./mine')
   const topic = (n: string, day: number, more: Partial<Study> = {}): Study => ({ id: n, title: n, topic: `Chemistry ${n}`, course: 'chem', day, start: 960, dur: 30, ...more })
   const { plan } = account.rollWeek(base({ plan: [topic('6.1', 1), topic('6.2', 2, { beforeDay: 10 })], courses: [{ id: 'chem', name: 'AP Chemistry' }] }), 1)
   expect(plan.find((s) => s.id === '6.2')!.beforeDay).toBe(3)
   expect(plan.find((s) => s.id === '6.2')!.day).toBeLessThan(3)
+  vi.useRealTimers()
   vi.doUnmock('./mode')
 })

@@ -1,10 +1,12 @@
-# Semita
+# <img src="public/favicon.svg" width="36" alt=""> Semita
 
 Semita is a free study planner for high school students. When you lose a day, type "I'm busy the next 2 days". It moves the study sessions that have to move, keeps every one on your list, and says why each landed where it did.
 
 **[Open Semita](https://semita.ryanguyen.com)**. The demo needs no account, and nothing has to be installed.
 
 ![The Plan screen after a squeeze: Monday and Tuesday are busy, four sessions have moved, and all 11 are kept](docs/screenshots/squeeze.png)
+
+*Semita* is Latin for "path". The logo is an open book with a path running down the middle, and the path bends into an S. The book is what you have to study, and the path is the plan that takes you through it, even when the week changes.
 
 ## Start using it
 
