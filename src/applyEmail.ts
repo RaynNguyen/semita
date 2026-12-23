@@ -30,8 +30,12 @@ export function findDeadline(state: Snapshot, { kind, title, course, date }: Ema
 }
 
 /** Removes a deadline and marks it, or the next sync or file would bring it back. */
-export const dropDeadline = (state: Snapshot, d: Deadline): Partial<Snapshot> =>
-  ({ deadlines: state.deadlines.filter((x) => x !== d), picks: { ...state.picks, [goneKey(d)]: 'skip', ...(d.src && { [d.src]: 'skip' as const }) } })
+export function dropDeadline(state: Snapshot, d: Deadline): Partial<Snapshot> {
+  // The student may have moved it: the school's other site can still list it on the first date.
+  const on = d.src && state.school?.work.find((w) => w.id === d.src)?.on
+  const gone = [goneKey(d), ...(d.src ? [d.src] : []), ...(on ? [goneKey({ ...d, day: dayOf(on) })] : [])]
+  return { deadlines: state.deadlines.filter((x) => x !== d), picks: { ...state.picks, ...Object.fromEntries(gone.map((k) => [k, 'skip' as const])) } }
+}
 
 /** What a confirmed email changes. Empty when a detail is missing or the week already matches. */
 export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapshot> {

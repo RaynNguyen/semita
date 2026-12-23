@@ -20,7 +20,7 @@
     if (P.signedOut(doc)) throw new SignedOut()
     return { html, doc }
   }
-  // Tells two students on one computer apart without keeping a name or number.
+  // Tells two students on one computer apart, without giving Semita a number to save.
   const mark = async (id) => id ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(kind + id)))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('') : ''
   const changed = (what) => { throw new Error(`${what} looks different from what Semita knows.`) }
 
@@ -54,7 +54,7 @@
       if (missed.includes('Grade history')) history = old.history ?? []
     }
     if (emptied(old, who, home.courses, work)) changed('The grades page')
-    await put({ who, courses: home.courses.map(({ page: _, ...c }) => c), work, history, missed, state: 'ok', at: Date.now(), error: '' })
+    await put({ who, name: home.who, courses: home.courses.map(({ page: _, ...c }) => c), work, history, missed, state: 'ok', at: Date.now(), error: '' })
   }
 
   async function schoology(fresh) {

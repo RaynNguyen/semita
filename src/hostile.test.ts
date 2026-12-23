@@ -4,6 +4,9 @@ import { parseEvents } from './connect/events'
 import { parsePowerSchool, parseSchoology } from './connect/imports'
 import { readAssignments, readGrades } from './connect/tools'
 import { deadlines, demoWeek } from './data'
+import { addSchoolwork, readFiles } from './imports'
+import feed from './connect/schoology.ics?raw'
+import table from './connect/powerschool-mock.csv?raw'
 import { importAll, load } from './store'
 
 // Files come from outside. Damaged or hostile ones may be refused, but never crash the reader, hang it or replace a good save.
@@ -55,3 +58,43 @@ test('a damaged backup is refused and the old save stays, or it loads whole', as
     expect(load()!.plan.every((s) => s.dur > 0)).toBe(true)
   }), { numRuns: numRuns * 5 })
 }, 120000)
+
+const zoned = ics.replace('BEGIN:VEVENT', 'BEGIN:VTIMEZONE\r\nTZID:School\r\nBEGIN:STANDARD\r\nDTSTART:19700101T000000\r\nTZOFFSETFROM:+0700\r\nTZOFFSETTO:+0700\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT').replace('DTSTART:20270112T090000Z', 'DTSTART;TZID=School:20270112T090000')
+const wrapped = (text: fc.Arbitrary<string>) => fc.tuple(text, fc.constantFrom<((s: string) => string)[]>((s) => s, (s) => '\uFEFF' + s, (s) => s.replace(/\r?\n/g, '\r\n'), (s) => s.replace(/\r?\n/g, '\n'), (s) => s.replace(/\r?\n/g, '\r'), (s) => s.slice(0, s.length / 2), () => '', (s) => s + ','.repeat(2000), (s) => s.replace(/DTSTART[^\r\n]*/, 'DTSTART;TZID=Nowhere/City:20270114T090000'), (s) => s.replace('BEGIN:VEVENT', 'BEGIN:VEVENT\r\nSEQUENCE:-1'), (s) => s + '"open')).map(([s, wrap]) => wrap(s))
+const file = fc.record({ name: fc.constantFrom('a.ics', 'A.ICS', 'b.csv', 'b.txt', '', '<img src=x>.ics'), text: wrapped(fc.oneof(...[ics, csv, feed, table, zoned].map(damaged), fc.uint8Array({ maxLength: 200 }).map((b) => new TextDecoder().decode(b)))) })
+test('any chosen files end in a list that saves, or a clear error', async () => {
+  const start = JSON.parse(save) as Record<string, unknown>
+  await fc.assert(fc.property(fc.array(file, { minLength: 1, maxLength: 3 }), (files) => {
+    const { items, errors } = timed(() => readFiles(files, 'Asia/Ho_Chi_Minh'))
+    for (const e of errors) expect(files.some((f) => e.startsWith(f.name)), e).toBe(true)
+    const { rows, deadlines: list } = addSchoolwork(items, [], {})
+    for (const r of rows) expect(['new', 'known', 'outside', 'choose']).toContain(r.status)
+    memory.clear()
+    importAll(JSON.stringify({ ...start, deadlines: list }))
+    expect(load()!.deadlines).toEqual(JSON.parse(JSON.stringify(list)))
+    expect(JSON.stringify(list), 'the online save refuses a zero character').not.toContain('\\u0000')
+  }), { numRuns: numRuns * 1.5 })
+}, 120000)
+test('a file four times as long does not take far longer', () => {
+  const good = (i: number) => `BEGIN:VEVENT\r\nUID:${i}\r\nDTSTAMP:20270101T000000Z\r\nDTSTART:20270112T090000Z\r\nSUMMARY:[Chemistry] Lab ${i}\r\nEND:VEVENT\r\n`
+  const shapes: Record<string, (size: number) => string> = {
+    'many events': (n) => `BEGIN:VCALENDAR\r\n${Array.from({ length: n / 120 }, (_, i) => good(i)).join('')}END:VCALENDAR\r\n`,
+    'one long title': (n) => ics.replace('Lab', 'L'.repeat(n)),
+    'events with no end': (n) => `BEGIN:VCALENDAR\r\n${'BEGIN:VEVENT\r\n'.repeat(n / 14)}END:VCALENDAR\r\n`,
+  }
+  for (const [name, shape] of Object.entries(shapes)) {
+    const time = (n: number) => { const text = shape(n); return Math.min(...[1, 2, 3].map(() => { const t = performance.now(); readFiles([{ name: 'a.ics', text }], 'UTC'); return performance.now() - t })) }
+    time(50_000)
+    expect(time(200_000) / Math.max(time(50_000), 5), name).toBeLessThan(10)
+  }
+}, 60000)
+test('the same calendar gives the same events the 300th time', () => {
+  const again = () => JSON.stringify(parseEvents(zoned, '2027-01-11', '2027-01-18', 'Asia/Ho_Chi_Minh'))
+  const first = again()
+  expect(JSON.parse(first).events).toHaveLength(5)
+  for (let i = 0; i < 300; i++) expect(again(), `read ${i + 2}`).toBe(first)
+})
+test('a zero character in a file is left out, because the online save refuses it', () => {
+  const { items } = readFiles([{ name: 'a.csv', text: csv.replace('Lab 3', 'Lab\0 3') }], 'UTC')
+  expect(items.map((x) => x.title)).toEqual(['Lab 3'])
+})

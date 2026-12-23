@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Semita for Schoology and PowerSchool",
   "short_name": "Semita",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reads your own grades, courses and due dates while you are signed in, and gives them to Semita.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx2u0PCTDyWn+9Z6Hs2S64QStMlrYwWCamSn9Z96WcWmotU/yQXoquQs00ReG6xEZF6VsVC0h5d3L0tPAqZcrRIRJKAKH2VpbVFCcq5IwzkJDQ87UkKiZmPqvFGefjaSUL+2KoQGSJXdbg3Tfzn64rlLkAaOWQrNc+VBADdwx9QzmOv5EzgUilB/wL+HazpHm03Mm8HiguAJYbxDAwNELI5kgxYdQYvuuWo/p7OopPwKpPu4IUO+LSDDm3ntFYyhFz+uPkO91DptRPDRq/ZEdD+PxStm5ZVcTu/XJmhCdPFI3VfKFKfRiexJ/QXk+x4dWw0/U0W4TFofn2PvYPTIuIwIDAQAB",
   "minimum_chrome_version": "120",

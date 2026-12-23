@@ -42,7 +42,7 @@ export function SchoolSync() {
   const [sure, setSure] = useState(false)
   const other = read && stranger(study, read), old = study.school
   const waiting = read && !other ? unplaced(study, read) : []
-  const asking = !!read && unasked(study, read).length > 0
+  const asking = read ? unasked(study, read) : []
   const status = (site: Site) => {
     const at = Math.max(old?.at[site] ?? 0, read?.at[site] ?? 0), state = read?.state[site]
     if (!read) return at ? `Last read ${dateTime(at)}. It updates on your computer.` : 'Not connected.'
@@ -59,7 +59,7 @@ export function SchoolSync() {
       })}
       <div className="py-5 empty:hidden">
         {other && <p role="alert" className="text-sm text-miss">Someone else is signed in to {siteName[other]} on this computer. Nothing of theirs was added.</p>}
-        {read && !other && (asking || waiting.length > 0) && <Agree key={waiting.map((w) => w.name).join()} read={read} waiting={waiting} first={asking} />}
+        {read && !other && (asking.length > 0 || waiting.length > 0) && <Agree key={[...asking.map((s) => read.who[s]), ...waiting.map((w) => w.name)].join()} read={read} waiting={waiting} asked={asking} />}
         {read && !!read.missed.length && <p className="mt-3 text-sm text-muted">Not read this time: {read.missed.join(', ')}.</p>}
         {error && <p role="alert" className="mt-3 text-sm text-miss">{error}</p>}
         {old && <History />}
@@ -71,9 +71,21 @@ export function SchoolSync() {
   )
 }
 
-function Agree({ read, waiting, first }: { read: Read; waiting: Unplaced[]; first: boolean }) {
+function Agree({ read, waiting, asked }: { read: Read; waiting: Unplaced[]; asked: Site[] }) {
+  const first = asked.length > 0
+  const [me, setMe] = useState<boolean | null>(null)
   const [choices, setChoices] = useState<Record<string, Choice>>(() => Object.fromEntries(waiting.map((w) => [w.name, w.suggest])))
-  const due = toAdd(read, choices)
+  const study = useStudy(), due = toAdd(study, read, choices)
+  // Another student may still be signed in there, and nothing on the page can tell Semita so.
+  if (first && !me) return (
+    <section aria-label="Is this you?">
+      <h3 className="font-medium">Is this you?</h3>
+      <dl className="mt-2 text-sm">{asked.map((s) => <div key={s} className="flex gap-3 py-1"><dt className="w-24 shrink-0 text-muted">{siteName[s]}</dt><dd className="min-w-0 break-words font-medium">{read.name[s] || 'Open it to see who is signed in'}</dd></div>)}</dl>
+      {me === null
+        ? <div className="mt-4 flex gap-3"><button onClick={() => setMe(true)} className={`${primary} phone:min-h-11`}>Yes</button><button onClick={() => setMe(false)} className={`${quiet} phone:min-h-11`}>No</button></div>
+        : <p role="status" className="mt-3 text-sm">Nothing was added. Sign in there as yourself, then come back.</p>}
+    </section>
+  )
   return (
     <section aria-label="What was found">
       <h3 className="font-medium">{first ? `Found ${plural(new Set(read.courses.map((c) => plainName(c.name).toLowerCase())).size, 'course')}${due ? ` and ${plural(due, 'due date')}` : '. Nothing is due.'}` : 'New courses'}</h3>

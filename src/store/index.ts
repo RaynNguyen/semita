@@ -80,9 +80,9 @@ function decode(raw: string): Snapshot {
   try {
     value = JSON.parse(raw, (field, item) => {
       if (typeof item !== 'string' || !['at', 'due', 'last_review'].includes(field)) return item
+      // A student's course can be called "Due", so other text stays text. The checks below refuse it where a date belongs.
       const date = new Date(item)
-      if (date.toISOString() !== item) throw new Error('Invalid date')
-      return date
+      return !Number.isNaN(date.getTime()) && date.toISOString() === item ? date : item
     })
   } catch {
     throw new Error('Semita save contains invalid JSON or dates.')

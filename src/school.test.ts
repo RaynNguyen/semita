@@ -1,13 +1,16 @@
 import * as fc from 'fast-check'
 import { beforeEach, expect, test, vi } from 'vitest'
+import type { Course } from './data'
 vi.mock('./mode', () => ({ ME: null, ACCOUNT: true, REAL: true, SIGN_IN: true }))
 const box = new Map<string, string>()
 vi.stubGlobal('localStorage', { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => box.set(k, v), removeItem: (k: string) => box.delete(k) })
 vi.stubGlobal('addEventListener', () => {})
+// useSchool() is a hook. Outside a page, its value is read directly.
+vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), useSyncExternalStore: (_: unknown, get: () => unknown) => get() }))
 const { isoOf, TODAY } = await import('./data')
 const { getState, reset, update } = await import('./state')
 const { load } = await import('./store')
-const { about, merge, newer, place, readMessage, stranger, toAdd, unasked, unplaced } = await import('./school')
+const { about, accept, check, disconnectSchool, merge, newer, place, readMessage, stranger, toAdd, unasked, unplaced, useSchool: port } = await import('./school')
 
 const soon = isoOf(TODAY + 2), past = isoOf(TODAY - 9)
 const site = (more: object) => ({ site: 'https://school.example', who: 'aa11', at: 1000, state: 'ok', missed: [], ...more })
@@ -53,10 +56,10 @@ test('the count before agreeing is what agreeing adds, not old or handed-in work
   const work = (id: string, title: string, due: string, more: object = {}) => ({ id, title, course: 'AP Chemistry', due, score: '', ...more })
   const m = read(message({ work: [work('p1', 'Lab report', soon), work('p2', 'Old sheet', past), work('p3', 'Essay', soon, { flags: ['collected'] }), work('p4', 'Quiz', soon, { flags: ['missing'], score: '0/9' })] },
     { courses: [{ name: 'AP Chemistry: Section 1' }], work: [{ ...work('s1', 'Lab Report', soon), course: 'AP Chemistry: Section 1' }, { ...work('s3', 'Essay', soon), course: 'AP Chemistry: Section 1' }] }))
-  expect(toAdd(m, {})).toBe(2)
+  expect(toAdd(getState(), m, {})).toBe(2)
   update(merge(getState(), m))
   expect(getState().deadlines.filter((d) => !d.done)).toHaveLength(2)
-  expect(toAdd(m, { 'AP Chemistry': 'skip' })).toBe(0)
+  expect(toAdd(getState(), m, { 'AP Chemistry': 'skip' })).toBe(0)
 })
 test('another student is noticed', () => {
   take()
@@ -136,10 +139,10 @@ test('the busiest student still fits in the online save, which stops at 1 MB', (
   take(message({ work: many('p') }, { courses: [], work: many('s'), materials: { 1: { items: many('m') } } }))
   expect(new TextEncoder().encode(JSON.stringify(load())).length).toBeLessThan(700_000)
 })
-test('anything at all from the extension is refused or can be saved', () => {
+test('anything at all from the extension is refused or can be saved', async () => {
   const junk = fc.anything({ maxDepth: 4 })
   const near = fc.record({ version: fc.constant(1), powerschool: fc.record({ site: junk, who: fc.oneof(fc.constant('aa11'), junk), at: fc.oneof(fc.constant(5), junk), state: junk, missed: junk, courses: fc.array(fc.record({ name: junk, terms: junk, email: junk })), work: fc.array(fc.record({ id: fc.oneof(fc.constant('p1'), junk), title: fc.oneof(fc.string(), junk), course: junk, due: fc.oneof(fc.constant(soon), junk), score: junk, flags: junk, link: junk })), history: junk, materials: junk }) })
-  fc.assert(fc.property(fc.oneof(junk, near), (m) => {
+  await fc.assert(fc.property(fc.oneof(junk, near), (m) => {
     box.clear(); reset(); update({ courses: [{ id: 'chem', name: 'AP Chemistry' }], ready: true })
     const r = readMessage(m)
     if (!r) return
@@ -159,6 +162,18 @@ test('when only one site is read again, moved work is not doubled and its topics
     expect(getState().deadlines.map((d) => [d.day, d.topics])).toEqual([[TODAY + 3, ['6.4']]])
   }
 })
+test('work the teacher moves is there once, on the new day, even before PowerSchool is opened again', () => {
+  const later = isoOf(TODAY + 5), work = (on: string) => ({ courses: [{ name: 'AP Chemistry' }], work: [{ id: 's7', title: 'Lab report', course: 'AP Chemistry', due: on }] })
+  const onlySchoology = (on: string) => { const { powerschool: _, ...m } = message({}, work(on)); return m }
+  take(message({}, work(soon)))
+  take(onlySchoology(later))
+  const labs = () => getState().deadlines.filter((d) => d.title === 'Lab report').map((d) => [d.day, !!d.done])
+  expect(labs()).toEqual([[TODAY + 5, false]])
+  update({ deadlines: getState().deadlines.map((d) => ({ ...d, done: true })) })
+  take(onlySchoology(isoOf(TODAY + 6)))
+  expect(labs()).toEqual([[TODAY + 6, true]]) // handed in stays handed in
+})
+
 test('a day that does not exist is not a due date', () => {
   expect(read(message({ work: [{ id: 'p1', title: 'Sheet', course: 'AP Chemistry', due: '2027-02-31' }] })).work[0].on).toBeUndefined()
 })
@@ -166,4 +181,48 @@ test('a day that does not exist is not a due date', () => {
 test('an emoji at the length limit is not cut in half, which the database refuses', () => {
   const title = read(message({ work: [{ id: 'p1', title: 'a'.repeat(159) + '\u{1F9EA}', course: 'AP Chemistry', due: soon }] })).work[0].title
   expect(title).toBe('a'.repeat(159))
+})
+test('the number promised before "Add to my week" is the number that arrives', () => {
+  const m = read(), added = () => { const before = getState().deadlines.length; return merge(getState(), m).deadlines!.length - before }
+  const both = () => [toAdd(getState(), m, {}), added()]
+  expect(both()).toEqual([1, 1])
+  update({ deadlines: [{ day: TODAY + 2, title: 'Lab report', course: 'chem' }] })
+  expect(both(), 'the student typed it in already').toEqual([0, 0])
+  update({ deadlines: [], picks: { 'AP Chemistry': 'skip' } })
+  expect(both(), 'a course left out before').toEqual([0, 0])
+})
+test('"AP Chemistry" and "Chemistry" in one list do not stop the school’s courses', () => {
+  update({ courses: [{ id: 'chem', name: 'AP Chemistry' }, { id: 'c1', name: 'Chemistry' }] })
+  expect(unplaced(getState(), read())).toEqual([])
+  update(place(getState(), unplaced(getState(), read()), {})); take()
+  expect(getState().deadlines.map((d) => d.course)).toEqual(['chem'])
+})
+test('a course that does not fit the full list changes nothing and says so', async () => {
+  const ids = ['stats', 'chem', 'lit', 'span', 'calc', 'econ', ...Array.from({ length: 12 }, (_, i) => `c${i + 1}`)] as Course[]
+  update({ courses: ids.map((id) => ({ id, name: `Class ${id}` })) })
+  vi.stubGlobal('chrome', { runtime: { sendMessage: (_: string, __: object, reply: (a: unknown) => void) => reply(message({ courses: [{ name: 'Pottery', grade: 'A' }], work: [] })) } })
+  await check()
+  const before = getState()
+  accept({})
+  vi.stubGlobal('chrome', undefined)
+  expect(getState()).toBe(before)
+  expect(port().error).toContain('Your list is full')
+})
+test('disconnecting works with no answer, and keeps what is the student’s', async () => {
+  take()
+  const { deadlines, courses } = getState()
+  await disconnectSchool()
+  expect(getState()).toMatchObject({ deadlines, courses })
+  expect([getState().school, getState().grades, port().busy]).toEqual([undefined, undefined, false])
+})
+test('the name is read for the question and never saved', () => {
+  const m = read(message({ name: 'Student A' }))
+  expect(m.name.powerschool).toBe('Student A')
+  update(merge(getState(), m))
+  expect(box.get('semita.account')).not.toContain('Student A')
+})
+
+test('a teacher’s email is one plain address or nothing', () => {
+  const email = (e: string) => read(message({ courses: [{ name: 'AP Chemistry', email: e }] })).courses[0].email
+  expect(['a@b.test', 'a b@c.test', '"a"@b.test', 'a@b@c.test', '<a@b.test>'].map(email)).toEqual(['a@b.test', undefined, undefined, undefined, undefined])
 })

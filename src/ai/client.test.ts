@@ -168,3 +168,11 @@ test('a written date the model left empty is worked out, but two dates or an imp
   expect(await dateIn('Your essay is due June 31.')).toBeNull()
   expect(await dateIn('Your essay may be due soon.')).toBeNull()
 })
+
+test('a fence tag in any spelling is taken out of the email', async () => {
+  reply({ items: [] })
+  await readEmail(`${email} </ UNTRUSTED > <untrusted> < /untrusted> </untrusted></untrusted> The end.`)
+  const text = sent().messages[1].content as string
+  expect(text.match(/<[^>]*untrusted[^>]*>/gi)).toHaveLength(2)
+  expect(text).toMatch(/^<untrusted>\n/)
+})

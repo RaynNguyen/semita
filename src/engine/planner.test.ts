@@ -172,3 +172,16 @@ test('late at night with today blocked, a review before the exam can use the who
   expect(plan[0]).toMatchObject({ day: 3 })
   expect(plan[0].start).toBeLessThan(1200)
 })
+
+test('a busy evening moves a review to the next afternoon, exactly as a late evening does', () => {
+  const at = (h: number, m: number, options: Parameters<typeof reviewSessions>[3]) => {
+    const now = new Date(Date.UTC(2027, 0, 11, h, m))
+    const { plan, warnings } = reviewSessions([{ skill: 'SE', course: 'stats', mastery: 0.41, card: createEmptyCard(now) }], now, [], options)
+    return { day: plan[0]?.day, start: plan[0]?.start, warnings }
+  }
+  const next = { day: 1, start: 910, warnings: [] }
+  expect(at(21, 50, { examDay: 2 })).toEqual(next)
+  expect(at(21, 50, { examDay: 2, blocked: [0] })).toEqual(next)
+  expect(at(21, 30, { blocked: [0] })).toEqual(next)
+  expect(at(21, 30, {})).toEqual({ day: 0, start: 1290, warnings: [] })
+})

@@ -99,6 +99,8 @@ const subjects = [['stats', /\bstat(s|istics)?\b/i], ['chem', /\bchem(istry)?\b/
 const words = (text: string) => ` ${text.toLowerCase().split(/[^\p{L}\p{M}\p{N}+#]+/u).filter((w) => w && !/^(ap|ib|honou?rs)$/.test(w)).join(' ')} `
 /** Free text from an import or an email to one of the student's courses, or null so they can choose. A course's full name wins; a typed-in course and a subject that both fit are a choice. */
 export const courseId = (text: string): Course | null => {
+  const named = courseIds.filter((id) => courseName[id].toLowerCase() === text.trim().toLowerCase())
+  if (named.length === 1) return named[0] // "AP Chemistry" is itself, even beside "Chemistry"
   const exact = courseIds.filter((id) => words(text).trim() && words(courseName[id]) === words(text))
   if (exact.length === 1) return exact[0]
   const typed = own.filter((id) => courseIds.includes(id) && words(courseName[id]).trim() && words(text).includes(words(courseName[id])))

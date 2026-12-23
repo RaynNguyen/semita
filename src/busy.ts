@@ -118,7 +118,7 @@ function lastStaysLast(before: readonly Study[], plan: readonly Study[], events:
 export function missSession(state: Snapshot, id: string) {
   const { plan, blocked, testDay } = state
   const s = plan.find((x) => x.id === id)!
-  const start = s.day === TODAY ? Math.max(CLOCK, s.start + s.dur) : CLOCK
+  const start = Math.min(1439, s.day === TODAY ? Math.max(CLOCK, s.start + s.dur) : CLOCK) // a late session can end after midnight
   return replan(state, blocked, testDay, (p) => rebuildMissed(p, [id], { day: TODAY, start }, blocked, state.events))
 }
 

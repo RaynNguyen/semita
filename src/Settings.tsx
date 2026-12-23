@@ -5,7 +5,7 @@ import { button, dialog } from './Account'
 import { deleteAccount, signIn, signOut, useUser } from './auth'
 import { flush } from './cloud'
 import { ACCOUNT, SIGN_IN } from './mode'
-import { reset, restore } from './state'
+import { reset, restore, update } from './state'
 import { exportAll, rawSave } from './store'
 import { setTheme, useTheme } from './theme'
 
@@ -93,7 +93,8 @@ export function Settings() {
     // The links go first: if that fails, nothing is reported as deleted.
     try { if (ME) await disconnectAll() } catch (e) { confirm.current?.close(); return setError(`Nothing was deleted. ${e instanceof Error ? e.message : ''}`) }
     reset(); setTheme('device'); setError(''); setNote(exportAll() === 'null' ? 'Everything deleted.' : ''); confirm.current?.close()
-    if (ACCOUNT) await flush().catch(() => setNote('Emptied here, but not online yet.'))
+    // The empty week is saved too, so a device that never read the online copy still sends it.
+    if (ACCOUNT) { update({}); await flush().catch(() => setNote('Emptied here, but not online yet.')) }
   }
 
   return (

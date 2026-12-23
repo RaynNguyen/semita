@@ -26,7 +26,8 @@ globalThis.SemitaParse = (() => {
     return due ? { due, ...(p[5] && { time: clock(+p[5], p[6], p[7]) }) } : {}
   }
 
-  const signedOut = (doc) => !!doc.querySelector('input[type="password"], input[name="account"], form[action*="login"]')
+  /** A login box and no grades: some signed-in pages have a password box too. */
+  const signedOut = (doc) => !!doc.querySelector('input[type="password"], input[name="account"], form[action*="login"]') && !doc.querySelector('tr[id^="ccid_"], li.s-grades-course-item')
   /** Which school site a page belongs to, or null. */
   function kind(doc, loc) {
     if (/^\/(guardian|public)\//.test(loc.pathname) && (doc.querySelector('#userName, tr[id^="ccid_"], #nav-main, input[name="account"]') || /PowerSchool/i.test(doc.title + text(doc.querySelector('footer, #footer'))))) return 'powerschool'
@@ -35,6 +36,12 @@ globalThis.SemitaParse = (() => {
   }
 
   const schoologyUser = (doc) => /"user":\{"uid":"?(\d+)/.exec(doc.documentElement.innerHTML)?.[1] ?? ''
+  /** The name beside that number, inside text that is itself in quotes: \"uid\":101,\"name\":\"Ann\". */
+  function schoologyName(doc) {
+    const id = schoologyUser(doc)
+    const name = id && new RegExp(`uid\\\\*":\\\\*"?${id}\\\\*"?,\\\\*"name\\\\*":\\\\*"([^"]*)"`).exec(doc.documentElement.innerHTML)?.[1]
+    return (name || '').replace(/\\+u([\da-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\/g, '')
+  }
   function schoologyGrades(doc, dayFirst) {
     const list = [...doc.querySelectorAll('li.s-grades-course-item')]
     if (!list.length && !doc.querySelector('[class*="s-grades"], #main-content-wrapper')) return null
@@ -51,7 +58,7 @@ globalThis.SemitaParse = (() => {
       return { id, name, grade: grade(without(li.querySelector('tr.course-row td.grade-column'), hidden)) }
     }).filter((c) => c.name)
     const when = dates(work.map((w) => w.when), dayFirst)
-    return { who, courses, dayFirst: when.dayFirst, work: work.map(({ when: _, ...w }, i) => ({ ...w, ...when.list[i] })).filter((w) => w.title && w.id !== 's') }
+    return { who, name: schoologyName(doc), courses, dayFirst: when.dayFirst, work: work.map(({ when: _, ...w }, i) => ({ ...w, ...when.list[i] })).filter((w) => w.title && w.id !== 's') }
   }
 
   function schoologyMaterials(doc, course) {
@@ -106,16 +113,17 @@ globalThis.SemitaParse = (() => {
 
   function powerSchoolWork(json, course) {
     if (!Array.isArray(json)) return null
-    return json.flatMap((a) => (a._assignmentsections ?? []).map((s) => {
-      const r = s._assignmentscores?.[0] ?? {}
+    const records = (x) => (Array.isArray(x) ? x.filter((r) => r && typeof r === 'object') : []) // one odd entry must not lose the rest
+    return records(json).flatMap((a) => records(a._assignmentsections).map((s) => {
+      const r = records(s._assignmentscores)[0] ?? {}
       const flags = ['late', 'missing', 'incomplete', 'absent', 'exempt', 'collected'].filter((f) => r['is' + f])
       const scored = r.actualscoreentered != null && r.actualscoreentered !== '' || r.scorepoints != null
       return {
-        id: 'p' + (a.assignmentid ?? a._id), title: String(s.name ?? '').trim(), course,
+        id: 'p' + (a.assignmentid ?? a._id), title: typeof s.name === 'string' ? s.name.trim() : '', course,
         ...(/^\d{4}-\d\d-\d\d$/.test(s.duedate) && { due: s.duedate }),
         score: scored ? `${r.scorepoints ?? r.actualscoreentered}/${s.totalpointvalue ?? s.scoreentrypoints ?? '?'}` : '',
         ...(r.scorepercent != null && { percent: r.scorepercent }), ...(r.scorelettergrade && { letter: r.scorelettergrade }),
-        group: s._assignmentcategoryassociations?.find((c) => c.isprimary)?._teachercategory?.name ?? '',
+        group: records(s._assignmentcategoryassociations).find((c) => c.isprimary)?._teachercategory?.name ?? '',
         ...(typeof s.weight === 'number' && { weight: s.weight }), ...(s.iscountedinfinalgrade === false && { counts: false }), ...(flags.length && { flags }),
       }
     })).filter((w) => w.title)

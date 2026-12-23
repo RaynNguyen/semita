@@ -52,6 +52,7 @@ export function Notes() {
   const [kept, setKept] = useState('') // the topic these notes were saved to
   const [photo, setPhoto] = useState<{ file: Blob; url: string; sample?: boolean } | null>(null)
   const [text, setText] = useState('')
+  const [recorded, setRecorded] = useState('') // the sample page's saved answer, while it is still in the text
   const [questions, setQuestions] = useState<{ q: ConceptQuestion; id: string }[] | null>(null)
   const [busy, setBusy] = useState<'photo' | 'questions' | null>(null)
   const [error, setError] = useState('')
@@ -79,7 +80,7 @@ export function Notes() {
     setBusy(null); check()
   }
   // A second page is added below the first, so corrections are never overwritten.
-  const read = () => run('photo', async () => { const page = await readNotes(photo!.file, photo!.sample ? SAMPLE_PAGE : undefined); setText((t) => (t.trim() ? `${t.trimEnd()}\n\n${page}` : page)) })
+  const read = () => run('photo', async () => { const page = await readNotes(photo!.file, photo!.sample ? SAMPLE_PAGE : undefined); if (photo!.sample) setRecorded(replayed.has(SAMPLE_PAGE) ? page : ''); setText((t) => (t.trim() ? `${t.trimEnd()}\n\n${page}` : page)) })
   const draft = () => run('questions', async () => { const made = await draftQuestions(text); setQuestions(made.map((q) => ({ q, id: crypto.randomUUID() }))) })
 
   // Added below what the topic already has, so nothing written there is lost.
@@ -123,7 +124,7 @@ export function Notes() {
           </div>
         </section>
       </div>
-      {replayed.has(SAMPLE_PAGE) && text && <p role="status" className="mt-4 text-sm text-muted">Recorded answer from Ministral 3 14B.</p>}
+      {recorded && text.includes(recorded) && <p role="status" className="mt-4 text-sm text-muted">Recorded answer from Ministral 3 14B.</p>}
       {questions && (
         <section aria-label="Questions from your notes" className="mx-auto mt-10 max-w-[720px]">
           {questions.length ? <ol className="space-y-6">{questions.map(({ q, id }, i) => <Question key={id} q={q} n={i + 1} discard={() => setQuestions(questions.filter((x) => x.id !== id))} />)}</ol>

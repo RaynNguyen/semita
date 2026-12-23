@@ -38,7 +38,8 @@ export function rollWeek(state: Snapshot, weeks: number): Snapshot {
   const testDay = ACCOUNT ? state.testDay : state.testDay - by // an account has no test date: it stays at the far end
   const due = Object.entries(state.cards).filter(([skill]) => !plan.some((s) => s.skill === skill))
     .map(([skill, card]) => ({ skill, course: 'stats' as const, mastery: state.mastery[skill] ?? 0, card }))
-  const reviewed = [...plan, ...reviewSessions(due, NOW, [...plan, ...events], { examDay: testDay }).plan]
+  // The time is in the id, or a review finished last week would make this week's count as done.
+  const reviewed = [...plan, ...reviewSessions(due, NOW, [...plan, ...events], { examDay: testDay }).plan.map((s) => ({ ...s, id: `${s.id}-${NOW.getTime()}` }))]
   const history = state.history.map((h) => ({ ...h, day: h.day - by }))
   const next = planLater({
     ...state, testDay, blocked: [], events, history,

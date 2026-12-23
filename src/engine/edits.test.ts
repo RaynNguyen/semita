@@ -62,3 +62,7 @@ test('the edges of a day: closing time, the limit, other plans and the due date 
   expect(due(TODAY, 0)).toMatchObject({ warnings: ['X is due Mon.'] })
   expect(due(TODAY - 1, 0)).toMatchObject({ warnings: ['X is already overdue.'] })
 })
+
+test('a second session with the same id is refused even at a free time', () => {
+  expect(addSession(before, { ...before[0], day: 6, start: 840 })).toEqual({ ok: false, reason: 'Session already exists.' })
+})

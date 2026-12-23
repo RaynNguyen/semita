@@ -7,7 +7,8 @@ export type Row = Assignment & { status: 'new' | 'known' | 'outside' | 'choose' 
 /** Read the chosen files into one list. Course names and dates are settled first, so the same work merges across sources. */
 export function readFiles(files: readonly SchoolFile[], zone = Intl.DateTimeFormat().resolvedOptions().timeZone) {
   const errors: string[] = []
-  const lists = files.map(({ name, text }) => {
+  const lists = files.map(({ name, text: raw }) => {
+    const text = raw.replaceAll('\0', '') // the online save refuses this character
     const isCalendar = /\.ics$/i.test(name)
     if (!isCalendar && !/\.csv$/i.test(name)) { errors.push(name + ': Choose an .ics or .csv file.'); return [] }
     const calendar = isCalendar ? parseSchoology(text, zone) : null

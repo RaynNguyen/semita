@@ -41,3 +41,8 @@ test('FSRS schedules ordered whole days on new and reviewed cards', () => {
     expect(days[2]).toBeGreaterThanOrEqual(days[1])
   }
 })
+
+test('only a sure right answer can pass the weak line, and an unsure wrong one goes down', () => {
+  expect(updateMastery(right, 0.58)).toBeGreaterThan(0.6)
+  expect(updateMastery({ correct: false, sure: false }, 0.41)).toBeLessThan(0.41)
+})

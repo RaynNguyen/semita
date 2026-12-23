@@ -111,18 +111,25 @@ export function createCloud(net: Net, device: Device) {
     // Our own save (reply lost) is checked before a clean take, or undoing a change would be overwritten by it.
     if (here === there || (here !== null && there === r.sent)) remember({ ...r, rev: row.rev, base: there, sent: there })
     else if (here === null || here === r.base) take(r, row)
-    else if (there === r.base) remember({ ...r, rev: row.rev, sent: there }) // only the rev moved
+    // Only the rev moved. After a send without a reply, two steps may also mean: ours landed, then another device took it back out.
+    else if (there === r.base && !(unconfirmed(r) && row.rev > r.rev + 1)) remember({ ...r, rev: row.rev, sent: there })
     else { set({ at: 'conflict', theirs: row.at }); return false }
     return true
   }
 
+  /** Waits for an answer, and refuses it if this student signed out meanwhile: writing it down would put their week back on the computer. */
+  const still = async <T>(user: string, answer: Promise<T>) => {
+    const got = await answer
+    if (await net.user() !== user) throw new CloudError('auth')
+    return got
+  }
   let seen = false // the server row has been read, and what it held is on this device
   async function exchange(user: string, look: boolean) {
     for (let tries = 0; tries < 4; tries++) {
       let r = mine(user)
       // An unconfirmed send is read for before `sent` is overwritten, or our own save would look like someone else's.
       if (look || r.rev < 0 || unconfirmed(r) || state.at === 'conflict') {
-        const row = await net.read(user)
+        const row = await still(user, net.read(user))
         if (row) {
           const settled = reconcile(r, row)
           seen = true
@@ -133,7 +140,7 @@ export function createCloud(net: Net, device: Device) {
           const data = local()
           r = { ...mine(user), sent: hash(data) }
           remember(r)
-          const rev = await net.insert(user, checked(data))
+          const rev = await still(user, net.insert(user, checked(data)))
           if (rev === null) continue
           remember({ ...r, rev, base: r.sent })
         }
@@ -144,7 +151,7 @@ export function createCloud(net: Net, device: Device) {
       set({ at: 'saving' })
       r = { ...r, sent: hash(data) }
       remember(r) // before the request: if the reply is lost, the next read recognises this content as ours
-      const rev = await net.update(user, checked(data), r.rev)
+      const rev = await still(user, net.update(user, checked(data), r.rev))
       if (rev === null) { look = true; continue }
       remember({ ...r, rev, base: r.sent })
       return set(unsent() ? { at: 'saving' } : { at: 'saved' })
@@ -232,7 +239,7 @@ export function createCloud(net: Net, device: Device) {
       clearTimeout(timer)
       try {
         const user = await signedIn()
-        const r = mine(user), row = await net.read(user)
+        const r = mine(user), row = await still(user, net.read(user))
         if (row) {
           // The losing copy is downloaded before anything is settled.
           if (keep === 'this device') {
@@ -278,7 +285,7 @@ export const supabaseNet: Net = {
     return owner && owner !== id ? null : id
   },
   async read(user) {
-    const { data, error, status } = await (await table()).select('data, rev, updated_at').eq('user_id', user).abortSignal(soon())
+    const { data, error, status } = await (await table()).select('data, rev, updated_at').eq('user_id', user).retry(false).abortSignal(soon()) // its own retries take 7 seconds, and this file already has some
     if (error) fail(error, status)
     const row = data[0]
     return row ? { rev: row.rev, data: row.data, at: new Date(row.updated_at) } : null

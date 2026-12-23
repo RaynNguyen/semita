@@ -152,3 +152,11 @@ test('a due date finds its own session: same course, title and day', () => {
   expect(checkBusy({ type: 'deadline', date: 365 })).toEqual({ type: 'deadline', date: 365 })
   expect(checkBusy({ type: 'deadline', date: 366 })).toBeNull()
 })
+
+test('missing a session that ran to midnight or past it moves it on', () => {
+  for (const start of [1200, 1380, 1410]) {
+    const s = week({ plan: [{ id: 'x', title: 'x', course: 'stats', day: 0, start, dur: 60 }] })
+    const { day, start: at } = missSession(s, 'x').plan[0]
+    expect(day * 1440 + at, `from minute ${start}`).toBeGreaterThanOrEqual(start + 60)
+  }
+})

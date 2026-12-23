@@ -14,6 +14,7 @@ After that it reads again when you visit either site, at most every 30 minutes.
 ## How it works
 - `read.js` runs only on the sites the student connected. It asks for pages with the login already in the browser, half a second apart. It never touches a password field.
 - `parse.js` turns those pages into plain records.
+- The student's name there is kept only in this browser, so Semita can ask "Is this you?" before it adds anything. It is never saved online.
 - `background.js` answers one website, semita.ryanguyen.com. It sends nothing online. Semita checks what it gets and saves it with the student's week.
 - Disconnect in Semita deletes what was read, here and online, and gives back access to the sites. The pop-up's Disconnect does this computer only. Signing out of Semita also clears this computer.
 
@@ -25,4 +26,4 @@ After that it reads again when you visit either site, at most every 30 minutes.
 - A parent login with several children has not been tested.
 - Course materials are read once a day, up to 25 pages a visit.
 
-Test: `npm run build`, then `node e2e/school.mjs`.
+Test: `npm run build`, then `node e2e/school.mjs` and `node e2e/school-more.mjs`.

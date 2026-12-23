@@ -24,3 +24,9 @@ test('a tool that fails says so without repeating its message, and can run again
   expect(error.message).toBe('The update did not finish. This is the last saved copy.')
   await runTool('x', node(''))
 })
+
+test('the fetch itself never follows a redirect, so every new address is checked first', async () => {
+  const asked: unknown[] = []
+  await fetchCalendar('google', link, async (_, init) => { asked.push(init?.redirect); return new Response('BEGIN:VCALENDAR') })
+  expect(asked).toEqual(['manual'])
+})

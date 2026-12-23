@@ -46,11 +46,13 @@ export function parseSchoology(text: string, defaultZone = 'UTC') {
   try {
     // Parse each event separately so a malformed content line cannot discard its neighbors.
     const blocks = /^BEGIN:VEVENT\r?$[\s\S]*?^END:VEVENT\r?$/gim
-    const calendar = ICAL.Component.fromString(text.replace(blocks, ''))
+    // Without the text after the last end, a file full of events that never end is looked through once, not once per event.
+    const last = text.toUpperCase().lastIndexOf('END:VEVENT') + 'END:VEVENT\r'.length, body = text.slice(0, last), rest = text.slice(last)
+    const calendar = ICAL.Component.fromString(body.replace(blocks, '') + rest)
     if (calendar.name !== 'vcalendar') throw new Error('Expected VCALENDAR')
     const zone = String(calendar.getFirstPropertyValue('x-wr-timezone') || defaultZone)
     const latest = new Map<string, { event: ICAL.Component; sequence: number; stamp: string }>()
-    for (const [index, block] of (text.match(blocks) ?? []).entries()) {
+    for (const [index, block] of (body.match(blocks) ?? []).entries()) {
       try {
         const event = ICAL.Component.fromString(block)
         calendar.addSubcomponent(event)

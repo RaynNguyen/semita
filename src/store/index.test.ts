@@ -89,3 +89,10 @@ test('typed-in courses and their sessions are kept', () => {
   save({ ...snapshot, courses: [{ id: 'c1', name: 'AP Biology' }], plan: [{ ...snapshot.plan[0], course: 'c1' }] })
   expect(load()).toMatchObject({ courses: [{ id: 'c1', name: 'AP Biology' }], plan: [{ course: 'c1' }] })
 })
+
+test('a backup with a school link that is not a web page is refused', () => {
+  const school = (link: string) => ({ ...snapshot, school: { who: {}, at: {}, from: {}, courses: [], work: [{ id: 's1', title: 'Lab', course: 'AP Chemistry', link }], history: [] } })
+  save(school('https://school.test/1'))
+  expect(() => save(school('javascript:alert(1)'))).toThrow('Corrupt')
+  expect(load()!.school!.work[0].link).toBe('https://school.test/1')
+})

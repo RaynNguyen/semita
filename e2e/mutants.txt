@@ -1,0 +1,66 @@
+# id ~~ file ~~ text to find once ~~ text to put there ~~ test files. ⏎ is a new line.
+save-1 ~~ src/cloud.ts ~~ hash(data) !== r.base || unconfirmed(r)) ~~ hash(data) !== r.base) ~~ src/cloud.test.ts
+save-2 ~~ src/cloud.ts ~~ (hash(data) === r.base && !unconfirmed(r)) ~~ (hash(data) === r.base) ~~ src/cloud.test.ts
+save-3 ~~ src/cloud.ts ~~ here === there || (here !== null && there === r.sent) ~~ here === there ~~ src/cloud.test.ts
+save-4 ~~ src/cloud.ts ~~ here === null || here === r.base ~~ here === r.base ~~ src/cloud.test.ts
+save-5 ~~ src/cloud.ts ~~ else if (there === r.base && !(unconfirmed(r) && row.rev > r.rev + 1)) remember({ ...r, rev: row.rev, sent: there }) ~~  ~~ src/cloud.test.ts
+save-6 ~~ src/cloud.ts ~~ state.at === 'conflict' ? later(0, true) : undefined ~~ undefined ~~ src/cloud.test.ts
+save-7 ~~ src/cloud.ts ~~ (record()?.base || record()?.sent) ~~ record()?.base ~~ src/cloud.test.ts src/cloud.prop.test.ts src/account.int.test.ts
+save-8 ~~ src/cloud.ts ~~ JSON.stringify(sorted(data)) ~~ JSON.stringify(data) ~~ src/cloud.prop.test.ts
+save-9 ~~ src/cloud.ts ~~ .length > limit ~~ .length >= limit ~~ src/cloud.prop.test.ts
+save-10 ~~ src/cloud.ts ~~ else { set({ at: 'conflict', theirs: row.at }); return false } ~~ else take(r, row) ~~ src/cloud.prop.test.ts
+save-11 ~~ src/cloud.ts ~~     week.roll()⏎    remember({ ...r, rev: row.rev, base: hash(local()), sent: '' }) ~~     remember({ ...r, rev: row.rev, base: hash(local()), sent: '' })⏎    week.roll() ~~ src/account.int.test.ts
+save-12 ~~ src/cloud.ts ~~     if (await net.user() !== user) throw new CloudError('auth')⏎ ~~  ~~ src/account.int.test.ts
+save-13 ~~ src/store/index.ts ~~ export function save(snapshot: Snapshot) {⏎  load() ~~ export function save(snapshot: Snapshot) { ~~ src/store/index.test.ts src/state.test.ts
+save-14 ~~ src/state.ts ~~ REAL && state.weekStart ~~ state.weekStart ~~ src/state.test.ts
+save-15 ~~ src/store/index.ts ~~ markers, later, school, courses: taken, ...(week ~~ markers, school, courses: taken, ...(week ~~ src/old-saves.test.ts
+save-16 ~~ src/store/index.ts ~~ startPlan = false, ~~ startPlan, ~~ src/old-saves.test.ts
+save-17 ~~ src/store/index.ts ~~ !Number.isNaN(date.getTime()) && date.toISOString() === item ? date : item ~~ date ~~ src/message.fuzz.test.ts
+who-1 ~~ src/cloud.ts ~~ if (r || storage.getItem('semita.owner') !== user) week.reset() ~~  ~~ src/cloud.test.ts src/cloud.prop.test.ts
+who-2 ~~ src/cloud.ts ~~ if (r || storage.getItem('semita.owner') !== user) ~~ if (storage.getItem('semita.owner') !== user) ~~ src/cloud.prop.test.ts
+who-3 ~~ src/cloud.ts ~~ return owner && owner !== id ? null : id ~~ return id ~~ src/cloud.test.ts
+who-4 ~~ src/cloud.ts ~~ .eq('rev', from) ~~  ~~ src/account.int.test.ts
+who-5 ~~ src/auth.ts ~~ if (before && before !== data.session.user.id) ~~ if (false) ~~ src/auth.test.ts
+who-6 ~~ src/auth.ts ~~ return void await revoke(Promise.resolve(db)) ~~ return ~~ src/auth.test.ts
+who-7 ~~ src/auth.ts ~~ , queryParams: { prompt: 'select_account' } ~~  ~~ src/auth.test.ts
+who-8 ~~ src/auth.ts ~~ if (data.session?.user.id !== localStorage.getItem(owner)) ~~ if (false) ~~ src/auth.test.ts
+who-9 ~~ src/auth.ts ~~   void ask('forget') // or ~~   // or ~~ src/account.int.test.ts
+who-10 ~~ src/auth.ts ~~ if (!anyway) await flush() ~~ if (!anyway) void flush() ~~ src/account.int.test.ts
+who-11 ~~ src/school.ts ~~ if (!read || !state.school || stranger(state, read)) return ~~ if (!read || !state.school) return ~~ src/account.int.test.ts
+who-12 ~~ src/school.ts ~~ if (!read || stranger(getState(), read)) return ~~ if (!read) return ~~ src/account.int.test.ts
+who-13 ~~ src/school.ts ~~ && u.protocol === 'https:' ? u.href ~~ ? u.href ~~ src/school.test.ts
+who-14 ~~ src/store/index.ts ~~ String(w.link).startsWith('https:') ~~ true ~~ src/store/index.test.ts
+who-15 ~~ src/school.ts ~~ /^[^\s@<>"]+@[^\s@<>"]+$/ ~~ /@/ ~~ src/school.test.ts
+who-16 ~~ server/connect.ts ~~ u.hostname === 'calendar.google.com' ~~ u.hostname.startsWith('calendar.google.com') ~~ server/connect.test.ts
+who-17 ~~ server/connect.ts ~~ url.port || ~~  ~~ server/connect.test.ts
+who-18 ~~ server/connect.ts ~~ url = checkLink(kind, new URL(next, url).href) ~~ url = new URL(next, url) ~~ server/connect.test.ts
+who-19 ~~ server/connect.ts ~~ redirect: 'manual' ~~ redirect: 'follow' ~~ server/connect.test.ts
+who-20 ~~ src/ai/client.ts ~~ .replace(/<\s*\/?\s*untrusted\s*>/gi, '') ~~ .replace('</untrusted>', '') ~~ src/ai/client.test.ts
+school-1 ~~ src/school.ts ~~  && !known.has(k))).size ~~ )).size ~~ src/school.test.ts
+school-2 ~~ src/school.ts ~~ read.at[s] ?? 0) > (state ~~ read.at[s] ?? 0) !== (state ~~ src/school.test.ts src/account.int.test.ts
+school-3 ~~ src/school.ts ~~ update({ school: undefined, grades: undefined }) ~~ update({ school: undefined }) ~~ src/school.test.ts
+school-4 ~~ src/school.ts ~~ [0] || name⏎ ~~ [0]⏎ ~~ src/message.fuzz.test.ts
+school-5 ~~ src/school.ts ~~ message.version !== 1 ~~ false ~~ src/message.fuzz.test.ts
+school-6 ~~ src/school.ts ~~ .slice(0, 900)) ~~ ) ~~ src/message.fuzz.test.ts
+school-7 ~~ src/school.ts ~~ held.has(w.id) ? 0 : ~~  ~~ src/school.prop.test.ts
+school-8 ~~ src/data.ts ~~ if (named.length === 1) return named[0] ~~  ~~ src/school.test.ts
+school-9 ~~ src/sync.ts ~~ .filter((e) => e.own) ~~  ~~ src/sync.test.ts
+school-10 ~~ extension/parse.js ~~ day === month ? !!before : day ~~ day ~~ src/extension.test.ts
+school-11 ~~ extension/parse.js ~~ (h % 12) + ~~ h + ~~ src/extension.test.ts
+school-12 ~~ extension/parse.js ~~  || r.scorepoints != null ~~  || !!r.scorepoints ~~ src/extension.test.ts
+school-13 ~~ extension/read.js ~~ old?.who === who && (old.courses ~~ (old?.courses ~~ src/extension.test.ts
+school-14 ~~ src/extension.ts ~~ done(null), 5000) ~~ done(null), 50000) ~~ src/extension.test.ts
+plan-1 ~~ src/engine/edits.ts ~~ if (blocked.includes(day)) ~~ if (false) ~~ src/engine/edits.test.ts
+plan-2 ~~ src/engine/edits.ts ~~ if (plan.some(s => s.id === session.id)) ~~ if (false) ~~ src/engine/edits.test.ts
+plan-3 ~~ src/engine/learning.ts ~~ if (answer.correct && !answer.sure) ~~ if (answer.correct || !answer.sure) ~~ src/engine/learning.test.ts
+plan-4 ~~ src/engine/planner.ts ~~ from[0] === left[0] ? time % 1440 : 0 ~~ time % 1440 ~~ src/random.test.ts
+plan-5 ~~ src/engine/planner.ts ~~ day === days[0] ? earliest : 0) ~~ 0) ~~ src/engine/planner.test.ts
+plan-6 ~~ src/engine/planner.ts ~~ d >= today ~~ d >= 0 ~~ src/random.test.ts
+plan-7 ~~ src/busy.ts ~~ Math.min(1439, s.day === TODAY ? Math.max(CLOCK, s.start + s.dur) : CLOCK) ~~ s.day === TODAY ? Math.max(CLOCK, s.start + s.dur) : CLOCK ~~ src/busy.test.ts
+plan-8 ~~ src/mine.ts ~~ id: `${s.id}-${NOW.getTime()}` ~~ id: s.id ~~ src/mine.prop.test.ts
+plan-9 ~~ src/mine.ts ~~ .filter((e) => e.day >= 0) ~~  ~~ src/mine.prop.test.ts
+file-1 ~~ src/imports.ts ~~ raw.replaceAll('\0', '') ~~ raw ~~ src/hostile.test.ts
+file-2 ~~ src/imports.ts ~~     if (!course) return { ...x, status: 'choose' }⏎ ~~  ~~ src/hostile.test.ts
+file-3 ~~ src/connect/imports.ts ~~ body.replace(blocks, '') + rest ~~ text.replace(blocks, '') ~~ src/hostile.test.ts
+save-18 ~~ src/cloud.ts ~~ there === r.base && !(unconfirmed(r) && row.rev > r.rev + 1) ~~ there === r.base ~~ src/cloud.prop.test.ts
+school-15 ~~ src/school.ts ~~ return twin ? { ...w, on: twin.on } : w ~~ return w ~~ src/school.test.ts

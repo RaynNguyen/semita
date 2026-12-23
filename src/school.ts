@@ -3,7 +3,7 @@ import type { Assignment } from './connect/imports'
 import { addCourse, courseId, courseIds, dayOf, LAST_DATE_DAY, takenCourses, type Course, type Taken } from './data'
 import { pull } from './cloud'
 import { ask } from './extension'
-import { workKey } from './imports'
+import { goneKey, workKey } from './imports'
 import type { Snapshot } from './store'
 import { getState, update } from './state'
 import { picked, syncSchoology } from './sync'
@@ -21,7 +21,7 @@ export type Work = { id: string; title: string; course: string; on?: string; tim
 export type Past = { course: string; grade: string; date?: string; level?: string; credit?: string }
 /** Kept in the save. Everything here can be read again, so an older copy of Semita that drops it loses nothing for good. */
 export type School = { who: Partial<Record<Site, string>>; at: Partial<Record<Site, number>>; from: Partial<Record<Site, string>>; courses: SchoolCourse[]; work: Work[]; history: Past[] }
-export type Read = School & { state: Partial<Record<Site, 'ok' | 'signedOut' | 'error'>>; missed: string[] }
+export type Read = School & { state: Partial<Record<Site, 'ok' | 'signedOut' | 'error'>>; missed: string[]; name: Partial<Record<Site, string>> } // the name is for "Is this you?" and is never saved
 
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const list = (v: unknown, max: number) => (Array.isArray(v) ? v.filter(record).slice(0, max) : [])
@@ -35,7 +35,7 @@ const join = (path: unknown, base: string) => { try { const u = new URL(str(path
 /** Checks a message from the extension. Null when it is not one. */
 export function readMessage(message: unknown): Read | null {
   if (!record(message) || message.version !== 1) return null
-  const out: Read = { who: {}, at: {}, from: {}, state: {}, courses: [], work: [], history: [], missed: [] }
+  const out: Read = { who: {}, at: {}, from: {}, state: {}, courses: [], work: [], history: [], missed: [], name: {} }
   for (const site of sites) {
     const d = message[site]
     if (!record(d)) continue
@@ -43,7 +43,7 @@ export function readMessage(message: unknown): Read | null {
     out.state[site] = d.state === 'signedOut' ? 'signedOut' : d.state === 'ok' ? 'ok' : 'error'
     out.from[site] = from
     if (!who || typeof d.at !== 'number' || !Number.isFinite(d.at)) continue // never read to the end
-    out.who[site] = who; out.at[site] = d.at
+    out.who[site] = who; out.at[site] = d.at; out.name[site] = str(d.name, 80)
     out.missed.push(...(Array.isArray(d.missed) ? d.missed.slice(0, 20).map((m) => str(m, 80)).filter(Boolean) : []))
     for (const c of list(d.courses, 40)) {
       const name = str(c.name, 60)
@@ -76,7 +76,7 @@ export function readMessage(message: unknown): Read | null {
 export type Choice = Course | 'skip' | 'new'
 const chosen = (state: Snapshot, name: string): Course | 'skip' | null => picked(state, name) ?? courseId(name)
 /** "Ceramics: Section 2" in Schoology and "Ceramics" in PowerSchool are one course. */
-export const plainName = (name: string) => name.split(/\s*:\s/)[0]
+export const plainName = (name: string) => name.split(/\s*:\s/)[0] || name
 export type Unplaced = { name: string; names: string[]; suggest: Choice }
 /** Courses the student has to place, once each. Clubs and advisory have no grade and no work, so they start as left out. */
 export function unplaced(state: Snapshot, read: Read): Unplaced[] {
@@ -95,12 +95,15 @@ const owed = (w: Work) => !!w.flags?.some((f) => f === 'missing' || f === 'incom
 const finished = (w: Work) => !!w.score || !!w.flags?.some((f) => f === 'exempt' || f === 'collected')
 const latest = (c: SchoolCourse) => { const t = c.terms?.filter((t) => /^([A-F]\b|[A-F][+-]|\d)/.test(t.grade)).at(-1); return t && `${t.grade} (${t.term})` }
 
-/** How many due dates agreeing would add: this week or later, not handed in, and not in a course left out. */
-export function toAdd(read: Read, choices: Record<string, Choice>) {
-  const key = (w: Work) => workKey({ course: plainName(w.course).toLowerCase() as Course, day: dayOf(w.on!), title: w.title })
-  const dated = read.work.filter((w) => w.on && dayOf(w.on) >= 0 && dayOf(w.on) <= LAST_DATE_DAY && choices[plainName(w.course)] !== 'skip')
+/** How many due dates agreeing would add: this week or later, not handed in, not in a course left out, and not already here. */
+export function toAdd(state: Snapshot, read: Read, choices: Record<string, Choice>) {
+  const goes = (w: Work) => choices[plainName(w.course)] ?? chosen(state, w.course) ?? 'skip'
+  const here = (w: Work) => { const course = goes(w), found = { course: course as Course, day: dayOf(w.on!), title: w.title }; return course !== 'new' && (!!state.picks?.[goneKey(found)] || state.deadlines.some((d) => d.src === w.id || workKey(d) === workKey(found))) }
+  const key = (w: Work) => workKey({ course: (goes(w) === 'new' ? plainName(w.course).toLowerCase() : goes(w)) as Course, day: dayOf(w.on!), title: w.title })
+  const dated = read.work.filter((w) => w.on && dayOf(w.on) >= 0 && dayOf(w.on) <= LAST_DATE_DAY && goes(w) !== 'skip')
   const open = new Set(dated.filter(owed).map(key)), over = new Set(dated.filter(finished).map(key))
-  return new Set(dated.map(key).filter((k) => open.has(k) || !over.has(k))).size
+  const known = new Set(dated.filter(here).map(key))
+  return new Set(dated.map(key).filter((k) => (open.has(k) || !over.has(k)) && !known.has(k))).size
 }
 
 /** The courses to add for the student's choices. Throws when the list is full. */
@@ -125,14 +128,18 @@ export function merge(state: Snapshot, read: Read): Partial<Snapshot> {
   // A site that gave nothing this time keeps what it gave before.
   const old = state.school, fresh = (site: Site) => read.at[site] !== undefined
   const keep = <T,>(a: readonly T[] | undefined, b: readonly T[], of: (x: T) => Site) => [...(a ?? []).filter((x) => !fresh(of(x))), ...b]
+  // The same work is often in both. Schoology comes first and has the link, but a score often shows only in PowerSchool.
+  const sameKey = (w: Work) => { const course = chosen(state, w.course); return w.on && course && course !== 'skip' ? workKey({ course, day: dayOf(w.on), title: w.title }) : w.id }
+  // Schoology moved work that PowerSchool, not opened this time, still has on the old day: its copy moves along, or the work would be there twice.
+  const now = new Map(read.work.map((w) => [w.id, w]))
+  const twins = new Map((old?.work ?? []).filter((w) => w.id[0] !== 'p' && w.on && now.get(w.id)?.on).map((w) => [sameKey(w), now.get(w.id)!]))
+  const follow = (w: Work): Work => { const twin = w.id[0] === 'p' && twins.get(sameKey(w)); return twin ? { ...w, on: twin.on } : w }
   const school: School = {
     who: { ...old?.who, ...read.who }, at: { ...old?.at, ...read.at }, from: { ...old?.from, ...read.from },
     courses: keep(old?.courses, read.courses, (c) => c.from),
-    work: keep(old?.work, read.work, (w) => (w.id[0] === 'p' ? 'powerschool' : 'schoology')),
+    work: keep(old?.work.map(follow), read.work, (w) => (w.id[0] === 'p' ? 'powerschool' : 'schoology')),
     history: keep(old?.history, read.history, () => 'powerschool'),
   }
-  // The same work is often in both. Schoology comes first and has the link, but a score often shows only in PowerSchool.
-  const sameKey = (w: Work) => { const course = chosen(state, w.course); return w.on && course && course !== 'skip' ? workKey({ course, day: dayOf(w.on), title: w.title }) : w.id }
   const open = new Set(school.work.filter(owed).map(sameKey))
   const over = new Set(school.work.filter(finished).map(sameKey).filter((k) => !open.has(k)))
   const held = new Set(state.deadlines.map((d) => d.src)), taken = new Set<string>()
