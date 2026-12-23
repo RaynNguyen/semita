@@ -15,12 +15,12 @@ The source of truth for how Semita looks. The values live in `src/index.css`; th
 | ink / muted | #1D1D1F / #636368 | #F0F0F2 / #A8A8AD | text / secondary text |
 | line / edge | #D9D9DE / #86868B | #3E3E42 / #7C7C82 | hairlines / the edges of fields and anything a student must see to use |
 | accent (+ wash) | #1D1D1F (#E4E4E9) | #F0F0F2 (#3A3A3F) | main action, links, today, progress, keyboard focus. Same as ink, so a link in text is always underlined. Dark uses dark text on it |
-| ok (+ wash) | #1A7A35 (#E6F4E8) | #A4F5B6 (#1F3F2A) | a correct answer. Black would read as "selected" |
+| ok (+ wash) | same as ink (#E4E4E9) | same as ink (#3A3A3F) | a correct answer: a filled gray row with a thick ring, a check in the badge and the word "Correct". A chosen answer has a thin ring and no fill |
 | why (+ wash) | #945C00 (#F6ECD3) | #F5BE48 (#342700) | "Why?" dots and notes only |
-| miss (+ wash) | #9F0021 (#FCE8E8) | #FE9592 (#432426) | wrong answer, falling behind, day over limit |
-| stats / chem / lit / span / calc / econ | green / teal / violet / brown / wine / olive, each with a wash | lighter in dark | course color on events and chips |
+| miss (+ wash) | #9F0021 (#FCE8E8) | #FF6B6E (#432426) | wrong answer, falling behind, day over limit |
+| stats / chem / lit / span / calc / econ | iris / teal / rose / clay / blue / plum, each with a wash. One family: the same strength of color, close in lightness. No green | lighter in dark | course color on events and chips. Iris is the one seen most |
 
-`src/colors.contract.test.ts` holds every pair to WCAG AA. The course colors were chosen to stay apart under red-green color blindness too. Their washes do not, so a session always has a solid 3px edge in the bright shade.
+`src/colors.contract.test.ts` holds every pair to WCAG AA. The course colors are quiet on purpose, so some pairs are hard to tell apart with red-green color blindness (rose and teal most of all). Color is never the only cue: every session shows its title, and the week bars list the day's sessions by name underneath. A student's own courses take colors in the order iris, teal, clay, blue, rose, plum, so the two darkest, blue and plum, are not neighbors. Gray is not a course color: beside ink it reads as switched off.
 
 A student can list up to twelve courses. There are six course colors, so the seventh onward shares one, and the course name is always shown where it is chosen.
 

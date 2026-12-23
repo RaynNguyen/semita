@@ -85,14 +85,15 @@ setCourses()
 
 export const tone: Record<Course, string> = {
   stats: 'bg-stats-wash text-stats border-stats-dot', chem: 'bg-chem-wash text-chem border-chem-dot', lit: 'bg-lit-wash text-lit border-lit-dot', span: 'bg-span-wash text-span border-span-dot', calc: 'bg-calc-wash text-calc border-calc-dot', econ: 'bg-econ-wash text-econ border-econ-dot',
-  // shortcut: six colors, so a seventh course shares one, until there are more course colors
-  c1: 'bg-calc-wash text-calc border-calc-dot', c2: 'bg-econ-wash text-econ border-econ-dot', c3: 'bg-span-wash text-span border-span-dot', c4: 'bg-lit-wash text-lit border-lit-dot', c5: 'bg-chem-wash text-chem border-chem-dot', c6: 'bg-stats-wash text-stats border-stats-dot',
-  c7: 'bg-calc-wash text-calc border-calc-dot', c8: 'bg-econ-wash text-econ border-econ-dot', c9: 'bg-span-wash text-span border-span-dot', c10: 'bg-lit-wash text-lit border-lit-dot', c11: 'bg-chem-wash text-chem border-chem-dot', c12: 'bg-stats-wash text-stats border-stats-dot',
+  // shortcut: six colors, so a seventh course shares one, until there are more course colors.
+  // The order starts with iris and keeps the two darkest, blue and plum, apart.
+  c1: 'bg-stats-wash text-stats border-stats-dot', c2: 'bg-chem-wash text-chem border-chem-dot', c3: 'bg-span-wash text-span border-span-dot', c4: 'bg-calc-wash text-calc border-calc-dot', c5: 'bg-lit-wash text-lit border-lit-dot', c6: 'bg-econ-wash text-econ border-econ-dot',
+  c7: 'bg-stats-wash text-stats border-stats-dot', c8: 'bg-chem-wash text-chem border-chem-dot', c9: 'bg-span-wash text-span border-span-dot', c10: 'bg-calc-wash text-calc border-calc-dot', c11: 'bg-lit-wash text-lit border-lit-dot', c12: 'bg-econ-wash text-econ border-econ-dot',
 }
 export const dot: Record<Course, string> = {
   stats: 'bg-stats-dot', chem: 'bg-chem-dot', lit: 'bg-lit-dot', span: 'bg-span-dot', calc: 'bg-calc-dot', econ: 'bg-econ-dot',
-  c1: 'bg-calc-dot', c2: 'bg-econ-dot', c3: 'bg-span-dot', c4: 'bg-lit-dot', c5: 'bg-chem-dot', c6: 'bg-stats-dot',
-  c7: 'bg-calc-dot', c8: 'bg-econ-dot', c9: 'bg-span-dot', c10: 'bg-lit-dot', c11: 'bg-chem-dot', c12: 'bg-stats-dot',
+  c1: 'bg-stats-dot', c2: 'bg-chem-dot', c3: 'bg-span-dot', c4: 'bg-calc-dot', c5: 'bg-lit-dot', c6: 'bg-econ-dot',
+  c7: 'bg-stats-dot', c8: 'bg-chem-dot', c9: 'bg-span-dot', c10: 'bg-calc-dot', c11: 'bg-lit-dot', c12: 'bg-econ-dot',
 }
 
 const subjects = [['stats', /\bstat(s|istics)?\b/i], ['chem', /\bchem(istry)?\b/i], ['lit', /\b(lit(erature)?|english)\b/i], ['span', /\bspan(ish)?\b/i], ['calc', /\b(pre-?)?calc(ulus)?\b/i], ['econ', /\b(econ(omics)?|(macro|micro)(economics)?)\b/i]] as const

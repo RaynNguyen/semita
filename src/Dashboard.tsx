@@ -118,7 +118,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
           </>}
           {testOn !== Infinity && left > 0 && <p className="tnum mt-2 text-sm">{forTest ? `${fmtDur(forTest)} of ${courseName[testCourse]} planned from today to Sunday` : `No ${courseName[testCourse]} study planned this week`}</p>}
           <h3 id="week-minutes" className="mt-5 text-xs text-muted">Minutes of study each day, all courses</h3>
-          <div className="mt-2 flex min-h-[150px] flex-1 gap-1" role="group" aria-labelledby="week-minutes">
+          <div className="mt-2 flex h-[150px] shrink-0 gap-1" role="group" aria-labelledby="week-minutes">
             {week.map((m, i) => (
               <button key={i} aria-pressed={i === day} onClick={() => setDay(i)} aria-label={`${DAYS[i]} ${dateOf(i).getUTCDate()}, ${m} minutes${m > DAY_LIMIT ? `, over ${DAY_LIMIT}` : ''}${i === testOn ? ', test' : ''}`}
                 className={`flex min-w-0! flex-1 flex-col items-center gap-1 rounded-lg border-[1.5px] px-0.5 pt-1 pb-1.5 text-xs ${i === day ? 'border-ink' : 'border-transparent hover:bg-surface-2'}`}>

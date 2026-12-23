@@ -226,10 +226,10 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
                     onClick={() => setPicked(c.k)}
                     aria-pressed={isPick}
                     className={`flex flex-1 items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors phone:min-w-0 phone:flex-wrap phone:gap-x-3 phone:px-3 ${
-                      isRight ? 'border-ok bg-ok-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-edge hover:border-muted'
+                      isRight ? 'border-ok bg-ok-wash ring-2 ring-ok' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-edge hover:border-muted'
                     } ${out && !checked ? 'opacity-60' : ''}`}
                   >
-                    <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'mark border-ink bg-ink text-bg' : isRight ? 'mark border-ok bg-ok text-surface' : isWrong ? 'mark border-miss bg-miss text-surface' : 'border-muted'}`}>{c.k}</span>
+                    <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'mark border-ink bg-ink text-bg' : isRight ? 'mark border-ok bg-ok text-surface' : isWrong ? 'mark border-miss bg-miss text-surface' : 'border-muted'}`}>{isRight ? <><Check size={16} strokeWidth={2.5} aria-hidden /><span className="sr-only">{c.k}</span></> : c.k}</span>
                     {html ? <span className={`text-lg leading-snug ${out ? 'line-through' : ''}`} dangerouslySetInnerHTML={{ __html: c.v }} />
                       : <span className={`tnum text-xl ${out ? 'line-through' : ''}`}>{c.v}</span>}
                     {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-ok"><Check size={16} /> Correct</span>}

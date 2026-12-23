@@ -27,8 +27,8 @@ export function Question({ q, n, discard, onCheck, again }: { q: ConceptQuestion
           const isPick = picked === c.k, isRight = checked && c.k === q.correct, isWrong = checked && isPick && !isRight
           return (
             <button key={c.k} disabled={checked} aria-pressed={isPick} onClick={() => setPicked(c.k)}
-              className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors phone:flex-wrap phone:gap-x-3 phone:px-3 ${isRight ? 'border-ok bg-ok-wash' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-edge hover:border-muted'}`}>
-              <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'mark border-ink bg-ink text-bg' : isRight ? 'mark border-ok bg-ok text-surface' : isWrong ? 'mark border-miss bg-miss text-surface' : 'border-muted'}`}>{c.k}</span>
+              className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors phone:flex-wrap phone:gap-x-3 phone:px-3 ${isRight ? 'border-ok bg-ok-wash ring-2 ring-ok' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-edge hover:border-muted'}`}>
+              <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'mark border-ink bg-ink text-bg' : isRight ? 'mark border-ok bg-ok text-surface' : isWrong ? 'mark border-miss bg-miss text-surface' : 'border-muted'}`}>{isRight ? <><Check size={16} strokeWidth={2.5} aria-hidden /><span className="sr-only">{c.k}</span></> : c.k}</span>
               <span className="text-lg leading-snug phone:max-w-[calc(100%-2.5rem)]">{c.text}</span>
               {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-ok"><Check size={16} /> Correct</span>}
               {isWrong && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-miss"><X size={16} /> Your answer</span>}
