@@ -8,7 +8,7 @@ const DATABASE = 'https://neggevksaqqfakwhtrcd.supabase.co' // public, as in src
 type Env = { AI: { run(model: string, input: object): Promise<{ choices?: { message?: { content?: string }; finish_reason?: string }[] }> }; SUPABASE_KEY?: string }
 
 const no = (status: number, error: string) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } })
-/** Only what src/plans.ts makes: a day, a cell mark or a numbered line. Free text would let anyone use the model for something else. */
+/** Only the shapes src/plans.ts makes: a day, a cell mark or a numbered line. That turns away plain free text. A numbered line can still say anything, and the daily limit is what bounds that. */
 const planLine = /^(?:# (?:Top of the plan|(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{1,2}\/\d{1,2})|--|\d{1,3} .{1,300})$/u
 
 export default {
@@ -18,7 +18,15 @@ export default {
     const token = request.headers.get('Authorization') ?? ''
     if (!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return no(401, 'Sign in again to read a plan.')
     if (Number(request.headers.get('Content-Length') ?? 0) > PLAN_INPUT * 4) return no(413, 'This plan is too long.')
-    const text = await request.text()
+    // The length header can be missing or wrong, so the body is counted as it arrives and dropped once it is too long.
+    const reader = request.body?.getReader(), decoder = new TextDecoder()
+    let text = '', size = 0
+    for (let part = await reader?.read(); part && !part.done; part = await reader!.read()) {
+      size += part.value.length
+      if (size > PLAN_INPUT * 4) { void reader!.cancel(); return no(413, 'This plan is too long.') }
+      text += decoder.decode(part.value, { stream: true })
+    }
+    text += decoder.decode()
     if (!text || text.length > PLAN_INPUT) return no(413, 'This plan is too long.')
     if (!text.split('\n').every((l) => planLine.test(l))) return no(400, 'This is not a class plan.')
     // One question to the database answers both: is this a real login, and has this student any reads left today?

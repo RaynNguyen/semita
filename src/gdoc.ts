@@ -28,6 +28,8 @@ export const tsv = (rows: unknown[][]) => rows.map((r) => r.map((c) => cell(Stri
 type Part = { paragraph?: { elements?: { textRun?: { content?: string }; dateElement?: { dateElementProperties?: { displayText?: string } }; richLink?: { richLinkProperties?: { title?: string } } }[] }; table?: { tableRows?: { tableCells?: { content?: Part[] }[] }[] } }
 type Tab = { tabProperties?: { tabId?: string }; documentTab?: { body?: { content?: Part[] } }; childTabs?: Tab[] }
 
+// shortcut: list marks are dropped, so a list item that starts with a date ("Mar 8: bring the slip") opens a class day, where a pasted plan keeps it under its class.
+// Keeping the marks would do the opposite harm to a plan whose days are list items under a week heading. Choose when a real plan shows which one its teacher writes.
 const words = (parts: Part[] = []): string => parts.map((p) => p.table
   ? (p.table.tableRows ?? []).map((r) => (r.tableCells ?? []).map((c) => cell(words(c.content).trim())).join('\t')).join('\n') + '\n'
   // A date typed with @ is a chip, not text.
@@ -39,7 +41,7 @@ export const docText = (doc: { tabs?: Tab[]; body?: { content?: Part[] } }): str
 
 type G = {
   accounts: { oauth2: { initTokenClient(o: { client_id: string; scope: string; prompt: string; callback(r: { access_token?: string; expires_in?: number; error?: string }): void; error_callback(e: { type?: string }): void }): { requestAccessToken(): void } } }
-  picker: { DocsView: new () => { setFileIds(id: string): unknown; setMode(m: unknown): unknown }; DocsViewMode: { LIST: unknown }; PickerBuilder: new () => Builder }
+  picker: { Action?: { ERROR?: string }; DocsView: new () => { setFileIds(id: string): unknown; setMode(m: unknown): unknown }; DocsViewMode: { LIST: unknown }; PickerBuilder: new () => Builder }
 }
 type Builder = { setAppId(a: string): Builder; setDeveloperKey(k: string): Builder; setOAuthToken(t: string): Builder; addView(v: unknown): Builder; setCallback(f: (d: { action: string }) => void): Builder; build(): { setVisible(on: boolean): void } }
 const win = globalThis as unknown as { google?: G; gapi?: { load(name: string, how: { callback(): void; onerror(): void; timeout: number; ontimeout(): void }): void } }
@@ -62,7 +64,7 @@ const token = () => held && held.until > Date.now() ? Promise.resolve(held.token
   win.google!.accounts.oauth2.initTokenClient({
     client_id: CLIENT, scope: SCOPE, prompt,
     callback: (r) => { if (!r.access_token) return fail(new Error(refused)); prompt = ''; held = { token: r.access_token, until: Date.now() + ((r.expires_in ?? 3600) - 60) * 1000 }; done(r.access_token) },
-    error_callback: (e) => fail(new Error(e.type === 'popup_failed_to_open' ? 'Your browser stopped Google’s window. Allow pop-ups for Semita and try again.' : refused)),
+    error_callback: (e) => fail(new Error(e.type === 'popup_failed_to_open' ? 'Your browser stopped Google’s window. Allow pop-ups for Semita and try again.' : e.type === 'popup_closed' ? 'Google’s window was closed. Press Read from Google again, or paste the plan if your school blocks it.' : refused)),
   }).requestAccessToken()
 })
 
@@ -70,7 +72,8 @@ const token = () => held && held.until > Date.now() ? Promise.resolve(held.token
 const pick = (file: GFile, t: string) => new Promise<void>((done, fail) => {
   const { picker } = win.google!, view = new picker.DocsView(); view.setFileIds(file.id); view.setMode(picker.DocsViewMode.LIST)
   new picker.PickerBuilder().setAppId(APP).setDeveloperKey(KEY).setOAuthToken(t).addView(view)
-    .setCallback((d) => { if (d.action === 'picked') done(); else if (d.action === 'cancel') fail(new Error('No file was chosen. Choose the plan in Google’s window, or paste it instead.')) })
+    // The name Google gives a window that failed is read from its library. Without this the read would never end.
+    .setCallback((d) => { if (d.action === 'picked') done(); else if (d.action === 'cancel') fail(new Error('No file was chosen. Choose the plan in Google’s window, or paste it instead.')); else if (d.action && d.action === picker.Action?.ERROR) fail(away()) })
     .build().setVisible(true)
 })
 
@@ -78,7 +81,7 @@ const pick = (file: GFile, t: string) => new Promise<void>((done, fail) => {
 async function get<T>(url: string, t: string): Promise<T | null> {
   const res = await fetch(url, { headers: { Authorization: `Bearer ${t}` }, signal: AbortSignal.timeout(30_000) }).catch(() => { throw new Error('Google did not answer. Check your connection and try again.') })
   if (res.status === 403 || res.status === 404) return null
-  if (res.status === 401) held = null
+  if (res.status === 401) { held = null; throw new Error('Google’s permission ran out. Press Read from Google again.') }
   if (!res.ok) throw new Error('Google could not open the file. Paste the plan instead.')
   return res.json().catch(() => { throw new Error('Google did not answer. Check your connection and try again.') })
 }
@@ -95,11 +98,12 @@ async function texts(file: GFile, t: string): Promise<string[] | null> {
   return got && (got.valueRanges ?? []).map((r) => tsv(r.values ?? [])).filter(Boolean)
 }
 
-/** The plan's text: one piece for a document, one for each tab of a sheet. Call it from a click, because Google's window opens. */
-export async function readFile(file: GFile): Promise<string[]> {
+/** The plan's text: one piece for a document, one for each tab of a sheet. Call it from a click, because Google's window opens. `stale` says the form no longer wants this read. */
+export async function readFile(file: GFile, stale = () => false): Promise<string[]> {
   await warm()
   const t = await token()
   let found = await texts(file, t)
+  if (!found && stale()) return [] // the form has moved on: Google's file window must not open for a link that is gone
   if (!found) { await pick(file, t).catch((e) => { forget(); throw e }); found = await texts(file, t) }
   if (!found) forget()
   if (!found) throw new Error('Google would not open this file for Semita. Check you chose the account that can see it, or paste the plan.')

@@ -45,6 +45,21 @@ test('a server set up without its database key says it cannot read plans, and as
   expect(count).not.toHaveBeenCalled()
   expect(run).not.toHaveBeenCalled()
 })
+test('a long body with no length header is dropped as it arrives, not read to the end', async () => {
+  let pulls = 0
+  const body = new ReadableStream<Uint8Array>({ pull(c) { if (pulls++ < 200) c.enqueue(new Uint8Array(PLAN_INPUT).fill(97)); else c.close() } })
+  const res = await worker.fetch(new Request('https://x.example/api/plan', { method: 'POST', headers: { Authorization: token }, body, duplex: 'half' } as RequestInit), { AI: { run }, SUPABASE_KEY: KEY })
+  expect(res.status).toBe(413)
+  expect(pulls).toBeLessThan(10)
+  expect(count).not.toHaveBeenCalled()
+})
+test('a plan that arrives in pieces is read whole, even with a letter split between two pieces', async () => {
+  const text = '# Mon 1/11\n1 Read the café notes', bytes = new TextEncoder().encode(text), cut = bytes.indexOf(0xc3) + 1
+  const body = new ReadableStream<Uint8Array>({ start(c) { c.enqueue(bytes.slice(0, cut)); c.enqueue(bytes.slice(cut)); c.close() } })
+  const res = await worker.fetch(new Request('https://x.example/api/plan', { method: 'POST', headers: { Authorization: token }, body, duplex: 'half' } as RequestInit), { AI: { run }, SUPABASE_KEY: KEY })
+  expect(res.status).toBe(200)
+  expect(run.mock.calls[0][1]).toMatchObject({ messages: [{}, { content: text }] })
+})
 test('the used-up free allowance and a cut answer each say so', async () => {
   run.mockRejectedValueOnce(new Error('3036: You have used up your daily free allocation of 10,000 neurons.'))
   expect(await (await send()).json()).toEqual({ error: 'Semita’s free AI is used up for today. Try again tomorrow.' })

@@ -89,7 +89,7 @@ The first question prompt got 4 of 8 questions past the checks. Of 27 questions 
 - When you are signed in, Semita can't read unusual ways of saying you're busy, so you pick the dates.
 - The extension's reading code has been tried on one real school, and the installed extension by one student.
 - The phone layout and "Read from Google" have not been tried on a real phone, and screen readers are not tested.
-- "Read from Google" has been tested with stand-in Google servers, and Google's sign-in window was checked to open. No real teacher document has been read through it yet.
+- "Read from Google" has been tested with stand-in Google servers, and Google's sign-in window was checked to open. No real teacher document has been read through it yet. In a Google Doc, a list item that starts with a date is read as a new class day.
 - In the demo and private copy, adding the same file again brings back work that an email had moved.
 
 ## Run your own copy
@@ -113,7 +113,7 @@ VITE_GOOGLE_CLIENT=...   # your Google sign-in client ID
 VITE_GOOGLE_KEY=...      # a Google browser key limited to the Picker API and to your site
 ```
 
-The project address in `src/auth.ts`, `worker/index.ts` and `public/_headers` has to become your own, and the plan reader's server gets the same Supabase key with `npx wrangler secret put SUPABASE_KEY`.
+The project address in `src/auth.ts`, `worker/index.ts` and `public/_headers` has to become your own, and the plan reader's server gets the same Supabase key with `npx wrangler secret put SUPABASE_KEY`. Run the files in `supabase/migrations/` in order in your project. Before you deploy, put your own domain in `wrangler.jsonc` and in the extension's `manifest.json`, `background.js` and `popup.html`.
 
 The local AI is optional and needs an Apple silicon Mac and Python 3.12. The model is a download of several gigabytes.
 
@@ -126,7 +126,7 @@ ai/serve.sh
 
 Run it next to `npm run dev`. To use Semita with your own questions and real dates, see [the private copy guide](docs/PRIVATE-COPY.md).
 
-At the last run, on December 24, there were 613 unit tests in 80 files: 612 passed and one failed as expected (the file bug under Limits). The browser tests in `e2e/` need Playwright installed separately, and the three values above set to anything.
+At the last run, on December 24, there were 617 unit tests in 80 files: 616 passed and one failed as expected (the file bug under Limits). The browser tests in `e2e/` need Playwright installed separately, and the three values above set to anything.
 
 ## Who made it and how
 

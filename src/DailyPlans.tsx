@@ -62,8 +62,11 @@ function Reader({ course, done }: { course: Course; done: (said: string) => void
   const [block, setBlock] = useState(saved?.block ?? '')
   const [choices, setChoices] = useState<{ value: string; name: string }[]>([])
   const [state, setState] = useState<{ busy?: boolean; error?: string; result?: Result }>({})
+  // An edit drops a read that is still on its way: its answer belongs to what the form said before.
+  const run = useRef(0), edited = () => { run.current++; setState({}) }
+  useEffect(() => () => { run.current++ }, []) // a closed form drops its read too
 
-  const read = async (own: string, mine: string) => {
+  const read = async (own: string, mine: string, mark = ++run.current) => {
     const fail = (error: string) => setState({ error })
     if (link.trim() && !https(link)) return fail('The link must start with https://')
     const plan = readPlan(own, mine)
@@ -75,32 +78,35 @@ function Reader({ course, done }: { course: Course; done: (said: string) => void
     if (!part.lines.length) return fail('This plan has nothing for the next three weeks.')
     setState({ busy: true })
     try {
-      const items = takeLabels(await askPlan(part.text), part)
+      const answer = await askPlan(part.text)
+      if (mark !== run.current) return
+      const items = takeLabels(answer, part)
       setState({ result: { plan, brief: part, items, list: newWork(getState(), course, items) } })
-    } catch (e) { fail(e instanceof Error ? e.message : String(e)) }
+    } catch (e) { if (mark === run.current) fail(e instanceof Error ? e.message : String(e)) }
   }
   // A signed-in student's Google link can be read where it is. Everyone else pastes.
   const file = ACCOUNT ? fileOf(link) : null, google = !!file && !text.trim()
   useEffect(() => { if (file) warm().catch(() => {}) }, [!!file])
   const fromGoogle = async () => {
+    const mark = ++run.current
     setState({ busy: true })
     try {
       // Of a sheet's tabs, the first with classes around now. The text is not kept in the box, so the next press reads the link again.
-      const parts = await readFile(file!), plan = (t: string) => readPlan(t, block), now = (t: string) => { const p = plan(t); return !!p && brief(p, TODAY, PLAN_INPUT).lines.length > 0 }
-      await read(parts.find(now) ?? parts.find(plan) ?? parts[0], block)
-    } catch (e) { setState({ error: e instanceof Error ? e.message : String(e) }) }
+      const parts = await readFile(file!, () => mark !== run.current), plan = (t: string) => readPlan(t, block), now = (t: string) => { const p = plan(t); return !!p && brief(p, TODAY, PLAN_INPUT).lines.length > 0 }
+      if (mark === run.current) await read(parts.find(now) ?? parts.find(plan) ?? parts[0], block, mark)
+    } catch (e) { if (mark === run.current) setState({ error: e instanceof Error ? e.message : String(e) }) }
   }
   const submit = (e: FormEvent) => { e.preventDefault(); void (google ? fromGoogle() : read(text, block)) }
 
   if (state.result) return <Review {...state.result} course={course} how={{ link: https(link) || undefined, block: choices.length ? block : undefined }} back={() => setState({})} done={done} />
   return (
     <form onSubmit={submit} aria-label={`Plan for ${courseName[course]}`} className="mt-4 grid gap-4 phone:gap-3">
-      <label className="grid gap-1 text-sm">Link (optional)<input type="url" value={link} onChange={(e) => { setLink(e.target.value); setChoices([]); setState({}) }} placeholder="https://docs.google.com/…" maxLength={500} className={input} />{ACCOUNT && !file && <span className="text-xs text-muted">Semita can read a Google Docs or Sheets link for you, with no pasting.</span>}</label>
+      <label className="grid gap-1 text-sm">Link (optional)<input type="url" value={link} onChange={(e) => { setLink(e.target.value); setChoices([]); edited() }} placeholder="https://docs.google.com/…" maxLength={500} className={input} />{ACCOUNT && !file && <span className="text-xs text-muted">Semita can read a Google Docs or Sheets link for you, with no pasting.</span>}</label>
       {CAN_READ && <label className="grid gap-1 text-sm">{file ? 'Or open the plan, select all, copy, and paste it here.' : 'Open the plan, select all, copy, and paste it here.'}
-        <textarea required={!file} rows={file ? 3 : 6} value={text} onChange={(e) => { setText(e.target.value); setChoices([]); setState({}) }} className={input} /></label>}
+        <textarea required={!file} rows={file ? 3 : 6} value={text} onChange={(e) => { setText(e.target.value); setChoices([]); edited() }} className={input} /></label>}
       {choices.length > 0 && (
         <fieldset className="text-sm"><legend className="mb-2">This plan has two dates for each lesson. Which are yours?</legend>
-          <div className="flex flex-wrap gap-2">{choices.map((c) => <label key={c.value} className={`flex cursor-pointer items-center gap-2 rounded-[10px] border bg-surface px-3 py-2 font-medium phone:min-h-11 ${block === c.value ? 'border-accent ring-1 ring-accent' : 'border-line'}`}><input type="radio" name="block" className="size-4 min-h-0! min-w-0! accent-accent" checked={block === c.value} onChange={() => setBlock(c.value)} />{c.name}</label>)}</div>
+          <div className="flex flex-wrap gap-2">{choices.map((c) => <label key={c.value} className={`flex cursor-pointer items-center gap-2 rounded-[10px] border bg-surface px-3 py-2 font-medium phone:min-h-11 ${block === c.value ? 'border-accent ring-1 ring-accent' : 'border-line'}`}><input type="radio" name="block" className="size-4 min-h-0! min-w-0! accent-accent" checked={block === c.value} onChange={() => { setBlock(c.value); edited() }} />{c.name}</label>)}</div>
         </fieldset>
       )}
       <div className="flex flex-wrap items-center gap-3">

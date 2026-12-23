@@ -41,6 +41,21 @@ test('a document gives every tab, with date chips and tables', () => {
   expect(docText({ body: { content: [p('Mar 1: Poems\u000bHW: read "Ode"\n'), { table: { tableRows: [{ tableCells: [{ content: [p('Read "Ode"\n')] }, { content: [p('a\u000bb\n')] }] }] } }] } } as never)).toBe('Mar 1: Poems\nHW: read "Ode"\nRead "Ode"\t"a\nb"\n')
 })
 
+const item = (text: string, bullet = false) => ({ paragraph: { ...(bullet && { bullet: { listId: 'kix.1' } }), elements: [{ textRun: { content: text } }] } })
+test('a Docs table reads as a sheet does: a second line in a date cell and a typed lesson number cost no row', () => {
+  const row = (...cells: [string, boolean?][][]) => ({ tableCells: cells.map((c) => ({ content: c.map(([t, b]) => item(t + '\n', b)) })) })
+  const doc = { body: { content: [{ table: { tableRows: [
+    row([['Lesson']], [['Date']], [['Homework']], [['Due']]),
+    row([['1', true]], [['Mar 3']], [['Read poem 3']], [['Lesson 3']]),
+    row([['2', true]], [['Mar 8'], ['Assembly A', true]], [['Essay draft']], [['n/a']]),
+    row([['3', true]], [['Mar 10']], [['Poem quiz']], [['n/a']]),
+    row([['4', true]], [['Mar 12']], [['Drama']], [['n/a']]),
+  ] } }] } }
+  expect(readPlan(docText(doc as never))!.days.map((d) => d.lines)).toEqual([['HW: Read poem 3 (due 3/10)'], ['HW: Essay draft'], ['HW: Poem quiz'], ['HW: Drama']])
+})
+test('a list item in a Doc reads as a plain line, with no mark', () => {
+  expect(docText({ body: { content: [item('Mar 1: Poems\n'), item('Read poem 3\n', true), item('Pair work\n', true)] } } as never)).toBe('Mar 1: Poems\nRead poem 3\nPair work\n')
+})
 test('a copy built without Google’s key or its client name treats no link as a file', async () => {
   for (const [key, client] of [['', '123456789012-abc.apps.googleusercontent.com'], ['test-key', '']]) {
     vi.resetModules()
