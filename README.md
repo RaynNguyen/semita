@@ -105,7 +105,15 @@ npm run dev
 
 Open the address it prints, normally http://localhost:5173. `npm test` runs the unit tests, and `npm run build` type-checks and builds.
 
-Read from Google needs a Google browser key of your own, limited to the Picker API, in a file named `.env.local` as `VITE_GOOGLE_KEY=...`. Git ignores that file, so no key is in this repository. Without it the Read from Google button stays hidden and pasting a plan still works.
+No key is kept in this repository. A copy you run this way is the demo: it has no sign-in and no Read from Google, and everything else works. Accounts need a Supabase project and Google sign-in of your own, with these values in a file named `.env.local`, which git ignores:
+
+```sh
+VITE_SUPABASE_KEY=...    # your Supabase project's publishable key
+VITE_GOOGLE_CLIENT=...   # your Google sign-in client ID
+VITE_GOOGLE_KEY=...      # a Google browser key limited to the Picker API and to your site
+```
+
+The project address in `src/auth.ts`, `worker/index.ts` and `public/_headers` has to become your own, and the plan reader's server gets the same Supabase key with `npx wrangler secret put SUPABASE_KEY`.
 
 The local AI is optional and needs an Apple silicon Mac and Python 3.12. The model is a download of several gigabytes.
 
@@ -118,7 +126,7 @@ ai/serve.sh
 
 Run it next to `npm run dev`. To use Semita with your own questions and real dates, see [the private copy guide](docs/PRIVATE-COPY.md).
 
-At the last run, on December 24, there were 603 unit tests in 78 files: 602 passed and one failed as expected (the file bug under Limits). The browser tests in `e2e/` need Playwright installed separately.
+At the last run, on December 24, there were 613 unit tests in 80 files: 612 passed and one failed as expected (the file bug under Limits). The browser tests in `e2e/` need Playwright installed separately, and the three values above set to anything.
 
 ## Who made it and how
 

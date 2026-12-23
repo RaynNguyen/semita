@@ -1,9 +1,10 @@
 // Reads the teacher's plan from Google Docs or Sheets in the student's browser. Google gives Semita one file at a time: the one the student picks.
 // Nothing here is kept: the token lives in this tab until it runs out, and the text goes to the same reader as a pasted plan.
 
-// The client and project numbers are public names, like a site's address. The browser key is public too once the site is built (it sits in the page
-// and only works on this site), but it is kept out of the repository: it comes from VITE_GOOGLE_KEY in .env.local, which git ignores.
-const CLIENT = '805035534525-3g0s940h8rngpl0ih7ld4k0ddopa0bnp.apps.googleusercontent.com', APP = '805035534525', KEY: string = import.meta.env.VITE_GOOGLE_KEY ?? ''
+// Google's name for this site (VITE_GOOGLE_CLIENT) and the browser key for its file picker (VITE_GOOGLE_KEY). Every visitor's browser holds both
+// once the site is built, and the key only works on this site, but they are kept out of the repository: .env.local, which git ignores.
+const CLIENT: string = import.meta.env.VITE_GOOGLE_CLIENT ?? '', KEY: string = import.meta.env.VITE_GOOGLE_KEY ?? ''
+const APP = CLIENT.split('-')[0] // the Google project's number, which the client's name starts with
 const SCOPE = 'https://www.googleapis.com/auth/drive.file'
 
 export type GFile = { kind: 'doc' | 'sheet'; id: string; gid?: number; tab?: string }
@@ -12,7 +13,7 @@ export type GFile = { kind: 'doc' | 'sheet'; id: string; gid?: number; tab?: str
 export function fileOf(link: string): GFile | null {
   let u: URL
   try { u = new URL(link.trim()) } catch { return null }
-  const m = KEY && u.protocol === 'https:' && u.hostname === 'docs.google.com' && /^\/(document|spreadsheets)\/(?:u\/\d+\/)?d\/([\w-]{20,})/.exec(u.pathname)
+  const m = KEY && CLIENT && u.protocol === 'https:' && u.hostname === 'docs.google.com' && /^\/(document|spreadsheets)\/(?:u\/\d+\/)?d\/([\w-]{20,})/.exec(u.pathname)
   if (!m) return null
   const gid = /[#&?]gid=(\d+)/.exec(u.hash + u.search)?.[1]
   // Every document link says tab t.0, the first one, whether or not the document has tabs.

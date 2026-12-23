@@ -3,8 +3,9 @@ import { PLAN_INPUT, PLAN_OUTPUT, PLAN_PROMPT } from '../src/planPrompt.ts'
 // The website's only server code. It labels the lines of a class plan for a signed-in student and keeps nothing.
 // Cloudflare serves the site's files first and only runs this when no file matches.
 const MODEL = '@cf/google/gemma-4-26b-a4b-it'
-const DATABASE = 'https://neggevksaqqfakwhtrcd.supabase.co', KEY = 'sb_publishable_oTwkBlGfIb7e_Y1jXahKVA_ZMHdcnzr' // both public, as in src/auth.ts
-type Env = { AI: { run(model: string, input: object): Promise<{ choices?: { message?: { content?: string }; finish_reason?: string }[] }> } }
+const DATABASE = 'https://neggevksaqqfakwhtrcd.supabase.co' // public, as in src/auth.ts
+// SUPABASE_KEY is the database's public key, the one in the site's own script. It is kept out of the repository: `wrangler secret put SUPABASE_KEY`.
+type Env = { AI: { run(model: string, input: object): Promise<{ choices?: { message?: { content?: string }; finish_reason?: string }[] }> }; SUPABASE_KEY?: string }
 
 const no = (status: number, error: string) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } })
 /** Only what src/plans.ts makes: a day, a cell mark or a numbered line. Free text would let anyone use the model for something else. */
@@ -21,8 +22,13 @@ export default {
     if (!text || text.length > PLAN_INPUT) return no(413, 'This plan is too long.')
     if (!text.split('\n').every((l) => planLine.test(l))) return no(400, 'This is not a class plan.')
     // One question to the database answers both: is this a real login, and has this student any reads left today?
-    const count = await fetch(`${DATABASE}/rest/v1/rpc/count_plan_read`, { method: 'POST', headers: { apikey: KEY, Authorization: token, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(10_000) }).catch(() => null)
-    if (count?.status === 401 || count?.status === 403) return no(401, 'Sign in again to read a plan.')
+    if (!env.SUPABASE_KEY) return no(503, 'Plans cannot be read right now. Try again later.')
+    const count = await fetch(`${DATABASE}/rest/v1/rpc/count_plan_read`, { method: 'POST', headers: { apikey: env.SUPABASE_KEY, Authorization: token, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(10_000) }).catch(() => null)
+    if (count?.status === 401 || count?.status === 403) {
+      // The database answers 401 for a bad sign-in and for a bad key of ours. Only the first is the student's to fix.
+      const why = await count.json().catch(() => null) as { message?: unknown } | null
+      return /API key/i.test(String(why?.message)) ? no(503, 'Plans cannot be read right now. Try again later.') : no(401, 'Sign in again to read a plan.')
+    }
     const left = count?.ok ? await count.json().catch(() => null) : null
     if (typeof left !== 'boolean') return no(503, 'Plans cannot be read right now. Try again later.')
     if (!left) return no(429, 'You have read 20 plans today. Try again tomorrow.')

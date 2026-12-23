@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import worker from '../worker/index'
-import { KEY, URL as DATABASE } from './auth'
+import { URL as DATABASE } from './auth'
 import { PLAN_INPUT, PLAN_PROMPT } from './planPrompt'
 import { brief, readPlan } from './plans'
 // @ts-expect-error a plain script
 import { plans } from '../ai/eval/plans.mjs'
 import { samplePlan } from './samplePlan'
 
-const token = 'Bearer aaa.bbb.ccc', plan = brief(readPlan(samplePlan)!, 0, PLAN_INPUT).text
+const token = 'Bearer aaa.bbb.ccc', KEY = 'test-key', plan = brief(readPlan(samplePlan)!, 0, PLAN_INPUT).text
 const run = vi.fn(async (_model: string, _input: object) => ({ choices: [{ message: { content: 'NONE' }, finish_reason: 'stop' }] }))
 const count = vi.fn(async (_url: string, _init: RequestInit) => Response.json(true))
-const send = (body: string | null = plan, headers: Record<string, string> = { Authorization: token }, path = '/api/plan', method = 'POST') =>
-  worker.fetch(new Request('https://x.example' + path, { method, headers, ...(body !== null && { body }) }), { AI: { run } })
+const send = (body: string | null = plan, headers: Record<string, string> = { Authorization: token }, path = '/api/plan', method = 'POST', key: string | undefined = KEY) =>
+  worker.fetch(new Request('https://x.example' + path, { method, headers, ...(body !== null && { body }) }), { AI: { run }, SUPABASE_KEY: key })
 beforeEach(() => { vi.stubGlobal('fetch', count); run.mockClear(); count.mockClear() })
 afterEach(() => { vi.unstubAllGlobals() })
 
@@ -33,6 +33,16 @@ test.each([
 test.each([[401, null, 401], [200, false, 429], [500, null, 503], [200, 'yes', 503]])('database answer %s %s gives %s, and the model is not asked', async (status, body, wanted) => {
   count.mockResolvedValueOnce(Response.json(body, { status }))
   expect((await send()).status).toBe(wanted)
+  expect(run).not.toHaveBeenCalled()
+})
+test.each([['Invalid API key', 503], ['No API key found in request', 503], ['JWT cryptographic operation failed', 401]])('the database refusing with “%s” gives %s: a bad key of ours is not the student’s sign-in', async (message, wanted) => {
+  count.mockResolvedValueOnce(Response.json({ message }, { status: 401 }))
+  expect((await send()).status).toBe(wanted)
+  expect(run).not.toHaveBeenCalled()
+})
+test('a server set up without its database key says it cannot read plans, and asks nobody', async () => {
+  expect((await send(plan, { Authorization: token }, '/api/plan', 'POST', '')).status).toBe(503)
+  expect(count).not.toHaveBeenCalled()
   expect(run).not.toHaveBeenCalled()
 })
 test('the used-up free allowance and a cut answer each say so', async () => {

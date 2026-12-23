@@ -7,9 +7,11 @@ import { ME } from './me'
 
 // CONTRACT, owned by db-login. Names and types are fixed.
 export type User = { email: string }
-/** The project's address and its public key. Both are meant to be public: the table's rules protect the data. */
+/** The project's address is public: the site's security header names it. */
 export const URL = 'https://neggevksaqqfakwhtrcd.supabase.co'
-export const KEY = 'sb_publishable_oTwkBlGfIb7e_Y1jXahKVA_ZMHdcnzr'
+// The project's public key. Every visitor's browser holds it once the site is built, and the table's rules protect the data,
+// but it is kept out of the repository: it comes from VITE_SUPABASE_KEY in .env.local, which git ignores.
+const KEY: string = import.meta.env.VITE_SUPABASE_KEY ?? ''
 
 const owner = 'semita.owner' // whose week is on this device
 const failed = 'Sign-in did not finish. Try again.'

@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest'
 
 vi.stubEnv('VITE_GOOGLE_KEY', 'test-key')
+vi.stubEnv('VITE_GOOGLE_CLIENT', '123456789012-abc.apps.googleusercontent.com')
 const { docText, fileOf, tsv } = await import('./gdoc')
 import { readPlan } from './plans'
 
@@ -38,4 +39,13 @@ test('a document gives every tab, with date chips and tables', () => {
   expect(docText({})).toBe('')
   // Shift+Enter in a document is a line of its own, and a quote inside a cell stays as typed.
   expect(docText({ body: { content: [p('Mar 1: Poems\u000bHW: read "Ode"\n'), { table: { tableRows: [{ tableCells: [{ content: [p('Read "Ode"\n')] }, { content: [p('a\u000bb\n')] }] }] } }] } } as never)).toBe('Mar 1: Poems\nHW: read "Ode"\nRead "Ode"\t"a\nb"\n')
+})
+
+test('a copy built without Google’s key or its client name treats no link as a file', async () => {
+  for (const [key, client] of [['', '123456789012-abc.apps.googleusercontent.com'], ['test-key', '']]) {
+    vi.resetModules()
+    vi.stubEnv('VITE_GOOGLE_KEY', key)
+    vi.stubEnv('VITE_GOOGLE_CLIENT', client)
+    expect((await import('./gdoc')).fileOf(`https://docs.google.com/document/d/${ID}/edit`), `key “${key}”, client “${client}”`).toBeNull()
+  }
 })

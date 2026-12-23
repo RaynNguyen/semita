@@ -9,5 +9,5 @@ export const ACCOUNT = !ME && stored()
 /** Real dates: the private copy or a signed-in student. False only for Linh's demo. */
 export const REAL = !!ME || ACCOUNT
 export const setSignedIn = (on: boolean) => { if (on) localStorage.setItem(flag, '1'); else localStorage.removeItem(flag) }
-/** Every student on the website can sign in. The private copy has no accounts. */
-export const SIGN_IN = !ME
+/** Every student on the website can sign in. The private copy has no accounts, and neither has a copy built without the database key. */
+export const SIGN_IN = !ME && !!import.meta.env.VITE_SUPABASE_KEY
