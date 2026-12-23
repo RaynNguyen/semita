@@ -1,5 +1,7 @@
-import { expect, test } from 'vitest'
-import { docText, fileOf, tsv } from './gdoc'
+import { expect, test, vi } from 'vitest'
+
+vi.stubEnv('VITE_GOOGLE_KEY', 'test-key')
+const { docText, fileOf, tsv } = await import('./gdoc')
 import { readPlan } from './plans'
 
 const ID = '1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789'

@@ -1,8 +1,9 @@
 // Reads the teacher's plan from Google Docs or Sheets in the student's browser. Google gives Semita one file at a time: the one the student picks.
 // Nothing here is kept: the token lives in this tab until it runs out, and the text goes to the same reader as a pasted plan.
 
-// All three are public: they sit in the page of any site that signs in with Google or shows its file picker. The key only works on this site.
-const CLIENT = '805035534525-3g0s940h8rngpl0ih7ld4k0ddopa0bnp.apps.googleusercontent.com', APP = '805035534525', KEY = 'AIzaSyCQ436dtHEfrUTEBX88tX_i51zHwjCDlRk'
+// The client and project numbers are public names, like a site's address. The browser key is public too once the site is built (it sits in the page
+// and only works on this site), but it is kept out of the repository: it comes from VITE_GOOGLE_KEY in .env.local, which git ignores.
+const CLIENT = '805035534525-3g0s940h8rngpl0ih7ld4k0ddopa0bnp.apps.googleusercontent.com', APP = '805035534525', KEY: string = import.meta.env.VITE_GOOGLE_KEY ?? ''
 const SCOPE = 'https://www.googleapis.com/auth/drive.file'
 
 export type GFile = { kind: 'doc' | 'sheet'; id: string; gid?: number; tab?: string }
@@ -11,7 +12,7 @@ export type GFile = { kind: 'doc' | 'sheet'; id: string; gid?: number; tab?: str
 export function fileOf(link: string): GFile | null {
   let u: URL
   try { u = new URL(link.trim()) } catch { return null }
-  const m = u.protocol === 'https:' && u.hostname === 'docs.google.com' && /^\/(document|spreadsheets)\/(?:u\/\d+\/)?d\/([\w-]{20,})/.exec(u.pathname)
+  const m = KEY && u.protocol === 'https:' && u.hostname === 'docs.google.com' && /^\/(document|spreadsheets)\/(?:u\/\d+\/)?d\/([\w-]{20,})/.exec(u.pathname)
   if (!m) return null
   const gid = /[#&?]gid=(\d+)/.exec(u.hash + u.search)?.[1]
   // Every document link says tab t.0, the first one, whether or not the document has tabs.
