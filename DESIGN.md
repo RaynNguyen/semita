@@ -3,7 +3,7 @@
 The source of truth for how Semita looks. The values live in `src/index.css`; this file explains them.
 
 ## Direction
-- **Quiet like an Apple store page, dense like a tool.** Near-black and white, one blue, and color only where it carries meaning (course, warning, why).
+- **Quiet like an Apple store page, dense like a tool.** Near-black and white, and color only where it carries meaning (course, warning, why).
 - **Operate mode.** Students come here to get a task done, so familiar patterns win: the planner copies Google Calendar, and Practice follows AP's Bluebook test app. Those layouts are part of the features, and a restyle must leave them alone.
 - **Fewer words, more pictures.** Show a fact as a bar, dot, timeline or hatch whenever one exists. Don't add small text just to fill space.
 
@@ -14,8 +14,8 @@ The source of truth for how Semita looks. The values live in `src/index.css`; th
 | surface / surface-2 | #FFFFFF / #ECECF0 | #272729 / #323235 | cards / tracks, selected rows, disabled buttons |
 | ink / muted | #1D1D1F / #636368 | #F0F0F2 / #A8A8AD | text / secondary text |
 | line / edge | #D9D9DE / #86868B | #3E3E42 / #7C7C82 | hairlines / the edges of fields and anything a student must see to use |
-| accent (+ wash) | #0066CC (#E8F1FC) | #4DA3FF (#1B3350) | main action, links, today, progress, keyboard focus. Dark uses dark text on it |
-| ok (+ wash) | #1A7A35 (#E6F4E8) | #A4F5B6 (#1F3F2A) | a correct answer. Blue would read as "selected" |
+| accent (+ wash) | #1D1D1F (#E4E4E9) | #F0F0F2 (#3A3A3F) | main action, links, today, progress, keyboard focus. Same as ink, so a link in text is always underlined. Dark uses dark text on it |
+| ok (+ wash) | #1A7A35 (#E6F4E8) | #A4F5B6 (#1F3F2A) | a correct answer. Black would read as "selected" |
 | why (+ wash) | #945C00 (#F6ECD3) | #F5BE48 (#342700) | "Why?" dots and notes only |
 | miss (+ wash) | #9F0021 (#FCE8E8) | #FE9592 (#432426) | wrong answer, falling behind, day over limit |
 | stats / chem / lit / span / calc / econ | green / teal / violet / brown / wine / olive, each with a wash | lighter in dark | course color on events and chips |
@@ -62,7 +62,7 @@ Each course has two shades: a dark one for small text on its wash, and a brighte
 - **Classes:** plain lists, never a drawn path. One block per topic: a full accent block for known, half height for started, a thin baseline for not started. The same three states are a 20px dot in lists, always with a text label for screen readers. A topic page has the video on the left, at two thirds of the width, and the list of videos and the practice button on the right. The video is a play button until it is pressed. In a unit, the arrow at the end of a row opens picture previews under that topic; hovering or **Preview 5 s** plays five silent seconds, and a click opens the video over the page.
 - **Buttons and fields:** `src/ui.ts` has the shared looks. Actions are pills that shrink to 96% when pressed; fields have 10px corners and an `edge` border. Calendar blocks, answer choices and list rows are buttons too, and never get the pill or the press.
 - **Cards:** 18px radius, 1px line border, never one card inside another. Floating things (popover, menu, dialog, notice) add one soft shadow.
-- **Logo:** `src/Logo.tsx`. An open book with a path cut down its middle, bending into an S, because *semita* is Latin for "path". Flat, one color (accent), mark left of the wordmark. The browser and extension icon is the same drawing in white on a blue tile.
+- **Logo:** `src/Logo.tsx`. An open book with a path cut down its middle, bending into an S, because *semita* is Latin for "path". Flat, one color (accent), mark left of the wordmark. The browser icon is the same drawing with nothing around it, light on a dark browser. The extension icon has a thin white edge instead, because Chrome cannot switch it.
 - **Icons:** lucide at 16–18px with a 1.75 stroke, colored like their text.
 - **Illustration:** isometric line drawings in Hairline's style (one ink stroke weight, the page color as fill, one accent stroke). Use them for empty and onboarding moments only, never on working screens.
 

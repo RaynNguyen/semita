@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-/** An open book with a path (an S) cut down its middle: "semita" is Latin for path. public/favicon.svg is the same drawing on a tile. */
+/** An open book with a path (an S) cut down its middle: "semita" is Latin for path. public/favicon.svg is the same drawing. */
 export function Logo({ size }: { size: number }) {
   const path = useId()
   return (

@@ -1,5 +1,5 @@
-:root { color-scheme: light dark; --ink: #1d1d1f; --muted: #636368; --page: #f5f5f7; --surface: #fff; --line: #d9d9de; --edge: #86868b; --accent: #0066cc; --on: #fff }
-@media (prefers-color-scheme: dark) { :root { --ink: #f0f0f2; --muted: #a8a8ad; --page: #1c1c1e; --surface: #272729; --line: #3e3e42; --edge: #7c7c82; --accent: #4da3ff; --on: #071a2e } }
+:root { color-scheme: light dark; --ink: #1d1d1f; --muted: #636368; --page: #f5f5f7; --surface: #fff; --line: #d9d9de; --edge: #86868b; --accent: #1d1d1f; --on: #fff }
+@media (prefers-color-scheme: dark) { :root { --ink: #f0f0f2; --muted: #a8a8ad; --page: #1c1c1e; --surface: #272729; --line: #3e3e42; --edge: #7c7c82; --accent: #f0f0f2; --on: #1c1c1e } }
 body { width: 300px; margin: 0; padding: 18px; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, sans-serif }
 h1 { margin: 0 0 10px; font: 600 22px system-ui, sans-serif }
 ul { list-style: none; margin: 0 0 12px; padding: 0 }

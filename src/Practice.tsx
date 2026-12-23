@@ -110,7 +110,7 @@ function Choose({ aps, ap }: { aps: string[]; ap?: string }) {
             </li>
           ))}
         </ul>
-      </> : <p className="mt-6 text-muted">Practice has questions for AP Chemistry, Statistics, Microeconomics and Macroeconomics. <a href="#classes" className="font-medium text-accent hover:underline">Add one in Classes</a></p>}
+      </> : <p className="mt-6 text-muted">Practice has questions for AP Chemistry, Statistics, Microeconomics and Macroeconomics. <a href="#classes" className="font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent">Add one in Classes</a></p>}
     </div>
   )
 }
@@ -120,7 +120,7 @@ function TopicPractice({ ap, topic }: { ap: string; topic: Topic }) {
   const [draws, setDraws] = useState(0)
   useEffect(() => { if (!getState().topics?.[key]?.questions?.length && drillTopics.includes(key)) update(newNumbers(getState(), key)) }, [key])
   const redraw = drillTopics.includes(key) && <button onClick={() => { update(newNumbers(getState(), key)); setDraws(draws + 1); document.querySelector('main')?.scrollTo(0, 0) }} className={small}>New numbers</button>
-  const watch = 'flex items-center gap-1.5 text-sm font-medium text-accent hover:underline phone:min-h-11'
+  const watch = 'flex items-center gap-1.5 text-sm font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:min-h-11'
   return (
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-2">
       <Crumbs items={[['Practice', '#practice'], [`AP ${ap}`, practiceLink(ap)]]} />
@@ -267,7 +267,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
                 <p className="font-medium text-miss">{pick.rule}</p>
                 {html ? <div className="q mt-3 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: worked }} /> : <Numbers pick={+pick.v} answer={+answer} all={choices.map((c) => +c.v)} text={study.explain === 'text'} />}
                 {!html && <p className="tnum mt-2 text-sm">{worked}</p>}
-                {topic && <a href={linkTo(topic)} className="mt-3 flex min-h-6 items-center gap-1.5 text-sm font-medium text-accent hover:underline phone:min-h-11"><Play size={14} />Watch {topicOf(topic)!.n}</a>}
+                {topic && <a href={linkTo(topic)} className="mt-3 flex min-h-6 items-center gap-1.5 text-sm font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:min-h-11"><Play size={14} />Watch {topicOf(topic)!.n}</a>}
               </div>
             ) : (
               <div className="rounded-2xl bg-ok-wash p-5">

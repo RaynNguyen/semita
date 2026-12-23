@@ -124,7 +124,7 @@ function Tests({ ap }: { ap: string }) {
             <p className="flex justify-between gap-3"><span className="font-medium">{t.title}</span><span className="tnum shrink-0 text-muted">{dateName(t.day)}</span></p>
             <p className="tnum text-muted">{t.topics.length - left.length} of {t.topics.length} topics known</p>
             {left.length > 0 && <p className="mt-3">Still to learn</p>}
-            <ul className="mt-1">{left.slice(0, 4).map((k) => <li key={k}><a href={linkTo(k)} className="block truncate py-1 text-accent hover:underline phone:min-h-11 phone:py-3">{sessionTitle(k)}</a></li>)}</ul>
+            <ul className="mt-1">{left.slice(0, 4).map((k) => <li key={k}><a href={linkTo(k)} className="block truncate py-1 text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:min-h-11 phone:py-3">{sessionTitle(k)}</a></li>)}</ul>
             {left.length > 4 && <p className="tnum py-1 text-muted">and {left.length - 4} more</p>}
           </div>
         )
@@ -291,7 +291,7 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
             <li key={t.n} className="flex flex-wrap items-center gap-4 px-6 py-3.5 phone:gap-x-3 phone:gap-y-2 phone:px-4">
               <StatusDot status={statusAt(study, key)} />
               <a href={linkTo(key)} className="group flex min-w-0 flex-1 gap-3 phone:min-h-11 phone:items-center phone:gap-2"><span className="tnum w-9 shrink-0 text-muted phone:w-7">{t.n}</span><span className="font-medium group-hover:underline">{t.name}{study.markers?.[ap] === t.n && <span className="block text-sm font-normal text-accent">Your class is here</span>}</span></a>
-              <span className="tnum w-20 shrink-0 text-sm phone:order-1 phone:-mt-3 phone:w-full phone:pl-17 phone:empty:hidden">{session && <a href="#plan" className="text-accent hover:underline phone:inline-flex phone:min-h-11 phone:items-center">{DAYS[session.day]} {fmtTime(session.start)}</a>}{!session && statusAt(study, key) !== 'known' && study.later?.includes(key) && <span className="text-muted">Next week</span>}</span>
+              <span className="tnum w-20 shrink-0 text-sm phone:order-1 phone:-mt-3 phone:w-full phone:pl-17 phone:empty:hidden">{session && <a href="#plan" className="text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:inline-flex phone:min-h-11 phone:items-center">{DAYS[session.day]} {fmtTime(session.start)}</a>}{!session && statusAt(study, key) !== 'known' && study.later?.includes(key) && <span className="text-muted">Next week</span>}</span>
               <div className="flex shrink-0 items-center gap-2 phone:contents"><Watch topicKey={key} videos={t.videos} play={(video) => setPlaying({ t, video })} />
               <button aria-expanded={shown === key} aria-label={`Preview videos for ${t.n}`} title="Preview the videos" onClick={() => setOpen(shown === key ? null : key)} className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink phone:size-11"><ChevronDown size={18} className={shown === key ? 'rotate-180' : ''} /></button></div>
               {shown === key && <Previews videos={t.videos} play={(video) => setPlaying({ t, video })} />}

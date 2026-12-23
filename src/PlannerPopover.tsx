@@ -55,8 +55,8 @@ export function PlannerPopover({ session, was, slot, blocked, place, done, onSav
           {was && <p className="tnum mt-1 text-sm text-muted">Before: {DAYS[was.day]} {fmtTime(was.start)}, {fmtDur(was.dur)}</p>}
         </div>
       )}
-      {session?.topic && <a href={linkTo(session.topic)} className="mt-2 flex min-h-6 w-fit items-center text-sm font-medium text-accent hover:underline phone:min-h-11">Open the videos</a>}
-      {none ? <a href="#connections" className="mt-2 flex min-h-6 w-fit items-center text-sm font-medium text-accent hover:underline phone:min-h-11">Add a course</a> : done ? <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-ok"><Check size={16} strokeWidth={1.75} />Done{onDone && <button type="button" onClick={onDone} className="ml-auto min-h-6 text-muted hover:text-ink hover:underline">Not done</button>}</p> : <>
+      {session?.topic && <a href={linkTo(session.topic)} className="mt-2 flex min-h-6 w-fit items-center text-sm font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:min-h-11">Open the videos</a>}
+      {none ? <a href="#connections" className="mt-2 flex min-h-6 w-fit items-center text-sm font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:min-h-11">Add a course</a> : done ? <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-ok"><Check size={16} strokeWidth={1.75} />Done{onDone && <button type="button" onClick={onDone} className="ml-auto min-h-6 text-muted hover:text-ink hover:underline">Not done</button>}</p> : <>
       {!session && (
         <select name="course" aria-label="Course" className={`${box} mt-2 w-full`}>
           {courseIds.map((id) => <option key={id} value={id}>{courseName[id]}</option>)}

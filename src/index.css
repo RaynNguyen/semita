@@ -8,7 +8,7 @@
 
 :root {
   --bg: #f5f5f7; --surface: #ffffff; --surface-2: #ececf0; --ink: #1d1d1f; --muted: #636368; --line: #d9d9de; --edge: #86868b;
-  --accent: #0066cc; --on-accent: #ffffff; --accent-wash: #e8f1fc; --ok: #1a7a35; --ok-wash: #e6f4e8;
+  --accent: #1d1d1f; --on-accent: #ffffff; --accent-wash: #e4e4e9; --ok: #1a7a35; --ok-wash: #e6f4e8;
   --why: #945c00; --why-wash: #f6ecd3; --miss: #9f0021; --miss-wash: #fce8e8;
   --stats: #00603c; --stats-wash: #e1f3e8; --chem: #034f66; --chem-wash: #dceff6;
   --lit: #522d83; --lit-wash: #ebe4fb; --span: #442602; --span-wash: #fbe6d2;
@@ -22,7 +22,7 @@
   @variant night {
     color-scheme: dark;
     --bg: #1c1c1e; --surface: #272729; --surface-2: #323235; --ink: #f0f0f2; --muted: #a8a8ad; --line: #3e3e42; --edge: #7c7c82;
-    --accent: #4da3ff; --on-accent: #071a2e; --accent-wash: #1b3350; --ok: #a4f5b6; --ok-wash: #1f3f2a;
+    --accent: #f0f0f2; --on-accent: #1c1c1e; --accent-wash: #3a3a3f; --ok: #a4f5b6; --ok-wash: #1f3f2a;
     --why: #f5be48; --why-wash: #342700; --miss: #fe9592; --miss-wash: #432426;
     --stats: #86f0b4; --stats-wash: #1c4532; --chem: #81dcff; --chem-wash: #17404f;
     --lit: #c1adff; --lit-wash: #3d3458; --span: #ca8e74; --span-wash: #442a1e;
