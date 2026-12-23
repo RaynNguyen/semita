@@ -67,24 +67,26 @@ function sheet(text: string, tab: boolean, block: string): Plan | null {
   for (const r of all) r.forEach((c, i) => { if (dated(c)) counts.set(i, (counts.get(i) ?? 0) + 1) })
   const cols = [...counts].filter(([, n]) => n >= 3 && n >= Math.max(...counts.values()) / 2).map(([i]) => i).sort((a, b) => a - b)
   if (!cols.length) return null
-  const from = all.findIndex((r) => cols.some((c) => dated(r[c]))), head = (all[from - 1] ?? []).map(tidy)
+  const from = all.findIndex((r) => cols.some((c) => dated(r[c]))), above = all.slice(0, from).findLastIndex((r) => cols.some((c) => tidy(r[c] ?? '')))
+  const top = above < 0 ? from - 1 : above, head = (all[top] ?? []).map(tidy) // other rows can stand between the names and the first date
   const blocks = cols.length > 1 ? cols.map((c, i) => head[c] || `Date ${i + 1}`) : []
   const col = cols[Math.max(0, blocks.indexOf(block))]
   // "Homework due: Lesson 21" means the date of row 21.
-  const number = head.findIndex((h, i) => /^(lesson|class|day|no\.?|#)$/i.test(h) && all.slice(from).every((r) => /^\s*\d*\s*$/.test(r[i] ?? '')))
+  const number = head.findIndex((h, i) => /^(lesson|class|day|no\.?|#)$/i.test(h) && all.slice(from).every((r) => !dated(r[col]) || /^\s*\d*\s*$/.test(r[i] ?? '')))
   const lessonDay = (n: string) => { const r = all.find((x) => x[number]?.trim() === n), at = r && dated(r[col]); return at ? at.days[0] : null }
-  const days = all.slice(from).flatMap((r) => {
-    const at = dated(r[col]); if (!at) return []
+  const days = all.slice(top + 1).flatMap((r, row) => {
+    const at = dated(r[col]), early = top + 1 + row < from; if (!at && !early) return []
     const lines: string[] = []
+    let given: number | null = null
     r.forEach((c, i) => {
       // Of two columns with one name, the later is the work given that day.
       if (cols.includes(i) || i === number || (head[i] && head.lastIndexOf(head[i]) > i)) return
       const cell = c.split('\n').map(tidy).filter((l) => l && !filler.test(l)), due = /^lesson (\d+)$/i.exec(cell.join(' '))
-      if (due) { const day = lessonDay(due[1]); if (day !== null && lines.at(-1)?.startsWith('HW')) lines.push(`${lines.pop()} (due ${short(day).slice(4)})`); return }
+      if (due) { const day = lessonDay(due[1]); if (day !== null && lines.at(-1)?.startsWith('HW')) { given = day; lines.push(`${lines.pop()} (due ${short(day).slice(4)})`) } return }
       const name = /homework|\bhw\b/i.test(head[i] ?? '') ? 'HW' : (head[i] ?? '').split(' ').slice(0, 2).join(' ')
       cell.forEach((l, n) => lines.push(n || !name ? l : `${name}: ${l}`))
     })
-    return [{ days: at.days, lines }]
+    return at ? [{ days: at.days, lines }] : given !== null ? [{ days: [given], lines }] : []
   })
   // A document with commas in it also has lines that start with dates, but nothing beside them.
   return days.filter((d) => d.lines.length).length > days.length / 2 ? finish([], days, blocks, false) : null

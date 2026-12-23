@@ -70,6 +70,14 @@ test('homework due "Lesson 40" gets the date of that row', () => {
   expect(found(sheet, 'H|4|Read 2')).toEqual([['homework', '2027-01-14', 'Read 2']])
   expect(lessonOf(readPlan(sheet)!, 1)).toBe('Two')
 })
+test('a row between the column names and the first date keeps the names, and its homework goes to the lesson it is due in', () => {
+  const sheet = [['Lesson', 'D Block', 'F Block', 'Topics', 'Homework Prep', 'Homework Due'], ['', '', '', '', 'KM 16, 17', 'Lesson 40'], ['40', 'Jan 5', 'Jan 6', 'Demand', 'KM 20', 'Lesson 41'], ['41', 'Jan 7', 'Jan 8', 'Supply', 'KM 21', 'Lesson 42'],
+    ['Week Without Walls'], ['42', 'Jan 13', 'Jan 14', 'Unit 3 Test', '', '']].map((r) => r.join('\t')).join('\n')
+  expect(readPlan(sheet)!.blocks).toEqual(['D Block', 'F Block'])
+  const of = (block: string) => readPlan(sheet, block)!.days.map((d) => [isoOf(d.day).slice(5), d.lines])
+  expect(of('D Block')).toEqual([['01-05', ['HW: KM 16, 17 (due 1/5)', 'Topics: Demand', 'HW: KM 20 (due 1/7)']], ['01-07', ['Topics: Supply', 'HW: KM 21 (due 1/13)']], ['01-13', ['Topics: Unit 3 Test']]])
+  expect(of('F Block')[0]).toEqual(['01-06', ['HW: KM 16, 17 (due 1/6)', 'Topics: Demand', 'HW: KM 20 (due 1/8)']])
+})
 test('two names for one piece of work match, and two pieces with different numbers do not', () => {
   expect(alike('Vocab quiz', 'Quiz: vocab 5')).toBe(true)
   expect(alike('Lab 3 report', 'Lab 3 report due')).toBe(true)
