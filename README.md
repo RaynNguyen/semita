@@ -105,6 +105,8 @@ npm run dev
 
 Open the address it prints, normally http://localhost:5173. `npm test` runs the unit tests, and `npm run build` type-checks and builds.
 
+Read from Google needs a Google browser key of your own, limited to the Picker API, in a file named `.env.local` as `VITE_GOOGLE_KEY=...`. Git ignores that file, so no key is in this repository. Without it the Read from Google button stays hidden and pasting a plan still works.
+
 The local AI is optional and needs an Apple silicon Mac and Python 3.12. The model is a download of several gigabytes.
 
 ```sh
