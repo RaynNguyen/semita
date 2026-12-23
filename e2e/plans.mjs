@@ -73,6 +73,33 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await page.goto(base + '#today'); text = await page.locator('main').innerText()
   ok(/In class tomorrow[\s\S]*World Literature Poems/.test(text), `${w} Today says what class does tomorrow`); ok(!(await wide(page)), `${w} Today fits`)
   await page.screenshot({ path: `${S}${w}-plans-today.png`, fullPage: true })
+
+  // The same student gives a Google Sheets link. Google's two scripts and its servers are stand-ins.
+  const FILE = '1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789', asked = []
+  await page.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.google = Object.assign(window.google || {}, { accounts: { oauth2: { initTokenClient: (o) => ({ requestAccessToken: () => { window.__asked = (window.__asked || 0) + 1; window.__scope = o.scope; setTimeout(() => o.callback(window.__refuse ? { error: 'access_denied' } : { access_token: 'g-token', expires_in: 3600 })) } }) } } })` }))
+  await page.route('https://apis.google.com/js/api.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.gapi = { load: (n, how) => { window.google = Object.assign(window.google || {}, { picker: { DocsView: class { setFileIds(id) { window.__shown = id } setMode() {} }, DocsViewMode: { LIST: 1 }, PickerBuilder: class { setAppId() { return this } setDeveloperKey() { return this } setOAuthToken() { return this } addView() { return this } setCallback(f) { this.f = f; return this } build() { const f = this.f; return { setVisible() { window.__picks = (window.__picks || 0) + 1; setTimeout(() => f({ action: 'picked' })) } } } } } }); how.callback() } }` }))
+  await page.route('https://sheets.googleapis.com/**', (r) => {
+    const u = new URL(r.request().url()); asked.push([u.pathname + u.search, r.request().headers().authorization])
+    if (asked.length === 1) return r.fulfill({ status: 404, json: { error: { code: 404 } } })
+    if (u.searchParams.has('fields')) return r.fulfill({ json: { sheets: [{ properties: { sheetId: 0, title: 'Notes' } }, { properties: { sheetId: 7, title: 'Ms. O\'Neil plan' } }, { properties: { sheetId: 9, title: 'Old', hidden: true } }] } })
+    return r.fulfill({ json: { valueRanges: u.searchParams.getAll('ranges').map((name) => ({ values: name === "'Notes'" ? [['Just notes']] : [['Lesson', 'Date', 'Class', 'Homework'], ['1', 'Mar 15', 'Sonnets', 'Read sonnet 18'], ['2', 'Mar 17', 'Sonnet quiz'], ['3', 'Mar 22', 'Staging', 'n/a']] })) } })
+  })
+  await page.goto(base + '#classes'); await page.getByRole('link', { name: 'Daily plans' }).click()
+  await page.getByRole('button', { name: 'Update the plan for World Literature' }).click()
+  ok(await page.getByRole('button', { name: 'Find work' }).isDisabled(), `${w} a link that is not Google’s still needs the pasted text`)
+  const sheetLink = `https://docs.google.com/spreadsheets/d/${FILE}/edit?gid=7#gid=7`, fromGoogle = page.getByRole('button', { name: 'Read from Google' })
+  await page.getByLabel('Link (optional)').fill(sheetLink)
+  await page.evaluate(() => { window.__refuse = true }); await fromGoogle.click()
+  ok((await page.getByRole('alert').innerText()).includes('Paste the plan instead') && !asked.length, `${w} when Google refuses it says to paste`)
+  sent.length = 0; answer = { status: 200, json: { answer: 'H|2|Read sonnet 18\nT|3|Sonnet quiz' } }
+  await page.evaluate(() => { window.__refuse = false }); await fromGoogle.click(); await page.getByText('Is this right?').waitFor()
+  ok(await page.evaluate((id) => window.__shown === id && window.__picks === 1 && window.__scope === 'https://www.googleapis.com/auth/drive.file', FILE), `${w} Google’s window shows this one file, and only picked files are asked for`)
+  ok(asked.length === 3 && asked.every((a) => a[1] === 'Bearer g-token' && a[0].startsWith(`/v4/spreadsheets/${FILE}`)) && decodeURIComponent(asked[2][0]).endsWith("values:batchGet?ranges='Ms. O''Neil plan'"), `${w} only the linked tab is read: ${asked.at(-1)?.[0]}`)
+  ok(sent.length === 1 && sent[0][1] === 'Bearer a.b.c' && sent[0][0] === '# Mon 3/15\n1 Class: Sonnets\n2 HW: Read sonnet 18\n# Wed 3/17\n3 Class: Sonnet quiz\n# Mon 3/22\n4 Class: Staging', `${w} the sheet is cut like a pasted one, and Google’s key stays out of it: ${JSON.stringify(sent[0])}`)
+  await page.getByRole('button', { name: /Add \d to Homework/ }).click()
+  ok((await page.getByRole('link', { name: /Open/ }).getAttribute('href')) === sheetLink, `${w} the Google link is kept`)
+  await page.getByRole('button', { name: 'Update the plan for World Literature' }).click(); await fromGoogle.click(); await page.getByText('Nothing new to add.').waitFor()
+  ok(await page.evaluate(() => window.__asked === 2 && window.__picks === 1) && asked.length === 5, `${w} an update reads the saved link again with no new window`)
   ok(!errors.length, `${w} no errors ${errors.slice(0, 2)}`)
 }
 await browser.close()

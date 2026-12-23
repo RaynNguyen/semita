@@ -27,7 +27,7 @@ AP Chemistry, Microeconomics, Macroeconomics and Statistics have topic maps from
 
 ![AP Chemistry Unit 6 in the demo, with the planned time or "Next week" beside each topic](docs/screenshots/unit.png)
 
-Signed-in students can paste a teacher's daily plan. An AI model picks out the homework and tests. What it found starts ticked, except lines that only a second word check picked up. Nothing is added until you press the button.
+Signed-in students can give a Google Docs or Sheets link to a teacher's daily plan and press "Read from Google", or paste the plan. A school can block third-party apps for student accounts, and then pasting still works. An AI model picks out the homework and tests. What it found starts ticked, except lines that only a second word check picked up. Nothing is added until you press the button.
 
 ![The demo's sample daily plan, with each item it found, the line from the plan and the date](docs/screenshots/daily-plan.png)
 
@@ -43,7 +43,9 @@ Without signing in, your week stays in your browser. When you sign in, your cour
 
 Google gives Semita your name, email, picture link and account number, and Supabase keeps sign-in records that can include your IP address.
 
-On the website, the only text sent to AI is a daily plan you paste. About four weeks of its lines go to an open model, Gemma 4 26B, on Cloudflare. Email addresses, links and names written like "Ms. Lee" are removed first. Other names stay in. Semita does not keep the pasted text, but your week keeps the lesson titles, the work found and the link. Cloudflare says it does not store the text or train on it.
+On the website, the only text sent to AI is a daily plan you paste or read from Google. About four weeks of its lines go to an open model, Gemma 4 26B, on Cloudflare. Email addresses, links and names written like "Ms. Lee" are removed first. Other names stay in. Semita does not keep the plan's text, but your week keeps the lesson titles, the work found and the link. Cloudflare says it does not store the text or train on it.
+
+For a linked plan, Google asks once for permission to open only files you choose (Google calls this drive.file), and you confirm the file in Google's own window. Your browser reads the file, and that permission never reaches Semita's server.
 
 Video thumbnails come from YouTube, and its player loads when you play or preview a video.
 
@@ -61,7 +63,7 @@ The app is React and TypeScript, built with Vite and styled with Tailwind. The p
 
 Sessions on other days usually stay put. They can move if a test moves earlier or if you mark them as missed. The planner works one week at a time, so topics that don't fit wait for the next one. Review dates come from the FSRS spaced repetition algorithm (ts-fsrs), and code computes the answers to the topic practice questions.
 
-The AI models read text and photos. On the website, Gemma labels the lines of daily plans, up to 20 plans per student per day. On your own Mac, Ministral 3 14B (Apache-2.0) can read emails, unusual busy sentences and photos of notes, and draft questions. Code checks its answers, and you confirm before your week changes. The demo replays recorded answers, including the ones with mistakes.
+The AI models read text and photos. On the website, Gemma labels the lines of daily plans, up to 20 plans per student per day. A plan read from Google goes through the same steps as a pasted one. To update it, press "Read from Google" again. It does not sync in the background. On your own Mac, Ministral 3 14B (Apache-2.0) can read emails, unusual busy sentences and photos of notes, and draft questions. Code checks its answers, and you confirm before your week changes. The demo replays recorded answers, including the ones with mistakes.
 
 ## How accurate the AI is
 
@@ -86,7 +88,8 @@ The first question prompt got 4 of 8 questions past the checks. Of 27 questions 
 - If you free up a day again, a shortened session does not get its old length back.
 - When you are signed in, Semita can't read unusual ways of saying you're busy, so you pick the dates.
 - The extension's reading code has been tried on one real school, and the installed extension by one student.
-- The phone layout has not been tried on a real phone, and screen readers are not tested.
+- The phone layout and "Read from Google" have not been tried on a real phone, and screen readers are not tested.
+- "Read from Google" has been tested with stand-in Google servers, and Google's sign-in window was checked to open. No real teacher document has been read through it yet.
 - In the demo and private copy, adding the same file again brings back work that an email had moved.
 
 ## Run your own copy

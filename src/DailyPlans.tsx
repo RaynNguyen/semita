@@ -4,6 +4,7 @@ import { askPlan, CAN_READ } from './ai/plan'
 import { signIn } from './auth'
 import { Crumbs } from './Classes'
 import { courseIds, courseName, dateOf, dot, TODAY, type Course } from './data'
+import { fileOf, readFile, warm } from './gdoc'
 import { replayed } from './ai/client'
 import { ACCOUNT, SIGN_IN } from './mode'
 import { ME } from './me'
@@ -78,27 +79,38 @@ function Reader({ course, done }: { course: Course; done: (said: string) => void
       setState({ result: { plan, brief: part, items, list: newWork(getState(), course, items) } })
     } catch (e) { fail(e instanceof Error ? e.message : String(e)) }
   }
-  const submit = (e: FormEvent) => { e.preventDefault(); void read(text, block) }
+  // A signed-in student's Google link can be read where it is. Everyone else pastes.
+  const file = ACCOUNT ? fileOf(link) : null, google = !!file && !text.trim()
+  useEffect(() => { if (file) warm().catch(() => {}) }, [!!file])
+  const fromGoogle = async () => {
+    setState({ busy: true })
+    try {
+      // Of a sheet's tabs, the first with classes around now. The text is not kept in the box, so the next press reads the link again.
+      const parts = await readFile(file!), plan = (t: string) => readPlan(t, block), now = (t: string) => { const p = plan(t); return !!p && brief(p, TODAY, PLAN_INPUT).lines.length > 0 }
+      await read(parts.find(now) ?? parts.find(plan) ?? parts[0], block)
+    } catch (e) { setState({ error: e instanceof Error ? e.message : String(e) }) }
+  }
+  const submit = (e: FormEvent) => { e.preventDefault(); void (google ? fromGoogle() : read(text, block)) }
 
   if (state.result) return <Review {...state.result} course={course} how={{ link: https(link) || undefined, block: choices.length ? block : undefined }} back={() => setState({})} done={done} />
   return (
     <form onSubmit={submit} aria-label={`Plan for ${courseName[course]}`} className="mt-4 grid gap-4 phone:gap-3">
-      <label className="grid gap-1 text-sm">Link (optional)<input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://docs.google.com/…" maxLength={500} className={input} /></label>
-      {CAN_READ && <label className="grid gap-1 text-sm">Open the plan, select all, copy, and paste it here.
-        <textarea required rows={6} value={text} onChange={(e) => { setText(e.target.value); setChoices([]); setState({}) }} className={input} /></label>}
+      <label className="grid gap-1 text-sm">Link (optional)<input type="url" value={link} onChange={(e) => { setLink(e.target.value); setChoices([]); setState({}) }} placeholder="https://docs.google.com/…" maxLength={500} className={input} />{ACCOUNT && !file && <span className="text-xs text-muted">Semita can read a Google Docs or Sheets link for you, with no pasting.</span>}</label>
+      {CAN_READ && <label className="grid gap-1 text-sm">{file ? 'Or open the plan, select all, copy, and paste it here.' : 'Open the plan, select all, copy, and paste it here.'}
+        <textarea required={!file} rows={file ? 3 : 6} value={text} onChange={(e) => { setText(e.target.value); setChoices([]); setState({}) }} className={input} /></label>}
       {choices.length > 0 && (
         <fieldset className="text-sm"><legend className="mb-2">This plan has two dates for each lesson. Which are yours?</legend>
           <div className="flex flex-wrap gap-2">{choices.map((c) => <label key={c.value} className={`flex cursor-pointer items-center gap-2 rounded-[10px] border bg-surface px-3 py-2 font-medium phone:min-h-11 ${block === c.value ? 'border-accent ring-1 ring-accent' : 'border-line'}`}><input type="radio" name="block" className="size-4 min-h-0! min-w-0! accent-accent" checked={block === c.value} onChange={() => setBlock(c.value)} />{c.name}</label>)}</div>
         </fieldset>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        {CAN_READ ? <button disabled={state.busy || !text.trim() || (choices.length > 0 && !choices.some((c) => c.value === block))} className={`${primary} phone:min-h-11`}>{state.busy ? 'Reading…' : 'Find work'}</button>
+        {CAN_READ ? <button disabled={state.busy || (!text.trim() && !file) || (choices.length > 0 && !choices.some((c) => c.value === block))} className={`${primary} phone:min-h-11`}>{state.busy ? 'Reading…' : google ? 'Read from Google' : 'Find work'}</button>
           : SIGN_IN && <button type="button" onClick={() => void signIn()} className={`${quiet} phone:min-h-11`}>Sign in to read your own</button>}
         {!ME && !ACCOUNT && course === 'chem' && <button type="button" disabled={state.busy} onClick={() => void read(samplePlan, '')} className={`${CAN_READ ? quiet : primary} phone:min-h-11`}>Try a sample plan</button>}
         <p role="status" className="sr-only">{state.busy ? 'Reading the plan' : ''}</p>
       </div>
       {state.error && <p role="alert" className="text-sm text-miss">{state.error}</p>}
-      {ACCOUNT && <p className="text-xs text-muted">Four weeks of the plan go to an AI at Cloudflare. <a href="#privacy" className="underline">Privacy</a></p>}
+      {ACCOUNT && <p className="text-xs text-muted">{file && 'Google lets Semita open only the file you choose, and it is read in this browser. '}Four weeks of the plan go to an AI at Cloudflare. <a href="#privacy" className="underline">Privacy</a></p>}
     </form>
   )
 }
