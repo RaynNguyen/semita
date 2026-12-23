@@ -147,3 +147,23 @@ test('anything at all from the extension is refused or can be saved', () => {
     expect(load()).toEqual(getState())
   }), { numRuns: 300 })
 })
+
+test('when only one site is read again, moved work is not doubled and its topics stay', () => {
+  const chem = [{ name: 'AP Chemistry' }], both = message({}, { courses: chem, work: [{ id: 's1', title: 'Lab report', course: 'AP Chemistry', due: soon }] })
+  const only = (name: 'schoology' | 'powerschool') => ({ version: 1, [name]: { ...(both as unknown as Record<string, object>)[name], at: 2000 } })
+  for (const name of ['schoology', 'powerschool'] as const) {
+    update({ deadlines: [], school: undefined })
+    take(both)
+    update({ deadlines: getState().deadlines.map((d) => ({ ...d, day: TODAY + 3, edited: true, topics: ['6.4'] })) })
+    take(only(name))
+    expect(getState().deadlines.map((d) => [d.day, d.topics])).toEqual([[TODAY + 3, ['6.4']]])
+  }
+})
+test('a day that does not exist is not a due date', () => {
+  expect(read(message({ work: [{ id: 'p1', title: 'Sheet', course: 'AP Chemistry', due: '2027-02-31' }] })).work[0].on).toBeUndefined()
+})
+
+test('an emoji at the length limit is not cut in half, which the database refuses', () => {
+  const title = read(message({ work: [{ id: 'p1', title: 'a'.repeat(159) + '\u{1F9EA}', course: 'AP Chemistry', due: soon }] })).work[0].title
+  expect(title).toBe('a'.repeat(159))
+})

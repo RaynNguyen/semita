@@ -2,6 +2,7 @@
 //   PLAYWRIGHT=/path/to/playwright/index.mjs [CHROME=/path/to/chrome] [URL=http://localhost:5173/] node e2e/account.mjs
 // Screenshots go to e2e/shots/. Nobody signs in and nothing is sent anywhere.
 import { mkdirSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 const { chromium } = await import(process.env.PLAYWRIGHT ?? 'playwright')
 const base = process.env.URL ?? 'http://localhost:5173/', S = fileURLToPath(new URL('./shots/', import.meta.url))
@@ -125,6 +126,14 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   ok(over <= 0, 'sideways scroll ' + over)
   ok(!errors.length, `${w} errors: ${errors.join(' | ')}`)
+  // A save that cannot be opened is handed back as it is before a backup replaces it.
+  const good = await page.evaluate(() => localStorage.getItem('semita.account'))
+  await page.evaluate(() => localStorage.setItem('semita.account', '{damaged'))
+  await page.reload(); await go('settings')
+  const [copy] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }).catch(() => null),
+    page.locator('input[type=file]').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(good) })])
+  ok(copy?.suggestedFilename() === 'semita-damaged-data.json' && (await readFile(await copy.path(), 'utf8')) === '{damaged', `${w} the damaged save is downloaded first`)
+  await page.waitForFunction((g) => localStorage.getItem('semita.account') === g, good, { timeout: 5000 }).catch(() => ok(false, `${w} the backup is imported`))
   await ctx.close()
 }
 // A student whose AP class has no units, plus a course typed by hand. Dark, on a phone.

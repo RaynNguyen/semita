@@ -19,7 +19,7 @@ After that it reads again when you visit either site, at most every 30 minutes.
 
 ## Limits
 - An unpacked extension does not update itself. Download it again and press the reload arrow in `chrome://extensions`.
-- Tested on made-up school sites, and the reading code on one real school's Schoology and PowerSchool. The installed extension has not been used on a real login yet.
+- Tested on made-up school sites, and the reading code on one real school's Schoology and PowerSchool. The installed extension has been used by one student, on one login.
 - Past years' grades are read only if the school shows them on its Grade History page. Report cards are not read.
 - Schools can change these pages. Then Semita says what it could not read and keeps the last good copy.
 - A parent login with several children has not been tested.

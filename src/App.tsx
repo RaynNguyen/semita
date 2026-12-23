@@ -68,7 +68,7 @@ export default function App() {
   const go = (to: Screen | 'practice/review') => { setPath(to); location.hash = to; if (stale(screenOf(to))) location.reload() }
   useEffect(() => {
     const follow = () => setPath(location.hash.slice(1))
-    const wake = () => { if (document.visibilityState === 'visible' && stale(current())) location.reload() }
+    const wake = () => { if (document.visibilityState === 'visible' && stale(current()) && !document.querySelector('main form')) location.reload() }
     void start()
     const giveUp = setTimeout(() => setWaiting(false), 15000)
     // Only a read that worked can say this student is new.

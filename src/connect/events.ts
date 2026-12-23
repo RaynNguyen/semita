@@ -35,7 +35,7 @@ export function parseEvents(text: string, from: string, to: string, zone = Tempo
     const stop = Temporal.Instant.compare(end, last.toInstant()) > 0 ? last : end.toZonedDateTimeISO(zone)
     while (Temporal.ZonedDateTime.compare(at, stop) < 0) {
       const midnight = at.toPlainDate().add({ days: 1 }).toZonedDateTime(zone)
-      const until = Temporal.ZonedDateTime.compare(midnight, stop) < 0 ? midnight : stop
+      const until = Temporal.ZonedDateTime.compare(midnight, stop) <= 0 ? midnight : stop
       const begin = at.hour * 60 + at.minute
       const minutes = until === midnight ? 1440 - begin : until.hour * 60 + until.minute - begin
       if (minutes > 0) events.push({ title: title.trim() || 'Busy', date: at.toPlainDate().toString(), start: begin, dur: minutes })

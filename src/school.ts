@@ -26,7 +26,7 @@ export type Read = School & { state: Partial<Record<Site, 'ok' | 'signedOut' | '
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const list = (v: unknown, max: number) => (Array.isArray(v) ? v.filter(record).slice(0, max) : [])
 /** School pages are written by others: only short plain text gets in, and nothing that is not there is stored. */
-const str = (v: unknown, max = 160) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/[\s\p{Cc}]+/gu, ' ').trim().slice(0, max) : '')
+const str = (v: unknown, max = 160) => (typeof v === 'string' || typeof v === 'number' ? String(v).replace(/[\s\p{Cc}]+/gu, ' ').trim().slice(0, max).replace(/\p{Cs}/gu, '') : '')
 const some = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== '' && v !== undefined)) as T
 const address = (v: unknown) => { try { const u = new URL(str(v, 300)); return u.protocol === 'https:' ? u.origin : '' } catch { return '' } }
 // A link that is too long is dropped: a cut one opens the wrong page.
@@ -57,7 +57,7 @@ export function readMessage(message: unknown): Read | null {
       if (!/^[spm]\d+$/.test(id) || !title || !course) continue
       const item = some<Work>({
         id, title, course, score: str(w.score, 24), group: str(w.group, 60), type: str(w.type, 20), link: join(w.link, from),
-        ...(/^\d{4}-\d\d-\d\d$/.test(due) && !Number.isNaN(Date.parse(due)) && { on: due }), ...(/^\d\d:\d\d$/.test(time) && { time }),
+        ...(/^\d{4}-\d\d-\d\d$/.test(due) && !Number.isNaN(Date.parse(due)) && new Date(due).toISOString().startsWith(due) && { on: due }), ...(/^\d\d:\d\d$/.test(time) && { time }),
         ...(Array.isArray(w.flags) && w.flags.length && { flags: w.flags.slice(0, 6).map((f) => str(f, 12)) }),
       })
       // The same item is in the grades and in the materials, and either can be the one with the date.
@@ -136,7 +136,9 @@ export function merge(state: Snapshot, read: Read): Partial<Snapshot> {
   const open = new Set(school.work.filter(owed).map(sameKey))
   const over = new Set(school.work.filter(finished).map(sameKey).filter((k) => !open.has(k)))
   const held = new Set(state.deadlines.map((d) => d.src)), taken = new Set<string>()
-  const items = school.work.flatMap((w): Assignment[] => {
+  // An item already in the week keeps its place, whichever site was read last. Then Schoology comes first: it has the link.
+  const rank = (w: Work) => (held.has(w.id) ? 0 : w.id[0] === 'p' ? 2 : 1)
+  const items = [...school.work].sort((a, b) => rank(a) - rank(b)).flatMap((w): Assignment[] => {
     const same = sameKey(w)
     if (!w.on || taken.has(same) || (over.has(same) && !held.has(w.id))) return []
     taken.add(same)

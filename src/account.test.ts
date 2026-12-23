@@ -58,6 +58,9 @@ test('a backup without a course list brings the courses it uses into an account'
   expect([...kept.values()].join()).toContain('Pre-Calculus') // saved, so it is sent online too
   restore(JSON.stringify({ ...base(), version: 1 }))
   expect(getState().courses).toEqual([])
+  expect(getState().weekStart).toBe('2027-01-11') // or the week would never move on to the next
+  restore(JSON.stringify({ ...base({ weekStart: '2027-01-04' }), version: 1 }))
+  expect(getState().weekStart).toBe('2027-01-04')
   vi.unstubAllGlobals()
 })
 

@@ -39,3 +39,7 @@ test('a repeat that never happens stops quickly, and the events after it are sti
   expect(events.map((e) => e.title)).toEqual(['Choir'])
   expect(performance.now() - began).toBeLessThan(3000)
 })
+
+test('an event that ends at midnight still takes its time', () => {
+  expect(list(cal('SUMMARY:Shift\nDTSTART:20270113T220000Z\nDTEND:20270114T000000Z', 'SUMMARY:Camp\nDTSTART:20270124T200000Z\nDTEND:20270126T100000Z'), 'UTC')).toEqual(['Shift 2027-01-13 1320+120', 'Camp 2027-01-24 1200+240'])
+})

@@ -76,7 +76,7 @@ export function Planner() {
     ? squeezeWeek(state, ask.days, ask.testDay) : null
   const mins = dayMinutes(plan)
   const last = undos.at(-1)
-  const undo = last && last.after.plan === plan && last.after.blocked === blocked && last.after.testDay === testDay && last.history === history ? last : undefined
+  const undo = last && last.after.plan === plan && last.after.blocked === blocked && last.after.testDay === testDay && (!last.after.events || last.after.events === state.events) && last.history === history ? last : undefined
 
   // A squeeze stays readable for as long as it can be undone: where each session was, and what happened to it.
   const squeezed = undo?.label === 'Undo squeeze' ? undo.before.plan : []

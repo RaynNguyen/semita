@@ -6,6 +6,8 @@ import { isDone } from './progress'
 import type { Snapshot } from './store'
 
 const words = (title: string) => title.toLowerCase().match(/[a-z]{3,}|\d+/g)?.filter((w) => !['due', 'the', 'and', 'for'].includes(w)) ?? []
+/** For titles with no word to compare, like "PE" or one in another alphabet. */
+const name = (title: string) => words(title).join() || title.toLowerCase().trim()
 const numbers = (title: string) => (title.match(/\d+/g) ?? []).join()
 
 /** The Unit 4 test is the plan's target date, not an ordinary deadline. */
@@ -18,7 +20,7 @@ export function isUnit4Test({ kind, title, course }: EmailChange) {
 export function findDeadline(state: Snapshot, { kind, title, course, date }: EmailChange) {
   const live = (d: Deadline) => +(!d.done && d.day >= TODAY)
   // New work never takes the place of last week's overdue work with the same name.
-  if (kind === 'new') return state.deadlines.find((d) => d.day >= TODAY && d.course === course && words(d.title).join() === words(title).join())
+  if (kind === 'new') return state.deadlines.find((d) => d.day >= TODAY && d.course === course && name(d.title) === name(title))
   const wanted = words(title)
   const shared = (other: string) => words(other).filter((a) => wanted.some((b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))))).length
   const dated = (d: Deadline) => +(kind === 'cancelled' && !!date && d.day === dayOf(date)) // a cancelled one's date says which of two it is

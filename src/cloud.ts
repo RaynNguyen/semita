@@ -71,8 +71,8 @@ export function createCloud(net: Net, device: Device) {
   const remember = (r: Record_) => storage.setItem(recordKey, JSON.stringify(r))
   const local = () => {
     let raw = week.read()
-    // "Delete everything" removes the saved week. If the server has a copy, the empty week is a change to send.
-    if (raw === null && record()?.base) { week.create(); raw = week.read() }
+    // "Delete everything" removes the saved week. If the server has a copy, or may have one, the empty week is a change to send.
+    if (raw === null && (record()?.base || record()?.sent)) { week.create(); raw = week.read() }
     return raw === null ? null : JSON.parse(raw) as unknown
   }
   // A send that was never confirmed may have landed, so it counts as unsent even if the change was undone since.
@@ -261,6 +261,7 @@ function fail(error: Failure, status: number): never {
   const code = error?.code ?? ''
   if (status === 0) throw new CloudError('offline')
   if (status === 401 || status === 403 || code.startsWith('PGRST3') || code === '42501') throw new CloudError('auth')
+  if (code === '23503') throw new CloudError('auth') // the login was deleted on another device
   if (code === '23514') throw new CloudError('large')
   throw new CloudError('other', `Saving online failed (${code || status}). Trying again.`)
 }

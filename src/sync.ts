@@ -18,7 +18,7 @@ export function syncSchoology(state: Snapshot, items: readonly Assignment[]): De
     const old = state.deadlines.find((d) => d.src === x.uid)
     const course = courseOf(state, x), day = old?.edited ? old.day : dayOf(x.dueDate)
     if (!course || course === 'skip') return []
-    if (!old?.edited && (day < 0 || day > LAST_DATE_DAY)) return old ? [old] : []
+    if (!old?.edited && !(day >= 0 && day <= LAST_DATE_DAY)) return old ? [old] : []
     const found = old?.edited ? old : { day, title: x.title, course, src: x.uid, ...(old?.done && { done: true }), ...(old?.topics && { topics: old.topics }) }
     return state.picks?.[goneKey(found)] || own.some((d) => workKey(d) === workKey(found)) ? [] : [found]
   })]

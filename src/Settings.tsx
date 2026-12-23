@@ -6,7 +6,7 @@ import { deleteAccount, signIn, signOut, useUser } from './auth'
 import { flush } from './cloud'
 import { ACCOUNT, SIGN_IN } from './mode'
 import { reset, restore } from './state'
-import { exportAll } from './store'
+import { exportAll, rawSave } from './store'
 import { setTheme, useTheme } from './theme'
 
 const Row = ({ title, text, children }: { title: string; text: ReactNode; children: ReactNode }) => (
@@ -71,14 +71,18 @@ export function Settings() {
     try {
       const json = exportAll()
       if (json === 'null') return setNote('Nothing saved yet.')
-      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
-      Object.assign(document.createElement('a'), { href: url, download: 'semita-data.json' }).click()
-      setTimeout(() => URL.revokeObjectURL(url))
+      give(json, 'semita-data.json')
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
+  }
+  const give = (text: string, name: string) => {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+    Object.assign(document.createElement('a'), { href: url, download: name }).click()
+    setTimeout(() => URL.revokeObjectURL(url))
   }
   const bring = async (file?: File) => {
     if (!file) return
-    download() // the current save, in case this was the wrong file
+    // The current save, in case this was the wrong file. One that cannot be opened is kept as it is.
+    try { exportAll(); download() } catch { give(rawSave() ?? '', 'semita-damaged-data.json') }
     try {
       restore(await file.text())
       if (ACCOUNT) await flush().catch(() => {}) // if it cannot be sent now, it is sent after the reload

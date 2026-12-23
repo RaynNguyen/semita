@@ -270,6 +270,8 @@ test('what Supabase answers is turned into the right outcome', async () => {
   await expect(supabaseNet.read('a')).rejects.toMatchObject({ kind: 'auth' })
   say(400, '23514')
   await expect(supabaseNet.update('a', {}, 1)).rejects.toMatchObject({ kind: 'large' })
+  say(409, '23503') // the account was deleted on another device
+  await expect(supabaseNet.insert('a', {})).rejects.toMatchObject({ kind: 'auth' })
   say(500, 'XX000')
   await expect(supabaseNet.insert('a', {})).rejects.toMatchObject({ kind: 'other' })
   say(409, '23505')
@@ -508,4 +510,18 @@ test('work typed before the first read is not lost when auth.ts says whose it is
   phone.storage.set('semita.owner', 'b'); phone.storage.delete('semita.sync')
   await tab.sync(true)
   expect(phone.items()).toEqual(['x']) // someone else's week is still removed first
+})
+
+test('"Delete everything" after a first save whose reply was lost is not undone', async () => {
+  const db = server(), c = computer(db)
+  c.storage.set('semita.owner', 'a')
+  c.edit('old')
+  c.net.loseReply = true
+  const tab = c.tab()
+  await tab.start(() => {}).catch(() => {})
+  expect(db.items()).toEqual(['old'])
+  c.device.week.reset()
+  await tab.flush().catch(() => {})
+  await vi.advanceTimersByTimeAsync(120_000)
+  expect([c.items(), db.items()]).toEqual([[], []])
 })

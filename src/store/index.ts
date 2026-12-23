@@ -137,6 +137,9 @@ function write(raw: string) {
   try { localStorage.setItem(key, raw) } catch { throw new Error('This browser’s storage is full or turned off.') }
 }
 
+/** The save as it is, for a copy of one that cannot be opened. */
+export const rawSave = () => localStorage.getItem(key)
+
 export function exportAll() {
   const raw = localStorage.getItem(key)
   if (raw === null) return 'null'

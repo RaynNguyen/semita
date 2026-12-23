@@ -78,7 +78,7 @@ npm run dev
 
 Open the address it prints, normally `http://localhost:5173`.
 
-**Test it:** `npm test` runs 288 unit tests in 32 files. Three browser tests in `e2e/` cover a new student's first weeks; signing in, saving, two devices and deleting an account against a stand-in for Supabase; and the extension on made-up school sites. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
+**Test it:** `npm test` runs 295 unit tests in 32 files. Three browser tests in `e2e/` cover a new student's first weeks; signing in, saving, two devices and deleting an account against a stand-in for Supabase; and the extension on made-up school sites. One works out every practice answer a second way, and two try random weeks and damaged files, new ones on every run. `npm run build` checks the types and builds the app.
 
 **Add the AI (optional):** this needs an Apple silicon Mac, Python 3.12 and a download of several gigabytes. The model server listens only on your Mac and refuses other websites. Steps are in [ai/README.md](ai/README.md).
 
@@ -109,7 +109,7 @@ It still makes mistakes. The reader misses or mislabels some ordinary schoolwork
 - **Sessions can shrink.** When a test moves earlier, sessions can get shorter to fit, and one shortened by a squeeze does not grow back when you free the day.
 - **Order can slip.** A later topic on a free day stays there, even when an earlier one has to move behind it.
 - **Devices.** The phone layout was tested in phone-sized browser windows, not on a real phone. Screen readers are not tested; an automatic axe-core check of 11 screens found no unnamed buttons or contrast problems.
-- **The extension is new.** Its page reading was checked on one real school's Schoology and PowerSchool, mine. Other schools' pages may differ. PowerSchool's terms do not allow automated reading without permission, so ask your school first.
+- **The extension is new.** It has been used at one real school, mine, on one login. Other schools' pages may differ. PowerSchool's terms do not allow automated reading without permission, so ask your school first.
 - **Not built:** Gmail reading and a hosted AI. The AI does not run on the website, signed in or not.
 
 **Privacy:** without signing in, your week, answers and settings stay in this browser. Signed in, they are also saved in a Supabase database in Singapore. Other students cannot open them, but I own the database and could technically see them. With the local AI, emails and photos go only to the model on your own computer. Nothing loads from YouTube until you open a topic’s previews or press play. YouTube then sees that visit like any other.

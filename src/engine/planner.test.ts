@@ -163,3 +163,12 @@ test('a tight window can reclaim minutes from another displaced session', () => 
   expect(result.plan.map(s => [s.day, s.start, s.dur])).toEqual([[6, 960, 35], [6, 1005, 15]])
   expect(result.warnings).toEqual([])
 })
+
+test('late at night with today blocked, a review before the exam can use the whole next day', () => {
+  const now = new Date('2027-01-13T21:50:00Z')
+  const skill = { skill: 'SE', course: 'stats' as const, mastery: 0.4, card: createEmptyCard(now) }
+  const { plan, warnings } = reviewSessions([skill], now, [], { examDay: 4, blocked: [2] })
+  expect(warnings).toEqual([])
+  expect(plan[0]).toMatchObject({ day: 3 })
+  expect(plan[0].start).toBeLessThan(1200)
+})

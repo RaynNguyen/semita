@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { EmailChange } from './ai/types'
-import { applyEmail, problems } from './applyEmail'
+import { applyEmail, findDeadline, problems } from './applyEmail'
 import { planTime, sessionFor, squeezeWeek } from './busy'
 import { deadlines as demo, demoWeek } from './data'
 import { squeeze } from './engine/planner'
@@ -102,4 +102,12 @@ test('when the test moves up, the light review stays last and the practice test 
   expect(at('test')).toBeLessThan(at('light'))
   expect(at('mixed')).toBeLessThan(at('light'))
   expect(plan!.find((s) => s.id === 'light')).toMatchObject({ day: 3, dur: 30 })
+})
+
+test('new work with a short or non-Latin title does not take the place of other work', () => {
+  for (const [a, b] of [['PE', 'QA'], ['数学', '化学']]) {
+    const one: Snapshot = { ...state, deadlines: [{ day: 2, title: a, course: 'chem' }] }
+    expect(findDeadline(one, email({ kind: 'new', title: b, course: 'chem' }))).toBeUndefined()
+    expect(findDeadline(one, email({ kind: 'new', title: a, course: 'chem' }))).toBe(one.deadlines[0])
+  }
 })

@@ -53,6 +53,8 @@ export function update(patch: Partial<Snapshot>) { state = { ...state, ...patch 
 /** Replace everything with an exported file, here too, so an update still on its way cannot save the old week over it. Throws if the file is not valid. */
 export function restore(raw: string) {
   importAll(raw); state = load() ?? demo()
+  // A demo backup has no date. Without one the week would never move on to the next.
+  if (REAL && !state.weekStart) update({ weekStart: isoOf(0) })
   // Older backups have no course list, which an account would show as no courses.
   if (!ACCOUNT || state.courses) return emit()
   const used = new Set([...state.plan, ...state.deadlines].map((x) => x.course as string).concat(Object.keys(state.grades ?? {})))

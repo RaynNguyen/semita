@@ -209,8 +209,10 @@ export function reviewSessions(skills: readonly Skill[], now: Date, busy: readon
     const end = mastery < weights.weak && opts.examDay !== undefined ? opts.examDay : 7
     const days = Array.from({ length: Math.max(0, Math.min(7, end) - today) }, (_, i) => today + i)
     const place = (time: number) => {
-      const from = days.slice(Math.floor(time / 1440)).filter(d => !opts.blocked?.includes(d))
-      const find = (open: number) => findSlot([...busy, ...reviews], from, dur, ranks, [open, window[1]], time % 1440)
+      const left = days.slice(Math.floor(time / 1440)), from = left.filter(d => !opts.blocked?.includes(d))
+      // The time of day only counts on the day itself, not on the next free one.
+      const earliest = from[0] === left[0] ? time % 1440 : 0
+      const find = (open: number) => findSlot([...busy, ...reviews], from, dur, ranks, [open, window[1]], earliest)
       return find(Math.max(840, window[0])) ?? find(window[0])
     }
     const required = requiredReview(item)

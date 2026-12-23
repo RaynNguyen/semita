@@ -87,9 +87,10 @@ export const connect: Plugin = {
       // The host check stops another site that renames itself to this address.
       if (req.headers['sec-fetch-site'] !== 'same-origin' || !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host ?? '')) return send(403, { error: 'Not allowed.' })
       try {
-        const kind = req.url!.slice(1), links = read(), tool = tools()
+        const kind = req.url!.slice(1)
+        if (!kind && req.method === 'DELETE') { write({}); return send(200, true) } // before reading, so a damaged list can be deleted
+        const links = read(), tool = tools()
         if (!kind && req.method === 'GET') return send(200, [...Object.keys(tool), ...Object.keys(sites).filter((k) => links[k])])
-        if (!kind && req.method === 'DELETE') { write({}); return send(200, true) }
         if (Object.hasOwn(tool, kind)) {
           if (req.method === 'POST') await runTool(kind, tool[kind])
           return send(200, { text: readFileSync(tool[kind].file, 'utf8') })

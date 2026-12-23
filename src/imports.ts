@@ -38,7 +38,7 @@ export const goneKey = (d: Deadline) => ['gone', d.course, isoOf(d.day), cleaned
 export function addSchoolwork(items: readonly Assignment[], old: readonly Deadline[], picks: Record<string, Course>, saved: Record<string, Course | 'skip'> = {}) {
   const deadlines = [...old]
   const rows = items.map((x): Row => {
-    const course = courseId(x.course) ?? picks[x.course]
+    const course = courseId(x.course) ?? (Object.hasOwn(picks, x.course) ? picks[x.course] : undefined)
     const day = dayOf(x.dueDate)
     if (!(day >= 0 && day <= LAST_DATE_DAY)) return { ...x, status: 'outside' }
     if (!course) return { ...x, status: 'choose' }
