@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-117 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+118 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -373,6 +373,7 @@ Each row is one request, or several sent together.
 | 23:41 | `6abd862` | Claude | New look: near-black and white with one blue, a charcoal dark mode, clearer borders and contrast, and course colors on the edge of each session. Also asks before bringing back work deleted after a save with a lost reply |
 | 23:59 | `abb73aa` | Claude | Brighter course colors on dots, session edges and dashed outlines; small text keeps the darker shade |
 | 00:21 | `1dbdc8f` | Claude | New logo: a path through an open book, explained in the README. Two tests no longer depend on the day they run |
+| 00:29 | `43e6285` | Claude | Black instead of blue, the logo has nothing around it, and links in text are underlined |
 
 ### The planning folder
 
