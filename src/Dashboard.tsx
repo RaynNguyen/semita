@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Play } from 'lucide-react'
+import { useState } from 'react'
 import { missSession } from './busy'
-import { CLOCK as minute, courseName, DAY_LIMIT, dayMinutes, DAYS, dot, fmtTime, GOAL, ME, NOW, TODAY, tone, dateOf } from './data'
+import { CLOCK as minute, courseName, DAY_LIMIT, dayMinutes, DAYS, dot, fmtDur, fmtTime, GOAL, ME, NOW, TODAY, tone, dateOf } from './data'
 import { ACCOUNT, REAL } from './mode'
 import { catchUpOrder, isDone, nextTest, practiceSkill, sessionAnswers, skillName, totalFor } from './progress'
 import { update, useStudy } from './state'
@@ -18,11 +19,14 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
   const next = plan.filter((s) => !isDone(state, s) && (s.day > TODAY || (s.day === TODAY && s.start + s.dur > minute)))
     .sort((a, b) => a.day - b.day || a.start - b.start)[0]
   const week = dayMinutes(plan)
-  const over = DAYS.filter((_, i) => week[i] > DAY_LIMIT)
+  const [day, setDay] = useState(TODAY) // the day picked in the week's bars
+  const on = (d: number) => plan.filter((x) => x.day === d).sort((a, b) => a.start - b.start)
   // An account counts down to a test it added; the other two have one set day.
   const test = ACCOUNT ? nextTest(state) : undefined
   const testOn = ACCOUNT ? test?.day ?? Infinity : testDay
   const left = testOn - TODAY
+  const testCourse = test?.course ?? 'stats'
+  const forTest = plan.filter((x) => x.course === testCourse && x.day >= TODAY && !isDone(state, x)).reduce((sum, x) => sum + x.dur, 0)
   // An account has no skill percentages yet: it shows how much of each AP class it knows.
   const known = (ap: string) => { const keys = topicsOf(ap).map((t) => keyOf(ap, t.n)); return knownIn(state, keys) / keys.length }
   const skills: [string, number | undefined][] = ACCOUNT ? classes(state).filter((ap) => topicsOf(ap).length).map((ap) => [`AP ${ap}`, known(ap)]) : ME ? ME.skills.map((k) => [k, state.mastery[k]]) : Object.entries(state.mastery)
@@ -40,7 +44,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
   const step = firstStep(state)
   const due = REAL ? state.deadlines.filter((d) => !d.done && d.day <= TODAY && !testKind(d) && !sessionOf(state, d)).sort((a, b) => a.day - b.day) : []
   const nextDay = minute >= 910 ? 1 : 0, lessons = lessonsOn(state, TODAY + nextDay) // after school, tomorrow's classes matter
-  const testChip = <div className="grid h-14 w-9 shrink-0 place-items-center rounded bg-miss-wash text-xs font-medium text-miss">Test</div>
+  const testChip = <span className="shrink-0 rounded bg-miss-wash px-1 py-0.5 text-xs leading-none font-medium text-miss">Test</span>
 
   return (
     <div className="flex min-h-full flex-col px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
@@ -59,7 +63,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
         </section>
       )}
 
-      <div className="mt-6 grid max-h-[800px] flex-1 auto-rows-[minmax(min-content,1fr)] grid-cols-[1.25fr_1fr] gap-5 phone:max-h-none phone:flex-none phone:auto-rows-auto phone:grid-cols-[minmax(0,1fr)] phone:gap-4">
+      <div className="mt-6 grid max-h-[800px] flex-1 auto-rows-[minmax(min-content,1fr)] grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-5 phone:max-h-none phone:flex-none phone:auto-rows-auto phone:grid-cols-[minmax(0,1fr)] phone:gap-4">
         <section className={`${card} flex gap-6 p-6 phone:flex-col-reverse phone:p-4`}>
             <div className="relative min-h-[204px] w-[190px] shrink-0 phone:h-[220px] phone:w-full" role="group" aria-label="Today's timeline">
               {Array.from({ length: H1 - H0 + 1 }, (_, i) => (
@@ -112,18 +116,28 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
             <h2 className="text-sm text-muted">{test ? `${courseName[test.course]} · ${test.title} · ${dateOf(test.day).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })}` : <>AP Statistics · {ME ? 'AP exam' : GOAL.test}</>}</h2>
             <p className="text-[44px] leading-none font-semibold tracking-tight tnum mt-2">{left > 0 ? <>{left} <span className="text-2xl text-muted">{left === 1 ? 'day' : 'days'}</span></> : left === 0 ? 'Today' : 'Done'}</p>
           </>}
-          <p className="mt-5 text-xs text-muted">Study planned each day</p>
-          <div className="mt-2 flex min-h-[100px] flex-1 gap-2" role="img" aria-label={`Planned study minutes: ${DAYS.map((d, i) => `${d} ${week[i]}`).join(', ')}. ${testOn < 14 ? `Test on ${DAYS[testOn % 7]}.` : testOn === Infinity ? '' : `${GOAL.test} in ${left} days.`}${over.length ? ` Over ${DAY_LIMIT} minutes: ${over.join(', ')}.` : ''}`}>
+          {testOn !== Infinity && left > 0 && <p className="tnum mt-2 text-sm">{forTest ? `${fmtDur(forTest)} of ${courseName[testCourse]} planned from today to Sunday` : `No ${courseName[testCourse]} study planned this week`}</p>}
+          <h3 id="week-minutes" className="mt-5 text-xs text-muted">Minutes of study each day, all courses</h3>
+          <div className="mt-2 flex min-h-[150px] flex-1 gap-1" role="group" aria-labelledby="week-minutes">
             {week.map((m, i) => (
-              <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
-                <div className="flex w-full flex-1 flex-col items-center justify-end gap-1.5">
+              <button key={i} aria-pressed={i === day} onClick={() => setDay(i)} aria-label={`${DAYS[i]} ${dateOf(i).getUTCDate()}, ${m} minutes${m > DAY_LIMIT ? `, over ${DAY_LIMIT}` : ''}${i === testOn ? ', test' : ''}`}
+                className={`flex min-w-0! flex-1 flex-col items-center gap-1 rounded-lg border-[1.5px] px-0.5 pt-1 pb-1.5 text-xs ${i === day ? 'border-ink' : 'border-transparent hover:bg-surface-2'}`}>
+                <span className="flex w-full flex-1 flex-col items-center justify-end gap-1">
                   {i === testOn && testChip}
-                  <div className={`mark w-full rounded-t text-center text-xs font-semibold text-surface ${m > DAY_LIMIT ? 'bg-miss' : i === TODAY ? 'bg-accent' : 'bg-edge'}`} style={{ height: m ? `${Math.min(m, 120) / 1.2}%` : 2 }}>{m > DAY_LIMIT && '!'}</div>
-                </div>
-                <span className={`text-xs ${i === TODAY ? 'font-medium text-ink' : 'text-muted'}`}>{DAYS[i][0]}</span>
-              </div>
+                  <span className={`tnum ${m > DAY_LIMIT ? 'font-semibold text-miss' : m ? 'font-medium' : 'text-muted'}`}>{m}{m > DAY_LIMIT && '!'}</span>
+                  <span className="flex w-full shrink-0 flex-col gap-px overflow-hidden rounded-t" style={{ height: Math.min(m, 120) * 0.6 }}>
+                    {on(i).map((s) => <span key={s.id} className={`mark w-full ${dot[s.course]}`} style={{ flexGrow: s.dur }} />)}
+                  </span>
+                </span>
+                <span className={`tnum w-full border-t border-line pt-1 ${i === TODAY ? 'font-semibold' : 'text-muted'}`}>{DAYS[i]}<br />{dateOf(i).getUTCDate()}</span>
+              </button>
             ))}
-            {testOn > 6 && testOn < 14 && <div className="flex flex-col items-center justify-end gap-1.5">{testChip}<span className="text-xs text-muted">{DAYS[testOn % 7][0]}</span></div>}
+            {testOn > 6 && testOn < 14 && <div className="flex flex-col items-center justify-end gap-1 pb-1.5 text-xs text-muted">{testChip}<span className="tnum w-full border-t border-line pt-1 text-center">{DAYS[testOn % 7]}<br />{dateOf(testOn).getUTCDate()}</span></div>}
+          </div>
+          <div aria-live="polite" className="tnum mt-3 min-h-[92px] text-sm">
+            <p className="font-medium">{day === TODAY ? 'Today' : dateOf(day).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric' })} · {week[day] ? fmtDur(week[day]) : 'nothing planned'}{week[day] > DAY_LIMIT && <span className="text-miss"> · over {DAY_LIMIT} min</span>}</p>
+            <ul className="mt-1">{on(day).slice(0, on(day).length > 3 ? 2 : 3).map((s) => <li key={s.id} className="flex items-center gap-2 py-0.5"><span className={`mark size-2 shrink-0 rounded-full ${dot[s.course]}`} /><span className="min-w-0 truncate">{s.title}</span><span className="ml-auto shrink-0 text-muted">{fmtTime(s.start)} · {s.dur} min</span></li>)}
+              {on(day).length > 3 && <li className="py-0.5 text-muted">and {on(day).length - 2} more</li>}</ul>
           </div>
         </section>
 

@@ -54,6 +54,7 @@ Each course has two shades: a dark one for small text on its wash, and a brighte
   - after a squeeze, each old place keeps a dashed course-color outline and the line under the title says what happened ("4 moved · 1 shorter · all 11 kept"), for as long as Undo squeeze is offered
 - **Why:** a 10px amber dot with a 2px surface ring on every changed block. The popover never opens by itself. Clicking the block opens one popover ("Why here?" plus one sentence). There is never a permanent row of notes.
 - **"Did you mean?" bar:** floats over the grid on a solid surface. It holds the typed text, the plain-words reading of it, and "Pick dates" / "Squeeze my week". The days it would block get a dashed accent outline on the grid.
+- **Week in minutes (Today):** minutes sit above each bar, bars are stacked in course colors, and picking a day lists its sessions. One line says how much is planned for the test above it.
 - **Practice:**
   - the first screen is a chooser: the planned review, then one button per course, then that course's topics by unit
   - the question card follows Bluebook: a number box, a "Mark for review" bookmark, an ABC button for crossing out choices, and 4 choices with circled letters

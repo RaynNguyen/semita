@@ -34,6 +34,16 @@ await part('keyboard', async () => {
   await until(async () => (await focused(p)) === 'BUTTON See your week', 'after “Move the test” the keyboard is on “See your week”')
 })
 
+await part('the week in minutes', async () => {
+  for (const width of [1000, 390, 320]) {
+    const p = await size(width); await go(p, 'today')
+    const day = p.getByRole('button', { name: 'Tue 12, 90 minutes' }), box = p.locator('section', { has: day })
+    await day.click()
+    await until(async () => (await box.innerText()).includes('Essay outline'), `${width}: tapping a day lists its sessions`)
+    ok(await box.evaluate((e) => [...e.querySelectorAll('button')].every((b) => b.getBoundingClientRect().right <= e.getBoundingClientRect().right)), `${width}: all seven days fit in the card`)
+  }
+})
+
 await part('phone scroll', async () => {
   const p = await size(390, 844)
   await go(p, 'practice/review'); await answer(p)
