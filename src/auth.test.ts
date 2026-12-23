@@ -61,6 +61,18 @@ describe('sign in', () => {
     expect(reload).toHaveBeenCalledOnce()
     expect(createClient).toHaveBeenCalledOnce()
   })
+  it('gives nobody the client before the returning sign-in is checked', async () => {
+    let answer = (_: unknown) => {}
+    auth.exchangeCodeForSession.mockReturnValue(new Promise((r) => { answer = r }))
+    const { client } = await page('?code=abc')
+    let got = false
+    const waiting = client().then(() => { got = true })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(got).toBe(false)
+    answer(session('a'))
+    await waiting
+    expect(got).toBe(true)
+  })
   it('leaves the demo alone when the exchange fails', async () => {
     auth.exchangeCodeForSession.mockResolvedValue({ data: { session: null }, error: new Error('no verifier') })
     await page('?code=stray')

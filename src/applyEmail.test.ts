@@ -111,3 +111,24 @@ test('new work with a short or non-Latin title does not take the place of other 
     expect(findDeadline(one, email({ kind: 'new', title: a, course: 'chem' }))).toBe(one.deadlines[0])
   }
 })
+
+test('an email about work exactly four weeks late still counts, a day later it does not', () => {
+  const late = (date: string) => applyEmail(state, email({ kind: 'new', title: 'Titration pre-lab', course: 'chem', date }))
+  expect(late('2026-12-14').deadlines).toContainEqual({ title: 'Titration pre-lab', course: 'chem', day: -28 })
+  expect(late('2026-12-13')).toEqual({})
+})
+
+test('"Lab 3 report" is "Lab 3 report due", and "Unit 5 quiz" is not "Unit 5 chapter 2 quiz"', () => {
+  const saved = (title: string) => ({ ...state, deadlines: [{ title, course: 'chem' as const, day: 3 }] })
+  expect(applyEmail(saved('Lab 3 report due'), email({ kind: 'new', title: 'Lab 3 report', course: 'chem', date: '2027-01-14' }))).toEqual({})
+  expect(findDeadline(saved('Unit 5 chapter 2 quiz'), email({ title: 'Unit 5 quiz', course: 'chem' }))).toBeUndefined()
+})
+
+test('work due today is still ahead, and a date a year away is the last one taken', () => {
+  const late = { title: 'Chem worksheet', course: 'chem' as const, day: -3 }, today = { ...late, day: 0 }
+  const both = { ...state, deadlines: [late, today] }
+  expect(findDeadline(both, email({ title: 'Chem worksheet', course: 'chem' }))).toBe(today)
+  expect(findDeadline(both, email({ kind: 'new', title: 'Chem worksheet', course: 'chem' }))).toBe(today)
+  const far = (date: string) => applyEmail(state, email({ kind: 'new', title: 'Portfolio', course: 'chem', date })).deadlines?.at(-1)?.day
+  expect([far('2028-01-11'), far('2028-01-12')]).toEqual([365, undefined])
+})

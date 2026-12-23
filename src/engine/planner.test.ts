@@ -185,3 +185,25 @@ test('a busy evening moves a review to the next afternoon, exactly as a late eve
   expect(at(21, 30, { blocked: [0] })).toEqual(next)
   expect(at(21, 30, {})).toEqual({ day: 0, start: 1290, warnings: [] })
 })
+
+const only = (start: number, dur: number, id = 'a', more = {}) => ({ id, course: 'stats', title: id, day: 0, start, dur, ...more } as (typeof before)[number])
+const monday = { type: 'block', from: 0, to: 0 } as const
+test('a session may end exactly 10 minutes before the next one', () => {
+  const { plan } = squeeze([only(960, 30), { ...only(1000, 30, 'b'), day: 1 }], monday, { blocked: [2, 3, 4, 5, 6], window: [960, 1320] })
+  expect(plan.find(s => s.id === 'a')).toMatchObject({ day: 1, start: 960, dur: 30 })
+})
+
+test('a session may be cut to exactly the shortest length, and no further', () => {
+  const week = [only(960, 30), only(1000, 30, 'b')]
+  const at = (close: number) => squeeze(week, monday, { blocked: [2, 3, 4, 5, 6], window: [960, close] }).plan.map(s => [s.day, s.dur])
+  expect(at(1000)).toEqual([[1, 15], [1, 15]])
+  expect(at(999).filter(([day]) => day === 1)).toHaveLength(1)
+})
+
+test('the weakest skill goes first even when other work scores higher', () => {
+  const task = { id: 't', title: 't', due: 1, gradeWeight: 50, dependentTopics: 3 }
+  const week = [only(960, 15, 'strong', { mastery: 0.9, task }), only(1000, 15, 'weak', { mastery: 0.2 })]
+  const { plan } = squeeze(week, monday, { blocked: [2, 3, 4, 5, 6], window: [960, 975] })
+  expect(plan.find(s => s.id === 'weak')?.day).toBe(1)
+  expect(plan.find(s => s.id === 'strong')?.day).toBe(-1)
+})

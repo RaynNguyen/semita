@@ -55,7 +55,8 @@ export function Homework() {
           <p className="flex items-center gap-1.5 text-muted"><span className={`size-2 shrink-0 rounded-full ${dot[d.course]}`} /><span className="truncate">{courseName[d.course]}</span><span className="tnum shrink-0">· {date(d.day)}</span></p>
         </div>
         {!d.done && <PlanTime key={`${d.day} ${d.title}`} deadline={d} />}
-        <button onClick={() => change(d, `Removed ${d.title}.`, removeWork(study, d))} aria-label={`Remove ${d.title}`} className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink phone:size-11"><X size={16} strokeWidth={1.75} /></button>
+        {/* The second click of a double click on Add lands here, because the form above has closed. */}
+        <button onClick={(e) => e.detail < 2 && change(d, `Removed ${d.title}.`, removeWork(study, d))} aria-label={`Remove ${d.title}`} className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink phone:size-11"><X size={16} strokeWidth={1.75} /></button>
       </li>
     )
   }

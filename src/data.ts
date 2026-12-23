@@ -109,6 +109,9 @@ export const courseId = (text: string): Course | null => {
   return all.length === 1 ? all[0] : null
 }
 
+/** The same for a class name, where "Art History: P2" is Art History, even beside Art. */
+export const courseNamed = (name: string) => courseId(name) ?? courseId(name.split(/\s*:\s/)[0])
+
 /** The list with one more course. Throws when it is already there or the list is full. `used` says whether saved work still names a removed course. */
 export function addCourse(list: Taken[], name: string, used: (id: Course) => boolean = () => true): Taken[] {
   const same = (c: Taken) => c.name.toLowerCase() === name.toLowerCase()

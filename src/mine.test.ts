@@ -72,8 +72,8 @@ test('a new week moves calendar events, due dates and task dates on by seven day
 
 test('a new week keeps overdue work for four weeks and finished work until its week is over', () => {
   const d = (title: string, day: number, done?: boolean) => ({ title, day, course: 'chem' as const, done })
-  const next = rollWeek(base({ deadlines: [d('owed', -20), d('too old', -22), d('finished', 6, true), d('finished, still ahead', 7, true)] }), 1)
-  expect(next.deadlines.map((x) => [x.title, x.day])).toEqual([['owed', -27], ['finished, still ahead', 0]])
+  const next = rollWeek(base({ deadlines: [d('owed', -21), d('too old', -22), d('finished', 6, true), d('finished, still ahead', 7, true)] }), 1)
+  expect(next.deadlines.map((x) => [x.title, x.day])).toEqual([['owed', -28], ['finished, still ahead', 0]])
 })
 
 test('a new week leaves an account’s missing test date alone', async () => {
@@ -94,5 +94,16 @@ test('an account’s topics stay in class order when a new week starts, waiting 
   const order = plan.map((s) => s.topic)
   const next = account.rollWeek(base({ plan, later: keys.slice(-2), courses: [{ id: 'chem', name: 'AP Chemistry' }] }), 1)
   expect([...next.plan].sort((a, b) => a.day - b.day || a.start - b.start).map((s) => s.topic)).toEqual([...order, ...keys.slice(-2)])
+  vi.doUnmock('./mode')
+})
+
+test('class order never puts a topic on the day it must come before', async () => {
+  vi.resetModules()
+  vi.doMock('./mode', () => ({ ACCOUNT: true, REAL: true }))
+  const account = await import('./mine')
+  const topic = (n: string, day: number, more: Partial<Study> = {}): Study => ({ id: n, title: n, topic: `Chemistry ${n}`, course: 'chem', day, start: 960, dur: 30, ...more })
+  const { plan } = account.rollWeek(base({ plan: [topic('6.1', 1), topic('6.2', 2, { beforeDay: 10 })], courses: [{ id: 'chem', name: 'AP Chemistry' }] }), 1)
+  expect(plan.find((s) => s.id === '6.2')!.beforeDay).toBe(3)
+  expect(plan.find((s) => s.id === '6.2')!.day).toBeLessThan(3)
   vi.doUnmock('./mode')
 })

@@ -78,7 +78,7 @@ npm run dev
 
 Open the address it prints, normally `http://localhost:5173`.
 
-**Test it:** `npm test` runs 374 unit tests in 39 files. Some try random weeks, saves, school pages and damaged files, new ones on every run, and one works out every practice answer a second way. The browser tests in `e2e/` walk through whole visits: the demo, the steps above, a new student, a returning one, two devices, a shared computer, backups, and the extension on made-up school sites. `node e2e/mutants.mjs` breaks the code in 65 places, one at a time, to check that a test notices each. No test contacts a real service. `npm run build` checks the types and builds the app.
+**Test it:** `npm test` runs 535 unit tests in 73 files. Some try random weeks, saves, school pages, calendars and damaged files, new ones on every run, and one works out every practice answer a second way. One test is marked as a known fault: adding the same file again brings back work an email had moved (private copy only). The browser tests in `e2e/` walk through whole visits in Chrome and Safari's engine: the demo, a new student, a week of homework, a phone, two devices, a shared computer, backups, a bad connection, and the extension on made-up school sites. `node e2e/mutants.mjs` breaks the code in 152 places, one at a time, to check that a test notices each, and `e2e/mutants-browser.mjs` does the same to the extension. No test contacts a real service. `npm run build` checks the types and builds the app.
 
 **Add the AI (optional):** this needs an Apple silicon Mac, Python 3.12 and a download of several gigabytes. The model server listens only on your Mac and refuses other websites. Steps are in [ai/README.md](ai/README.md).
 

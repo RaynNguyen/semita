@@ -13,7 +13,7 @@ rules.check_contracting_rules = function () {
 
 /** The times a calendar marks as busy from `from` up to `to` (YYYY-MM-DD). All-day events and ones marked free take no time. */
 export function parseEvents(text: string, from: string, to: string, zone = Temporal.Now.timeZoneId()) {
-  const calendar = ICAL.Component.fromString(text)
+  const calendar = ICAL.Component.fromString(text.replace(/^\uFEFF/, ''))
   const first = Temporal.PlainDate.from(from).toZonedDateTime(zone), last = Temporal.PlainDate.from(to).toZonedDateTime(zone)
   const zones = new Map(calendar.getAllSubcomponents('vtimezone').map((z) => [String(z.getFirstPropertyValue('tzid')), new ICAL.Timezone(z)]))
   const me = `mailto:${calendar.getFirstPropertyValue('x-wr-calname') ?? ''}`.toLowerCase()
@@ -37,7 +37,9 @@ export function parseEvents(text: string, from: string, to: string, zone = Tempo
       const midnight = at.toPlainDate().add({ days: 1 }).toZonedDateTime(zone)
       const until = Temporal.ZonedDateTime.compare(midnight, stop) <= 0 ? midnight : stop
       const begin = at.hour * 60 + at.minute
-      const minutes = until === midnight ? 1440 - begin : until.hour * 60 + until.minute - begin
+      const clock = until === midnight ? 1440 - begin : until.hour * 60 + until.minute - begin
+      // In the hour the clock repeats, the end can read earlier than the start: then count the real minutes.
+      const minutes = clock > 0 ? clock : Math.min(1440 - begin, Math.floor(at.until(until).total('minutes')))
       if (minutes > 0) events.push({ title: title.trim() || 'Busy', date: at.toPlainDate().toString(), start: begin, dur: minutes })
       at = until
     }

@@ -46,3 +46,9 @@ test('only a sure right answer can pass the weak line, and an unsure wrong one g
   expect(updateMastery(right, 0.58)).toBeGreaterThan(0.6)
   expect(updateMastery({ correct: false, sure: false }, 0.41)).toBeLessThan(0.41)
 })
+
+test('work due today is not scored as overdue', () => {
+  const at = (due: number) => catchUpScore({ id: 't', title: 't', due, gradeWeight: 10, dependentTopics: 0 } as Parameters<typeof catchUpScore>[0], 3)
+  expect([at(2).score, at(3).score, at(4).score]).toEqual([15, 10, 5])
+  expect(at(3).reason).toMatch(/^Due today/)
+})

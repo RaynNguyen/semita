@@ -49,3 +49,7 @@ test('a calendar sync keeps the busy hours the student typed', () => {
   const own = { title: 'Busy', own: true as const, day: 3, start: 960, dur: 60 }
   expect(syncEvents(base({ events: [{ title: 'gone', day: 2, start: 960, dur: 60 }, own] }), []).patch.events).toEqual([own])
 })
+
+test('work due in exactly a year is kept, and a day later is a typing mistake', () => {
+  expect(sync(base(), feed(['a', 'Chemistry lab', '20280111'], ['b', 'Chemistry quiz', '20280112'])).deadlines.map((d) => d.day)).toEqual([365])
+})

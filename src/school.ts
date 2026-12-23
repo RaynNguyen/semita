@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Assignment } from './connect/imports'
-import { addCourse, courseId, courseIds, dayOf, LAST_DATE_DAY, takenCourses, type Course, type Taken } from './data'
+import { addCourse, courseNamed, courseIds, dayOf, LAST_DATE_DAY, takenCourses, TODAY, type Course, type Taken } from './data'
+import { followWork } from './busy'
 import { pull } from './cloud'
 import { ask } from './extension'
 import { goneKey, workKey } from './imports'
@@ -74,7 +75,7 @@ export function readMessage(message: unknown): Read | null {
 }
 
 export type Choice = Course | 'skip' | 'new'
-const chosen = (state: Snapshot, name: string): Course | 'skip' | null => picked(state, name) ?? courseId(name)
+const chosen = (state: Snapshot, name: string): Course | 'skip' | null => picked(state, name) ?? courseNamed(name)
 /** "Ceramics: Section 2" in Schoology and "Ceramics" in PowerSchool are one course. */
 export const plainName = (name: string) => name.split(/\s*:\s/)[0] || name
 export type Unplaced = { name: string; names: string[]; suggest: Choice }
@@ -97,7 +98,9 @@ const latest = (c: SchoolCourse) => { const t = c.terms?.filter((t) => /^([A-F]\
 
 /** How many due dates agreeing would add: this week or later, not handed in, not in a course left out, and not already here. */
 export function toAdd(state: Snapshot, read: Read, choices: Record<string, Choice>) {
-  const goes = (w: Work) => choices[plainName(w.course)] ?? chosen(state, w.course) ?? 'skip'
+  // The two sites can write one course in different capitals.
+  const placed = new Map(Object.entries(choices).map(([name, c]) => [name.toLowerCase(), c]))
+  const goes = (w: Work) => placed.get(plainName(w.course).toLowerCase()) ?? chosen(state, w.course) ?? 'skip'
   const here = (w: Work) => { const course = goes(w), found = { course: course as Course, day: dayOf(w.on!), title: w.title }; return course !== 'new' && (!!state.picks?.[goneKey(found)] || state.deadlines.some((d) => d.src === w.id || workKey(d) === workKey(found))) }
   const key = (w: Work) => workKey({ course: (goes(w) === 'new' ? plainName(w.course).toLowerCase() : goes(w)) as Course, day: dayOf(w.on!), title: w.title })
   const dated = read.work.filter((w) => w.on && dayOf(w.on) >= 0 && dayOf(w.on) <= LAST_DATE_DAY && goes(w) !== 'skip')
@@ -130,10 +133,10 @@ export function merge(state: Snapshot, read: Read): Partial<Snapshot> {
   const keep = <T,>(a: readonly T[] | undefined, b: readonly T[], of: (x: T) => Site) => [...(a ?? []).filter((x) => !fresh(of(x))), ...b]
   // The same work is often in both. Schoology comes first and has the link, but a score often shows only in PowerSchool.
   const sameKey = (w: Work) => { const course = chosen(state, w.course); return w.on && course && course !== 'skip' ? workKey({ course, day: dayOf(w.on), title: w.title }) : w.id }
-  // Schoology moved work that PowerSchool, not opened this time, still has on the old day: its copy moves along, or the work would be there twice.
+  // Schoology moved or renamed work that PowerSchool, not opened this time, still has as it was: its copy follows, or the work would be there twice.
   const now = new Map(read.work.map((w) => [w.id, w]))
   const twins = new Map((old?.work ?? []).filter((w) => w.id[0] !== 'p' && w.on && now.get(w.id)?.on).map((w) => [sameKey(w), now.get(w.id)!]))
-  const follow = (w: Work): Work => { const twin = w.id[0] === 'p' && twins.get(sameKey(w)); return twin ? { ...w, on: twin.on } : w }
+  const follow = (w: Work): Work => { const twin = w.id[0] === 'p' && twins.get(sameKey(w)); return twin ? { ...w, on: twin.on, title: twin.title } : w }
   const school: School = {
     who: { ...old?.who, ...read.who }, at: { ...old?.at, ...read.at }, from: { ...old?.from, ...read.from },
     courses: keep(old?.courses, read.courses, (c) => c.from),
@@ -156,7 +159,10 @@ export function merge(state: Snapshot, read: Read): Partial<Snapshot> {
   const graded = (courses: readonly SchoolCourse[] = []) => courses.flatMap((c) => { const id = chosen(state, c.name), last = latest(c); return id && id !== 'skip' && last && courseIds.includes(id) ? [[id, last] as const] : [] })
   for (const [id, last] of graded(old?.courses)) if (grades[id] === last) delete grades[id] // a dropped course does not keep its grade
   for (const [id, last] of graded(school.courses)) grades[id] = last
-  return { school, grades, deadlines: syncSchoology(state, items).map((d) => (d.src && done.has(d.src) ? { ...d, done: true } : d)) }
+  const deadlines = syncSchoology(state, items).map((d) => (d.src && done.has(d.src) ? { ...d, done: true } : d))
+  // Like planTime: work due today or overdue keeps no limit.
+  const plan = followWork(state, state.deadlines.flatMap((old) => { const now = old.src && deadlines.find((d) => d.src === old.src); return now && now.day !== old.day ? [{ old, day: now.day > TODAY ? now.day : undefined }] : [] }))
+  return { school, grades, deadlines, ...(plan && { plan }) }
 }
 
 /** What the school says about one of the student's courses. */

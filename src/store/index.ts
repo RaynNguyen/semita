@@ -97,7 +97,7 @@ function decode(raw: string): Snapshot {
       !Array.isArray(history) || !history.every(h => record(h) && Number.isInteger(h.day) &&
         integer(h.start, 0, 1439) && typeof h.done === 'boolean' && (h.id === undefined || typeof h.id === 'string')) ||
       !Array.isArray(blocked) || !blocked.every(d => integer(d, 0, 6)) ||
-      !Array.isArray(deadlines) || !deadlines.every(d => record(d) && Number.isInteger(d.day) &&
+      !Array.isArray(deadlines) || !deadlines.every(d => record(d) && integer(d.day, -100000, 100000) &&
         typeof d.title === 'string' && courses.includes(d.course as string) &&
         (d.src === undefined || typeof d.src === 'string') && (d.edited === undefined || typeof d.edited === 'boolean') && (d.done === undefined || typeof d.done === 'boolean') &&
         (d.topics === undefined || Array.isArray(d.topics) && d.topics.every(k => typeof k === 'string'))) ||

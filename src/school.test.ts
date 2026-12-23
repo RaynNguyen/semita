@@ -226,3 +226,11 @@ test('a teacher’s email is one plain address or nothing', () => {
   const email = (e: string) => read(message({ courses: [{ name: 'AP Chemistry', email: e }] })).courses[0].email
   expect(['a@b.test', 'a b@c.test', '"a"@b.test', 'a@b@c.test', '<a@b.test>'].map(email)).toEqual(['a@b.test', undefined, undefined, undefined, undefined])
 })
+
+test('work already in the week is not promised again after an email moved it, and a year ahead is the limit', () => {
+  const one = (due: string) => read(message({ work: [{ id: 'p1', title: 'Lab report', course: 'AP Chemistry', due, score: '' }] }))
+  update({ courses: [{ id: 'chem', name: 'AP Chemistry' }], deadlines: [{ title: 'Lab report', course: 'chem', day: 9, src: 'p1', edited: true }] })
+  expect(toAdd(getState(), one(soon), {})).toBe(0)
+  update({ deadlines: [] })
+  expect([365, 366].map((day) => toAdd(getState(), one(isoOf(day)), {}))).toEqual([1, 0])
+})

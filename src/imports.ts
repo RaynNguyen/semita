@@ -37,15 +37,15 @@ export const goneKey = (d: Deadline) => ['gone', d.course, isoOf(d.day), cleaned
 
 /** What happens to each item, and the deadlines that result. `picks` maps unknown course text to a course. */
 export function addSchoolwork(items: readonly Assignment[], old: readonly Deadline[], picks: Record<string, Course>, saved: Record<string, Course | 'skip'> = {}) {
-  const deadlines = [...old]
+  const deadlines = [...old], known = new Set(old.map(workKey))
   const rows = items.map((x): Row => {
     const course = courseId(x.course) ?? (Object.hasOwn(picks, x.course) ? picks[x.course] : undefined)
     const day = dayOf(x.dueDate)
     if (!(day >= 0 && day <= LAST_DATE_DAY)) return { ...x, status: 'outside' }
     if (!course) return { ...x, status: 'choose' }
     const found = { day, title: x.title, course }
-    if (saved[goneKey(found)] || deadlines.some((d) => workKey(d) === workKey(found))) return { ...x, status: 'known' }
-    deadlines.push(found)
+    if (saved[goneKey(found)] || known.has(workKey(found))) return { ...x, status: 'known' }
+    deadlines.push(found); known.add(workKey(found))
     return { ...x, status: 'new' }
   })
   return { rows, deadlines }

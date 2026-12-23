@@ -69,6 +69,15 @@ try {
   await readAgain('schoology', SG + '/home', async () => (await stored('schoology')).work[0].due === iso(9)); await comeBack(a); await a.waitForTimeout(2500)
   ok(labs().every((d) => d.done), 'finished work does not come back as open: ' + JSON.stringify(labs().map((d) => [d.day, !!d.done])))
 
+  console.log('-- Schoology, between two reads and on a bad day')
+  await worker.evaluate(async () => { const { schoology } = await chrome.storage.local.get('schoology'); delete schoology.materials['901']; await chrome.storage.local.set({ schoology }) })
+  await visit(SG + '/home'); await until(async () => !!(await stored('schoology')).materials['901'], 'the next page they open goes on with the materials')
+  const had = (await stored('schoology')).courses.length
+  school.empty = true; await age('schoology'); await visit(SG + '/home')
+  await until(async () => (await stored('schoology')).state === 'error', 'a grades page that suddenly shows no courses is not believed')
+  ok(had === 2 && (await stored('schoology')).courses.length === had, 'and the last good copy stays')
+  school.empty = false
+
   console.log('-- the button in the toolbar')
   const popup = await computer.newPage(); watch(popup, 'popup'); await popup.goto(`chrome-extension://${worker.url().split('/')[2]}/popup.html`)
   await until(async () => (await popup.locator('#sites').innerText()).match(/Last read/g)?.length === 2, 'says when each site was read')

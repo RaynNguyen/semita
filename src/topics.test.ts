@@ -141,6 +141,8 @@ test('a unit keeps its order around a test on some of its topics, and after a sq
   }
   const near = planTopics({ ...base, plan: [] }, [lesson('6.1'), lesson('6.2'), lesson('6.3', { beforeDay: 1 }), lesson('6.4', { beforeDay: 2 })])
   expect(near.plan.every((s) => s.beforeDay === undefined || s.day < s.beforeDay)).toBe(true)
+  // Both fit before their days, so the unit's own order wins over the earlier day.
+  expect(orderOf(planTopics({ ...base, plan: [] }, [lesson('6.1', { beforeDay: 6 }), lesson('6.2', { beforeDay: 5 })]).plan)).toEqual(['6.1', '6.2'])
 })
 
 test('saving a page twice updates it, and another page is added below', () => {

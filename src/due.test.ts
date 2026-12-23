@@ -110,3 +110,9 @@ test('an email about new work leaves last week’s overdue work of the same name
   expect(applyEmail(two, { ...email, kind: 'moved' }).deadlines!.map((x) => x.day)).toEqual([-3, 4])
   expect(applyEmail(base({ deadlines: [d('Lab', 2, { done: true })] }), { ...email, kind: 'moved', title: 'Lab' }).deadlines).toEqual([d('Lab', 4, { done: true })])
 })
+
+test('only a session for this very work counts as its planned time', () => {
+  const week = base({ plan: [s('x', 'Reading', 2), s('y', 'Catch-up: Lab 3 report', 3)] })
+  expect(sessionOf(week, lab)?.id).toBe('y')
+  expect(sessionOf(week, other)).toBeUndefined()
+})

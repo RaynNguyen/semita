@@ -63,4 +63,91 @@ file-1 ~~ src/imports.ts ~~ raw.replaceAll('\0', '') ~~ raw ~~ src/hostile.test.
 file-2 ~~ src/imports.ts ~~     if (!course) return { ...x, status: 'choose' }⏎ ~~  ~~ src/hostile.test.ts
 file-3 ~~ src/connect/imports.ts ~~ body.replace(blocks, '') + rest ~~ text.replace(blocks, '') ~~ src/hostile.test.ts
 save-18 ~~ src/cloud.ts ~~ there === r.base && !(unconfirmed(r) && row.rev > r.rev + 1) ~~ there === r.base ~~ src/cloud.prop.test.ts
-school-15 ~~ src/school.ts ~~ return twin ? { ...w, on: twin.on } : w ~~ return w ~~ src/school.test.ts
+school-15 ~~ src/school.ts ~~ return twin ? { ...w, on: twin.on, title: twin.title } : w ~~ return w ~~ src/school.test.ts
+gap-114 ~~ src/applyEmail.ts ~~ day < TODAY - OVERDUE_DAYS ~~ day <= TODAY - OVERDUE_DAYS ~~ src/applyEmail.test.ts src/due.test.ts
+gap-117 ~~ src/engine/planner.ts ~~ start + dur + gap > s.start) ~~ start + dur + gap >= s.start) ~~ src/engine/planner.test.ts
+gap-118 ~~ src/engine/planner.ts ~~ item.dur - cut >= minSessionMin ~~ item.dur - cut > minSessionMin ~~ src/engine/planner.test.ts
+gap-120 ~~ src/engine/learning.ts ~~ const urgency = days < 0 ~~ const urgency = days <= 0 ~~ src/engine/learning.test.ts
+gap-408 ~~ src/auth.ts ~~ if (code) await enter(db, code) ~~ if (code) void enter(db, code) ~~ src/auth.test.ts
+gap-511 ~~ src/engine/planner.ts ~~ (a.mastery ?? 1) - (b.mastery ?? 1) || score(b) - score(a) ~~ score(b) - score(a) || (a.mastery ?? 1) - (b.mastery ?? 1) ~~ src/engine/planner.test.ts
+gap-606 ~~ src/applyEmail.ts ~~ ['due', 'the', 'and', 'for'] ~~ ['the', 'and', 'for'] ~~ src/applyEmail.test.ts src/due.test.ts src/sync.test.ts
+gap-607 ~~ src/applyEmail.ts ~~ numbers(d.title) === numbers(title) ~~ true ~~ src/applyEmail.test.ts src/due.test.ts
+old-1 ~~ src/connect/events.ts ~~ ++looks > 30_000 || ++allLooks > 150_000 ~~ ++looks > 3_000_000 || ++allLooks > 15_000_000 ~~ src/connect/events.test.ts
+old-2 ~~ src/engine/planner.ts ~~ const room = dayLimitMin - load ~~ const room = 1440 - load ~~ src/engine/planner.test.ts
+old-3 ~~ src/engine/planner.ts ~~ (s.skill ? a.day - b.day : ~~ (false ? a.day - b.day : ~~ src/engine/planner.test.ts
+old-4 ~~ src/engine/learning.ts ~~ wrong: 0.2 ~~ wrong: 0.5 ~~ src/engine/learning.test.ts
+old-5 ~~ src/data.ts ~~ /\bstat(s|istics)?\b/i ~~ /stat(s|istics)?/i ~~ src/imports.test.ts
+old-8 ~~ src/applyEmail.ts ~~ edited: true ~~ edited: false ~~ src/sync.test.ts
+old-9 ~~ src/applyEmail.ts ~~ picks: { ...state.picks, ...Object.fromEntries(gone.map((k) => [k, 'skip' as const])) } ~~ picks: state.picks ~~ src/sync.test.ts
+old-11 ~~ src/busy.ts ~~ if (s.beforeDay === old.day && matchesDeadline(s, old)) to.set ~~ if (s.beforeDay === old.day) to.set ~~ src/applyEmail.test.ts
+old-14 ~~ src/topics.ts ~~ !(s.topic && keys.includes(s.topic) && ~~ !(false && s.topic && keys.includes(s.topic) && ~~ src/topics.test.ts
+old-18 ~~ src/progress.ts ~~ (h.id === undefined ? h.day === s.day && h.start === s.start : h.id === s.id) ~~ (h.day === s.day && h.start === s.start) ~~ src/progress.test.ts
+old-20 ~~ src/applyEmail.ts ~~ dated(b) - dated(a) ||  ~~  ~~ src/applyEmail.test.ts
+old-21 ~~ src/engine/planner.ts ~~ change.type !== 'missed' && !s.skill && !s.task && s.day >= ~~ false && change.type !== 'missed' && !s.skill && !s.task && s.day >= ~~ src/applyEmail.test.ts
+old-30 ~~ src/state.ts ~~ importAll(raw); state = load() ?? demo() ~~ importAll(raw) ~~ src/account.test.ts
+old-31 ~~ src/state.ts ~~ if (!ACCOUNT || state.courses) return emit() ~~ return emit() ~~ src/account.test.ts
+old-33 ~~ src/progress.ts ~~ ACCOUNT ? undefined : !REAL ? SKILL ~~ false ? undefined : !REAL ? SKILL ~~ src/account.test.ts
+door-1 ~~ extension/background.js ~~  || sender.frameId !== 0 ~~  ~~ src/extension.contract.test.ts
+follow-1 ~~ src/school.ts ~~ ...(plan && { plan }) } ~~ } ~~ src/school.int.test.ts
+gap-1-01 ~~ src/cloud.ts ~~ .length > limit) ~~ .length >= limit) ~~ src/cloud.prop.test.ts
+gap-1-03 ~~ src/store/index.ts ~~ integer(s.day, 0, 6) && integer(s.start, 0, 1439) ~~ integer(s.day, 0, 6) && integer(s.start, 0, 1440) ~~ src/store/edges2.test.ts
+gap-1-04 ~~ src/store/index.ts ~~ !integer(s.dur, 1) ~~ !integer(s.dur, 0) ~~ src/store/edges2.test.ts
+gap-1-05 ~~ src/store/index.ts ~~ blocked.every(d => integer(d, 0, 6)) ~~ blocked.every(d => integer(d, 0, 7)) ~~ src/store/edges2.test.ts
+gap-1-06 ~~ src/store/index.ts ~~ typeof m === 'number' && m >= 0 && m <= 1) ~~ typeof m === 'number' && m >= 0 && m < 1) ~~ src/store/edges2.test.ts
+gap-1-07 ~~ src/school.ts ~~ list(d.courses, 40) ~~ list(d.courses, 39) ~~ src/school-limits.test.ts
+gap-1-08 ~~ src/school.ts ~~ .slice(0, 900)) ~~ .slice(0, 899)) ~~ src/school-limits.test.ts
+gap-1-09 ~~ src/school.ts ~~ str(path, 201).length <= 200 ~~ str(path, 201).length < 200 ~~ src/school-limits.test.ts
+gap-1-10 ~~ src/school.ts ~~ dayOf(w.on) >= 0 ~~ dayOf(w.on) > 0 ~~ src/school-limits.test.ts
+gap-1-11 ~~ src/imports.ts ~~ day >= 0 && day <= ~~ day > 0 && day <= ~~ src/files-twice.prop.test.ts
+gap-1-12 ~~ src/mine.ts ~~ d.day >= (d.done ? 0 : TODAY - OVERDUE_DAYS) ~~ d.day > (d.done ? 0 : TODAY - OVERDUE_DAYS) ~~ src/mine.test.ts
+gap-1-13 ~~ src/imports.ts ~~ OVERDUE_DAYS = 28 ~~ OVERDUE_DAYS = 27 ~~ src/mine.test.ts
+gap-1-15 ~~ src/sync.ts ~~ d.day <= TODAY) ~~ d.day < TODAY) ~~ src/sync.test.ts src/due.test.ts
+gap-1-16 ~~ src/engine/planner.ts ~~ start + dur <= close && ~~ start + dur < close && ~~ src/engine/planner.test.ts
+gap-1-19 ~~ src/engine/edits.ts ~~ start + dur > 1320) ~~ start + dur >= 1320) ~~ src/engine/edits.test.ts
+gap-4-01 ~~ src/cloud.ts ~~       remember(r) // before the request: if the reply is lost, the next read recognises this content as ours ~~  ~~ src/cloud.test.ts
+gap-4-03 ~~ src/cloud.ts ~~ throw new CloudError('other', 'The online copy keeps changing. Trying again.') ~~  ~~ src/cloud.retry.test.ts
+gap-4-04 ~~ src/cloud.ts ~~       wait = 0⏎ ~~  ~~ src/cloud.retry.test.ts
+gap-4-05 ~~ src/cloud.ts ~~             device.download('semita-other-device.json', JSON.stringify(row.data)) ~~  ~~ src/cloud.test.ts
+gap-4-06 ~~ src/cloud.ts ~~ if (raw !== null) device.download('semita-this-device.json', raw) ~~  ~~ src/cloud.test.ts
+gap-4-07 ~~ src/cloud.ts ~~     week.roll()⏎    remember({ ...r, rev: row.rev, base: hash(local()) ~~     remember({ ...r, rev: row.rev, base: hash(local()) ~~ src/cloud.test.ts
+gap-4-10 ~~ src/auth.ts ~~ if (event === 'SIGNED_OUT') wipe(/^semita\./) ~~  ~~ src/auth.test.ts
+gap-4-11 ~~ src/auth.ts ~~   wipe(/^(semita\.|sb-)/) ~~  ~~ src/auth.test.ts
+gap-4-12 ~~ src/auth.ts ~~ await flush() ~~ void flush() ~~ src/auth.test.ts
+gap-4-13 ~~ src/store/index.ts ~~   decode(raw)⏎  write(raw)⏎}⏎⏎function write ~~   write(raw)⏎}⏎⏎function write ~~ src/store/index.test.ts
+gap-4-14 ~~ src/store/index.ts ~~ export function importAll(raw: string) {⏎  decode(raw) ~~ export function importAll(raw: string) { ~~ src/cloud.test.ts src/hostile.test.ts
+gap-4-15 ~~ src/store/index.ts ~~   if (raw === null) return 'null'⏎  decode(raw) ~~   if (raw === null) return 'null' ~~ src/store/edges2.test.ts
+gap-4-16 ~~ src/engine/planner.ts ~~     for (const [item, cut] of cuts) item.dur -= cut ~~  ~~ src/engine/planner.test.ts
+gap-5-02 ~~ src/school.ts ~~ at: { ...old?.at, ...read.at } ~~ at: { ...read.at, ...old?.at } ~~ src/school-limits.test.ts
+gap-5-03 ~~ src/school.ts ~~ { ...item, ...seen.get(id) } ~~ { ...seen.get(id), ...item } ~~ src/school-limits.test.ts
+gap-5-04 ~~ src/cloud.ts ~~ if (keep === 'this device') ~~ if (keep === 'other device') ~~ src/cloud.test.ts
+gap-5-05 ~~ src/cloud.ts ~~ .sort(([a], [b]) => (a < b ? -1 : 1)) ~~  ~~ src/cloud.test.ts
+gap-5-07 ~~ src/auth.ts ~~ for (let i = localStorage.length - 1; i >= 0; i--) ~~ for (let i = 0; i < localStorage.length; i++) ~~ src/auth.test.ts
+gap-5-08 ~~ src/connect/imports.ts ~~ [...(old?.sources ?? []), ...task.sources] ~~ [...task.sources, ...(old?.sources ?? [])] ~~ src/connect/imports.test.ts src/imports.test.ts
+gap-5-09 ~~ src/connect/imports.ts ~~ (old?.dueAt ? old : task) ~~ task ~~ src/files-twice.prop.test.ts
+gap-5-10 ~~ src/engine/planner.ts ~~ tier(a) - tier(b) ~~ tier(b) - tier(a) ~~ src/engine/planner.test.ts
+gap-5-12 ~~ src/engine/learning.ts ~~ answer.sure ? Rating.Good : Rating.Hard ~~ answer.sure ? Rating.Hard : Rating.Good ~~ src/engine/learning.test.ts
+gap-6-02 ~~ src/school.ts ~~ /^[spm]\d+$/ ~~ /[spm]\d+/ ~~ src/school-limits.test.ts
+gap-6-03 ~~ src/school.ts ~~ name.split(/\s*:\s/) ~~ name.split(/:/) ~~ src/school-limits.test.ts
+gap-6-04 ~~ src/imports.ts ~~ .replace(/ due$/, '') ~~  ~~ src/imports.test.ts src/due.test.ts
+gap-6-05 ~~ src/imports.ts ~~ .replace(/\s+/g, ' ') ~~  ~~ src/files-twice.prop.test.ts
+gap-6-08 ~~ src/connect/events.ts ~~ c.getFirstPropertyValue('status') !== 'CANCELLED' && ~~  ~~ src/connect/events.test.ts
+gap-6-09 ~~ src/connect/events.ts ~~ c.getFirstPropertyValue('transp') !== 'TRANSPARENT' ~~ true ~~ src/connect/events.test.ts
+gap-6-10 ~~ src/ai/client.ts ~~ .replace(/^```\w*\s*\n?/, '') ~~  ~~ src/ai/client.test.ts
+gap-6-11 ~~ src/ai/client.ts ~~ .split(' ').length > 2 ~~ .split(' ').length > 1 ~~ src/ai/client.test.ts
+gap-6-12 ~~ src/ai/client.ts ~~ if (hits.length !== 1) ~~ if (hits.length === 0) ~~ src/ai/client.test.ts
+sweep-1 ~~ src/busy.ts ~~ n > 23 ~~ n >= 23 ~~ src/busy.test.ts
+sweep-2 ~~ src/busy.ts ~~ n > 12 ~~ n >= 12 ~~ src/busy.test.ts
+sweep-3 ~~ src/busy.ts ~~ testDay <= LAST ~~ testDay < LAST ~~ src/busy.test.ts
+sweep-4 ~~ src/busy.ts ~~ if (d.day > TODAY) return place ~~ if (d.day >= TODAY) return place ~~ src/busy.test.ts
+sweep-5 ~~ src/busy.ts ~~ slots[i].day < due(s) ~~ slots[i].day >= due(s) ~~ src/topics.test.ts
+sweep-6 ~~ src/mine.ts ~~ slots[i].day >= (s.beforeDay ?? Infinity) ~~ slots[i].day > (s.beforeDay ?? Infinity) ~~ src/mine.test.ts
+sweep-7 ~~ src/school.ts ~~ now.day > TODAY ? now.day ~~ now.day >= TODAY ? now.day ~~ src/school.int.test.ts
+sweep-8 ~~ src/school.ts ~~ d.src === w.id || ~~ d.src !== w.id || ~~ src/school.test.ts
+sweep-9 ~~ src/due.ts ~~ s.title === `Catch-up: ${d.title}` ~~ s.title !== `Catch-up: ${d.title}` ~~ src/due.test.ts
+sweep-10 ~~ src/applyEmail.ts ~~ +(!d.done && d.day >= TODAY) ~~ +(!d.done && d.day > TODAY) ~~ src/applyEmail.test.ts
+sweep-11 ~~ src/applyEmail.ts ~~ state.deadlines.find((d) => d.day >= TODAY ~~ state.deadlines.find((d) => d.day > TODAY ~~ src/applyEmail.test.ts
+sweep-12 ~~ src/applyEmail.ts ~~ day > LAST_DATE_DAY ~~ day >= LAST_DATE_DAY ~~ src/applyEmail.test.ts
+sweep-13 ~~ src/sync.ts ~~ day <= LAST_DATE_DAY ~~ day < LAST_DATE_DAY ~~ src/sync.test.ts
+sweep-14 ~~ src/school.ts ~~ dayOf(w.on) <= LAST_DATE_DAY ~~ dayOf(w.on) < LAST_DATE_DAY ~~ src/school.test.ts
+odd-1 ~~ src/data.ts ~~ ?? courseId(name.split(/\s*:\s/)[0]) ~~  ~~ src/school.layouts.test.ts
+odd-2 ~~ src/school.ts ~~ on: twin.on, title: twin.title ~~ on: twin.on ~~ src/school.layouts.test.ts

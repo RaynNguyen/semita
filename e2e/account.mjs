@@ -12,6 +12,7 @@ const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:moles-worksh
 // cloud.ts is still a stub: stand in for what it will do, roll the week once on load.
 const cloud = `import { roll } from '/src/state.ts'
 export const useSaveState = () => ({ at: 'saved' })
+export const asking = () => false
 export async function startCloud() { roll(); return false } // false: setup is reached through Today here
 export async function flush() {}
 export async function pull() {}

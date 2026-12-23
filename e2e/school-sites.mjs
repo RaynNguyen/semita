@@ -17,7 +17,7 @@ export const us = (d) => { const [y, m, day] = iso(d).split('-'); return `${+m}/
 
 // The two school sites. `school` is what a test changes.
 export const people = { ann: { n: 101, name: 'Example, Ann' }, bob: { n: 202, name: 'Sample, Bob' } }
-export const school = { changed: false, broken: '', closed: '', labDay: 3, labScore: null, hits: [] }
+export const school = { changed: false, empty: false, broken: '', closed: '', labDay: 3, labScore: null, hits: [] }
 export const classes = [['11', 'AP Chemistry', 'Teacher, Alex', 'B12', 'A 95'], ['12', 'Ceramics', 'Tutor, Sam', 'A3', 'B+ 88'], ['13', 'Honors Physics', 'Guide, Kim', 'C7', 'A- 91'], ['14', 'Advisory', '', '', '']]
 export const login = '<title>Student Sign In</title><form action="/login"><input name="account"><input type="password" name="pw"></form>'
 export const psRow = ([id, name, t, room, g]) => `<tr id="ccid_${id}"><td>${id}(A)</td><td align="left">${name}&nbsp;${t && `<a title="Details about ${t}" href="teacherinfo.html">i</a><br><a href="mailto:${t.split(',')[0].toLowerCase()}@school.example">Email ${t}</a> - Rm: ${room}`}</td>
@@ -38,7 +38,7 @@ export const sgCourse = ([id, name, work, day]) => `<li class="s-grades-course-i
   <tr class="course-row"><td class="grade-column">—</td></tr><tr class="category-row" data-id="c${id}"><th class="title-column">Projects<span class="visually-hidden">Category</span></th></tr>
   <tr class="item-row" data-id="I-77${id}" data-parent-id="c${id}"><th class="title-column"><span class="title"><a href="/assignment/77${id}">${work}</a></span><span class="due-date"><span class="visually-hidden">Due </span>${us(day)} 11:59pm</span></th><td class="grade-column"><span class="no-grade">—</span></td></tr></table></li>`
 // The second title is an attack: a teacher's page, or anyone who can write on one, must not run code in Semita.
-export const sgHome = (who) => `<title>Grades | Schoology</title><script>window.x={"default_domain":"app.schoology.com","user":{"uid":"${who.n}"},"nav":"{\\"uid\\":${who.n},\\"name\\":\\"${who.name.replace('n', '\\\\u006e')}\\",\\"parentName\\":\\"Nobody\\"}"}</script><div id="main-content-wrapper"><ul class="s-grades">${[['900', 'AP Chemistry: Section 1', 'Buffer lab report', school.labDay], ['901', 'Ceramics: Section 2', 'Clay journal &lt;img src=x onerror=alert(1)&gt;', 6]].map(sgCourse).join('')}</ul></div>`
+export const sgHome = (who) => `<title>Grades | Schoology</title><script>window.x={"default_domain":"app.schoology.com","user":{"uid":"${who.n}"},"nav":"{\\"uid\\":${who.n},\\"name\\":\\"${who.name.replace('n', '\\\\u006e')}\\",\\"parentName\\":\\"Nobody\\"}"}</script><div id="main-content-wrapper"><ul class="s-grades">${[['900', 'AP Chemistry: Section 1', 'Buffer lab report', school.labDay], ['901', 'Ceramics: Section 2', 'Clay journal &lt;img src=x onerror=alert(1)&gt;', 6]].slice(school.empty ? 2 : 0).map(sgCourse).join('')}</ul></div>`
 export const longDate = (d) => new Date(iso(d) + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 export const sgMaterials = (id, folder) => folder
   ? `<table><tr class="dr type-document" id="n-55${id}"><td><div class="item-title"><a href="/course/${id}/materials/gp/5">Safety sheet ${id}</a></div></td></tr></table>`

@@ -14,7 +14,7 @@ import { Homework } from './Homework'
 import { Account } from './Account'
 import { Privacy } from './Privacy'
 import { startSchool } from './school'
-import { startCloud, useSaveState } from './cloud'
+import { asking, startCloud, useSaveState } from './cloud'
 import { signIn } from './auth'
 import { ACCOUNT, REAL, SIGN_IN } from './mode'
 import { start } from './links'
@@ -72,7 +72,7 @@ export default function App() {
     void start()
     const giveUp = setTimeout(() => setWaiting(false), 15000)
     // Only a read that worked can say this student is new.
-    if (ACCOUNT) void startCloud().then((read) => { setWaiting(false); if (read) startSchool(); if (read && !getState().ready && current() !== 'privacy') location.hash = 'setup' })
+    if (ACCOUNT) void startCloud().then((read) => { setWaiting(false); if (read) startSchool(); if (read && !getState().ready && !asking() && current() !== 'privacy') location.hash = 'setup' })
     addEventListener('hashchange', follow)
     document.addEventListener('visibilitychange', wake)
     return () => { clearTimeout(giveUp); removeEventListener('hashchange', follow); document.removeEventListener('visibilitychange', wake) }

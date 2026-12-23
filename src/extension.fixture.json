@@ -1,0 +1,337 @@
+{
+ "stored": {
+  "powerschool": {
+   "who": "24bea11b526c160b",
+   "name": "Example, Ann",
+   "site": "https://ps.northfield.test",
+   "state": "ok",
+   "error": "",
+   "at": 1800000000000,
+   "missed": [
+    "Honors Physics"
+   ],
+   "courses": [
+    {
+     "id": "11",
+     "name": "AP Chemistry",
+     "teacher": "Teacher, Alex",
+     "email": "teacher@school.test",
+     "room": "B12",
+     "period": "11(A)",
+     "terms": [
+      {
+       "term": "Q1",
+       "grade": "A 95"
+      },
+      {
+       "term": "S1",
+       "grade": "A 95"
+      }
+     ],
+     "absences": "1",
+     "tardies": "0"
+    },
+    {
+     "id": "12",
+     "name": "Ceramics",
+     "teacher": "Teacher, Alex",
+     "email": "teacher@school.test",
+     "room": "B12",
+     "period": "12(A)",
+     "terms": [
+      {
+       "term": "Q1",
+       "grade": "A 95"
+      },
+      {
+       "term": "S1",
+       "grade": "A 95"
+      }
+     ],
+     "absences": "1",
+     "tardies": "0"
+    },
+    {
+     "id": "13",
+     "name": "Honors Physics",
+     "teacher": "Teacher, Alex",
+     "email": "teacher@school.test",
+     "room": "B12",
+     "period": "13(A)",
+     "terms": [
+      {
+       "term": "Q1",
+       "grade": "A 95"
+      },
+      {
+       "term": "S1",
+       "grade": "A 95"
+      }
+     ],
+     "absences": "1",
+     "tardies": "0"
+    }
+   ],
+   "work": [
+    {
+     "id": "p1",
+     "title": "Buffer lab report",
+     "course": "AP Chemistry",
+     "due": "2027-01-20",
+     "score": "",
+     "group": "Classwork",
+     "weight": 1
+    },
+    {
+     "id": "p2",
+     "title": "Moles quiz",
+     "course": "AP Chemistry",
+     "due": "2026-12-10",
+     "score": "18/20",
+     "group": "Classwork",
+     "weight": 1,
+     "percent": 90
+    },
+    {
+     "id": "p3",
+     "title": "Glaze sample",
+     "course": "Ceramics",
+     "due": "2027-01-21",
+     "score": "",
+     "group": "Classwork",
+     "weight": 1,
+     "flags": [
+      "missing"
+     ]
+    }
+   ],
+   "history": [
+    {
+     "date": "06/2026",
+     "level": "10",
+     "course": "Geometry",
+     "credit": "1",
+     "grade": "A-"
+    }
+   ]
+  },
+  "schoology": {
+   "who": "1099fd5e23a5c924",
+   "name": "Example, Ann",
+   "site": "https://school.northfield.test",
+   "state": "ok",
+   "error": "",
+   "at": 1800000000000,
+   "missed": [],
+   "dayFirst": false,
+   "courses": [
+    {
+     "id": "900",
+     "name": "AP Chemistry: Section 1",
+     "grade": ""
+    },
+    {
+     "id": "901",
+     "name": "Ceramics: Section 2",
+     "grade": "B+ 88"
+    }
+   ],
+   "work": [
+    {
+     "id": "s77900",
+     "title": "Buffer lab report",
+     "course": "AP Chemistry: Section 1",
+     "link": "/assignment/77900",
+     "score": "",
+     "group": "Projects",
+     "due": "2027-01-20",
+     "time": "23:59"
+    }
+   ],
+   "materials": {
+    "900": {
+     "at": 1800000000000,
+     "items": [
+      {
+       "id": "s88900",
+       "title": "Notebook check",
+       "course": "AP Chemistry: Section 1",
+       "link": "/assignment/88900",
+       "type": "assignment",
+       "due": "2027-01-22",
+       "time": "23:59"
+      },
+      {
+       "id": "m55900",
+       "title": "Safety sheet",
+       "course": "AP Chemistry: Section 1",
+       "link": "/course/900/materials/gp/5",
+       "type": "document"
+      }
+     ]
+    },
+    "901": {
+     "at": 1800000000000,
+     "items": []
+    }
+   }
+  }
+ },
+ "read": {
+  "who": {
+   "schoology": "1099fd5e23a5c924",
+   "powerschool": "24bea11b526c160b"
+  },
+  "at": {
+   "schoology": 1800000000000,
+   "powerschool": 1800000000000
+  },
+  "from": {
+   "schoology": "https://school.northfield.test",
+   "powerschool": "https://ps.northfield.test"
+  },
+  "state": {
+   "schoology": "ok",
+   "powerschool": "ok"
+  },
+  "name": {
+   "schoology": "Example, Ann",
+   "powerschool": "Example, Ann"
+  },
+  "missed": [
+   "Honors Physics"
+  ],
+  "courses": [
+   {
+    "name": "AP Chemistry: Section 1",
+    "from": "schoology"
+   },
+   {
+    "name": "Ceramics: Section 2",
+    "grade": "B+ 88",
+    "from": "schoology"
+   },
+   {
+    "name": "AP Chemistry",
+    "teacher": "Teacher, Alex",
+    "email": "teacher@school.test",
+    "room": "B12",
+    "period": "11(A)",
+    "terms": [
+     {
+      "term": "Q1",
+      "grade": "A 95"
+     },
+     {
+      "term": "S1",
+      "grade": "A 95"
+     }
+    ],
+    "absences": "1",
+    "tardies": "0",
+    "from": "powerschool"
+   },
+   {
+    "name": "Ceramics",
+    "teacher": "Teacher, Alex",
+    "email": "teacher@school.test",
+    "room": "B12",
+    "period": "12(A)",
+    "terms": [
+     {
+      "term": "Q1",
+      "grade": "A 95"
+     },
+     {
+      "term": "S1",
+      "grade": "A 95"
+     }
+    ],
+    "absences": "1",
+    "tardies": "0",
+    "from": "powerschool"
+   },
+   {
+    "name": "Honors Physics",
+    "teacher": "Teacher, Alex",
+    "email": "teacher@school.test",
+    "room": "B12",
+    "period": "13(A)",
+    "terms": [
+     {
+      "term": "Q1",
+      "grade": "A 95"
+     },
+     {
+      "term": "S1",
+      "grade": "A 95"
+     }
+    ],
+    "absences": "1",
+    "tardies": "0",
+    "from": "powerschool"
+   }
+  ],
+  "work": [
+   {
+    "id": "s88900",
+    "title": "Notebook check",
+    "course": "AP Chemistry: Section 1",
+    "type": "assignment",
+    "time": "23:59",
+    "on": "2027-01-22",
+    "link": "https://school.northfield.test/assignment/88900"
+   },
+   {
+    "id": "s77900",
+    "title": "Buffer lab report",
+    "course": "AP Chemistry: Section 1",
+    "group": "Projects",
+    "time": "23:59",
+    "on": "2027-01-20",
+    "link": "https://school.northfield.test/assignment/77900"
+   },
+   {
+    "id": "m55900",
+    "title": "Safety sheet",
+    "course": "AP Chemistry: Section 1",
+    "type": "document",
+    "link": "https://school.northfield.test/course/900/materials/gp/5"
+   },
+   {
+    "id": "p3",
+    "title": "Glaze sample",
+    "course": "Ceramics",
+    "group": "Classwork",
+    "flags": [
+     "missing"
+    ],
+    "on": "2027-01-21"
+   },
+   {
+    "id": "p1",
+    "title": "Buffer lab report",
+    "course": "AP Chemistry",
+    "group": "Classwork",
+    "on": "2027-01-20"
+   },
+   {
+    "id": "p2",
+    "title": "Moles quiz",
+    "course": "AP Chemistry",
+    "score": "18/20",
+    "group": "Classwork",
+    "on": "2026-12-10"
+   }
+  ],
+  "history": [
+   {
+    "course": "Geometry",
+    "grade": "A-",
+    "date": "06/2026",
+    "level": "10",
+    "credit": "1"
+   }
+  ]
+ }
+}

@@ -138,6 +138,7 @@ export function createCloud(net: Net, device: Device) {
           seen = true
           if (local() === null) week.create()
           const data = local()
+          if (data === null) throw new CloudError('other', 'This browser’s storage is full or turned off.')
           r = { ...mine(user), sent: hash(data) }
           remember(r)
           const rev = await still(user, net.insert(user, checked(data)))
@@ -324,7 +325,12 @@ export const browser: Device = {
 }
 
 const cloud = createCloud(supabaseNet, browser)
+let looking: Promise<void> | undefined
+/** Coming back to the tab asks twice, here and for the school's data. One read answers both. */
+const look = () => looking ??= cloud.sync(true).finally(() => { looking = undefined })
 
+/** The student is being asked which week to keep. */
+export const asking = () => cloud.getState().at === 'conflict'
 export const useSaveState = (): SaveState => useSyncExternalStore(cloud.subscribe, cloud.getState)
 /** Reads the newest save, then rolls the week, then sends every change. Runs once, when a signed-in page opens.
  * True once that first read worked (also when there was no save yet); false if offline, signed out or it failed. */
@@ -333,11 +339,11 @@ export const startCloud = (): Promise<boolean> => cloud.start(() => {
   subscribe(() => { if (getState() !== seen) { seen = getState(); queueMicrotask(cloud.changed) } })
   addEventListener('online', () => void cloud.sync(true))
   addEventListener('storage', (e) => { if (e.key === key || e.key === recordKey) cloud.changed() })
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloud.hidden(); else void cloud.sync(true) })
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloud.hidden(); else void look() })
   addEventListener('pagehide', () => cloud.hidden())
 })
 /** Gets what another device saved, before something here changes the week. */
-export const pull = async (): Promise<void> => { await cloud.sync(true) }
+export const pull = async (): Promise<void> => look()
 /** Sends anything unsent now. Throws if it could not. */
 export const flush = (): Promise<void> => cloud.flush()
 /** Ends a conflict. The week not chosen is downloaded as a backup file first. */

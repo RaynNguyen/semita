@@ -131,6 +131,15 @@ export const matchesDeadline = (s: Study, d: Deadline) =>
 export const sessionFor = ({ plan }: Snapshot, d: Deadline) =>
   plan.find((s) => s.day >= 0 && matchesDeadline(s, d))
 
+/** The plan when due dates move: their sessions belong to the new day, and one that would now be too late gets another time. Undefined when nothing was planned for them. */
+export function followWork(state: Snapshot, moves: readonly { old: Deadline; day: number | undefined }[]) {
+  const to = new Map<Study, number | undefined>()
+  for (const s of state.plan) for (const { old, day } of moves) if (s.beforeDay === old.day && matchesDeadline(s, old)) to.set(s, day)
+  if (!to.size) return
+  const plan = state.plan.map((s): Study => { if (!to.has(s)) return s; const { beforeDay: _, ...rest } = s, day = to.get(s); return day === undefined ? rest : { ...rest, beforeDay: day } })
+  return plan.some((s) => s.day >= (s.beforeDay ?? Infinity)) ? squeezeWeek({ ...state, plan }, state.blocked, state.testDay).plan : plan
+}
+
 /** Adds a 45-minute session for a deadline at the best free time this week, or null when none is left before it. */
 export function planTime(state: Snapshot, d: Deadline) {
   const id = crypto.randomUUID()

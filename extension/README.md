@@ -26,4 +26,4 @@ After that it reads again when you visit either site, at most every 30 minutes.
 - A parent login with several children has not been tested.
 - Course materials are read once a day, up to 25 pages a visit.
 
-Test: `npm run build`, then `node e2e/school.mjs` and `node e2e/school-more.mjs`.
+Test: `npm run build`, then `node e2e/school.mjs`, `school-more.mjs`, `school-contract.mjs`, `odd-school.mjs`, `door-knock.mjs` and `reader-pace.mjs`.

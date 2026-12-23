@@ -1,5 +1,5 @@
 import type { EmailChange } from './ai/types'
-import { matchesDeadline, squeezeWeek } from './busy'
+import { followWork, squeezeWeek } from './busy'
 import { DAY_LIMIT, DAYS, dayMinutes, dayOf, LAST_DATE_DAY, ME, TODAY, type Deadline } from './data'
 import { goneKey, OVERDUE_DAYS } from './imports'
 import { isDone } from './progress'
@@ -49,10 +49,8 @@ export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapsh
   const patch: Partial<Snapshot> = old?.day === day || (test && !old) ? {} : { deadlines: [...rest, { ...(old?.src && { src: old.src, edited: true }), title: old?.title ?? title.trim(), course, day, ...(old?.done && { done: true }), ...(old?.topics && { topics: old.topics }) }] }
   if (test) return day === state.testDay ? patch : { ...patch, testDay: day, plan: squeezeWeek(state, state.blocked, day).plan }
   if (!old || old.day === day) return patch
-  const linked = state.plan.filter((s) => s.beforeDay === old.day && matchesDeadline(s, old))
-  if (!linked.length) return patch
-  const plan = state.plan.map((s) => linked.includes(s) ? { ...s, beforeDay: day } : s)
-  return { ...patch, plan: squeezeWeek({ ...state, plan }, state.blocked, state.testDay).plan }
+  const plan = followWork(state, [{ old, day }])
+  return plan ? { ...patch, plan } : patch
 }
 
 /** Everything the student should see before saving this week. */

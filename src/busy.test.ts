@@ -160,3 +160,16 @@ test('missing a session that ran to midnight or past it moves it on', () => {
     expect(day * 1440 + at, `from minute ${start}`).toBeGreaterThanOrEqual(start + 60)
   }
 })
+
+test('the edges of a day: noon, 11 PM and a test on Sunday', () => {
+  expect(parseHours('busy tomorrow 12pm to 2pm')).toMatchObject({ day: 1, start: 720, dur: 120 })
+  expect(parseHours('busy tomorrow 23:00 to 23:30')).toMatchObject({ day: 1, start: 1380, dur: 30 })
+  const last = { id: 'x', title: 'Last look', course: 'stats' as const, day: 6, start: 960, dur: 30 }
+  expect(squeezeWeek(week({ plan: [last], testDay: 6 }), [], 6).plan[0].day).toBeLessThan(6)
+})
+
+test('work due today still gets time today, with no limit that would push it out', () => {
+  const plan = planTime(week({ plan: [], deadlines: [] }), { title: 'Worksheet', course: 'chem', day: 0 })
+  expect(plan).toMatchObject([{ title: 'Worksheet', day: 0 }])
+  expect(plan![0].beforeDay).toBeUndefined()
+})
