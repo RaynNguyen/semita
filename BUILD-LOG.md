@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-106 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+107 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -362,6 +362,7 @@ Each row is one request, or several sent together.
 | 23:31 | `502faef` | Claude | Merged the accounts code with sign-in hidden, fixed what a security review and a new-student test found |
 | 03:05 | `4503f40` | Claude | Opened accounts to every student: sign in with Google, week saved online, delete any time |
 | 03:16 | `9d75222` | Claude | Classes shows every course again after an import, and a planned review opens its topic instead of a dead link |
+| 10:31 | `81eb68b` | Claude | Added a Chrome extension that brings a student's own courses, grades and due dates from Schoology and PowerSchool |
 
 ### The planning folder
 
