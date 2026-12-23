@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-125 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+126 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -381,6 +381,7 @@ Each row is one request, or several sent together.
 | 02:39 | `85d1500` | Claude | README rewritten from a fresh read of the whole project, with separate fact and style reviews |
 | 03:14 | `8cbac02` | Claude | Read from Google for daily plans (drive.file + Picker), security header widened for Google |
 | 03:19 | `5c91039` | Claude | Google browser key moved to a git-ignored file and replaced |
+| 03:28 | `04a0121` | Claude | README line for the Google key file |
 
 ### The planning folder
 
