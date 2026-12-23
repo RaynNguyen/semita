@@ -103,7 +103,7 @@ export default function App() {
         <Account />
         <p className="mt-3 flex gap-2.5 border-t border-line px-2.5 pt-4 text-xs text-muted"><Lock size={17} strokeWidth={1.75} className="shrink-0" /> {ACCOUNT ? 'Other students cannot open your saved week.' : 'Your school data stays on this device.'}</p>
       </aside>
-      <main key={path} ref={main} tabIndex={-1} className="flex-1 overflow-auto outline-none phone:min-h-0">
+      <main key={path} ref={main} tabIndex={-1} className="relative flex-1 overflow-auto outline-none phone:min-h-0">{/* relative: hidden screen-reader lines stay inside this scrolling area instead of making the whole page taller */}
         {storageError && <p role="alert" className="bg-miss-wash px-8 py-2 text-sm text-miss phone:px-4">{storageError} Changes are not being saved.</p>}
         {screen === 'today' && <Dashboard go={go} />}
         {screen === 'plan' && <Planner />}
