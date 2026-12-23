@@ -40,7 +40,7 @@ const main = /src="\/assets\/([^"]+\.js)"/.exec(html)[1], css = /href="\/assets\
 ok(login.length === 1 && login[0] !== main && !html.includes(login[0]), 'the account code is a file of its own that the page does not load')
 for (const [what, size, budget] of [
   ['app script (gzip)', gz('dist/assets/' + main), 271_500], ['account script (gzip)', gz('dist/assets/' + login[0]), 59_200],
-  ['styles (gzip)', gz('dist/assets/' + css), 9_960], ['index.html', html.length, 1_000],
+  ['styles (gzip)', gz('dist/assets/' + css), 10_100], ['index.html', html.length, 1_000],
   ['extension zip', file('dist/semita-extension.zip').length, 17_500], ['topics.json', file('src/topics.json').length, 82_600],
 ]) ok(size <= budget, `${what}: ${size} of ${budget}`)
 

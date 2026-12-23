@@ -408,7 +408,7 @@ export function Planner() {
               onClick={() => toggleBusy(i)} />
           })}
 
-          {left.filter((s) => shows(s.day)).map((s) => <div key={s.id} aria-hidden className={`pointer-events-none absolute rounded-md border-[1.5px] border-dashed border-current opacity-80 ${tone[s.course].split(' ')[1]}`} style={box(s)} />)}
+          {left.filter((s) => shows(s.day)).map((s) => <div key={s.id} aria-hidden className={`pointer-events-none absolute rounded-md border-[1.5px] border-dashed opacity-80 ${tone[s.course].split(' ')[2]}`} style={box(s)} />)}
           {sessions.filter((s) => s.day >= 0 && shows(s.day)).map((s) => {
             const done = isDone(state, s)
             const dragging = preview?.id === s.id
@@ -423,7 +423,7 @@ export function Planner() {
                 <button data-id={s.id} title={s.title + about} aria-expanded={open === s.id} {...(!done && !phone && track('move', s.id, s))}
                   aria-label={`${s.title}, ${label(s.day)}, ${fmtTime(s.start)} to ${fmtTime(s.start + s.dur)}${s.start + s.dur < 720 ? '' : ' PM'}${done ? ', done' : ''}${about}`}
                   onClick={(e) => { if (swallow.current && e.detail) { swallow.current = false; return } setDraft(null); setAsk(null); setOpen(open === s.id ? null : s.id) }}
-                  className={`flex size-full touch-none phone:touch-auto flex-col items-start overflow-hidden rounded-md border-l-[3px] border-current pr-2 pl-[5px] text-left outline-1 -outline-offset-1 outline-transparent ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
+                  className={`flex size-full touch-none phone:touch-auto flex-col items-start overflow-hidden rounded-md border-l-[3px] pr-2 pl-[5px] text-left outline-1 -outline-offset-1 outline-transparent ${b.height < 20 ? '' : b.height < 24 ? 'py-0.5' : 'py-1'} ${tone[s.course]}`}>
                   <span className={`block w-full shrink-0 truncate text-[13px] leading-4 font-medium ${s.why || done ? 'pr-4' : ''}`}>{s.title}</span>
                   {b.height >= 36 && <span className="tnum block text-xs whitespace-nowrap">{fmtTime(at.start)} – {fmtTime(at.start + at.dur)}</span>}
                   {done ? <Check size={14} className="absolute top-1 right-1" />

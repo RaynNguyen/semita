@@ -20,11 +20,11 @@ The source of truth for how Semita looks. The values live in `src/index.css`; th
 | miss (+ wash) | #9F0021 (#FCE8E8) | #FE9592 (#432426) | wrong answer, falling behind, day over limit |
 | stats / chem / lit / span / calc / econ | green / teal / violet / brown / wine / olive, each with a wash | lighter in dark | course color on events and chips |
 
-`src/colors.contract.test.ts` holds every pair to WCAG AA. The course colors were chosen to stay apart under red-green color blindness too. Their washes do not, so a session always has a solid 3px edge in the full color.
+`src/colors.contract.test.ts` holds every pair to WCAG AA. The course colors were chosen to stay apart under red-green color blindness too. Their washes do not, so a session always has a solid 3px edge in the bright shade.
 
 A student can list up to twelve courses. There are six course colors, so the seventh onward shares one, and the course name is always shown where it is chosen.
 
-Each course color is used as text on its own wash. Never put white text on a course color. No state is shown by color alone. Fills that are data carry the class `mark`, which keeps them visible in high-contrast mode.
+Each course has two shades: a dark one for small text on its wash, and a brighter `-dot` one for dots, session edges and dashed outlines, which only need 3:1. Each course color is used as text on its own wash. Never put white text on a course color. No state is shown by color alone. Fills that are data carry the class `mark`, which keeps them visible in high-contrast mode.
 
 ## Type
 - **San Francisco** through `-apple-system` on Apple devices, **Geist** (variable, self-hosted through Fontsource) everywhere else.

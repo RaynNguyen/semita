@@ -13,6 +13,8 @@
   --stats: #00603c; --stats-wash: #e1f3e8; --chem: #034f66; --chem-wash: #dceff6;
   --lit: #522d83; --lit-wash: #ebe4fb; --span: #442602; --span-wash: #fbe6d2;
   --calc: #651c3f; --calc-wash: #fce2ec; --econ: #494700; --econ-wash: #f1f1cd;
+  /* Dots and session edges: brighter than the text shades, which small text needs dark */
+  --stats-dot: #0d985d; --chem-dot: #058ac2; --lit-dot: #8a4be8; --span-dot: #c66b01; --calc-dot: #e83aa5; --econ-dot: #616204;
   color-scheme: light;
 }
 /* Soft charcoal, never black: students read this for hours. */
@@ -25,6 +27,7 @@
     --stats: #86f0b4; --stats-wash: #1c4532; --chem: #81dcff; --chem-wash: #17404f;
     --lit: #c1adff; --lit-wash: #3d3458; --span: #ca8e74; --span-wash: #442a1e;
     --calc: #ffb6de; --calc-wash: #4a2539; --econ: #e0e77e; --econ-wash: #3d3f18;
+    --stats-dot: var(--stats); --chem-dot: var(--chem); --lit-dot: var(--lit); --span-dot: #ff9d5c; --calc-dot: var(--calc); --econ-dot: var(--econ);
   }
 }
 
@@ -36,6 +39,7 @@
   --color-stats: var(--stats); --color-stats-wash: var(--stats-wash); --color-chem: var(--chem); --color-chem-wash: var(--chem-wash);
   --color-lit: var(--lit); --color-lit-wash: var(--lit-wash); --color-span: var(--span); --color-span-wash: var(--span-wash);
   --color-calc: var(--calc); --color-calc-wash: var(--calc-wash); --color-econ: var(--econ); --color-econ-wash: var(--econ-wash);
+  --color-stats-dot: var(--stats-dot); --color-chem-dot: var(--chem-dot); --color-lit-dot: var(--lit-dot); --color-span-dot: var(--span-dot); --color-calc-dot: var(--calc-dot); --color-econ-dot: var(--econ-dot);
   /* San Francisco on Apple devices, Geist everywhere else */
   --font-sans: -apple-system, BlinkMacSystemFont, "Geist Variable", system-ui, sans-serif;
   --radius-2xl: 18px;

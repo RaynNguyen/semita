@@ -75,7 +75,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
               {today.map((s) => {
                 const done = isDone(state, s)
                 return (
-                  <div key={s.id} className={`absolute right-0 left-12 flex items-center gap-1 overflow-hidden rounded-md border-l-[3px] border-current pr-2 pl-[5px] text-xs leading-none font-medium ${tone[s.course]} ${s === next ? 'outline-2 outline-offset-2 outline-ink' : ''}`} style={{ top: `${pct(s.start - H0 * 60)}%`, height: `max(16px, calc(${pct(s.dur)}% - 2px))` }}>
+                  <div key={s.id} className={`absolute right-0 left-12 flex items-center gap-1 overflow-hidden rounded-md border-l-[3px] pr-2 pl-[5px] text-xs leading-none font-medium ${tone[s.course]} ${s === next ? 'outline-2 outline-offset-2 outline-ink' : ''}`} style={{ top: `${pct(s.start - H0 * 60)}%`, height: `max(16px, calc(${pct(s.dur)}% - 2px))` }}>
                     <span className="truncate leading-normal">{s.title}</span>
                     <span className="sr-only">, {fmtTime(s.start)} to {fmtTime(s.start + s.dur)}</span>
                     {done && <Check size={14} className="ml-auto shrink-0" role="img" aria-label="Done" />}
