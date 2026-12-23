@@ -7,7 +7,7 @@ vi.stubGlobal('addEventListener', () => {})
 const { isoOf, TODAY } = await import('./data')
 const { getState, reset, update } = await import('./state')
 const { load } = await import('./store')
-const { about, merge, newer, place, readMessage, stranger, unasked, unplaced } = await import('./school')
+const { about, merge, newer, place, readMessage, stranger, toAdd, unasked, unplaced } = await import('./school')
 
 const soon = isoOf(TODAY + 2), past = isoOf(TODAY - 9)
 const site = (more: object) => ({ site: 'https://school.example', who: 'aa11', at: 1000, state: 'ok', missed: [], ...more })
@@ -48,6 +48,15 @@ test('a site that gave nothing this time keeps what it gave before', () => {
   take({ version: 1, powerschool: { state: 'signedOut', site: 'https://school.example' } })
   expect(getState().school!.work).toHaveLength(2)
   expect(getState().deadlines).toHaveLength(1)
+})
+test('the count before agreeing is what agreeing adds, not old or handed-in work', () => {
+  const work = (id: string, title: string, due: string, more: object = {}) => ({ id, title, course: 'AP Chemistry', due, score: '', ...more })
+  const m = read(message({ work: [work('p1', 'Lab report', soon), work('p2', 'Old sheet', past), work('p3', 'Essay', soon, { flags: ['collected'] }), work('p4', 'Quiz', soon, { flags: ['missing'], score: '0/9' })] },
+    { courses: [{ name: 'AP Chemistry: Section 1' }], work: [{ ...work('s1', 'Lab Report', soon), course: 'AP Chemistry: Section 1' }, { ...work('s3', 'Essay', soon), course: 'AP Chemistry: Section 1' }] }))
+  expect(toAdd(m, {})).toBe(2)
+  update(merge(getState(), m))
+  expect(getState().deadlines.filter((d) => !d.done)).toHaveLength(2)
+  expect(toAdd(m, { 'AP Chemistry': 'skip' })).toBe(0)
 })
 test('another student is noticed', () => {
   take()

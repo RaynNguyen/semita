@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Assignment } from './connect/imports'
-import { addCourse, courseId, courseIds, dayOf, takenCourses, type Course, type Taken } from './data'
+import { addCourse, courseId, courseIds, dayOf, LAST_DATE_DAY, takenCourses, type Course, type Taken } from './data'
 import { pull } from './cloud'
 import { ask } from './extension'
 import { workKey } from './imports'
@@ -94,6 +94,14 @@ export const stranger = (state: Snapshot, read: Read) => sites.find((s) => state
 const owed = (w: Work) => !!w.flags?.some((f) => f === 'missing' || f === 'incomplete') || /missing|incomplete|pending|\bnot\b/i.test(w.score ?? '')
 const finished = (w: Work) => !!w.score || !!w.flags?.some((f) => f === 'exempt' || f === 'collected')
 const latest = (c: SchoolCourse) => { const t = c.terms?.filter((t) => /^([A-F]\b|[A-F][+-]|\d)/.test(t.grade)).at(-1); return t && `${t.grade} (${t.term})` }
+
+/** How many due dates agreeing would add: this week or later, not handed in, and not in a course left out. */
+export function toAdd(read: Read, choices: Record<string, Choice>) {
+  const key = (w: Work) => workKey({ course: plainName(w.course).toLowerCase() as Course, day: dayOf(w.on!), title: w.title })
+  const dated = read.work.filter((w) => w.on && dayOf(w.on) >= 0 && dayOf(w.on) <= LAST_DATE_DAY && choices[plainName(w.course)] !== 'skip')
+  const open = new Set(dated.filter(owed).map(key)), over = new Set(dated.filter(finished).map(key))
+  return new Set(dated.map(key).filter((k) => open.has(k) || !over.has(k))).size
+}
 
 /** The courses to add for the student's choices. Throws when the list is full. */
 export function place(state: Snapshot, waiting: readonly Unplaced[], choices: Record<string, Choice>): { courses: Taken[]; picks: NonNullable<Snapshot['picks']> } {

@@ -3,7 +3,7 @@ import { Download, ExternalLink, GraduationCap, NotebookPen, Puzzle } from 'luci
 import { Crumbs } from './Classes'
 import { Row } from './Connections'
 import { courseIds, courseName, dot, type Course } from './data'
-import { about, accept, disconnectSchool, plainName, sites, siteName, stranger, unasked, unplaced, useSchool, type Choice, type Read, type Site, type Unplaced, type Work } from './school'
+import { about, accept, disconnectSchool, plainName, sites, siteName, stranger, toAdd, unasked, unplaced, useSchool, type Choice, type Read, type Site, type Unplaced, type Work } from './school'
 import { useStudy } from './state'
 
 const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium disabled:opacity-40'
@@ -73,10 +73,10 @@ export function SchoolSync() {
 
 function Agree({ read, waiting, first }: { read: Read; waiting: Unplaced[]; first: boolean }) {
   const [choices, setChoices] = useState<Record<string, Choice>>(() => Object.fromEntries(waiting.map((w) => [w.name, w.suggest])))
-  const due = new Set(read.work.filter((w) => w.on && !w.score).map((w) => [plainName(w.course), w.on, w.title].join('/').toLowerCase())).size
+  const due = toAdd(read, choices)
   return (
     <section aria-label="What was found">
-      <h3 className="font-medium">{first ? `Found ${plural(new Set(read.courses.map((c) => plainName(c.name).toLowerCase())).size, 'course')} and ${plural(due, 'open due date')}` : 'New courses'}</h3>
+      <h3 className="font-medium">{first ? `Found ${plural(new Set(read.courses.map((c) => plainName(c.name).toLowerCase())).size, 'course')}${due ? ` and ${plural(due, 'due date')}` : '. Nothing is due.'}` : 'New courses'}</h3>
       {waiting.length > 0 && (
         <ul className="mt-3 divide-y divide-line border-y border-line text-sm">
           {waiting.map(({ name }) => (
