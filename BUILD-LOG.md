@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-122 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+123 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -378,6 +378,7 @@ Each row is one request, or several sent together.
 | 01:21 | `32af1d5` | Claude | Course colors are one quiet family led by iris, green is gone, and a right answer shows a tick |
 | 02:26 | `d8c3160` | Claude | Home-screen icon for phones and a PNG tab icon; the icon address changed so browsers stop showing a cached old one |
 | 02:35 | `5bcfe06` | Claude | Daily plans: no blank space under the app when a plan form is open (a hidden status line made the page taller than the screen); PNG tab icon dropped |
+| 02:39 | `85d1500` | Claude | README rewritten from a fresh read of the whole project, with separate fact and style reviews |
 
 ### The planning folder
 
