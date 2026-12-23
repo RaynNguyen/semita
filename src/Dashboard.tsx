@@ -1,10 +1,11 @@
 import { ArrowRight, Check, Play } from 'lucide-react'
 import { missSession } from './busy'
-import { CLOCK as minute, courseName, DAY_LIMIT, dayMinutes, DAYS, fmtTime, GOAL, ME, NOW, TODAY, tone, dateOf } from './data'
+import { CLOCK as minute, courseName, DAY_LIMIT, dayMinutes, DAYS, dot, fmtTime, GOAL, ME, NOW, TODAY, tone, dateOf } from './data'
 import { ACCOUNT, REAL } from './mode'
 import { catchUpOrder, isDone, nextTest, practiceSkill, sessionAnswers, skillName, totalFor } from './progress'
 import { update, useStudy } from './state'
 import { sessionOf, testKind } from './due'
+import { lessonsOn } from './planWork'
 import { classes, firstStep, keyOf, knownIn, linkTo, topicOfSkill, topicsOf } from './topics'
 
 const date = NOW.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' })
@@ -36,6 +37,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
   const topic = next?.topic ?? (ACCOUNT && next?.skill ? topicOfSkill(next.skill) : undefined)
   const step = firstStep(state)
   const due = REAL ? state.deadlines.filter((d) => !d.done && d.day <= TODAY && !testKind(d) && !sessionOf(state, d)).sort((a, b) => a.day - b.day) : []
+  const nextDay = minute >= 910 ? 1 : 0, lessons = lessonsOn(state, TODAY + nextDay) // after school, tomorrow's classes matter
   const testChip = <div className="grid h-14 w-9 shrink-0 place-items-center rounded bg-miss-wash text-xs font-medium text-miss">Test</div>
 
   return (
@@ -48,6 +50,12 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
         {!(ACCOUNT && !plan.length) && <p className="flex items-center gap-4 text-sm text-muted phone:w-full phone:justify-between">Lost an evening? Your week can move.
           <a href="#plan/busy" className="shrink-0 rounded-lg border border-line bg-surface px-4 py-2 font-medium text-ink phone:flex phone:min-h-11 phone:items-center">I’m busy…</a></p>}
       </div>
+
+      {lessons.length > 0 && (
+        <section aria-label="In class" className="mt-5 text-sm"><h2 className="text-muted">In class {nextDay ? 'tomorrow' : 'today'}</h2>
+          <ul className="mt-1.5 flex flex-wrap gap-x-6 gap-y-1.5 phone:flex-col">{lessons.map((l) => <li key={l.course} className="flex min-w-0 items-center gap-2"><span className={`size-2 shrink-0 rounded-full ${dot[l.course]}`} /><span className="min-w-0 break-words"><span className="text-muted">{courseName[l.course]}</span> {l.title}</span></li>)}</ul>
+        </section>
+      )}
 
       <div className="mt-6 grid max-h-[800px] flex-1 auto-rows-[minmax(min-content,1fr)] grid-cols-[1.25fr_1fr] gap-5 phone:max-h-none phone:flex-none phone:auto-rows-auto phone:grid-cols-[minmax(0,1fr)] phone:gap-4">
         <section className="flex gap-6 rounded-2xl border border-line bg-surface p-6 phone:flex-col-reverse phone:p-4">

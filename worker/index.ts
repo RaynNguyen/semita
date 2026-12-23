@@ -1,0 +1,41 @@
+import { PLAN_INPUT, PLAN_OUTPUT, PLAN_PROMPT } from '../src/planPrompt.ts'
+
+// The website's only server code. It labels the lines of a class plan for a signed-in student and keeps nothing.
+// Cloudflare serves the site's files first and only runs this when no file matches.
+const MODEL = '@cf/google/gemma-4-26b-a4b-it'
+const DATABASE = 'https://neggevksaqqfakwhtrcd.supabase.co', KEY = 'sb_publishable_oTwkBlGfIb7e_Y1jXahKVA_ZMHdcnzr' // both public, as in src/auth.ts
+type Env = { AI: { run(model: string, input: object): Promise<{ choices?: { message?: { content?: string }; finish_reason?: string }[] }> } }
+
+const no = (status: number, error: string) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } })
+/** Only what src/plans.ts makes: a day, a cell mark or a numbered line. Free text would let anyone use the model for something else. */
+const planLine = /^(?:# (?:Top of the plan|(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{1,2}\/\d{1,2})|--|\d{1,3} .{1,300})$/u
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    if (new URL(request.url).pathname !== '/api/plan') return new Response('Not found', { status: 404 })
+    if (request.method !== 'POST') return no(405, 'Send a plan.')
+    const token = request.headers.get('Authorization') ?? ''
+    if (!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return no(401, 'Sign in again to read a plan.')
+    if (Number(request.headers.get('Content-Length') ?? 0) > PLAN_INPUT * 4) return no(413, 'This plan is too long.')
+    const text = await request.text()
+    if (!text || text.length > PLAN_INPUT) return no(413, 'This plan is too long.')
+    if (!text.split('\n').every((l) => planLine.test(l))) return no(400, 'This is not a class plan.')
+    // One question to the database answers both: is this a real login, and has this student any reads left today?
+    const count = await fetch(`${DATABASE}/rest/v1/rpc/count_plan_read`, { method: 'POST', headers: { apikey: KEY, Authorization: token, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(10_000) }).catch(() => null)
+    if (count?.status === 401 || count?.status === 403) return no(401, 'Sign in again to read a plan.')
+    const left = count?.ok ? await count.json().catch(() => null) : null
+    if (typeof left !== 'boolean') return no(503, 'Plans cannot be read right now. Try again later.')
+    if (!left) return no(429, 'You have read 20 plans today. Try again tomorrow.')
+    try {
+      const answer = await env.AI.run(MODEL, {
+        messages: [{ role: 'system', content: PLAN_PROMPT }, { role: 'user', content: text }],
+        temperature: 0, max_completion_tokens: PLAN_OUTPUT, chat_template_kwargs: { enable_thinking: false },
+      })
+      const choice = answer.choices?.[0]
+      if (typeof choice?.message?.content !== 'string' || choice.finish_reason === 'length') return no(502, 'The AI gave an unfinished answer. Try again.')
+      return Response.json({ answer: choice.message.content }, { headers: { 'Cache-Control': 'no-store' } })
+    } catch (e) {
+      return /3036|free allocation/i.test(String(e)) ? no(503, 'Semita’s free AI is used up for today. Try again tomorrow.') : no(502, 'The AI could not answer. Try again in a minute.')
+    }
+  },
+}

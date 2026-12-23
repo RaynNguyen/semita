@@ -6,7 +6,7 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, statSync, symlinkSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const parts = ['src', 'server', 'public', 'extension', 'package.json'], LANES = 4
+const parts = ['src', 'server', 'worker', 'ai/eval', 'public', 'extension', 'package.json'], LANES = 4
 const only = process.argv[2] ?? ''
 const list = readFileSync('e2e/mutants.txt', 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => {
   const [id, file, before, after, tests] = l.split(' ~~ ')

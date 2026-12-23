@@ -57,7 +57,7 @@ export function recordAnswer(state: Snapshot, answer: Answer & { q?: string }, s
 
 /** The next test the student added, for an account's countdown. */
 export const nextTest = ({ deadlines }: Pick<Snapshot, 'deadlines'>) => deadlines
-  .filter((d) => !d.done && d.day >= TODAY && (d.topics || /\b(tests?|exams?|midterms?|finals)\b/i.test(d.title))).sort((a, b) => a.day - b.day)[0]
+  .filter((d) => !d.done && d.day >= TODAY && (d.topics || d.test || /\b(tests?|exams?|midterms?|finals)\b/i.test(d.title))).sort((a, b) => a.day - b.day)[0]
 
 // Fictional numbers for the demo student. gradeWeight is a percent of the course grade.
 const DEMO_LATE_WORK = [

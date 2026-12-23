@@ -76,7 +76,7 @@ export function Homework() {
     <div ref={root} className="mx-auto max-w-[820px] px-8 pt-8 pb-12 phone:px-4 phone:pt-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-[30px] font-medium">Homework</h1>
-        <button data-add aria-expanded={adding} onClick={() => setAdding(!adding)} className={button}>Add homework</button>
+        <div className="flex gap-2"><a href="#classes/plans" className={`${button} phone:flex phone:items-center`}>Daily plans</a><button data-add aria-expanded={adding} onClick={() => setAdding(!adding)} className={button}>Add homework</button></div>
       </div>
 
       {adding && (courseIds.length ? (

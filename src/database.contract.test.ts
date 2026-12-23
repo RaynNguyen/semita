@@ -34,6 +34,16 @@ test('every column the app sends or asks for exists and is granted', async () =>
   expect([sent.insert, sent.update]).toEqual([['user_id', 'data'], ['data', 'rev']])
 })
 
+test('the daily count of plan reads exists, is only for signed-in students, and nobody can write it directly', async () => {
+  const { default: worker } = await import('../worker/index.ts?raw')
+  const name = worker.match(/\/rpc\/(\w+)`/)![1]
+  expect(sql).toContain(`create function public.${name}() returns boolean`)
+  expect(sql).toContain(`revoke execute on function public.${name}() from public, anon;`)
+  expect(sql).toContain(`grant execute on function public.${name}() to authenticated;`)
+  expect(sql).toContain('alter table public.plan_reads enable row level security;')
+  expect(sql).not.toMatch(/grant [^;]* on public\.plan_reads/)
+})
+
 test('the function that deletes an account exists and may be called', () => {
   const name = auth.match(/\.rpc\('(\w+)'/)![1]
   expect(sql).toContain(`create function public.${name}()`)

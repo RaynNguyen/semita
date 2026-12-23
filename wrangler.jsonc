@@ -5,5 +5,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "semita.ryanguyen.com", "custom_domain": true }],
+  "main": "worker/index.ts",
+  "ai": { "binding": "AI" },
   "assets": { "directory": "./dist" }
 }

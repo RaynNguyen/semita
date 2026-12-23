@@ -1,6 +1,7 @@
 import { Temporal } from '@js-temporal/polyfill'
 import { courseId, dayOf, NOW, TODAY } from '../data'
 import recorded from './recorded.json'
+import recordedPlan from './recordedPlan.json'
 import type { BusyChange, ConceptQuestion, EmailChange } from './types'
 
 const MODEL = 'mlx-community/Ministral-3-14B-Instruct-2512-4bit' // the one ai/serve.sh loads
@@ -9,9 +10,9 @@ type Json = Record<string, unknown>
 
 // The public website has no model, and nothing typed there may be sent to its host.
 const host = globalThis.location?.hostname
-const LOCAL = !host || host === 'localhost' || host === '127.0.0.1'
+export const LOCAL = !host || host === 'localhost' || host === '127.0.0.1'
 /** Real answers from the same model to the samples, saved by ai/eval/record.mjs. They go through the same checks as live ones. */
-const saved: Record<string, string> = recorded.answers
+const saved: Record<string, string> = { ...recorded.answers, ...recordedPlan.answers }
 /** The samples whose last answer came from a recording, so the screen can say so. */
 export const replayed = new Set<string>()
 export const SAMPLE_PAGE = 'sample page'
@@ -52,7 +53,7 @@ function writtenDate(quote: string): string | null {
   return date && dayOf(date) < TODAY - 31 ? on(NOW.getUTCFullYear() + 1) : date
 }
 
-async function ask(key: string, system: string, content: unknown, schema?: Json): Promise<string> {
+export async function ask(key: string, system: string, content: unknown, schema?: Json): Promise<string> {
   if (Object.hasOwn(saved, key) && !(await aiReady())) { replayed.add(key); return unfence(saved[key]) }
   replayed.delete(key)
   if (!LOCAL) throw new Error('No AI is running here.')

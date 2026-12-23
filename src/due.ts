@@ -8,9 +8,9 @@ import type { Snapshot } from './store'
 
 export { OVERDUE_DAYS }
 
-export const testKind = ({ title }: Deadline) => {
+export const testKind = ({ title, test }: Pick<Deadline, 'title' | 'test'>) => {
   const word = /\b(quiz(?:zes)?|tests?|exams?|midterms?|finals)\b/i.exec(title)?.[1].toLowerCase()
-  return !word ? null : word.startsWith('quiz') ? 'Quiz' : word.startsWith('test') ? 'Test' : 'Exam'
+  return !word ? (test ? 'Test' : null) : word.startsWith('quiz') ? 'Quiz' : word.startsWith('test') ? 'Test' : 'Exam'
 }
 
 /** The page's groups in order, empty ones left out. */

@@ -1,0 +1,137 @@
+import { useState, type FormEvent } from 'react'
+import { ExternalLink } from 'lucide-react'
+import { askPlan, CAN_READ } from './ai/plan'
+import { signIn } from './auth'
+import { Crumbs } from './Classes'
+import { courseIds, courseName, dateOf, dot, TODAY, type Course } from './data'
+import { replayed } from './ai/client'
+import { ACCOUNT, SIGN_IN } from './mode'
+import { ME } from './me'
+import { PLAN_INPUT } from './planPrompt'
+import { brief, readPlan, takeLabels, type Brief, type Plan, type PlanItem } from './plans'
+import { addPlan, newWork, type Found } from './planWork'
+import { samplePlan } from './samplePlan'
+import { getState, update, useStudy } from './state'
+
+const quiet = 'rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium disabled:opacity-40 phone:min-h-11'
+const primary = 'rounded-lg bg-accent px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-40 phone:min-h-11'
+const field = 'w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-sm'
+const outside = { target: '_blank', rel: 'noreferrer' } as const
+const date = (day: number) => dateOf(day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+const readOn = (at: number) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+const label = { test: 'Test', project: 'Project', homework: 'Homework' } as const
+const https = (text: string) => { try { const u = new URL(text.trim()); return u.protocol === 'https:' ? u.href : '' } catch { return '' } }
+
+type Result = { plan: Plan; brief: Brief; items: PlanItem[]; list: Found[] }
+
+/** Every class with its teacher's daily plan. */
+export function DailyPlans() {
+  const study = useStudy()
+  const [open, setOpen] = useState<Course | null>(null)
+  const [said, setSaid] = useState<Partial<Record<Course, string>>>({})
+  return (
+    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-12 phone:px-4 phone:pt-4">
+      <Crumbs items={[['Classes', '#classes']]} />
+      <h1 className="mt-1 font-display text-[30px] font-medium">Daily plans</h1>
+      <p className="mt-1 text-sm text-muted">Add each teacher’s plan. Semita finds the homework and tests in it, and you choose what to keep.</p>
+      {!courseIds.length && <p className="mt-6 text-sm">Add a course first. <a href="#connections" className="font-medium text-accent underline">Courses & accounts</a></p>}
+      <ul className="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface px-6 empty:hidden phone:px-4">
+        {courseIds.map((id) => {
+          const saved = study.plans?.[id]
+          return (
+            <li key={id} className="py-4">
+              <div className="flex items-center gap-3 phone:flex-wrap">
+                <span className={`size-2.5 shrink-0 rounded-full ${dot[id]}`} />
+                <div className="min-w-0 flex-1"><h2 className="font-medium break-words">{courseName[id]}</h2><p role="status" className="tnum text-sm text-muted">{said[id] ?? (saved ? `Read ${readOn(saved.read)}` : 'No plan yet')}</p></div>
+                {saved?.link && <a href={saved.link} {...outside} className={`${quiet} flex items-center gap-1.5`}>Open <ExternalLink size={14} aria-label="in a new tab" /></a>}
+                <button aria-expanded={open === id} aria-label={`${open === id ? 'Close' : saved ? 'Update' : 'Add'} the plan for ${courseName[id]}`} onClick={() => setOpen(open === id ? null : id)} className={quiet}>{open === id ? 'Close' : saved ? 'Update' : 'Add plan'}</button>
+              </div>
+              {open === id && <Reader course={id} done={(text) => { setSaid({ ...said, [id]: text }); setOpen(null) }} />}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+function Reader({ course, done }: { course: Course; done: (said: string) => void }) {
+  const saved = getState().plans?.[course]
+  const [link, setLink] = useState(saved?.link ?? '')
+  const [text, setText] = useState('')
+  const [block, setBlock] = useState(saved?.block ?? '')
+  const [choices, setChoices] = useState<{ value: string; name: string }[]>([])
+  const [state, setState] = useState<{ busy?: boolean; error?: string; result?: Result }>({})
+
+  const read = async (own: string, mine: string) => {
+    const fail = (error: string) => setState({ error })
+    if (link.trim() && !https(link)) return fail('The link must start with https://')
+    const plan = readPlan(own, mine)
+    if (!plan) return fail('No class dates found. Copy the whole plan, with its dates.')
+    const ask = plan.blocks.length ? plan.blocks.map((name) => ({ value: name, name })) : plan.two ? [{ value: '1', name: 'The first date' }, { value: '2', name: 'The second date' }] : []
+    setChoices(ask)
+    if (ask.length && !ask.some((c) => c.value === mine)) return setState({})
+    const part = brief(plan, TODAY, PLAN_INPUT)
+    if (!part.lines.length) return fail('This plan has nothing for the next three weeks.')
+    setState({ busy: true })
+    try {
+      const items = takeLabels(await askPlan(part.text), part)
+      setState({ result: { plan, brief: part, items, list: newWork(getState(), course, items) } })
+    } catch (e) { fail(e instanceof Error ? e.message : String(e)) }
+  }
+  const submit = (e: FormEvent) => { e.preventDefault(); void read(text, block) }
+
+  if (state.result) return <Review {...state.result} course={course} how={{ link: https(link) || undefined, block: choices.length ? block : undefined }} back={() => setState({})} done={done} />
+  return (
+    <form onSubmit={submit} aria-label={`Plan for ${courseName[course]}`} className="mt-4 grid gap-4 phone:gap-3">
+      <label className="grid gap-1 text-sm">Link (optional)<input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://docs.google.com/…" maxLength={500} className={field} /></label>
+      {CAN_READ && <label className="grid gap-1 text-sm">Open the plan, select all, copy, and paste it here.
+        <textarea required rows={6} value={text} onChange={(e) => { setText(e.target.value); setChoices([]); setState({}) }} className={field} /></label>}
+      {choices.length > 0 && (
+        <fieldset className="text-sm"><legend className="mb-2">This plan has two dates for each lesson. Which are yours?</legend>
+          <div className="flex flex-wrap gap-2">{choices.map((c) => <label key={c.value} className={`${quiet} flex cursor-pointer items-center gap-2`}><input type="radio" name="block" className="size-4 min-h-0! min-w-0! accent-accent" checked={block === c.value} onChange={() => setBlock(c.value)} />{c.name}</label>)}</div>
+        </fieldset>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        {CAN_READ ? <button disabled={state.busy || !text.trim() || (choices.length > 0 && !choices.some((c) => c.value === block))} className={primary}>{state.busy ? 'Reading…' : 'Find work'}</button>
+          : SIGN_IN && <button type="button" onClick={() => void signIn()} className={quiet}>Sign in to read your own</button>}
+        {!ME && !ACCOUNT && course === 'chem' && <button type="button" disabled={state.busy} onClick={() => void read(samplePlan, '')} className={CAN_READ ? quiet : primary}>Try a sample plan</button>}
+        <p role="status" className="sr-only">{state.busy ? 'Reading the plan' : ''}</p>
+      </div>
+      {state.error && <p role="alert" className="text-sm text-miss">{state.error}</p>}
+      {ACCOUNT && <p className="text-xs text-muted">Four weeks of the plan go to an AI at Cloudflare. <a href="#privacy" className="underline">Privacy</a></p>}
+    </form>
+  )
+}
+
+/** Nothing is added until the student presses the button. */
+function Review({ plan, brief: part, items, list, course, how, back, done }: Result & { course: Course; how: { link?: string; block?: string }; back: () => void; done: (said: string) => void }) {
+  // A line only the word check found starts unticked, and leaving it so is not a refusal.
+  const [ticked, setTicked] = useState(() => new Set(list.filter((x) => !x.check)))
+  const tick = (x: Found) => { const next = new Set(ticked); if (!next.delete(x)) next.add(x); setTicked(next) }
+  const known = items.filter((x) => x.day >= TODAY).length - list.length
+  const save = () => {
+    const yes = list.filter((x) => ticked.has(x)), refused = list.filter((x) => !ticked.has(x) && !x.check)
+    update(addPlan(getState(), course, plan, part, items, yes, refused, how, Date.now()))
+    done(yes.length ? `${yes.length} added to Homework` : 'Plan saved')
+  }
+  return (
+    <section aria-label={`Found in ${courseName[course]}`} className="mt-4">
+      <h3 className="font-medium">{list.length ? 'Is this right?' : 'Nothing new to add.'}</h3>
+      <p className="tnum text-sm text-muted">{[known > 0 && `${known} already in Homework or left out before.`, replayed.has(part.text) && 'Recorded answer from Gemma 4 26B to a made-up plan.', part.cut && 'The plan is long, so its last days were not read.'].filter(Boolean).join(' ')}</p>
+      <ul className="mt-2 divide-y divide-line">
+        {list.map((x, i) => (
+          <li key={i}><label className="flex cursor-pointer items-start gap-3 py-3 text-sm">
+            <input type="checkbox" checked={ticked.has(x)} onChange={() => tick(x)} className="mt-0.5 size-5 min-h-0! min-w-0! shrink-0 accent-accent" />
+            <span className="min-w-0 flex-1">
+              <span className="block break-words"><span className={`mr-1.5 rounded px-1.5 py-0.5 text-xs font-medium ${x.kind === 'test' ? 'bg-miss-wash text-miss' : 'bg-surface-2 text-muted'}`}>{label[x.kind]}</span><span className="font-medium">{x.title}</span>{x.check && <span className="ml-1.5 text-miss">Check this one</span>}</span>
+              {x.quote !== x.title && <span className="mt-1 block break-words text-muted">“{x.quote.length > 160 ? x.quote.slice(0, 160) + '…' : x.quote}”</span>}
+            </span>
+            <span className="tnum shrink-0 text-right">{x.was && <span className="block text-muted line-through">{date(x.was.day)}</span>}{date(x.day)}</span>
+          </label></li>
+        ))}
+      </ul>
+      <div className="mt-3 flex gap-2"><button onClick={save} className={primary}>{ticked.size ? `Add ${ticked.size} to Homework` : 'Save plan'}</button><button onClick={back} className={quiet}>Back</button></div>
+    </section>
+  )
+}

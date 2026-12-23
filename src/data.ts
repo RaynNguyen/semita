@@ -31,7 +31,7 @@ export const before: Session[] = [
 export const demoWeek: Study[] = before.map((s) =>
   s.id === 'lab' ? { ...s, beforeDay: 3 } : s.id === 'se' ? { ...s, skill: 'SE', mastery: 0.41 } : s.id === 'prev' ? { ...s, topic: 'Statistics 5.1' } : s)
 
-export type Deadline = { day: number; title: string; course: Course; src?: string; edited?: boolean; topics?: string[]; done?: boolean } // done: ticked off in Homework; topics: what a test covers; src: its id in Schoology; edited: an email changed it, so a sync leaves it alone
+export type Deadline = { day: number; title: string; course: Course; src?: string; edited?: boolean; topics?: string[]; done?: boolean; test?: true } // test: a class plan says it is one, whatever its title; done: ticked off in Homework; topics: what a test covers; src: its id in Schoology; edited: an email changed it, so a sync leaves it alone
 export const deadlines: Deadline[] = [
   { day: 3, title: 'Lab 3 report due', course: 'chem' },
   { day: 4, title: 'Vocab quiz', course: 'span' },

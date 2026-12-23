@@ -13,7 +13,7 @@ save-11 ~~ src/cloud.ts ~~     week.roll()⏎    remember({ ...r, rev: row.rev, 
 save-12 ~~ src/cloud.ts ~~     if (await net.user() !== user) throw new CloudError('auth')⏎ ~~  ~~ src/account.int.test.ts
 save-13 ~~ src/store/index.ts ~~ export function save(snapshot: Snapshot) {⏎  load() ~~ export function save(snapshot: Snapshot) { ~~ src/store/index.test.ts src/state.test.ts
 save-14 ~~ src/state.ts ~~ REAL && state.weekStart ~~ state.weekStart ~~ src/state.test.ts
-save-15 ~~ src/store/index.ts ~~ markers, later, school, courses: taken, ...(week ~~ markers, school, courses: taken, ...(week ~~ src/old-saves.test.ts
+save-15 ~~ src/store/index.ts ~~ markers, later, school, plans, courses: taken, ...(week ~~ markers, school, plans, courses: taken, ...(week ~~ src/old-saves.test.ts
 save-16 ~~ src/store/index.ts ~~ startPlan = false, ~~ startPlan, ~~ src/old-saves.test.ts
 save-17 ~~ src/store/index.ts ~~ !Number.isNaN(date.getTime()) && date.toISOString() === item ? date : item ~~ date ~~ src/message.fuzz.test.ts
 who-1 ~~ src/cloud.ts ~~ if (r || storage.getItem('semita.owner') !== user) week.reset() ~~  ~~ src/cloud.test.ts src/cloud.prop.test.ts
@@ -151,3 +151,19 @@ sweep-13 ~~ src/sync.ts ~~ day <= LAST_DATE_DAY ~~ day < LAST_DATE_DAY ~~ src/sy
 sweep-14 ~~ src/school.ts ~~ dayOf(w.on) <= LAST_DATE_DAY ~~ dayOf(w.on) < LAST_DATE_DAY ~~ src/school.test.ts
 odd-1 ~~ src/data.ts ~~ ?? courseId(name.split(/\s*:\s/)[0]) ~~  ~~ src/school.layouts.test.ts
 odd-2 ~~ src/school.ts ~~ on: twin.on, title: twin.title ~~ on: twin.on ~~ src/school.layouts.test.ts
+daily-1 ~~ src/plans.ts ~~ (due) { const day ~~ (false) { const day ~~ src/plans.test.ts
+daily-2 ~~ src/plans.ts ~~ |\S+@\S+\.\w+/g ~~ /g ~~ src/plans.test.ts
+daily-3 ~~ src/plans.ts ~~ other > first && other - first < 8 ? ~~ false ? ~~ src/plans.test.ts
+daily-4 ~~ src/plans.ts ~~ if (size + length > max) ~~ if (false) ~~ src/plans.test.ts
+daily-5 ~~ src/plans.ts ~~ ?? after[0] ?? dates.at(-1) ~~ ?? dates[0] ~~ src/plans.test.ts
+daily-6 ~~ src/plans.ts ~~ >= own.length / 2 ? m[3] ~~ >= 0 ? m[3] ~~ src/plans.test.ts
+daily-7 ~~ src/plans.ts ~~ found.some((x) => x.quote === text) || ~~  ~~ src/plans.test.ts
+daily-8 ~~ src/plans.ts ~~ && (!m || !n || m === n || m.startsWith(n) || n.startsWith(m)) ~~  ~~ src/plans.test.ts
+daily-9 ~~ src/planWork.ts ~~ && !state.picks?.[goneKey({ ...x, course })] ~~  ~~ src/planWork.test.ts
+daily-10 ~~ src/planWork.ts ~~ , ...(d.src && { edited: true }) ~~  ~~ src/planWork.test.ts
+daily-11 ~~ src/planWork.ts ~~ || (x.kind === 'test' && !!testKind(d)) ~~  ~~ src/planWork.test.ts
+daily-12 ~~ worker/index.ts ~~ if (!left) return ~~ if (false) return ~~ src/worker.test.ts
+daily-13 ~~ worker/index.ts ~~ if (!text.split('\n').every((l) => planLine.test(l))) return ~~ if (false) return ~~ src/worker.test.ts
+daily-14 ~~ worker/index.ts ~~ if (typeof left !== 'boolean') return ~~ if (false) return ~~ src/worker.test.ts
+daily-15 ~~ src/progress.ts ~~ || d.test ~~  ~~ src/planWork.test.ts
+daily-16 ~~ src/store/index.ts ~~ later, school, plans, courses: taken, ...(week ~~ later, school, courses: taken, ...(week ~~ src/planWork.test.ts

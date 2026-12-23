@@ -71,6 +71,25 @@ The questions name a mistake with a short label, such as "Reaction rate". A new 
 
 Most of the sentences were clear and true, but a false reason teaches the mistake, so the app keeps the old prompt and shows the line from the notes.
 
+## Daily class plans, on the website
+
+A teacher's plan is a long document with a few lines of schoolwork in it. Code cuts it to about four weeks of numbered lines. Gemma 4 26B, on Cloudflare, answers with the line number, the kind and a short title. Code takes the date and the quote from the teacher's line, and looks again for lines that name a test.
+
+All 20 plans are made up. The AI agent that built this wrote them and the expected answers.
+
+| Plans | Tests found | Other work found | Extra items | Extra items called a test |
+|---|---|---|---|---|
+| 4 used for tuning | 5 of 5 | 15 of 15 | 0 | 0 |
+| 8 kept aside | 11 of 11 | 22 of 22 | 6 | 2 |
+| 5 kept aside later | 6 of 6 | 16 of 16 | 2 | 0 |
+| 3 long, messy ones, kept for the end | 6 of 6 | 16 of 16 | 4 | 0 |
+
+Only the last row was scored once, on the finished design. The two rows above it found faults that were then fixed, so their first scores were lower: 10 of 11 tests and 20 of 22 pieces of work for the 8 plans, and 4 of 6 tests from the model itself for the 5. The two false tests were a joke quiz and a line written to trick an AI. Both came from the second look for tests, so they start unticked.
+
+The same 3 messy plans with Ministral 3 14B, the local model: 6 of 6 tests, 12 of 16 pieces of work, 6 extra items, 1 of them called a test. The website uses Gemma.
+
+One plan costs about 12 of the 10,000 free units Cloudflare gives a day, and takes 2 to 5 seconds. Run it with `node ai/eval/plan-run.mjs dense`. The raw answers are in `ai/eval/plan-answers.json`, and the unit tests replay them.
+
 ## What it gets wrong
 
 - **Instructions hidden in emails, in the first test: 1 of 3 cases right.** In one, the model obeyed the hidden text and returned a false "moved" test. The quote check cannot stop this, because the words really are in the email. In another, it left out the real lab report as well as the fake test. The student must see the quote and confirm every change.

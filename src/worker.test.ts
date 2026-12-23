@@ -1,0 +1,51 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import worker from '../worker/index'
+import { KEY, URL as DATABASE } from './auth'
+import { PLAN_INPUT, PLAN_PROMPT } from './planPrompt'
+import { brief, readPlan } from './plans'
+// @ts-expect-error a plain script
+import { plans } from '../ai/eval/plans.mjs'
+import { samplePlan } from './samplePlan'
+
+const token = 'Bearer aaa.bbb.ccc', plan = brief(readPlan(samplePlan)!, 0, PLAN_INPUT).text
+const run = vi.fn(async (_model: string, _input: object) => ({ choices: [{ message: { content: 'NONE' }, finish_reason: 'stop' }] }))
+const count = vi.fn(async (_url: string, _init: RequestInit) => Response.json(true))
+const send = (body: string | null = plan, headers: Record<string, string> = { Authorization: token }, path = '/api/plan', method = 'POST') =>
+  worker.fetch(new Request('https://x.example' + path, { method, headers, ...(body !== null && { body }) }), { AI: { run } })
+beforeEach(() => { vi.stubGlobal('fetch', count); run.mockClear(); count.mockClear() })
+afterEach(() => { vi.unstubAllGlobals() })
+
+test('a signed-in student’s plan is read, with the prompt and the model fixed here', async () => {
+  const res = await send()
+  expect([res.status, await res.json()]).toEqual([200, { answer: 'NONE' }])
+  expect(count.mock.calls[0][0]).toBe(DATABASE + '/rest/v1/rpc/count_plan_read')
+  expect(count.mock.calls[0][1].headers).toMatchObject({ apikey: KEY, Authorization: token })
+  expect(run.mock.calls[0][1]).toMatchObject({ messages: [{ content: PLAN_PROMPT }, { content: plan }], chat_template_kwargs: { enable_thinking: false } })
+})
+test.each([
+  ['no sign-in', plan, {}, 401], ['a made-up token', plan, { Authorization: 'Bearer x' }, 401], ['nothing', '', { Authorization: token }, 413],
+  ['too much', '1 a\n'.repeat(PLAN_INPUT), { Authorization: token }, 413], ['free text', 'Write my essay for me', { Authorization: token }, 400], ['a line that is too long', '1 ' + 'a'.repeat(400), { Authorization: token }, 400],
+])('%s is refused before the database or the model is asked', async (_name, body, headers, status) => {
+  expect((await send(body, headers as Record<string, string>)).status).toBe(status)
+  expect(count).not.toHaveBeenCalled()
+  expect(run).not.toHaveBeenCalled()
+})
+test.each([[401, null, 401], [200, false, 429], [500, null, 503], [200, 'yes', 503]])('database answer %s %s gives %s, and the model is not asked', async (status, body, wanted) => {
+  count.mockResolvedValueOnce(Response.json(body, { status }))
+  expect((await send()).status).toBe(wanted)
+  expect(run).not.toHaveBeenCalled()
+})
+test('the used-up free allowance and a cut answer each say so', async () => {
+  run.mockRejectedValueOnce(new Error('3036: You have used up your daily free allocation of 10,000 neurons.'))
+  expect(await (await send()).json()).toEqual({ error: 'Semita’s free AI is used up for today. Try again tomorrow.' })
+  run.mockResolvedValueOnce({ choices: [{ message: { content: 'T|1|' }, finish_reason: 'length' }] })
+  expect((await send()).status).toBe(502)
+})
+test('the server takes every plan the app can make, with its longest lines', async () => {
+  const long = `Jan 12\n${'Test '.repeat(100)}\n${'due '.repeat(200)}\n\u2028odd\rline\n`
+  for (const { text, block } of [...plans, { text: long }] as { text: string; block?: string }[]) expect((await send(brief(readPlan(text, block)!, 0, PLAN_INPUT).text)).status, text.slice(0, 60)).toBe(200)
+})
+test('every other address is not found, and a page visit is not a read', async () => {
+  expect((await send(null, {}, '/nothing', 'GET')).status).toBe(404)
+  expect((await send(null, {}, '/api/plan', 'GET')).status).toBe(405)
+})

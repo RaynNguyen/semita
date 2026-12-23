@@ -14,7 +14,7 @@
 4. Open **Practice**, start the planned review and pick a wrong answer to see which mistake it stands for.
 5. Open **Inbox** and press **Read this email** to see a test date found in an email.
 
-Everything in the demo is made up: Linh, the emails, the grades and the school files. Its clock is fixed at Monday, January 11, 2027, 4:00 PM. Until you sign in, nothing you type or upload is sent to a server. The website has no AI running, so the sample emails and notes replay answers recorded from the real model.
+Everything in the demo is made up: Linh, the emails, the grades and the school files. Its clock is fixed at Monday, January 11, 2027, 4:00 PM. Until you sign in, nothing you type or upload is sent to a server, so the sample emails, notes and class plan replay answers recorded from the real models. Signed in, you can paste your own teachers' daily plans.
 
 ## What it does
 
@@ -35,7 +35,7 @@ Everything in the demo is made up: Linh, the emails, the grades and the school f
 
 ## How it works
 
-Semita is a React and TypeScript app. The demo has no database. Signed-in weeks are saved in Supabase, where each student can reach only their own row. I wanted to rely on AI as little as possible, so one open model, Ministral 3 14B, only reads text and photos and drafts questions from notes. Plain code does the planning and marking, and you confirm before anything the AI read changes your week.
+Semita is a React and TypeScript app. The demo has no database. Signed-in weeks are saved in Supabase, where each student can reach only their own row. I wanted to rely on AI as little as possible, so open models only read text and photos and draft questions from notes: Gemma 4 26B reads class plans on the website, and Ministral 3 14B does the rest on your own computer. Plain code does the planning and marking, and you confirm before anything the AI read changes your week.
 
 ```mermaid
 flowchart TD
@@ -57,6 +57,7 @@ flowchart TD
 | Simple busy phrases: "the next 2 days", "tomorrow 4 to 6" | Code: `src/busy.ts` |
 | Other sentences about busy days or a moved test | AI reads, code checks the dates |
 | Finding work in an email | AI reads, code drops any item whose quote is not in the email |
+| Finding work in a teacher's daily plan | Code cuts the plan to four weeks of numbered lines, AI names the lines with work, code works out the dates and looks again for tests |
 | Copying notes and drafting questions | AI drafts, code drops questions without a quote or four different answers |
 | Moving sessions and writing "Why here?" | Code: `src/engine/planner.ts` |
 | Practice questions, answers and mistakes | Code: `src/engine/questions.ts`, `src/drills.ts` |
@@ -78,7 +79,7 @@ npm run dev
 
 Open the address it prints, normally `http://localhost:5173`.
 
-**Test it:** `npm test` runs 535 unit tests in 73 files. Some try random weeks, saves, school pages, calendars and damaged files, new ones on every run, and one works out every practice answer a second way. One test is marked as a known fault: adding the same file again brings back work an email had moved (private copy only). The browser tests in `e2e/` walk through whole visits in Chrome and Safari's engine: the demo, a new student, a week of homework, a phone, two devices, a shared computer, backups, a bad connection, and the extension on made-up school sites. `node e2e/mutants.mjs` breaks the code in 152 places, one at a time, to check that a test notices each, and `e2e/mutants-browser.mjs` does the same to the extension. No test contacts a real service. `npm run build` checks the types and builds the app.
+**Test it:** `npm test` runs 597 unit tests in 76 files. Some try random weeks, saves, school pages, calendars and damaged files, new ones on every run, and one works out every practice answer a second way. One test is marked as a known fault: adding the same file again brings back work an email had moved (private copy only). The browser tests in `e2e/` walk through whole visits in Chrome and Safari's engine: the demo, a new student, a week of homework, a phone, two devices, a shared computer, backups, a bad connection, and the extension on made-up school sites. `node e2e/mutants.mjs` breaks the code in 168 places, one at a time, to check that a test notices each, and `e2e/mutants-browser.mjs` does the same to the extension. No test contacts a real service. `npm run build` checks the types and builds the app.
 
 **Add the AI (optional):** this needs an Apple silicon Mac, Python 3.12 and a download of several gigabytes. The model server listens only on your Mac and refuses other websites. Steps are in [ai/README.md](ai/README.md).
 
@@ -93,6 +94,8 @@ These scores are on made-up cases the model had not been tuned on:
 | Short, plain emails, every item right | 40 of 40 |
 | Harder ordinary emails, every item right | 10 of 14 |
 | Emails with a hidden trick for the AI, every item right | 10 of 10 |
+| Messy class plans (Gemma 4 26B): tests found | 6 of 6 |
+| Messy class plans: other work found | 16 of 16, plus 4 extra lines |
 | Sentences about busy days | 5 of 5 |
 | Lines of notes copied exactly | 14 of 14 |
 | Drafted questions that passed the code checks | 15 of 16 |
@@ -110,9 +113,10 @@ It still makes mistakes. The reader misses or mislabels some ordinary schoolwork
 - **Order can slip.** A later topic on a free day stays there, even when an earlier one has to move behind it.
 - **Devices.** The phone layout was tested in phone-sized browser windows, not on a real phone. Screen readers are not tested; an automatic axe-core check of 11 screens found no unnamed buttons or contrast problems.
 - **The extension is new.** It has been used at one real school, mine, on one login. Other schools' pages may differ. PowerSchool's terms do not allow automated reading without permission, so ask your school first.
-- **Not built:** Gmail reading and a hosted AI. The AI does not run on the website, signed in or not.
+- **Daily plans are pasted.** Semita cannot open a teacher's document by itself, and it notices a changed plan only when you paste it again. If Schoology later lists the same work under a different name, you see it twice. The three messy plans it was scored on are made up. All students share a small free AI allowance, and each can read 20 plans a day.
+- **Not built:** Gmail reading. On the website, the AI reads class plans only. Emails, notes and photos need the local model.
 
-**Privacy:** without signing in, your week, answers and settings stay in this browser. Signed in, they are also saved in a Supabase database in Singapore. Other students cannot open them, but I own the database and could technically see them. With the local AI, emails and photos go only to the model on your own computer. Nothing loads from YouTube until you open a topic’s previews or press play. YouTube then sees that visit like any other.
+**Privacy:** without signing in, your week, answers and settings stay in this browser. Signed in, they are also saved in a Supabase database in Singapore. Other students cannot open them, but I own the database and could technically see them. When you paste a daily plan, about four weeks of its lines go to an AI model at Cloudflare, without links, email addresses or names written like "Ms. Lee". Cloudflare [says](https://developers.cloudflare.com/workers-ai/platform/data-usage/) it does not keep the text or train on it. With the local AI, emails and photos go only to the model on your own computer. Nothing loads from YouTube until you open a topic’s previews or press play. YouTube then sees that visit like any other.
 
 ## Prior work and AI assistance
 

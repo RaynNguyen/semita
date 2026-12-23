@@ -4,6 +4,7 @@ const parts = [
   ['Who can see it', 'Other students cannot. The person who runs Semita owns the database and can technically see what is in it.'],
   ['What Google gives', 'Your name, email address, profile picture link and Google account number. Nothing else from your Google account. Supabase also keeps sign-in records, which can include your IP address and browser.'],
   ['Schoology and PowerSchool', 'Only if you use the Semita browser extension. It reads your own courses, grades, assignments, course links, and your teachers’ names, emails and rooms while you are signed in there. It never sees your password. Your name there stays in that browser, to ask “Is this you?”. The rest is kept there and saved with your week. Disconnect in Courses & accounts deletes it from both.'],
+  ['Daily plans', 'Only when you paste one. About four weeks of its lines go to an open AI model at Cloudflare, which finds the homework and tests. Email addresses, links and names written like “Ms. Lee” are taken out first; other names in the plan are not. Semita does not keep the text, and Cloudflare says it does not store it or train on it. Your week keeps the lesson titles, the work found and the link.'],
   ['YouTube', 'Video pictures load from YouTube’s image server. The player loads only when you play or preview a video.'],
   ['Deleting it', 'Open Settings and choose Delete account. Your login and saved week are removed, online and on that device. Another device you signed in on keeps its copy until you sign out there. Files you exported stay with you.'],
 ]

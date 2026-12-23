@@ -4,6 +4,7 @@ import { channels } from './channels'
 import { courseIds, courseName, dateOf, DAYS, dayOf, dot, fmtTime, isoOf, LAST_DATE_DAY, TODAY } from './data'
 import { TopicPage } from './TopicPage'
 import { apClass, apsFor, classes, courseFor, keyOf, knownIn, linkTo, makeTest, maps, markKnown, markUnknown, pace, planKeys, plannedFor, sessionTitle, statusAt, testsFor, topicOf, topicsOf, type Status, type Unit, type Video } from './topics'
+import { DailyPlans } from './DailyPlans'
 import { ACCOUNT } from './mode'
 import { CourseDetails, courseLink } from './SchoolPage'
 import { about } from './school'
@@ -50,10 +51,11 @@ function ClassList() {
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <div className="flex items-center justify-between gap-6 phone:flex-wrap phone:gap-3">
         <h1 className="font-display text-[30px] font-medium">Classes</h1>
+        <div className="flex flex-wrap items-center gap-3"><a href="#classes/plans" className="rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium phone:flex phone:min-h-11 phone:items-center">Daily plans</a>
         <select aria-label="Add an AP class" value="" onChange={(e) => { update({ aps: [...aps, e.target.value] }); setGone(null) }} className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium">
           <option value="" disabled>Add an AP class</option>
           {Object.keys(channels).filter((ap) => !aps.includes(ap)).map((ap) => <option key={ap}>{ap}</option>)}
-        </select>
+        </select></div>
       </div>
       {gone && <p role="status" className="mt-4 flex items-center gap-3 text-sm text-muted">AP {gone.ap} removed. <button onClick={() => { update({ aps: gone.before }); setGone(null) }} className={quiet}>Undo</button></p>}
       {!aps.length && <p className="mt-6 text-muted">Add your AP classes to see their units and videos.</p>}
@@ -310,6 +312,7 @@ function UnitPage({ ap, unit }: { ap: string; unit: Unit }) {
 
 /** #classes, #classes/Chemistry, /6, /6.4 and /6.4/video. A path that names nothing goes to the closest page above it. */
 export function Classes({ path }: { path: string[] }) {
+  if (path[0] === 'plans') return <DailyPlans />
   const own = path[0] === 'course' && courseIds.find((id) => id === path[1])
   if (own) return <CourseDetails id={own} />
   const ap = Object.keys(channels).find((x) => encodeURIComponent(x) === path[0] || x === path[0]), at = path[1] ?? ''

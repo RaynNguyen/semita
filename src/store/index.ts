@@ -3,6 +3,7 @@ import type { Course, Deadline, Taken } from '../data'
 import type { Answer, Event, History, Study } from '../engine/types'
 import type { Saved } from '../topics'
 import type { School } from '../school'
+import type { ClassPlan } from '../planWork'
 import { ACCOUNT } from '../mode'
 
 export type Snapshot = {
@@ -21,6 +22,7 @@ export type Snapshot = {
   picks?: Record<string, Course | 'skip'> // the course the student chose for Schoology work that names none
   grades?: Partial<Record<Course, string>> // from PowerSchool
   school?: School // from the browser extension
+  plans?: Partial<Record<Course, ClassPlan>> // teachers' daily plans
   courses?: Taken[] // the student's own list; absent until they change it
   aps?: string[] // AP classes on the Classes screen
   topics?: Record<string, Saved> // notes, questions and progress, by topic
@@ -75,6 +77,12 @@ function validSchool(s: unknown) {
     Array.isArray(s.history) && s.history.every(h => words(h) && typeof (h as Record<string, unknown>).course === 'string' && typeof (h as Record<string, unknown>).grade === 'string')
 }
 
+const dated = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v))
+function validPlan(p: unknown) {
+  return record(p) && typeof p.read === 'number' && (p.link === undefined || String(p.link).startsWith('https:')) && (p.block === undefined || typeof p.block === 'string') &&
+    [p.lessons, p.work].every(l => Array.isArray(l) && l.every(x => record(x) && dated(x.on) && typeof x.title === 'string'))
+}
+
 function decode(raw: string): Snapshot {
   let value: unknown
   try {
@@ -88,7 +96,7 @@ function decode(raw: string): Snapshot {
     throw new Error('Semita save contains invalid JSON or dates.')
   }
   if (!record(value) || value.version !== version) throw new Error('Unsupported Semita save version.')
-  const { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan = false, explain = 'diagram', weekStart, events, picks, grades, aps, topics, markers, later, school, courses: taken } = value
+  const { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan = false, explain = 'diagram', weekStart, events, picks, grades, aps, topics, markers, later, school, plans, courses: taken } = value
   if (!Array.isArray(plan) || !plan.every(validSession) ||
       !Array.isArray(answers) || !answers.every(a => record(a) && typeof a.correct === 'boolean' &&
         typeof a.sure === 'boolean' && (a.skill === undefined || typeof a.skill === 'string') &&
@@ -99,7 +107,7 @@ function decode(raw: string): Snapshot {
       !Array.isArray(blocked) || !blocked.every(d => integer(d, 0, 6)) ||
       !Array.isArray(deadlines) || !deadlines.every(d => record(d) && integer(d.day, -100000, 100000) &&
         typeof d.title === 'string' && courses.includes(d.course as string) &&
-        (d.src === undefined || typeof d.src === 'string') && (d.edited === undefined || typeof d.edited === 'boolean') && (d.done === undefined || typeof d.done === 'boolean') &&
+        (d.src === undefined || typeof d.src === 'string') && (d.edited === undefined || typeof d.edited === 'boolean') && (d.done === undefined || typeof d.done === 'boolean') && (d.test === undefined || d.test === true) &&
         (d.topics === undefined || Array.isArray(d.topics) && d.topics.every(k => typeof k === 'string'))) ||
       (events !== undefined && !(Array.isArray(events) && events.every(e => record(e) && typeof e.title === 'string' && (e.own === undefined || e.own === true) &&
         integer(e.day, 0) && integer(e.start, 0, 1439) && integer(e.dur, 1, 1440)))) ||
@@ -109,6 +117,7 @@ function decode(raw: string): Snapshot {
         typeof c.name === 'string' && c.name.trim() !== '' && (c.off === undefined || typeof c.off === 'boolean')) &&
         new Set(taken.map(c => c.id)).size === taken.length)) ||
       (school !== undefined && !validSchool(school)) ||
+      (plans !== undefined && !(record(plans) && Object.entries(plans).every(([c, p]) => courses.includes(c) && validPlan(p)))) ||
       (aps !== undefined && !(Array.isArray(aps) && aps.every(a => typeof a === 'string'))) ||
       (topics !== undefined && !(record(topics) && Object.values(topics).every(validTopic))) ||
       (later !== undefined && !(Array.isArray(later) && later.every(k => typeof k === 'string'))) ||
@@ -118,7 +127,7 @@ function decode(raw: string): Snapshot {
       typeof startPlan !== 'boolean' || (explain !== 'diagram' && explain !== 'text') ||
       (weekStart !== undefined && (typeof weekStart !== 'string' || Number.isNaN(Date.parse(weekStart)))))
     throw new Error('Corrupt Semita save. Check every field.')
-  return { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan, explain, events, picks, grades, aps, topics, markers, later, school, courses: taken, ...(weekStart !== undefined && { weekStart }) } as Snapshot
+  return { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan, explain, events, picks, grades, aps, topics, markers, later, school, plans, courses: taken, ...(weekStart !== undefined && { weekStart }) } as Snapshot
 }
 
 export function load(): Snapshot | null {
