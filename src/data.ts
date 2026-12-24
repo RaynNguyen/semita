@@ -97,6 +97,8 @@ export const dot: Record<Course, string> = {
 }
 
 const subjects = [['stats', /\bstat(s|istics)?\b/i], ['chem', /\bchem(istry)?\b/i], ['lit', /\b(lit(erature)?|english)\b/i], ['span', /\bspan(ish)?\b/i], ['calc', /\b(pre-?)?calc(ulus)?\b/i], ['econ', /\b(econ(omics)?|(macro|micro)(economics)?)\b/i]] as const
+/** The one subject a name belongs to: Macroeconomics and Economics are both "econ", and Home Economics or macro photography is not. */
+export const subjectOf = (name: string) => { if (/\bhome econ|\b(macro|micro)[ -]?(photo|bio)/i.test(name)) return null; const hit = subjects.filter(([, re]) => re.test(name)); return hit.length === 1 ? hit[0][0] : null }
 const words = (text: string) => ` ${text.toLowerCase().split(/[^\p{L}\p{M}\p{N}+#]+/u).filter((w) => w && !/^(ap|ib|honou?rs)$/.test(w)).join(' ')} `
 /** Free text from an import or an email to one of the student's courses, or null so they can choose. A course's full name wins; a typed-in course and a subject that both fit are a choice. */
 export const courseId = (text: string): Course | null => {

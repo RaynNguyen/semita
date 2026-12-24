@@ -1,6 +1,6 @@
 // No imports: the website's server reads this file too.
 /** The longest input the server accepts, in characters, and the longest answer, in tokens. */
-export const PLAN_INPUT = 9000, PLAN_OUTPUT = 900
+export const PLAN_INPUT = 9000, PLAN_OUTPUT = 1500
 
 export const PLAN_PROMPT = `Find the schoolwork in a teacher's class plan.
 Input: "# Tue 9/8" opens a class day. Each line under it has a number. "--" starts the next table cell.

@@ -3,13 +3,13 @@ export const samplePlan = `AP Chemistry daily plan
 
 Fri 8 Jan
 Block 5.1: Reaction rates
-We measure how fast a reaction goes.
+Today we time how quickly two liquids react.
 Practice set 5.1, due Tuesday 12 January.
 
 Tue 12 Jan
 Block 5.2: Rate laws
 Find a rate law from a table of trials.
-Watch the 5.3 video and take notes.
+Homework: watch the 5.3 video and take notes.
 
 Thu 14 Jan
 Lab 3: Clock reaction

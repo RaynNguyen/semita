@@ -37,13 +37,17 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await demo.getByRole('button', { name: 'Add the plan for Spanish' }).click(); await demo.setViewportSize({ width: w, height: 640 })
   ok(!(await demo.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1)), `${w} demo: with a plan form open on a short screen, only the page's own area scrolls (no blank space under the app)`)
   await demo.setViewportSize({ width: w, height: h }); await demo.getByRole('button', { name: 'Add the plan for AP Chemistry' }).click()
-  await demo.getByRole('button', { name: 'Try a sample plan' }).click()
-  await demo.getByText('Is this right?').waitFor()
-  let text = await demo.locator('main').innerText()
-  ok(/Recorded answer from Gemma/.test(text) && /1 already in Homework/.test(text), `${w} demo: says it is a recording, and the lab already in Homework is not offered again`)
-  await demo.screenshot({ path: `${S}${w}-plans-demo.png`, fullPage: true })
-  await demo.getByRole('button', { name: /^Add \d+ to Homework$/ }).click()
-  await demo.goto(base + '#homework'); ok((await demo.locator('main').innerText()).includes('Short quiz'), `${w} demo: the quiz is in Homework`)
+  let text = ''
+  // A sample with no recorded answer fails this part and lets the rest run.
+  try {
+    await demo.getByRole('button', { name: 'Try a sample plan' }).click()
+    await demo.getByText('Is this right?').waitFor({ timeout: 5000 })
+    text = await demo.locator('main').innerText()
+    ok(/Recorded answer from Gemma/.test(text) && /1 already in Homework/.test(text) && /Watch 5\.3 video/.test(text), `${w} demo: says it is a recording, finds the homework line, and the lab already in Homework is not offered again`)
+    await demo.screenshot({ path: `${S}${w}-plans-demo.png`, fullPage: true })
+    await demo.getByRole('button', { name: /^Add \d+ to Homework$/ }).click()
+    await demo.goto(base + '#homework'); ok((await demo.locator('main').innerText()).includes('Short quiz'), `${w} demo: the quiz is in Homework`)
+  } catch (e) { ok(false, `${w} demo: the sample plan is read: ${e.message.split('\n')[0]}`) }
 
   const page = await open(true), sent = []
   let planGate = null, answer = { status: 503, json: { error: 'Semita’s free AI is used up for today. Try again tomorrow.' } }
@@ -175,7 +179,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     [MANY]: [...Array.from({ length: 12 }, (_, i) => ({ sheetId: i + 1, title: `Unit ${i + 1}`, sheetType: 'GRID', values: [['Just notes']] })), { sheetId: 13, title: longName, sheetType: 'GRID', values: grid(['Mar 2', 'Sagas', 'Read saga 1'], ['Mar 4', 'Saga quiz'], ['Mar 9', 'Myths']) }],
   }
   // Like Google, it gives only the fields asked for. It refuses the whole request when one of the tabs has no cells, which is the worst Google could do.
-  await page.route(/sheets\.googleapis\.com\/v4\/spreadsheets\/1(Tt|Pp|Bb|Ll|Cc|Mm)/, (r) => {
+  await page.route(/sheets\.googleapis\.com\/v4\/spreadsheets\/1(Tt|Pp|Bb|Ll|Cc|Mm|Kk|Nn|Oo)/, (r) => {
     const u = new URL(r.request().url()), tabs = books[u.pathname.split('/')[3]], names = u.searchParams.getAll('ranges'), found = names.map((name) => tabs.find((t) => `'${t.title}'` === name)?.values)
     tabAsked.push(decodeURIComponent(u.search))
     const fields = /properties\((.*)\)/.exec(u.searchParams.get('fields') ?? '')?.[1].split(',')
@@ -203,11 +207,275 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   ok(await says('From the tab “Period 1”.'), `${w} the tab that was read is named`)
   got = await readOf(sheetOf(TERMS, 8)); ok(got === term2 && await says('From the tab “Term 2”.') && !tabAsked[1].includes('Last year'), `${w} a link that opens a hidden tab reads the one with classes now, and never the hidden one: ${tabAsked[1]}`)
   got = await readOf(sheetOf(BREAK, 0)); ok(got === '# Mon 3/8\n1 Class: Novel\n2 HW: Read chapter 1\n# Wed 3/10\n3 Class: Novel quiz\n# Mon 3/15\n4 Class: Novel talk', `${w} days after a term ends, the tab with classes to come is read: ${JSON.stringify(got)}`)
-  got = await readOf(sheetOf(LATE, 5)); ok(got === '# Fri 2/26\n1 Class: Satire review\n2 HW: Fix the essay', `${w} when no class comes soon, the tab with the last class is read: ${JSON.stringify(got)}`)
   got = await readOf(sheetOf(CHART, 0)); ok(got === '# Tue 3/2\n1 Class: Fables\n2 HW: Read fable 1\n# Thu 3/4\n3 Class: Fable quiz\n# Tue 3/9\n4 Class: Proverbs' && tabAsked[1] === "?ranges='Plan'", `${w} a tab that is only a chart does not stop the read: ${JSON.stringify(got)}`)
   const one = await review(); ok(one && !one.includes('From the tab'), `${w} with one tab to read, no tab is named`)
   got = await readOf(sheetOf(MANY, 13)); ok(got === '# Tue 3/2\n1 Class: Sagas\n2 HW: Read saga 1\n# Thu 3/4\n3 Class: Saga quiz\n# Tue 3/9\n4 Class: Myths' && tabAsked[1].startsWith(`?ranges='${longName}'&ranges='Unit 1'&`) && tabAsked[1].split('ranges=').length === 13, `${w} of 13 tabs, 12 are asked for and the linked last one is among them: ${JSON.stringify(got)}`)
   ok(await says(longName) && !(await wide(page)), `${w} a very long tab name fits`)
+  // Blocks. PowerSchool says which block a class is, and a plan has a column of dates for each. Everything here is made up.
+  const COURSES = [{ id: 'lit', name: 'World Literature' }, { id: 'chem', name: 'AP Chemistry' }, { id: 'econ', name: 'AP Economics' }, { id: 'c2', name: 'AP Macroeconomics' }, { id: 'c1', name: 'Ceramics' }]
+  const PERIOD = [['World Literature', 'D(A)'], ['AP Chemistry', '3(M-F)'], ['AP Economics', 'B(A)']] // Macroeconomics is not listed by its own name
+  /** Starts over as a student with these PowerSchool periods (none: never read) and these saved plans. */
+  const as = async (periods, plans = {}, deadlines = [], picks = {}) => {
+    await page.evaluate(([courses, periods, plans, deadlines, picks]) => {
+      const a = JSON.parse(localStorage.getItem('semita.account'))
+      Object.assign(a, { courses, plans, deadlines, picks, school: periods ? { who: { powerschool: 'Mai' }, at: { powerschool: Date.now() }, from: {}, courses: periods.map(([name, period]) => ({ name, period, from: 'powerschool' })), work: [], history: [] } : undefined })
+      localStorage.setItem('semita.account', JSON.stringify(a))
+    }, [COURSES, periods, plans, deadlines, picks])
+    await page.goto(base + '#classes'); await page.reload()
+  }
+  const list = async () => { await page.goto(base + '#classes'); await page.getByRole('link', { name: 'Daily plans' }).click(); await page.waitForSelector('h1:text("Daily plans")') }
+  const openPlan = async (name) => { await list(); await page.getByRole('button', { name: new RegExp(`(Add|Update) the plan for ${name}$`) }).click() }
+  const status = (name) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) }).getByRole('status').first().innerText({ timeout: 3000 }).catch(() => '')
+  const main = () => page.locator('main').innerText()
+  /** Waits for a result, a refusal or the question, and never throws: the checks say what is wrong. */
+  const settle = async () => {
+    for (let i = 0; i < 50; i++) {
+      const t = await main()
+      if (/Is this right\?|Nothing new to add\./.test(t) || await page.getByRole('alert').count() || (t.includes('Which are yours?') && !t.includes('Reading…'))) return
+      await page.waitForTimeout(100)
+    }
+  }
+  const press = async () => { await page.locator('form button:not([type=button])').click({ timeout: 3000 }).catch(() => {}); await settle() }
+  const pasted = async (name, text) => { await openPlan(name); sent.length = 0; await paste.fill(text); await press() }
+  const found = (name) => page.getByRole('region', { name: `Found in ${name}` }).innerText({ timeout: 1000 }).catch(() => '')
+  const asks = async () => (await main()).includes('Which are yours?')
+  const tick = (name) => page.getByRole('radio', { name }).check({ timeout: 2000 }).catch(() => {})
+  const ticked = (name) => page.getByRole('radio', { name }).isChecked({ timeout: 2000 }).catch(() => false)
+  const back = async () => { await page.getByRole('button', { name: 'Back' }).click({ timeout: 2000 }).catch(() => {}) }
+  const show = () => JSON.stringify(sent[0]?.[0])
+
+  await as(PERIOD)
+  await list()
+  let line = await status('World Literature'); ok(line === 'Block D · No plan yet', `${w} the list starts with the class’s block: ${line}`)
+  line = await status('AP Chemistry'); ok(line === 'Period 3 · No plan yet', `${w} a numbered period is called a period: ${line}`)
+  line = await status('AP Macroeconomics'); ok(line === 'Block B · No plan yet', `${w} a class PowerSchool lists under a broader name gets its block: ${line}`)
+  line = await status('Ceramics'); ok(line === 'No plan yet', `${w} nothing is added for a class PowerSchool does not list: ${line}`)
+
+  const sheet = [['F Block', 'D Block', 'B Block', 'Class', 'Homework'], ['Mar 3', 'Mar 2', 'Mar 4', 'Haiku', 'Write three haiku'], ['Mar 8', 'Mar 5', 'Mar 9', 'Haiku quiz'], ['Mar 11', 'Mar 10', 'Mar 12', 'Free verse']].map((r) => r.join('\t')).join('\n')
+  const cut = (a, b, c) => `# ${a}\n1 Class: Haiku\n2 HW: Write three haiku\n# ${b}\n3 Class: Haiku quiz\n# ${c}\n4 Class: Free verse`
+  const dBlock = cut('Tue 3/2', 'Fri 3/5', 'Wed 3/10'), fBlock = cut('Wed 3/3', 'Mon 3/8', 'Thu 3/11'), bBlock = cut('Thu 3/4', 'Tue 3/9', 'Fri 3/12')
+  answer = { status: 200, json: { answer: 'H|2|Write three haiku\nT|3|Haiku quiz' } }
+  await pasted('World Literature', sheet)
+  ok(!(await asks()) && sent.length === 1 && sent[0][0] === dBlock, `${w} three block columns are read with no question, and PowerSchool’s is the one sent: ${show()}`)
+  text = await found('World Literature'); ok(text.includes('From the column “D Block”, your block in PowerSchool.'), `${w} the result says the column is from PowerSchool`)
+  await back()
+  const names = await page.getByRole('radio').count()
+  ok(names === 3 && await ticked('D Block'), `${w} Back shows the three columns with the chosen one ticked (${names} shown)`)
+  sent.length = 0; await tick('F Block'); await press(); text = await found('World Literature')
+  ok(sent.length === 1 && sent[0][0] === fBlock, `${w} and choosing another column reads that one: ${show()}`)
+  ok(text.includes('From the column “F Block”.') && !text.includes('your block in PowerSchool'), `${w} a column the student chose is not credited to PowerSchool`)
+  await page.getByRole('button', { name: /^Add \d+ to Homework$|^Save plan$/ }).click({ timeout: 2000 }).catch(() => {})
+  await list(); await page.reload(); await page.waitForSelector('h1:text("Daily plans")')
+  line = await status('World Literature'); ok(line === 'Block D · Read Mar 1', `${w} a plan that was read keeps the block before the date: ${line}`)
+
+  await as(PERIOD); await pasted('World Literature', sheet)
+  await page.getByRole('button', { name: /^Add \d+ to Homework$|^Save plan$/ }).click({ timeout: 2000 }).catch(() => {})
+  await pasted('World Literature', sheet); text = await found('World Literature')
+  ok(sent[0]?.[0] === dBlock && text.includes('From the column “D Block”, your block in PowerSchool.'), `${w} an update still follows PowerSchool: the column it chose was not saved as the student’s own`)
+
+  await pasted('AP Macroeconomics', sheet); text = await found('AP Macroeconomics')
+  ok(sent[0]?.[0] === bBlock && text.includes('From the column “B Block”, your block in PowerSchool.'), `${w} and a plan for that broader class reads its block’s column: ${show()}`)
+
+  await as(PERIOD, { lit: { read: Date.parse('2027-02-22T16:00:00Z'), block: 'F Block', lessons: [], work: [] } })
+  await pasted('World Literature', sheet); text = await found('World Literature')
+  ok(sent[0]?.[0] === fBlock && text.includes('From the column “F Block”.') && !text.includes('your block in PowerSchool'), `${w} the student’s saved column wins over PowerSchool: ${show()}`)
+
+  const several = 'This plan has several dates for each lesson. Which are yours?'
+  for (const [periods, why] of [[null, 'with nothing from PowerSchool'], [[['World Literature', 'A(A)']], 'when no column is the class’s block']]) {
+    await as(periods); await pasted('World Literature', sheet)
+    ok((await main()).includes(several) && !sent.length, `${w} ${why} it asks, says several, and sends nothing before an answer`)
+  }
+  await tick('F Block'); await press(); text = await found('World Literature')
+  ok(sent[0]?.[0] === fBlock && text.includes('From the column “F Block”.') && !text.includes('your block in PowerSchool'), `${w} the answer is read, and the column is named: ${show()}`)
+
+  // Column names that do not settle it: two that fit, and a range of periods. And the short ways of naming a period.
+  const renamed = (...heads) => sheet.replace('F Block\tD Block\tB Block', heads.join('\t'))
+  for (const [period, heads, why] of [['D(A)', ['A/D', 'D Block', 'B Block'], 'two columns fit the block'], ['3(A)', ['Period 3-5', 'Period 1', 'Period 2'], 'a column is a range of periods']]) {
+    await as([['World Literature', period]]); await pasted('World Literature', renamed(...heads))
+    ok(await asks() && !sent.length, `${w} when ${why} it asks`)
+  }
+  for (const heads of [['P1', 'P3', 'P5'], ['1st Period', '3rd Period', '5th Period']]) {
+    await as([['World Literature', '3(A)']]); await pasted('World Literature', renamed(...heads))
+    ok(sent[0]?.[0] === dBlock, `${w} “${heads[1]}” is period 3: ${show()}`)
+  }
+  // No block when PowerSchool gives two, when only another kind of economics is listed, or when the listed class was left out.
+  for (const [periods, picks, name, why] of [[[['World Literature', 'D(A)'], ['World Literature', 'F(A)']], {}, 'World Literature', 'two blocks are listed'], [[['AP Macroeconomics', 'C(A)']], {}, 'AP Economics', 'only Macroeconomics is listed'], [[['AP Economics', 'B(A)']], { 'AP Economics': 'skip' }, 'AP Macroeconomics', 'the broader class was left out']]) {
+    await as(periods, {}, [], picks); await list(); line = await status(name)
+    ok(line === 'No plan yet', `${w} no block when ${why}: ${line}`)
+  }
+
+  // A tab for each term, each with a column per block. Only this class's column says which tab is now: the other column points at Term 1.
+  const [BLOCKS, FIRST, SECOND] = ['1Kk', '1Nn', '1Oo'].map((x) => FILE.replace('1Ab', x)), cols = (...rows) => [['F Block', 'D Block', 'Class', 'Homework'], ...rows]
+  books[BLOCKS] = [{ sheetId: 0, title: 'Term 1', values: cols(['Mar 2', 'Feb 12', 'Satire'], ['Mar 4', 'Feb 19', 'Satire quiz'], ['Mar 9', 'Feb 26', 'Satire review']) }, { sheetId: 5, title: 'Term 2', values: cols(['Mar 29', 'Mar 3', 'Ballads', 'Read ballad 2'], ['Mar 31', 'Mar 5', 'Ballad quiz'], ['Apr 5', 'Mar 10', 'Epics']) }]
+  await as(PERIOD); await openPlan('World Literature'); sent.length = 0
+  await page.getByLabel('Link (optional)').fill(sheetOf(BLOCKS, 0)); await press(); text = await found('World Literature')
+  ok(!(await asks()) && sent[0]?.[0] === period3, `${w} in a Google Sheet the right tab and the right column are read together: ${show()}`)
+  ok(text.includes('From the tab “Term 2”, column “D Block”, your block in PowerSchool.'), `${w} and both are named`)
+
+  // What is sent: every class from the last one before today (no more than a week back) to the end of the plan.
+  const days = (...list) => list.map(([day, what]) => `${day}\n${what}\n`).join('')
+  await as(null); await openPlan('Ceramics')
+  got = await readOf(sheetOf(LATE, 0)); ok(got === '# Mon 3/29\n1 Class: Novel\n2 HW: Read chapter 1\n# Wed 3/31\n3 Class: Novel quiz\n# Mon 4/5\n4 Class: Novel talk', `${w} a class four weeks away beats a tab with only its last class: ${JSON.stringify(got)}`)
+  // A tab with classes now beside one that starts in April, later than three weeks away, in both orders, with the link on the April one.
+  const nowTab = { sheetId: 4, title: 'Now', values: grid(['Mar 2', 'Odes', 'Read ode 1'], ['Mar 4', 'Ode quiz'], ['Mar 9', 'Elegy']) }, april = { sheetId: 6, title: 'April', values: grid(['Apr 19', 'Myths'], ['Apr 21', 'Myth quiz'], ['Apr 26', 'Legends']) }
+  books[FIRST] = [nowTab, april]; books[SECOND] = [april, nowTab]
+  for (const [id, order] of [[FIRST, 'first'], [SECOND, 'second']]) {
+    got = await readOf(sheetOf(id, 6)); ok(got === period1, `${w} classes now beat classes much later, with that tab ${order}: ${JSON.stringify(got)}`)
+  }
+
+  await pasted('Ceramics', days(['Mar 15', 'Glazing'], ['Mar 29', 'Kiln loading'], ['Apr 5', 'Wheel work'], ['Jun 8', 'Critique']))
+  ok(sent[0]?.[0] === '# Mon 3/15\n1 Glazing\n# Mon 3/29\n2 Kiln loading\n# Mon 4/5\n3 Wheel work\n# Tue 6/8\n4 Critique', `${w} the plan is sent to its end: ${show()}`)
+  await pasted('Ceramics', days(['Mar 29', 'Glazing'], ['Mar 31', 'Kiln loading']))
+  ok(sent[0]?.[0] === '# Mon 3/29\n1 Glazing\n# Wed 3/31\n2 Kiln loading', `${w} a next class more than three weeks away is read: ${show() ?? await page.getByRole('alert').innerText({ timeout: 1000 }).catch(() => 'nothing sent')}`)
+
+  await pasted('Ceramics', days(['Feb 26', 'Glazing'], ['Mar 15', 'Kiln loading']))
+  ok(sent[0]?.[0] === '# Fri 2/26\n1 Glazing\n# Mon 3/15\n2 Kiln loading', `${w} the last class is sent even when the next is two weeks away: ${show()}`)
+  const over = 'This plan has no classes from today on.', alerted = () => page.getByRole('alert').innerText({ timeout: 1000 }).catch(() => '')
+  await pasted('Ceramics', days(['Feb 22', 'Glazing'], ['Feb 26', 'Kiln loading']))
+  line = await alerted(); ok(line === over && !sent.length, `${w} a plan with no class to come says so and sends nothing: ${line} ${show() ?? ''}`)
+  books[FIRST] = [{ sheetId: 4, title: 'About', values: [['Just notes']] }, { sheetId: 6, title: 'Ended', values: grid(['Feb 12', 'Satire'], ['Feb 19', 'Satire quiz'], ['Feb 26', 'Satire review']) }]
+  await openPlan('Ceramics'); got = await readOf(sheetOf(FIRST, 4)); ok(!got.includes('No class dates'), `${w} a tab with only its last class beats one that is no plan: ${JSON.stringify(got)}`)
+  ok(got === `nothing sent: ${over}`, `${w} and a tab that is over says so: ${JSON.stringify(got)}`)
+
+  // What the AI read is there to open: the very text that was sent.
+  const details = page.getByRole('region', { name: /^Found in / }).locator('details').filter({ hasText: 'What the AI read' }), summary = details.locator('summary')
+  const title = async () => (await summary.innerText({ timeout: 2000 }).catch(() => '')).trim()
+  answer = { status: 200, json: { answer: 'T|1|Unit exam' } }
+  await as(PERIOD); await pasted('World Literature', plan.replace('Read poem 3', `Read poem 3\n\tEssay ${'long'.repeat(30)}`))
+  ok(await asks() && !sent.length, `${w} a block letter never chooses the first or second date`)
+  await tick('The second date'); await press()
+  ok(await details.evaluate((d) => !d.open, null, { timeout: 2000 }).catch(() => false), `${w} what the AI read starts closed`)
+  let head = await title(); ok(head === 'What the AI read: 3 classes, Mar 2 to Mar 9', `${w} it says how many classes and which dates: ${head}`)
+  await summary.click({ timeout: 2000 }).catch(() => {})
+  const lines = (t) => t.split('\n').map((l) => l.trim().replace(/^# /, '')).filter(Boolean)
+  const shown = lines(await details.innerText({ timeout: 2000 }).catch(() => '')).slice(1)
+  ok(sent.length === 1 && JSON.stringify(shown) === JSON.stringify(lines(sent[0][0])), `${w} opened, it holds exactly what was sent, line by line: ${JSON.stringify(shown)}`)
+  const look = (t) => details.getByText(t).first().evaluate((e) => ({ heading: !!e.closest('h1,h2,h3,h4,h5,h6,[role=heading]'), style: `${getComputedStyle(e).fontWeight} ${getComputedStyle(e).fontSize}` }), null, { timeout: 2000 }).catch(() => null)
+  const dateLine = await look(/^(# )?Tue 3\/2$/), workLine = await look('2 Poems')
+  ok(!!dateLine && !!workLine && (dateLine.heading || dateLine.style !== workLine.style), `${w} each class date is a small heading`)
+  const fits = await details.evaluate((d) => [d, ...d.querySelectorAll('*')].every((e) => e.getBoundingClientRect().right <= innerWidth && (!e.clientWidth || e.scrollWidth <= e.clientWidth + 1)), null, { timeout: 2000 }).catch(() => false)
+  ok(fits && !(await wide(page)), `${w} and it wraps, with nothing sticking out`)
+  await page.screenshot({ path: `${S}${w}-plans-read.png`, fullPage: true })
+  answer = { status: 200, json: { answer: '' } }
+  await pasted('Ceramics', days(['Mar 2', 'Glazing']))
+  head = await title(); ok(head === 'What the AI read: 1 class, Mar 2', `${w} one class is said as one: ${head}`)
+  const isOpen = () => details.evaluate((d) => d.open, null, { timeout: 2000 }).catch(() => false)
+  ok((await main()).includes('Nothing new to add.') && await isOpen(), `${w} with nothing to add, what the AI read starts open`)
+  // The same plan a second time: the lines that were read are there to see.
+  answer = { status: 200, json: { answer: 'H|1|Glazing' } }
+  await as(null); await pasted('Ceramics', days(['Mar 2', 'Glazing'], ['Mar 4', 'Glaze test tiles due']))
+  await page.getByRole('button', { name: /^Add \d+ to Homework$/ }).click({ timeout: 2000 }).catch(() => {})
+  await pasted('Ceramics', days(['Mar 2', 'Glazing'], ['Mar 4', 'Glaze test tiles due']))
+  ok((await main()).includes('Nothing new to add.') && await isOpen() && await details.getByText(/Glaze test tiles due/).isVisible(), `${w} a second read of the same plan shows the lines it read`)
+  // A whole term: 30 classes, Tuesdays and Thursdays from Mar 2 to Jun 10. Work up to Mar 23, three weeks after the next class, is listed; the rest waits in a closed group.
+  const on = (i) => new Date(Date.UTC(2027, 2, 2 + 7 * Math.floor(i / 2) + 2 * (i % 2))).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+  const term = (quizzes) => ['Date\tClass', ...Array.from({ length: 30 }, (_, i) => `${on(i)}\t${quizzes.includes(i + 1) ? 'Quiz on topic' : 'Topic'} ${i + 1}`)].join('\n')
+  const named = (...list) => ({ status: 200, json: { answer: list.map((n) => `T|${n}|Quiz on topic ${n}`).join('\n') } })
+  const region = page.getByRole('region', { name: 'Found in World Literature' }), group = region.locator('details').filter({ has: page.locator('summary', { hasText: /^\s*\d+ (more|later),/ }) })
+  const words = async () => (await group.locator('summary').innerText({ timeout: 2000 }).catch(() => '')).replace(/\s+/g, ' ').trim()
+  const opened = () => group.evaluate((d) => d.open, null, { timeout: 2000 }).catch(() => null)
+  const rows = () => region.getByRole('checkbox').count()
+  const add = region.getByRole('button', { name: /^Add \d+ to Homework$|^Save plan$/ }), button = () => add.innerText({ timeout: 2000 }).catch(() => '')
+  const all = [1, 3, 7, 8, 12, 20, 30] // classes with a quiz: the 7th is on Mar 23, the 8th on Mar 25
+  await as(PERIOD); answer = named(...all); await pasted('World Literature', term(all))
+  head = await words(); ok(head === '4 more, Mar 25 to Jun 10', `${w} work more than three weeks off is in a group that says how much and when: ${head}`)
+  let n = await rows(); ok(await opened() === false && n === 3 && await region.getByRole('checkbox', { name: /topic 7\b/ }).count() === 1, `${w} the group is closed, and work up to three weeks after the next class is listed (${n} rows on show)`)
+  const y = async (l) => (await l.boundingBox({ timeout: 2000 }).catch(() => null))?.y ?? NaN
+  ok(await y(region.getByRole('checkbox', { name: /topic 7\b/ })) < await y(group) && await y(group) < await y(add), `${w} the group is under the list and above the buttons`)
+  line = await button(); ok(line === 'Add 7 to Homework', `${w} the button counts the closed rows too: ${line}`)
+  await group.locator('summary').click({ timeout: 2000 }).catch(() => {})
+  n = await rows(); ok(await opened() === true && n === 7 && await group.getByRole('checkbox', { checked: true }).count() === 4, `${w} opening the group shows its rows, all ticked (${n} rows on show)`)
+  ok(!(await wide(page)), `${w} the open group fits`); await page.screenshot({ path: `${S}${w}-plans-term.png`, fullPage: true })
+  await group.getByRole('checkbox', { name: /topic 30\b/ }).uncheck({ timeout: 2000 }).catch(() => {})
+  line = await button(); ok(line === 'Add 6 to Homework', `${w} unticking one in the group lowers the number: ${line}`)
+  await add.click({ timeout: 2000 }).catch(() => {})
+  await page.goto(base + '#homework'); text = await main()
+  ok([1, 3, 7, 8, 12, 20].every((i) => new RegExp(`Quiz on topic ${i}\\b`).test(text)) && !/topic 30\b/.test(text), `${w} every ticked quiz is in Homework, those from the group too`)
+  await pasted('World Literature', term(all))
+  const read_ = region.locator('details').filter({ hasText: 'What the AI read' })
+  ok((await main()).includes('Nothing new to add.') && await read_.evaluate((d) => d.open, null, { timeout: 2000 }).catch(() => false) && await read_.getByText(/Quiz on topic 30\b/).isVisible(), `${w} the term read again has nothing new and shows what the AI read`)
+
+  await as(PERIOD); answer = named(1, 3, 7, 8, 30); await pasted('World Literature', term(all)) // the model misses the quizzes of the 12th and 20th
+  head = await words(); line = await button()
+  ok(head === '4 more, Mar 25 to Jun 10, 2 to check' && line === 'Add 5 to Homework', `${w} the group says how many rows need a look, and they start unticked: ${head}; ${line}`)
+  await as(PERIOD); answer = named(1, 8); await pasted('World Literature', term([1, 8]))
+  head = await words(); ok(head === '1 more, Mar 25', `${w} one later item is one date: ${head}`)
+  await as(PERIOD); answer = named(8, 30); await pasted('World Literature', term([8, 30]))
+  head = await words(); ok(head === '2 later, Mar 25 to Jun 10' && await opened() === true && await rows() === 2, `${w} with nothing due within three weeks the result starts with the group’s heading and dates: ${head}`)
+
+  // Homework: a long "Later" is closed, like "Done".
+  const later = (count) => Array.from({ length: count }, (_, i) => ({ day: 10 + i, title: `Reading log ${i + 1}`, course: 'lit' }))
+  const homework = async (count) => { await as(null, {}, later(count)); await page.goto(base + '#homework'); await page.waitForSelector('h1:text("Homework")') }
+  const shut = page.locator('main details').filter({ has: page.locator('summary', { hasText: 'Later' }) }), seen = () => page.getByRole('checkbox', { name: /^Reading log \d+ done$/ }).count()
+  await homework(10); n = await seen()
+  ok(!(await shut.count()) && n === 10 && await page.getByRole('list', { name: 'Later' }).isVisible(), `${w} ten later items are a plain list (${n} on show)`)
+  await homework(11); n = await seen()
+  head = (await shut.locator('summary').innerText({ timeout: 2000 }).catch(() => '')).replace(/\s+/g, ' ').trim()
+  ok(head === 'Later 11, Mar 11 to Mar 21' && n === 0, `${w} eleven are a closed group with their number and dates: ${head} (${n} on show)`)
+  await shut.locator('summary').click({ timeout: 2000 }).catch(() => {}); n = await seen(); ok(n === 11, `${w} and opening it shows all eleven (${n})`)
+  // Removing one unfolds the list at ten; Undo folds it again, and the row it brings back must still be on show.
+  for (const name of ['Remove Reading log 3', 'Undo']) await page.getByRole('button', { name, exact: true }).click({ timeout: 2000 }).catch(() => {})
+  await page.waitForTimeout(200); ok(await page.getByRole('checkbox', { name: 'Reading log 3 done' }).isVisible(), `${w} Undo brings a row back where it can be seen`)
+
+  // A pasted document with a line for each of two blocks.
+  const both = days(['Mar 2', 'Poems\nG Block exam: 9:00\nH Block exam: 10:15'], ['Mar 4', 'Drama'])
+  answer = { status: 200, json: { answer: '' } }
+  await as([['World Literature', 'G(A)']]); await pasted('World Literature', both); text = await found('World Literature')
+  ok(text.includes('exam: 9:00') && !text.includes('10:15') && sent[0]?.[0].includes('exam: 9:00') && !sent[0][0].includes('10:15'), `${w} only the student’s block’s line is shown and sent: ${show()}`)
+  await as(null); await pasted('World Literature', both)
+  ok(sent[0]?.[0].includes('G Block exam') && sent[0][0].includes('H Block exam'), `${w} with no block known, both lines stay: ${show()}`)
+  // A date that moved is a change to Homework, not one more thing. The class has a block, so the status line keeps it.
+  const act = () => page.evaluate(() => { const e = document.activeElement; return e.name === 'block' ? 'first choice' : e.getAttribute('aria-label') ?? e.textContent })
+  const main_ = region.getByRole('button', { name: /^(Add \d+ to Homework|Save \d+ changes?|Save plan)$/ }), mainSays = () => main_.innerText({ timeout: 2000 }).catch(() => '')
+  const press_ = () => main_.click({ timeout: 2000 }).catch(() => {})
+  const two = (a, b) => days([a, 'Glaze quiz'], [b, 'Kiln quiz'])
+  answer = { status: 200, json: { answer: 'T|1|Glaze quiz\nT|2|Kiln quiz' } }
+  await as(PERIOD); await pasted('World Literature', two('Mar 9', 'Mar 16')); await press_()
+  line = await status('World Literature'); ok(line === 'Block D · 2 added to Homework', `${w} new work is said as added: ${line}`)
+  let at = await act(); ok(at === 'Update the plan for World Literature', `${w} after Add the keyboard is on the class’s button: ${at}`)
+  await pasted('World Literature', two('Mar 11', 'Mar 16')); line = await mainSays()
+  ok(line === 'Save 1 change', `${w} one moved date is one change: ${line}`)
+  answer = { status: 200, json: { answer: 'T|1|Glaze quiz\nT|2|Kiln quiz\nT|3|Wheel quiz' } }
+  await as(PERIOD, {}, [{ day: 8, title: 'Glaze quiz', course: 'lit', test: true }], {})
+  await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('semita.account')); a.plans = { lit: { read: Date.now(), lessons: [], work: [{ on: '2027-03-09', title: 'Glaze quiz' }] } }; localStorage.setItem('semita.account', JSON.stringify(a)) }); await page.reload()
+  await pasted('World Literature', two('Mar 11', 'Mar 16') + days(['Mar 18', 'Wheel quiz'])); line = await mainSays()
+  ok(line === 'Save 3 changes', `${w} with a moved date among new work, the button counts changes: ${line}`)
+  await press_(); line = await status('World Literature'); ok(line === 'Block D · Saved', `${w} and afterwards says Saved: ${line}`)
+
+  // Where the keyboard goes, and what the column question says.
+  await as(null); await pasted('World Literature', sheet); at = await act()
+  ok(at === 'first choice', `${w} after the column question the keyboard is on the first choice: ${at}`)
+  const names_ = (await page.locator('fieldset label').allInnerTexts()).join(' | ')
+  ok(names_ === 'F Block · Mar 3 | D Block · Mar 2 | B Block · Mar 4', `${w} each column shows its next class: ${names_}`)
+  const said_ = await page.locator('form [role=status]').innerText({ timeout: 2000 }).catch(() => '')
+  ok(said_ === 'Choose your dates.', `${w} the status line says to choose: ${said_}`)
+  answer = { status: 200, json: { answer: 'T|3|Haiku quiz' } }
+  await tick('D Block'); await press(); await back(); at = await act()
+  ok(at === 'Find work', `${w} after Back the keyboard is on Find work: ${at}`)
+  await press(); await press_()
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('semita.account')).plans.lit?.block)
+  ok(kept === 'D Block', `${w} the chosen column is saved under its plain name: ${kept}`)
+
+  // A long wait is explained after five seconds, not before.
+  let release; planGate = new Promise((f) => { release = f }); const long = page.getByText('A plan for the whole year can take half a minute.')
+  await as(null); await openPlan('Ceramics'); await paste.fill(days(['Mar 2', 'Glaze quiz'])); await find.click()
+  await page.getByRole('button', { name: 'Reading…' }).waitFor({ timeout: 3000 }).catch(() => {})
+  await page.clock.runFor(3000); const early = await long.count(); await page.clock.runFor(2500)
+  ok(!early && await long.isVisible(), `${w} after five seconds of waiting it says a whole year can take half a minute`)
+  release(); planGate = null; await settle()
+
+  // A date that is a guess says so: the last class of a plan has no next class to be due at.
+  answer = { status: 200, json: { answer: 'H|2|Read chapter 1' } }
+  await as(null); await pasted('Ceramics', days(['Mar 2', 'Glazing'], ['Mar 4', 'Read chapter 1'])); text = await found('Ceramics')
+  ok(text.includes('Check the date') && !text.includes('Check this one'), `${w} a guessed date says to check the date`)
+
+  // An answer that ran out of room: only the days before its last row count.
+  const three = days(['Mar 2', 'Glaze quiz'], ['Mar 4', 'Kiln quiz'], ['Mar 9', 'Wheel work']), long_ = /The plan is long.*were (not )?read/
+  for (const cut of [false, true]) {
+    answer = { status: 200, json: { answer: 'T|1|Glaze quiz\nT|2|Kiln quiz', ...(cut && { cut }) } }
+    await as(null); await pasted('Ceramics', three); text = await found('Ceramics'); n = await page.getByRole('region', { name: 'Found in Ceramics' }).getByRole('checkbox').count()
+    ok(cut ? long_.test(text) && n === 1 : !long_.test(text) && n === 2, `${w} ${cut ? 'a cut answer keeps the days before its last row and says the rest was not read' : 'a whole answer keeps every row and says nothing of the kind'} (${n})`)
+  }
   ok(!errors.length, `${w} no errors ${errors.slice(0, 2)}`)
 }
 await browser.close()

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Assignment } from './connect/imports'
-import { addCourse, courseNamed, courseIds, dayOf, LAST_DATE_DAY, takenCourses, TODAY, type Course, type Taken } from './data'
+import { addCourse, courseName, courseNamed, courseIds, dayOf, LAST_DATE_DAY, subjectOf, takenCourses, TODAY, type Course, type Taken } from './data'
 import { followWork } from './busy'
 import { pull } from './cloud'
 import { ask } from './extension'
@@ -178,6 +178,16 @@ export function about(state: Snapshot, id: Course) {
   const work = [...all.values()]
   if (!courses.length && !work.length) return null
   return { power: courses.find((c) => c.from === 'powerschool'), schoology: courses.find((c) => c.from === 'schoology'), graded: work.filter((w) => w.on || w.score).sort((a, b) => (b.on ?? '').localeCompare(a.on ?? '')), materials: work.filter((w) => !w.on && !w.score && w.link) }
+}
+
+/** The block PowerSchool gives a course: "D" from "D(A)", "3" from "3(M-F)". Empty when it lists none, or more than one. */
+export function blockOf(state: Snapshot, id: Course): string {
+  const rows = (state.school?.courses ?? []).filter((c) => c.from === 'powerschool').map((c) => ({ name: c.name, owner: chosen(state, c.name), block: (c.period?.length ?? 0) < 16 && /^([A-Z]|\d{1,2})(?:\([^)]*\))?$/i.exec(c.period ?? '')?.[1].toUpperCase() || (c.period ? '?' : '') })) // 16 characters is where the reader cuts, so that one may be two
+  let mine = rows.filter((c) => c.owner === id)
+  // A school can list one AP Economics for a student who keeps Macroeconomics apart. Other subjects share a word, not a class: Pre-Calculus is not Calculus.
+  if (!mine.length && subjectOf(courseName[id]) === 'econ') mine = rows.filter((c) => c.owner !== 'skip' && (!c.owner || subjectOf(courseName[c.owner]) === 'econ') && subjectOf(c.name) === 'econ' && !/macro|micro/i.test(c.name))
+  const found = new Set(mine.map((c) => c.block).filter(Boolean)), [block] = found
+  return found.size === 1 && block !== '?' ? block : ''
 }
 
 // The extension, as this tab last heard from it.

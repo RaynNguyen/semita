@@ -73,22 +73,38 @@ Most of the sentences were clear and true, but a false reason teaches the mistak
 
 ## Daily class plans, on the website
 
-A teacher's plan is a long document with a few lines of schoolwork in it. Code cuts it to about four weeks of numbered lines. Gemma 4 26B, on Cloudflare, answers with the line number, the kind and a short title. Code takes the date and the quote from the teacher's line, and looks again for lines that name a test.
+A teacher's plan is a long document with a few lines of schoolwork in it. Code cuts it into numbered lines and keeps those from the last class to the end of the plan, up to 9,000 characters. Gemma 4 26B, on Cloudflare, answers with the line number, the kind and a short title. Code takes the date and the quote from the teacher's line, and looks again for lines that name a test or that the plan calls homework.
 
-All 20 plans are made up. The AI agent that built this wrote them and the expected answers.
+All 50 plans are made up. AI agents wrote both the plans and the expected answers. To test them, the app's own reader cuts each plan, Gemma labels the lines, and the items Semita builds are compared with the expected ones.
+
+Four sets of whole-term plans, 6 plans each, were scored once before anyone looked at them or fixed anything for them. These are the first scores:
+
+| Set | Tests found | Other work found | Extra items |
+|---|---|---|---|
+| Second | 19 of 20 | 61 of 75 | 12 |
+| Third | 17 of 20 | 60 of 74 | 13 |
+| Fourth | 9 of 20 | 19 of 68 | 2 |
+| Fifth | 17 of 18 | 74 of 77 | 9 |
+
+The fourth set was written to look unlike the others, with abbreviations, two languages and odd tables. The reader refused 3 of its 6 plans with "no dates found". Its expected answers were later corrected to 19 tests and 69 pieces of work. The fifth set was written from layouts teachers often use, and scored after the reader had learned from the other four. The earlier, shorter plans also did worse the first time: 10 of 11 tests and 20 of 22 pieces of work for a set of 8, and 4 of 6 tests from the model itself for a set of 5.
+
+What those runs showed was then fixed, and all 50 plans were run again on December 24:
 
 | Plans | Tests found | Other work found | Extra items | Extra items called a test |
 |---|---|---|---|---|
-| 4 used for tuning | 5 of 5 | 15 of 15 | 0 | 0 |
-| 8 kept aside | 11 of 11 | 22 of 22 | 6 | 2 |
-| 5 kept aside later | 6 of 6 | 16 of 16 | 2 | 0 |
-| 3 long, messy ones, kept for the end | 6 of 6 | 16 of 16 | 4 | 0 |
+| 20 shorter plans | 28 of 28 | 69 of 69 | 11 | 3 |
+| 18 whole-term plans, first three sets | 64 of 64 | 221 of 222 | 13 | 2 |
+| 6 unusual whole-term plans, fourth set | 18 of 19 | 64 of 69 | 4 | 2 |
+| 6 whole-term plans, fifth set | 17 of 18 | 77 of 77 | 8 | 0 |
+| All 50 | 127 of 129 | 431 of 437 | 36 | 7 |
 
-Only the last row was scored once, on the finished design. The two rows above it found faults that were then fixed, so their first scores were lower: 10 of 11 tests and 20 of 22 pieces of work for the 8 plans, and 4 of 6 tests from the model itself for the 5. The two false tests were a joke quiz and a line written to trick an AI. Both came from the second look for tests, so they start unticked.
+These plans are no longer unseen, so the table shows that the faults found on them are gone. It does not show how the reader does on a new plan.
 
-The same 3 messy plans with Ministral 3 14B, the local model: 6 of 6 tests, 12 of 16 pieces of work, 6 extra items, 1 of them called a test. The website uses Gemma.
+The code part of the reader, without the AI, also read public plans from 32 real teachers. Nothing from them was sent to the AI. Judged on month and day, 12 were read right, 2 partly right, none wrong, and 18 were refused, including most of the week and month grids. In the first count 7 had wrong dates, and the reader was changed after seeing them. These are spot checks against each plan. Most of the plans are from past school years, and 8 of the 12 right ones came out a year late.
 
-One plan costs about 12 of the 10,000 free units Cloudflare gives a day, and takes 2 to 5 seconds. Run it with `node ai/eval/plan-run.mjs dense`. The raw answers are in `ai/eval/plan-answers.json`, and the unit tests replay them.
+Ministral 3 14B, the local model, read the 3 long, messy plans on the design of December 23: 6 of 6 tests, 12 of 16 pieces of work, 6 extra items, 1 of them called a test. The website uses Gemma.
+
+The 50 plans cost 496 of the 10,000 free units Cloudflare gives a day, and no plan cost more than 18. A very full plan for a whole year can take about 90 units and up to 35 seconds. In the last run, with all 50 sent at about the same time, the median answer took 7 seconds and the longest 14. Run one set with `node ai/eval/plan-run.mjs term4`. The raw answers are in `ai/eval/plan-answers.json`, and the unit tests replay them.
 
 ## What it gets wrong
 

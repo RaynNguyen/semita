@@ -13,7 +13,7 @@ const setup = async (p, course) => {
 }
 const labs = () => db().deadlines.filter((d) => d.title === 'Buffer lab report')
 const day = (n) => Math.round((Date.parse(iso(n)) - Date.parse(db().weekStart)) / 864e5)
-const readAgain = async (site, url, done) => { await age(site); await visit(url); await until(done, `${site} is read again`) }
+const readAgain = async (site, url, done) => { await age(site); await visit(url); await until(done, `${site} is read again`, 250) } // the extension pauses between pages, so a busy computer needs longer than the usual 8 s
 const shown = async (p, found) => Number(/ and (\d+) due date/.exec(await found.innerText())?.[1] ?? 0)
 
 try {

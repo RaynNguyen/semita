@@ -66,6 +66,12 @@ test('the used-up free allowance and a cut answer each say so', async () => {
   run.mockResolvedValueOnce({ choices: [{ message: { content: 'T|1|' }, finish_reason: 'length' }] })
   expect((await send()).status).toBe(502)
 })
+test('an answer that filled the limit gives its whole rows and says it was cut', async () => {
+  run.mockResolvedValueOnce({ choices: [{ message: { content: 'T|1|Quiz\nH|2|Read\nH|3' }, finish_reason: 'length' }] })
+  const res = await send(); expect(res.status).toBe(200); expect(await res.json()).toEqual({ answer: 'T|1|Quiz\nH|2|Read', cut: true })
+  run.mockResolvedValueOnce({ choices: [{ message: { content: 'T|1|Quiz' }, finish_reason: 'stop' }] })
+  expect(await (await send()).json()).toEqual({ answer: 'T|1|Quiz' })
+})
 test('the server takes every plan the app can make, with its longest lines', async () => {
   const long = `Jan 12\n${'Test '.repeat(100)}\n${'due '.repeat(200)}\n\u2028odd\rline\n`
   for (const { text, block } of [...plans, { text: long }] as { text: string; block?: string }[]) expect((await send(brief(readPlan(text, block)!, 0, PLAN_INPUT).text)).status, text.slice(0, 60)).toBe(200)

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
+import { span } from './DailyPlans'
 import { courseIds, courseName, dateOf, dayOf, dot, isoOf, LAST_DATE_DAY, TODAY, type Course, type Deadline } from './data'
 import { groupsOf, markDone, OVERDUE_DAYS, removeWork, takeBack, testKind } from './due'
 import { PlanTime } from './PlanTime'
@@ -10,6 +11,7 @@ import { card, field, float, primary, quiet, title as pageTitle } from './ui'
 const date = (day: number) => dateOf(day).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
 const input = `${field} px-3 py-2`
 
+const folds = (name: string, items: readonly Deadline[]) => name === 'Done' || (name === 'Later' && items.length > 10)
 type Change = { said: string; before: Snapshot; after: Partial<Snapshot>; work: Deadline }
 
 /** Everything due, by day. */
@@ -20,7 +22,10 @@ export function Homework() {
   const root = useRef<HTMLDivElement>(null)
   const focus = useRef('') // what gets the keyboard after the row it was on has moved
   useEffect(() => {
-    if (focus.current) root.current?.querySelector<HTMLElement>(focus.current)?.focus({ preventScroll: true })
+    const next = focus.current ? root.current?.querySelector<HTMLElement>(focus.current) : null
+    next?.closest('details')?.setAttribute('open', '') // the row can come back inside a folded group
+    next?.focus({ preventScroll: true })
+    if (next?.closest('details')) next.scrollIntoView({ block: 'nearest' })
     focus.current = ''
   })
 
@@ -66,9 +71,11 @@ export function Homework() {
     const form = new FormData(e.currentTarget)
     const title = String(form.get('title')).trim()
     if (!title) return
-    update({ deadlines: [...getState().deadlines, { title, course: form.get('course') as Course, day: dayOf(String(form.get('date'))) }] })
+    const work = { title, course: form.get('course') as Course, day: dayOf(String(form.get('date'))) }, all = [...getState().deadlines, work]
+    update({ deadlines: all })
     setAdding(false)
-    focus.current = '[data-add]'
+    // Where the new row would be folded away, its group opens and the keyboard goes to it.
+    focus.current = groupsOf(all).some(([name, items]) => folds(name, items) && items.includes(work)) ? `[data-row="${all.length - 1}"] input` : '[data-add]'
   }
 
   const groups = groupsOf(study.deadlines)
@@ -88,10 +95,11 @@ export function Homework() {
         </form>
       ) : <p className={`${card} mt-4 p-4 text-sm`}>Add a course first. <a href="#connections" className="font-medium text-accent underline phone:inline-flex phone:min-h-11 phone:items-center">Courses & accounts</a></p>)}
 
-      {groups.map(([name, items]) => name === 'Done' ? (
+      {/* A plan read to the end of term can put dozens under Later. */}
+      {groups.map(([name, items]) => folds(name, items) ? (
         <details key={name} className="mt-6">
-          <summary className="cursor-pointer py-2 text-sm font-medium text-muted phone:min-h-11">Done <span className="tnum">{items.length}</span></summary>
-          <ul aria-label="Done" className={`${card} mt-1 divide-y divide-line px-3`}>{items.map(row)}</ul>
+          <summary className="cursor-pointer py-2 text-sm font-medium text-muted phone:min-h-11"><h2 className="inline">{name} <span className="tnum">{items.length}{name === 'Later' && `, ${span(items[0].day, items.at(-1)!.day)}`}</span></h2></summary>
+          <ul aria-label={name} className={`${card} mt-1 divide-y divide-line px-3`}>{items.map(row)}</ul>
         </details>
       ) : (
         <section key={name} className="mt-6">

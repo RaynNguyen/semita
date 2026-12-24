@@ -45,9 +45,11 @@ export default {
         messages: [{ role: 'system', content: PLAN_PROMPT }, { role: 'user', content: text }],
         temperature: 0, max_completion_tokens: PLAN_OUTPUT, chat_template_kwargs: { enable_thinking: false },
       })
-      const choice = answer.choices?.[0]
-      if (typeof choice?.message?.content !== 'string' || choice.finish_reason === 'length') return no(502, 'The AI gave an unfinished answer. Try again.')
-      return Response.json({ answer: choice.message.content }, { headers: { 'Cache-Control': 'no-store' } })
+      const choice = answer.choices?.[0], all = choice?.message?.content, cut = choice?.finish_reason === 'length'
+      // Homework in every class until June fills the whole answer. Its last row can be half a row.
+      const rows = cut ? all?.slice(0, Math.max(0, all.lastIndexOf('\n'))) : all
+      if (typeof rows !== 'string' || (cut && !rows)) return no(502, 'The AI gave an unfinished answer. Try again.')
+      return Response.json({ answer: rows, ...(cut && { cut }) }, { headers: { 'Cache-Control': 'no-store' } })
     } catch (e) {
       return /3036|free allocation/i.test(String(e)) ? no(503, 'Semita’s free AI is used up for today. Try again tomorrow.') : no(502, 'The AI could not answer. Try again in a minute.')
     }

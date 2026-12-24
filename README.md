@@ -27,7 +27,7 @@ AP Chemistry, Microeconomics, Macroeconomics and Statistics have topic maps from
 
 ![AP Chemistry Unit 6 in the demo, with the planned time or "Next week" beside each topic](docs/screenshots/unit.png)
 
-Signed-in students can give a Google Docs or Sheets link to a teacher's daily plan and press "Read from Google", or paste the plan. A school can block third-party apps for student accounts, and then pasting still works. An AI model picks out the homework and tests. What it found starts ticked, except lines that only a second word check picked up. Nothing is added until you press the button.
+Signed-in students can give a Google Docs or Sheets link to a teacher's daily plan and press "Read from Google", or paste the plan. A school can block third-party apps for student accounts, and then pasting still works. An AI model picks out the homework and tests. What it found starts ticked, except lines that only a second word check picked up or whose date is a guess. Nothing is added until you press the button. If your PowerSchool block matches one of the plan's date columns, Semita reads that column. Under the result, "What the AI read" shows the text the AI was given, and work due more than three weeks after your next class is in a closed group.
 
 ![The demo's sample daily plan, with each item it found, the line from the plan and the date](docs/screenshots/daily-plan.png)
 
@@ -43,7 +43,7 @@ Without signing in, your week stays in your browser. When you sign in, your cour
 
 Google gives Semita your name, email, picture link and account number, and Supabase keeps sign-in records that can include your IP address.
 
-On the website, the only text sent to AI is a daily plan you paste or read from Google. About four weeks of its lines go to an open model, Gemma 4 26B, on Cloudflare. Email addresses, links and names written like "Ms. Lee" are removed first. Other names stay in. Semita does not keep the plan's text, but your week keeps the lesson titles, the work found and the link. Cloudflare says it does not store the text or train on it.
+On the website, the only text sent to AI is a daily plan you paste or read from Google. Lines with dates at the top of the plan and the lines from your last class to its end, up to 9,000 characters, go to an open model, Gemma 4 26B, on Cloudflare. Email addresses, links that start with http and names written like "Ms. Lee" are removed first. Other names stay in. Semita does not keep the plan's text, but your week keeps the lesson titles, the work found and the link. Cloudflare says it does not store the text or train on it.
 
 For a linked plan, Google asks once for permission to open only files you choose (Google calls this drive.file), and you confirm the file in Google's own window. Your browser reads the file, and that permission never reaches Semita's server.
 
@@ -71,14 +71,14 @@ These numbers come from [ai/RESULTS.md](ai/RESULTS.md). All emails, sentences, n
 
 | Task | Model | Result on cases set aside for testing |
 |---|---|---|
-| 3 long, messy class plans | Gemma | 6 of 6 tests, 16 of 16 other items, 4 extra items |
+| 4 sets of whole-term class plans, first score | Gemma | 19 of 20, 17 of 20, 9 of 20 and 17 of 18 tests; 61 of 75, 60 of 74, 19 of 68 and 74 of 77 other items |
 | 24 harder emails | Ministral | 10 of 10 trick emails, 10 of 14 ordinary ones |
 | 40 mostly short, plain emails | Ministral | 40 of 40 |
 | Busy sentences | Ministral | 5 of 5 |
 | Lines of notes on test pages | Ministral | 24 of 25 |
 | Drafted questions passing code checks | Ministral | 15 of 16 (14 had one clearly right answer) |
 
-The code that reads emails and plans, and the calendar in the busy-sentence prompt, changed after the plan, email and busy-sentence rows were scored. Those rows have not been rerun. The 40 plain emails are easier than real mail may be. The notes pages use handwriting-style fonts, so real handwriting is untested.
+After fixes, all 50 made-up class plans gave 127 of 129 tests and 431 of 437 other items, with 36 extra items. They are no longer unseen. The code that reads emails, and the calendar in the busy-sentence prompt, changed after the email and busy-sentence rows were scored. Those rows have not been rerun. The 40 plain emails are easier than real mail may be. The notes pages use handwriting-style fonts, so real handwriting is untested.
 
 The first question prompt got 4 of 8 questions past the checks. Of 27 questions that passed, 2 had a second answer a student could defend. The first email reader handled 1 of 3 hidden instructions correctly, and in one case it obeyed and reported a test move that was false. The code checks that a quoted line is really in the email. That check cannot catch this case, because the words are there. The newer reader removes such lines first.
 
@@ -89,7 +89,10 @@ The first question prompt got 4 of 8 questions past the checks. Of 27 questions 
 - When you are signed in, Semita can't read unusual ways of saying you're busy, so you pick the dates.
 - The extension's reading code has been tried on one real school, and the installed extension by one student.
 - The phone layout and "Read from Google" have not been tried on a real phone, and screen readers are not tested.
-- "Read from Google" has been tested with stand-in Google servers, and Google's sign-in window was checked to open. No real teacher document has been read through it yet. In a Google Doc, a list item that starts with a date is read as a new class day. In a Google Sheet, Semita looks at up to 12 tabs and reads one of them: the tab the link opens, or another tab when that one has no classes coming up. It tells you which tab it read. A plan split over several tabs is not joined.
+- "Read from Google" has been tested with stand-in Google servers, and Google's sign-in window was checked to open. No real teacher document has been read through it yet. In a Google Doc, a list item that starts with a date is read as a new class day. In a Google Sheet, Semita looks at up to 12 tabs and reads one of them: the tab the link opens, or another tab when that one has no classes coming up, or none in the next three weeks while another tab has one. It tells you which tab it read. A plan split over several tabs is not joined.
+- Updating a daily plan adds and moves work. It does not remove work the teacher took out.
+- In a daily plan, lines that name another group can be shown too. Semita only sorts out lines that name a block, such as "G Block".
+- A daily plan laid out as a week or month grid is often refused because Semita can't place its dates. On public plans from 32 other teachers, judged on month and day, it read 12 right, 2 partly right and refused 18. A plan from a past school year can be read as this year's.
 - In the demo and private copy, adding the same file again brings back work that an email had moved.
 
 ## Run your own copy
@@ -126,7 +129,7 @@ ai/serve.sh
 
 Run it next to `npm run dev`. To use Semita with your own questions and real dates, see [the private copy guide](docs/PRIVATE-COPY.md).
 
-At the last run, on December 24, there were 617 unit tests in 80 files: 616 passed and one failed as expected (the file bug under Limits). The browser tests in `e2e/` need Playwright installed separately, and the three values above set to anything.
+At the last run, on December 24, the unit tests gave 1,219 passes and 1 expected failure in 87 files, where the expected failure is the file bug under Limits. The 15 browser test runs had no failures, with 510 checks counted. The browser tests in `e2e/` need Playwright installed separately, and the three values above set to anything.
 
 ## Who made it and how
 

@@ -21,7 +21,7 @@ test('sheet rows read like a pasted sheet', () => {
   const text = tsv(rows)
   expect(text.split('\n')[1]).toBe('1\tMar 1\tPoems\t"Read ""poem 3""')
   const plan = readPlan(text)!
-  expect(plan.days.map((d) => d.lines)).toEqual([['Class: Poems', 'HW: Read "poem 3"', 'Annotate it'], ['Class: Poem quiz'], ['Class: Drama']])
+  expect(plan.days.map((d) => d.lines)).toEqual([['Class: Poems', 'HW: Read "poem 3"', 'HW: Annotate it'], ['Class: Poem quiz'], ['Class: Drama']])
 })
 
 test('a document gives every tab, with date chips and tables', () => {
