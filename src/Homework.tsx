@@ -78,9 +78,11 @@ export function Homework() {
     focus.current = groupsOf(all).some(([name, items]) => folds(name, items) && items.includes(work)) ? `[data-row="${all.length - 1}"] input` : '[data-add]'
   }
 
+  const close = () => { setAdding(false); focus.current = '[data-add]' }
+
   const groups = groupsOf(study.deadlines)
   return (
-    <div ref={root} className="mx-auto max-w-[820px] px-8 pt-8 pb-12 phone:px-4 phone:pt-4">
+    <div ref={root} onKeyDown={(e) => { if (adding && e.key === 'Escape') close() }} className="mx-auto max-w-[820px] px-8 pt-8 pb-12 phone:px-4 phone:pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={pageTitle}>Homework</h1>
         <div className="flex gap-2"><a href="#classes/plans" className={`${quiet} phone:flex phone:min-h-11 phone:items-center`}>Daily plans</a><button data-add aria-expanded={adding} onClick={() => setAdding(!adding)} className={`${quiet} phone:min-h-11`}>Add homework</button></div>
@@ -92,6 +94,7 @@ export function Homework() {
           <label className="flex min-w-0 flex-[1_1_160px] flex-col gap-1 text-sm">Course<select name="course" className={input}>{courseIds.map((id) => <option key={id} value={id}>{courseName[id]}</option>)}</select></label>
           <label className="flex flex-col gap-1 text-sm phone:flex-[1_0_150px]">Due<input type="date" name="date" required defaultValue={isoOf(TODAY + 1)} min={isoOf(TODAY - OVERDUE_DAYS)} max={isoOf(LAST_DATE_DAY)} className={input} /></label>
           <button className={`${primary} phone:min-h-11`}>Add</button>
+          <button type="button" onClick={close} className={`${quiet} phone:min-h-11`}>Cancel</button>
         </form>
       ) : <p className={`${card} mt-4 p-4 text-sm`}>Add a course first. <a href="#connections" className="font-medium text-accent underline phone:inline-flex phone:min-h-11 phone:items-center">Courses & accounts</a></p>)}
 

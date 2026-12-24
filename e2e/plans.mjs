@@ -55,7 +55,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await page.getByRole('button', { name: 'Add the plan for World Literature' }).click()
   const paste = page.getByLabel(/paste it here/), find = page.getByRole('button', { name: 'Find work' })
   await paste.fill('Nothing with a date'); await find.click()
-  ok((await page.getByRole('alert').innerText()).startsWith('No class dates') && !sent.length, `${w} text that is no plan is refused and not sent`)
+  ok((await page.getByRole('alert').innerText()).startsWith('Semita found no class dates') && (await page.getByRole('alert').innerText()).includes('Semita read this first: Nothing with a date') && !sent.length, `${w} text that is no plan is refused and not sent`)
   await page.getByLabel('Link (optional)').fill('https://docs.example/plan')
   await paste.fill(plan); await find.click()
   await page.getByText('Which are yours?').waitFor(); ok(await find.isDisabled() && !sent.length, `${w} asks which date is yours first`)
@@ -187,12 +187,13 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     return r.fulfill(found.every(Boolean) ? { json: { valueRanges: found.map((values) => ({ values })) } } : { status: 400, json: { error: { code: 400, message: 'Unable to parse range' } } })
   })
   /** What goes to the AI when this link is read, or the message shown instead. */
+  const endedSays = page.getByRole('status').filter({ hasText: 'This plan ends on' })
   const readOf = async (link) => {
     if (await page.getByRole('button', { name: 'Back' }).count()) await page.getByRole('button', { name: 'Back' }).click()
     sent.length = 0; tabAsked.length = 0
     await page.getByLabel('Link (optional)').fill(link); await fromGoogle.click()
-    await page.getByText(/Is this right\?|Nothing new to add\./).or(page.getByRole('alert')).first().waitFor()
-    return sent[0]?.[0] ?? `nothing sent: ${await page.getByRole('alert').innerText().catch(() => '')}`
+    await page.getByText(/Is this right\?|Nothing new to add\./).or(page.getByRole('alert')).or(endedSays).first().waitFor()
+    return sent[0]?.[0] ?? `nothing sent: ${await page.getByRole('alert').or(endedSays).innerText().catch(() => '')}`
   }
   const sheetOf = (id, gid) => `https://docs.google.com/spreadsheets/d/${id}/edit${gid === undefined ? '' : `?gid=${gid}#gid=${gid}`}`
   const term2 = '# Tue 3/2\n1 Class: Haiku\n2 HW: Write three haiku\n# Thu 3/4\n3 Class: Haiku quiz\n# Tue 3/9\n4 Class: Free verse', period1 = '# Tue 3/2\n1 Class: Odes\n2 HW: Read ode 1\n# Thu 3/4\n3 Class: Ode quiz\n# Tue 3/9\n4 Class: Elegy', period3 = '# Wed 3/3\n1 Class: Ballads\n2 HW: Read ballad 2\n# Fri 3/5\n3 Class: Ballad quiz\n# Wed 3/10\n4 Class: Epics'
@@ -231,7 +232,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   const settle = async () => {
     for (let i = 0; i < 50; i++) {
       const t = await main()
-      if (/Is this right\?|Nothing new to add\./.test(t) || await page.getByRole('alert').count() || (t.includes('Which are yours?') && !t.includes('Reading…'))) return
+      if (/Is this right\?|Nothing new to add\./.test(t) || await page.getByRole('alert').count() || t.includes('This plan ends on') || (t.includes('Which are yours?') && !t.includes('Reading…'))) return
       await page.waitForTimeout(100)
     }
   }
@@ -330,11 +331,12 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
 
   await pasted('Ceramics', days(['Feb 26', 'Glazing'], ['Mar 15', 'Kiln loading']))
   ok(sent[0]?.[0] === '# Fri 2/26\n1 Glazing\n# Mon 3/15\n2 Kiln loading', `${w} the last class is sent even when the next is two weeks away: ${show()}`)
-  const over = 'This plan has no classes from today on.', alerted = () => page.getByRole('alert').innerText({ timeout: 1000 }).catch(() => '')
+  const over = 'This plan ends on Feb 26. The link is saved. If homework was set that day, add it in Homework. Check again when your teacher adds classes.'
   await pasted('Ceramics', days(['Feb 22', 'Glazing'], ['Feb 26', 'Kiln loading']))
-  line = await alerted(); ok(line === over && !sent.length, `${w} a plan with no class to come says so and sends nothing: ${line} ${show() ?? ''}`)
+  line = await page.locator('form').getByRole('status').innerText({ timeout: 1000 }).catch(() => ''); ok(line === over.replace(' The link is saved.', '') && !sent.length && !(await page.getByRole('alert').count()), `${w} a plan with no class to come says so, not as an error, and sends nothing: ${line} ${show() ?? ''}`)
+  line = await status('Ceramics'); ok(line === 'Ended Feb 26.', `${w} and its row says it ended: ${line}`)
   books[FIRST] = [{ sheetId: 4, title: 'About', values: [['Just notes']] }, { sheetId: 6, title: 'Ended', values: grid(['Feb 12', 'Satire'], ['Feb 19', 'Satire quiz'], ['Feb 26', 'Satire review']) }]
-  await openPlan('Ceramics'); got = await readOf(sheetOf(FIRST, 4)); ok(!got.includes('No class dates'), `${w} a tab with only its last class beats one that is no plan: ${JSON.stringify(got)}`)
+  await openPlan('Ceramics'); got = await readOf(sheetOf(FIRST, 4)); ok(!got.includes('no class dates'), `${w} a tab with only its last class beats one that is no plan: ${JSON.stringify(got)}`)
   ok(got === `nothing sent: ${over}`, `${w} and a tab that is over says so: ${JSON.stringify(got)}`)
 
   // What the AI read is there to open: the very text that was sent.

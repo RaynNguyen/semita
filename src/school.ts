@@ -88,8 +88,11 @@ export function unplaced(state: Snapshot, read: Read): Unplaced[] {
     suggest: read.courses.some((c) => names.includes(c.name) && (c.grade || c.terms)) || read.work.some((w) => names.includes(w.course) && w.on) ? 'new' : 'skip',
   })).filter((w) => !state.school || w.suggest === 'new') // after the first time, a club with nothing in it is not worth a question
 }
-/** Another student's school login on this computer. Nothing of theirs may reach this week. */
-export const stranger = (state: Snapshot, read: Read) => sites.find((s) => state.school?.who[s] && read.who[s] && state.school.who[s] !== read.who[s])
+const differs = (state: Snapshot, read: Read, s: Site) => !!(state.school?.who[s] && read.who[s] && state.school.who[s] !== read.who[s])
+/** Another student's school login on this computer, even on a page that has since signed out. Nothing of theirs may reach this week. */
+export const stranger = (state: Snapshot, read: Read) => sites.find((s) => differs(state, read, s))
+/** The one to warn about: a signed-out or unread page keeps an old sign-in, so only one that was just read. */
+export const otherSignIn = (state: Snapshot, read: Read) => sites.find((s) => read.state[s] === 'ok' && differs(state, read, s))
 
 /** Still to hand in. Schoology writes this where the score goes. */
 const owed = (w: Work) => !!w.flags?.some((f) => f === 'missing' || f === 'incomplete') || /missing|incomplete|pending|\bnot\b/i.test(w.score ?? '')
@@ -141,7 +144,7 @@ export function merge(state: Snapshot, read: Read): Partial<Snapshot> {
     who: { ...old?.who, ...read.who }, at: { ...old?.at, ...read.at }, from: { ...old?.from, ...read.from },
     courses: keep(old?.courses, read.courses, (c) => c.from),
     work: keep(old?.work.map(follow), read.work, (w) => (w.id[0] === 'p' ? 'powerschool' : 'schoology')),
-    history: keep(old?.history, read.history, () => 'powerschool'),
+    history: read.history.length ? read.history : old?.history ?? [],
   }
   const open = new Set(school.work.filter(owed).map(sameKey))
   const over = new Set(school.work.filter(finished).map(sameKey).filter((k) => !open.has(k)))
@@ -213,8 +216,18 @@ export async function check() {
   set({ read, error: '' })
   const state = getState()
   if (!read || !state.school || stranger(state, read)) return
+  addNewer(state, read)
+}
+const addNewer = (state: Snapshot, read: Read) => {
   const next = newer(state, read)
   if (Object.keys(next.at).length) update(merge(state, next))
+}
+/** "This is me": the sign-in just read there is the student's own. Only that button calls this. */
+export function adopt(site: Site) {
+  const { read } = port, school = getState().school
+  if (!school || !read?.who[site] || read.state[site] !== 'ok') return
+  update({ school: { ...school, who: { ...school.who, [site]: read.who[site] } } })
+  if (!stranger(getState(), read)) addNewer(getState(), read)
 }
 /** The student agreed: place the new courses, then add what was read. */
 export function accept(choices: Record<string, Choice>) {

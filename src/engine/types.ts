@@ -3,7 +3,7 @@ import type { Course, Session } from '../data'
 
 export type Task = { due: number; gradeWeight: number; dependentTopics: number }
 export type Answer = { correct: boolean; sure: boolean }
-export type Study = Session & { mastery?: number; task?: Task; skill?: string; topic?: string; beforeDay?: number } // topic: like "Chemistry 6.4"
+export type Study = Session & { mastery?: number; task?: Task; skill?: string; topic?: string; beforeDay?: number; from?: Slot; locked?: true } // topic: like "Chemistry 6.4"; from: where it was before it moved; locked: never moved for the student
 export type Change = { type: 'block'; from: number; to: number } | { type: 'deadline'; date: number }
 export type Slot = { day: number; start: number }
 export type Span = Slot & { dur: number }

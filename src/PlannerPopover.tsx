@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check, Trash2, X } from 'lucide-react'
-import { linkTo } from './topics'
+import { ACCOUNT } from './mode'
+import { linkTo, topicOfSkill } from './topics'
 import { type Course, courseIds, courseName, dateNum, DAYS, dot, fmtDur, fmtTime, opens } from './data'
 import { field, float, primary, small } from './ui'
 
@@ -13,7 +14,7 @@ const box = `${field} px-1.5 py-1.5`
 
 /** Names a new session, or changes the time of an existing one. `onSave` returns the reason when it is refused. */
 export function PlannerPopover({ session, was, slot, blocked, place, done, onSave, onChange, onClose, onRemove, onMissed, onDone }: {
-  session?: { title: string; course: Course; why?: string; topic?: string }
+  session?: { title: string; course: Course; why?: string; topic?: string; skill?: string }
   was?: Slot // where a squeeze that can still be undone took it from
   slot: Slot
   blocked: number[]
@@ -28,6 +29,8 @@ export function PlannerPopover({ session, was, slot, blocked, place, done, onSav
 }) {
   const [error, setError] = useState<string>()
   const none = !session && !courseIds.length // a new session needs a course
+  // As on Today: in an account, a session planned by skill opens that skill's topic.
+  const topic = session?.topic ?? (ACCOUNT && session?.skill ? topicOfSkill(session.skill) : undefined)
   const read = (form: HTMLFormElement): Fields => {
     const f = new FormData(form)
     return {
@@ -55,7 +58,7 @@ export function PlannerPopover({ session, was, slot, blocked, place, done, onSav
           {was && <p className="tnum mt-1 text-sm text-muted">Before: {DAYS[was.day]} {fmtTime(was.start)}, {fmtDur(was.dur)}</p>}
         </div>
       )}
-      {session?.topic && <a href={linkTo(session.topic)} className="mt-2 flex min-h-6 w-fit items-center text-sm font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:min-h-11">Open the videos</a>}
+      {topic && <a href={linkTo(topic)} className="mt-2 flex min-h-6 w-fit items-center text-sm font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:min-h-11">Open the videos</a>}
       {none ? <a href="#connections" className="mt-2 flex min-h-6 w-fit items-center text-sm font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:min-h-11">Add a course</a> : done ? <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-ok"><Check size={16} strokeWidth={1.75} />Done{onDone && <button type="button" onClick={onDone} className="ml-auto min-h-6 text-muted hover:text-ink hover:underline">Not done</button>}</p> : <>
       {!session && (
         <select name="course" aria-label="Course" className={`${box} mt-2 w-full`}>

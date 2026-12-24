@@ -18,7 +18,7 @@ export type Unit = { n: number; name: string; khan: string; review: Video; topic
 /** Units and topics from College Board's course pages, read 2026-12-22. topics.test.ts checks every video against its topic. */
 export const maps: Partial<Record<string, Unit[]>> = data
 
-export type Asked = ConceptQuestion & { right?: boolean; at?: Date } // the last answer
+export type Asked = ConceptQuestion & { right?: boolean; at?: Date; bank?: true; open?: true; src?: string; ref?: string } // right, at: the last answer; the rest: a copied question, its source and its place there
 export type Saved = { known?: boolean; notes?: string; questions?: Asked[]; card?: Card }
 export type Status = 'new' | 'started' | 'known'
 

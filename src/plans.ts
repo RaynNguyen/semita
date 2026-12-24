@@ -180,28 +180,35 @@ function sheet(text: string, tab: boolean, block: string, own: (line: string) =>
   for (const r of all) r.forEach((c, i) => { if (dated(c)) counts.set(i, (counts.get(i) ?? 0) + 1) })
   let cols = [...counts].filter(([, n]) => n >= 3 && n >= Math.max(...counts.values()) / 2).map(([i]) => i).sort((a, b) => a - b)
   if (!cols.length) return null
-  const from = all.findIndex((r) => cols.some((c) => dated(r[c]))), named = all.slice(0, from).findLastIndex((r) => cols.some((c) => tidy(r[c] ?? '')))
+  // In the column of dates, a date with a note under it in the same cell is a class too. A holiday note is left as it was.
+  const noted = (c = '') => {
+    const [first = '', ...note] = c.split('\n').map(own).filter(Boolean), h = note.length ? heading(first, dates) : null
+    if (!h || h.rest.replace(WEEKDAY, '').replace(/[\s,()&.–-]/g, '') || note.join(' ').search(OFF) >= 0) return null
+    return { days: h.days, lines: note.filter((l) => EXAM.test(l) && !/schedule/i.test(l)) }
+  }
+  const at = (c?: string) => dated(c) ?? noted(c)
+  const from = all.findIndex((r) => cols.some((c) => at(r[c]))), named = all.slice(0, from).findLastIndex((r) => r.filter((c) => tidy(c)).length > 1 && cols.some((c) => tidy(r[c] ?? '')))
   const top = named < 0 ? from - 1 : named, head = (all[top] ?? []).map(tidy) // other rows can stand between the names and the first date
   // "Assigned | Homework | Due": the second date is when the row's work is due. With a due date alone, a row is a piece of work.
   const dueCol = cols.find((c) => /\bdue\b/i.test(head[c] ?? '')); if (cols.length > 1) cols = cols.filter((c) => c !== dueCol)
   const blocks = cols.length > 1 ? cols.map((c, i) => head[c] || `Date ${i + 1}`) : []
   const col = cols[Math.max(0, blocks.indexOf(block))], second = !blocks.length && block === '2'
   // A misspelt month would drop the whole class.
-  const read = all.map((r) => dated(r[col])?.days[0])
+  const read = all.map((r) => at(r[col])?.days[0])
   all.forEach((r, i) => {
     const after = read.slice(0, i).findLast((d) => d !== undefined), before = read.slice(i + 1).find((d) => d !== undefined)
     if (read[i] === undefined && after !== undefined && before !== undefined) r[col] = misspelt(r[col] ?? '', after, before, dates.mid) ?? r[col]
   })
   // "Homework due: Lesson 21" means the date of row 21.
-  const number = head.findIndex((h, i) => /^(lesson|class|day|no\.?|#)$/i.test(h) && all.slice(from).every((r) => !dated(r[col]) || /^\s*(\d+[A-Z]?)?\s*$/i.test(r[i] ?? '')))
+  const number = head.findIndex((h, i) => /^(lesson|class|day|no\.?|#)$/i.test(h) && all.slice(from).every((r) => !at(r[col]) || /^\s*(\d+[A-Z]?)?\s*$/i.test(r[i] ?? '')))
   // Row 21 can be split into 21D and 21F, and a number can come twice after the teacher renumbered: it is the next one after the class.
-  const lessonDay = (n: string, after: number) => all.flatMap((r) => (r[number]?.trim().replace(/[A-Z]$/i, '') === n ? dated(r[col])?.days.at(second ? -1 : 0) ?? [] : [])).filter((d) => d > after).sort((a, b) => a - b)[0] ?? null
+  const lessonDay = (n: string, after: number) => all.flatMap((r) => (r[number]?.trim().replace(/[A-Z]$/i, '') === n ? at(r[col])?.days.at(second ? -1 : 0) ?? [] : [])).filter((d) => d > after).sort((a, b) => a - b)[0] ?? null
   // "Lesson work / Homework" holds more than homework.
   const home = /homework|\bhw\b|\bhome ?(?:learning|study)|^prep$|\bnext (?:class|lesson|session|time)\b/i
   const names = head.map((h) => (home.test(h) && !h.split(/[/&+]|\band\b/i).some((s) => !home.test(s) && /\b(?:activit|class ?work|in[- ]class|topic|lesson|agenda|notes|content)/i.test(s)) ? 'HW' : h.split(' ').slice(0, 2).join(' ').replace(/(?:[\s/&–-]|\band)+$/i, '')))
   const days = all.slice(top + 1).flatMap((r, row) => {
-    const exams = examPeriod(r[col], own, dates), at = exams ?? dated(r[col]), early = top + 1 + row < from; if (!at && !early) return []
-    const lines: string[] = exams?.lines ?? (at && 'rest' in at && EXAM.test(at.rest) ? [at.rest] : [])
+    const exams = examPeriod(r[col], own, dates), when = exams ?? at(r[col]), early = top + 1 + row < from; if (!when && !early) return []
+    const lines: string[] = !when ? [] : 'lines' in when ? [...when.lines] : EXAM.test(when.rest) ? [when.rest] : []
     let given: number | null = null, last = 0
     // The date is written the plan's way.
     const due = (day: number) => { const on = short(day).slice(4); return ` (due ${dates.dayFirst ? on.split('/').reverse().join('/') : on})` }
@@ -209,13 +216,13 @@ function sheet(text: string, tab: boolean, block: string, own: (line: string) =>
       // Of two columns with one name, the later is the work given that day. A column can be for another block.
       if (cols.includes(i) || i === dueCol || i === number || (head[i] && head.lastIndexOf(head[i]) > i) || !own(`${head[i]}: x`)) return
       const cell = c.split('\n').map(own).filter((l) => l && !filler.test(l)).reduce<string[]>((all, l) => (names[i] === 'HW' && all.length && (onlyDue(l) || /^(?:\(|and\b)/i.test(l)) ? [...all.slice(0, -1), `${all.at(-1)} ${l}`] : [...all, l]), []), by = /^lesson (\d+)[A-Z]?$/i.exec(cell.join(' '))
-      if (by) { const day = lessonDay(by[1], at?.days.at(second ? -1 : 0) ?? -Infinity); if (day !== null && lines[last]?.startsWith('HW')) { given = day; lines.push(...lines.splice(last).map((l) => l + due(day))) } return }
+      if (by) { const day = lessonDay(by[1], when?.days.at(second ? -1 : 0) ?? -Infinity); if (day !== null && lines[last]?.startsWith('HW')) { given = day; lines.push(...lines.splice(last).map((l) => l + due(day))) } return }
       // Every line of a homework cell is homework, not only its first.
       last = lines.length; cell.forEach((l, n) => lines.push((n && names[i] !== 'HW') || !names[i] ? l : `${names[i]}: ${l}`))
     })
     const [on] = dueCol === undefined ? [] : dated(r[dueCol])?.days ?? []
     if (on !== undefined) lines.forEach((l, i) => { if (l.startsWith('HW') || !names.includes('HW')) lines[i] = l + due(on) })
-    return at ? [{ days: at.days, lines }] : given !== null ? [{ days: [given], lines }] : []
+    return when ? [{ days: when.days, lines }] : given !== null ? [{ days: [given], lines }] : []
   })
   // A document with commas in it also has lines that start with dates, but nothing beside them.
   const filled = days.filter((d) => d.lines.length).length // the rows of the weeks to come can still be blank
@@ -332,7 +339,7 @@ export function brief(plan: Plan, today: number, max: number): Brief {
   }
   // "Test Jan 20, essay Feb 3" is two pieces of work, "Read 4, due 1/12" is one.
   const dated = plan.top.flatMap((l) => l.split(/;|, (?=[^,]*\d)/).reduce<string[]>((all, s) => (all.length && !all.at(-1)!.match(ANY) ? [...all.slice(0, -1), `${all.at(-1)}, ${s.trim()}`] : [...all, s.trim()]), [])).filter((l) => l.match(ANY))
-    .filter((l) => plan.days.length || [...l.matchAll(ANY)].some((m) => (daysOf(m, plan.dates).at(-1) ?? -Infinity) >= today - 7))
+    .filter((l) => rest.length || [...l.matchAll(ANY)].some((m) => (daysOf(m, plan.dates).at(-1) ?? -Infinity) >= today - 7))
   if (dated.length) add('# Top of the plan', dated, null)
   for (const d of rest) add(`# ${short(d.day)}`, d.lines, d)
   return { text: out.join('\n'), lines, days, dates: plan.dates, second: plan.second, cut }
@@ -405,7 +412,7 @@ export function takeLabels(answer: string, { lines, second, days, dates: written
   for (const [line, rows] of told) { const spots = rows.map(([, words]) => spotOf(line.text, words)).sort((a, b) => a - b); for (const [letter, words] of rows) take(letter, line, words, spots) }
   // A missed test is the worst mistake, so any other line that seems to hold one the model did not name is shown to check.
   for (const { text, at } of lines) {
-    if (found.some((x) => x.quote === text) || !EXAM.test(text) || EMPTY.test(text) || /\b(?:no|not|n['’]t|review|study|prep(?:are)?|corrections?|sign-?up|cancell?ed)\b/i.test(text.slice(0, (EXAM.exec(text)!.index) + 25))) continue
+    if (found.some((x) => x.quote === text) || !EXAM.test(text) || EMPTY.test(text) || /\b(?:no|not|n['’]t|review|study|prep(?:are)?|corrections?|sign-?up|cancell?ed|go(?:ing)? (?:over|through))\b/i.test(text.slice(0, (EXAM.exec(text)!.index) + 25))) continue
     const day = datesIn(text, at?.day ?? 0, second, written)[0]?.day ?? at?.day
     if (day !== undefined) add({ kind: 'test', title: unnamed(text).slice(0, 60), day, quote: text, check: true })
   }

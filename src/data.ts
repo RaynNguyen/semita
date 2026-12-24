@@ -1,4 +1,5 @@
 import type { Study } from './engine/types'
+import type { ClassPlan } from './planWork'
 import { ME } from './me'
 import { REAL } from './mode'
 export { ME, type Item } from './me'
@@ -31,7 +32,8 @@ export const before: Session[] = [
 export const demoWeek: Study[] = before.map((s) =>
   s.id === 'lab' ? { ...s, beforeDay: 3 } : s.id === 'se' ? { ...s, skill: 'SE', mastery: 0.41 } : s.id === 'prev' ? { ...s, topic: 'Statistics 5.1' } : s)
 
-export type Deadline = { day: number; title: string; course: Course; src?: string; edited?: boolean; topics?: string[]; done?: boolean; test?: true } // test: a class plan says it is one, whatever its title; done: ticked off in Homework; topics: what a test covers; src: its id in Schoology; edited: an email changed it, so a sync leaves it alone
+export type DeadlineKind = 'reading' | 'practice' | 'ahead' | 'test' | 'other'
+export type Deadline = { kind?: DeadlineKind; day: number; title: string; course: Course; src?: string; edited?: boolean; topics?: string[]; done?: boolean; test?: true } // test: a class plan says it is one, whatever its title; done: ticked off in Homework; topics: what a test covers; src: its id in Schoology; edited: an email changed it, so a sync leaves it alone
 export const deadlines: Deadline[] = [
   { day: 3, title: 'Lab 3 report due', course: 'chem' },
   { day: 4, title: 'Vocab quiz', course: 'span' },
@@ -69,19 +71,31 @@ export const GOAL = REAL && !ME ? { test: 'next test', skills: 'Your topics' } :
 export const given = { stats: 'AP Statistics', chem: 'AP Chemistry', lit: 'World Literature', span: 'Spanish', calc: 'Pre-Calculus', econ: 'AP Economics' }
 const own = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'] as const
 /** One course on the student's list. A removed one keeps its name, because planned sessions may still use it. */
-export type Taken = { id: Course; name: string; off?: boolean }
+export type Taken = { id: Course; name: string; off?: boolean; inside?: Course; second?: string } // inside: the shared class it is part of; second: where semester 2 starts
 export const takenCourses = (saved?: Taken[]): Taken[] =>
   saved ?? (REAL && !ME ? [] : (Object.keys(given) as (keyof typeof given)[]).slice(0, ME ? 6 : 4).map((id) => ({ id, name: given[id] })))
 
 // Filled from the saved list by setCourses, which state.ts calls before every redraw.
 export const courseName = {} as Record<Course, string>
 export let courseIds: Course[] = []
+let shared: Partial<Record<Course, Course>> = {}
 export function setCourses(saved?: Taken[]) {
   const list = takenCourses(saved)
+  shared = Object.fromEntries(list.map((c) => [c.id, c.inside]))
   Object.assign(courseName, given, Object.fromEntries(list.map((c) => [c.id, c.name])))
   courseIds = list.filter((c) => !c.off).map((c) => c.id)
 }
 setCourses()
+
+/** The shared class a course sits inside, else the course itself. */
+export const home = (id: Course): Course => shared[id] ?? id
+
+/** The daily plan to show for a course: its shared class's own, else the newest saved under a course inside that class, else its own. */
+export function planFor({ courses, plans = {} }: { courses?: Taken[]; plans?: Partial<Record<Course, ClassPlan>> }, id: Course): ClassPlan | undefined {
+  const list = takenCourses(courses), top = list.find((c) => c.id === id)?.inside ?? id
+  const newest = list.filter((c) => c.inside === top && !c.off).flatMap((c) => plans[c.id] ?? []).sort((a, b) => b.read - a.read)[0]
+  return plans[top] ?? newest ?? plans[id]
+}
 
 export const tone: Record<Course, string> = {
   stats: 'bg-stats-wash text-stats border-stats-dot', chem: 'bg-chem-wash text-chem border-chem-dot', lit: 'bg-lit-wash text-lit border-lit-dot', span: 'bg-span-wash text-span border-span-dot', calc: 'bg-calc-wash text-calc border-calc-dot', econ: 'bg-econ-wash text-econ border-econ-dot',
@@ -124,7 +138,9 @@ export function addCourse(list: Taken[], name: string, used: (id: Course) => boo
   const free = known.length === 1 && !list.some((c) => c.id === known[0][0] && (!c.off || rest(c.name) !== rest(name)))
   const id = list.find(same)?.id ?? (free ? known[0][0] : own.find((o) => !list.some((c) => c.id === o)) ?? own.find((o) => list.some((c) => c.id === o && c.off) && !used(o)))
   if (!id) throw new Error('Your list is full. Remove a course that has no sessions or due dates.')
-  return [...list.filter((c) => c.id !== id), { id, name }]
+  // The same course again keeps where it sits; another one in a reused slot does not.
+  const { off: _, ...had } = list.find(same) ?? {}
+  return [...list.filter((c) => c.id !== id), { ...had, id, name }]
 }
 
 export const dayMinutes = (s: Session[]) => DAYS.map((_, d) => s.filter((x) => x.day === d).reduce((a, x) => a + x.dur, 0))

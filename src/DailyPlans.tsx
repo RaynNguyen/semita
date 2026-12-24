@@ -4,14 +4,14 @@ import { askPlan, CAN_READ } from './ai/plan'
 import { signIn } from './auth'
 import { Crumbs } from './Classes'
 import { testKind } from './due'
-import { courseIds, courseName, dateOf, dot, TODAY, type Course } from './data'
+import { courseIds, courseName, dateOf, dayOf, dot, TODAY, type Course } from './data'
 import { fileOf, readFile, warm, type Piece } from './gdoc'
 import { replayed } from './ai/client'
 import { ACCOUNT, SIGN_IN } from './mode'
 import { ME } from './me'
 import { PLAN_INPUT } from './planPrompt'
 import { brief, readPlan, takeLabels, upTo, type Brief, type Plan, type PlanItem } from './plans'
-import { addPlan, columnOf, newWork, type Found } from './planWork'
+import { addPlan, columnOf, keepPlan, newWork, type Found } from './planWork'
 import { samplePlan } from './samplePlan'
 import { blockOf } from './school'
 import { getState, update, useStudy } from './state'
@@ -24,6 +24,11 @@ const monthDay = (day: number) => dateOf(day).toLocaleDateString('en-US', { mont
 export const span = (from: number, to: number) => (from === to ? monthDay(from) : `${monthDay(from)} to ${monthDay(to)}`)
 const readOn = (at: number) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 const nextClass = (plan: Plan) => plan.days.find((d) => d.day >= TODAY)?.day
+// The first line that was read shows a wrong tab or a half copy.
+const noDates = (text: string) => {
+  const line = text.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).find(Boolean)
+  return `Semita found no class dates here, so nothing was added. Copy the whole plan with its dates, or check the link opens the right tab.${line ? ` Semita read this first: ${line.length > 80 ? line.slice(0, 80) + '…' : line}` : ''}`
+}
 const WAIT = 'A plan for the whole year can take half a minute.'
 const SOON = 21 // work this many days out is in plain view; a sheet's tab with a class that close is preferred
 const label = { test: 'Test', project: 'Project', homework: 'Homework' } as const
@@ -45,11 +50,13 @@ export function DailyPlans() {
       <ul className={`${card} mt-6 divide-y divide-line px-6 empty:hidden phone:px-4`}>
         {courseIds.map((id) => {
           const saved = study.plans?.[id], block = blockOf(study, id)
+          const last = saved?.last
+          const ended = last && dayOf(last) < TODAY ? `Ended ${monthDay(dayOf(last))}.${saved?.link ? ' Link saved.' : ''}` : undefined
           return (
             <li key={id} className="py-4">
               <div className="flex items-center gap-3 phone:flex-wrap">
                 <span className={`mark size-2.5 shrink-0 rounded-full ${dot[id]}`} />
-                <div className="min-w-0 flex-1"><h2 className="font-medium break-words">{courseName[id]}</h2><p role="status" className="tnum text-sm text-muted">{block && `${/^\d/.test(block) ? 'Period' : 'Block'} ${block} · `}{said[id] ?? (saved ? `Read ${readOn(saved.read)}` : 'No plan yet')}</p></div>
+                <div className="min-w-0 flex-1"><h2 className="font-medium break-words">{courseName[id]}</h2><p role="status" className="tnum text-sm text-muted">{block && `${/^\d/.test(block) ? 'Period' : 'Block'} ${block} · `}{ended ?? said[id] ?? (saved ? `Read ${readOn(saved.read)}` : 'No plan yet')}</p></div>
                 {saved?.link && <a href={saved.link} {...outside} className={`${small} flex items-center gap-1.5 phone:min-h-11`}>Open <ExternalLink size={14} aria-label="in a new tab" /></a>}
                 <button id={`plan-${id}`} aria-expanded={open === id} aria-label={`${open === id ? 'Close' : saved ? 'Update' : 'Add'} the plan for ${courseName[id]}`} onClick={() => setOpen(open === id ? null : id)} className={`${small} phone:min-h-11`}>{open === id ? 'Close' : saved ? 'Update' : 'Add plan'}</button>
               </div>
@@ -70,7 +77,7 @@ function Reader({ course, done }: { course: Course; done: (said: string) => void
   const [choices, setChoices] = useState<{ value: string; name: string }[]>([])
   const [school, setSchool] = useState('') // the column PowerSchool's block names, among these choices
   const on = choices.some((c) => c.value === block) ? block : school
-  const [state, setState] = useState<{ busy?: boolean; error?: string; result?: Result; ask?: boolean; back?: boolean; slow?: boolean }>({})
+  const [state, setState] = useState<{ busy?: boolean; error?: string; result?: Result; ask?: boolean; back?: boolean; slow?: boolean; ended?: string }>({})
   // An edit drops a read that is still on its way: its answer belongs to what the form said before.
   const run = useRef(0), edited = () => { run.current++; setState({}) }
   useEffect(() => () => { run.current++ }, []) // a closed form drops its read too
@@ -78,7 +85,7 @@ function Reader({ course, done }: { course: Course; done: (said: string) => void
   const form = useRef<HTMLFormElement>(null)
   useEffect(() => {
     // The first enabled button is the form's main one, or in the demo the sample's.
-    if (state.ask || state.error || state.back) form.current?.querySelector<HTMLElement>(state.ask ? '[name=block]' : 'button:enabled')?.focus()
+    if (state.ask || state.error || state.back || state.ended) form.current?.querySelector<HTMLElement>(state.ask ? '[name=block]' : 'button:enabled')?.focus()
   }, [state])
 
   const theirs = (plan: Plan) => columnOf(plan.blocks, blockOf(getState(), course))
@@ -87,7 +94,7 @@ function Reader({ course, done }: { course: Course; done: (said: string) => void
     const fail = (error: string) => setState({ error })
     if (link.trim() && !https(link)) return fail('The link must start with https://')
     const first = cut(own, mine)
-    if (!first) return fail('No class dates found. Copy the whole plan, with its dates.')
+    if (!first) return fail(noDates(own))
     // Each choice shows its next class, or its last, to hold against a timetable.
     const when = (value: string) => { const p = cut(own, value)!; const day = nextClass(p) ?? p.days.at(-1)?.day; return day === undefined ? '' : ` · ${monthDay(day)}` }
     const ask = (first.blocks.length ? first.blocks.map((name) => [name, name]) : first.two ? [['1', 'The first date'], ['2', 'The second date']] : []).map(([value, name]) => ({ value, name: name + when(value) }))
@@ -98,7 +105,13 @@ function Reader({ course, done }: { course: Course; done: (said: string) => void
     // With something to choose, the first reading used the first date when `mine` is not one of them.
     const plan = ask.length ? cut(own, column)! : first
     const part = brief(plan, TODAY, PLAN_INPUT)
-    if (!plan.days.some((d) => d.day >= TODAY) && part.lines.every((l) => l.at)) return fail('This plan has no classes from today on.')
+    if (!plan.days.some((d) => d.day >= TODAY) && part.lines.every((l) => l.at)) {
+      const last = plan.days.at(-1)?.day
+      if (last === undefined) return fail(noDates(own))
+      const how = { link: https(link) || undefined, block: ask.some((c) => c.value === mine) ? mine : undefined }
+      update(keepPlan(getState(), course, how, last, Date.now()))
+      return setState({ ended: `This plan ends on ${monthDay(last)}.${how.link ? ' The link is saved.' : ''} If homework was set that day, add it in Homework. Check again when your teacher adds classes.` })
+    }
     setState({ busy: true })
     const late = setTimeout(() => mark === run.current && setState({ busy: true, slow: true }), 5000)
     try {
@@ -148,7 +161,7 @@ function Reader({ course, done }: { course: Course; done: (said: string) => void
           : SIGN_IN && <button type="button" onClick={() => void signIn()} className={`${quiet} phone:min-h-11`}>Sign in to read your own</button>}
         {!ME && !ACCOUNT && course === 'chem' && <button type="button" disabled={state.busy} onClick={() => void read(samplePlan, '')} className={`${CAN_READ ? quiet : primary} phone:min-h-11`}>Try a sample plan</button>}
         {/* Holds its own line while reading, so nothing moves when the words show. */}
-        <p role="status" className={state.busy ? `basis-full text-xs ${state.slow ? 'text-muted' : 'text-transparent'}` : 'sr-only'}>{state.busy ? (state.slow ? WAIT : 'Reading the plan') : state.ask ? 'Choose your dates.' : ''}</p>
+        <p role="status" className={state.busy ? `basis-full text-xs ${state.slow ? 'text-muted' : 'text-transparent'}` : state.ended ? 'basis-full text-sm' : 'sr-only'}>{state.busy ? (state.slow ? WAIT : 'Reading the plan') : state.ask ? 'Choose your dates.' : state.ended ?? ''}</p>
       </div>
       {state.error && <p role="alert" className="text-sm text-miss">{state.error}</p>}
       {ACCOUNT && <p className="text-xs text-muted">{file && 'Google lets Semita open only the file you choose, and it is read in this browser. '}Lines from your plan, starting at your last class, go to an AI at Cloudflare. <a href="#privacy" className="underline">Privacy</a></p>}

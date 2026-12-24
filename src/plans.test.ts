@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import answers from '../ai/eval/plan-answers.json'
 // @ts-expect-error a plain script
 import { plans } from '../ai/eval/plans.mjs'
-import { isoOf } from './data'
+import { dayOf, isoOf } from './data'
 import { PLAN_INPUT } from './planPrompt'
 import { alike, brief, lessonOf, readPlan, takeLabels } from './plans'
 
@@ -252,4 +252,36 @@ test('two names for one piece of work match, and two pieces with different numbe
   expect(alike('Lab 3 report', 'Lab 3 report due')).toBe(true)
   expect(alike('Read chapter 4', 'Read chapter 5')).toBe(false)
   expect(alike('Essay outline', 'Unit test')).toBe(false)
+})
+
+// A date and a note under it share one cell.
+const noted = (...cells: string[]) => [['Date', 'Topics', 'Homework'], ...cells.map((c, i) => [c, `Pond ${i}`, `Page ${i}`])].map((r) => r.map((c) => `"${c}"`).join('\t')).join('\n')
+const notedDays = (text: string) => readPlan(text)!.days.map((d) => isoOf(d.day).slice(5))
+const under = 'Bring your lantern and the green folder'
+test('a date cell with a note under the date is a class day, the first one too', () => {
+  expect(notedDays(noted(`Jan 12\n${under}`, 'Jan 14', 'Jan 15', `Tue Jan 19\n${under}`, 'Jan 21'))).toEqual(['01-12', '01-14', '01-15', '01-19', '01-21'])
+})
+test('a note with a no-school word leaves the cell as it was read before', () => {
+  expect(notedDays(noted('Jan 12', 'Jan 14', 'Jan 15', 'Jan 19\nNo school, the whole building rests', 'Jan 21'))).toEqual(['01-12', '01-14', '01-15', '01-21'])
+})
+test('a test named under the date is offered, and a test schedule under a date is not', () => {
+  const tests = (note: string) => takeLabels('NONE', cut(noted('Jan 12', 'Jan 14', 'Jan 15', `Jan 19\n${note}`, 'Jan 21'))).filter((x) => x.kind === 'test').map((x) => [isoOf(x.day).slice(5), x.title])
+  expect(tests('Kite quiz in the long hall after lunch')).toEqual([['01-19', 'Kite quiz in the long hall after lunch']])
+  expect(tests('Quiz Schedule for every table is posted')).toEqual([])
+  expect(notedDays(noted('Jan 12', 'Jan 14', 'Jan 15', 'Jan 19\nQuiz Schedule for every table is posted', 'Jan 21'))).toContain('01-19')
+})
+test('a row with only a unit title is not taken as the column names', () => {
+  const text = ['Date | Lesson | Home', 'Rivers | | ', 'Jan 12 | Deltas | page 1', 'Jan 14 | Floods | page 2', 'Jan 15 | Dams | page 3'].map((r) => r.split('|').map((c) => c.trim()).join('\t')).join('\n')
+  expect(readPlan(text)!.days[0].lines).toContain('Home: page 1')
+})
+test('a plan that has ended sends none of its old top lines', () => {
+  const text = ['Garden quiz: Tuesday 1 December', ...[['Date', 'Topics'], ['Nov 12', 'Seeds'], ['Nov 17', 'Soil'], ['Nov 19', 'Rain']].map((r) => r.join('\t'))].join('\n')
+  const sent = (today: string) => brief(readPlan(text)!, dayOf(today), PLAN_INPUT).text
+  expect(sent('2026-12-05')).toContain('Garden quiz')
+  expect(sent('2026-12-25')).toBe('')
+})
+test('going over an exam is no test', () => {
+  const offered = (line: string) => takeLabels('NONE', cut(`Jan 12\n${line}\nJan 14\nLab\n`)).map((x) => x.kind)
+  for (const verb of ['Go over', 'Going over', 'Go through', 'Going through']) expect(offered(`${verb} the exam booklets`), verb).toEqual([])
+  expect(offered('Hand in the exam booklets')).toEqual(['test'])
 })

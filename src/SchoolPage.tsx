@@ -3,7 +3,7 @@ import { Download, ExternalLink, GraduationCap, NotebookPen, Puzzle } from 'luci
 import { Crumbs } from './Classes'
 import { Row } from './Connections'
 import { courseIds, courseName, dot, type Course } from './data'
-import { about, accept, disconnectSchool, plainName, sites, siteName, stranger, toAdd, unasked, unplaced, useSchool, type Choice, type Read, type Site, type Unplaced, type Work } from './school'
+import { about, accept, adopt, disconnectSchool, otherSignIn, plainName, sites, siteName, stranger, toAdd, unasked, unplaced, useSchool, type Choice, type Read, type Site, type Unplaced, type Work } from './school'
 import { useStudy } from './state'
 import { card, field, primary, quiet, title } from './ui'
 
@@ -39,15 +39,17 @@ export function GetExtension() {
 export function SchoolSync() {
   const study = useStudy(), { read, busy, error } = useSchool()
   const [sure, setSure] = useState(false)
+  const [notMe, setNotMe] = useState('')
+  const warn = read && otherSignIn(study, read)
   const other = read && stranger(study, read), old = study.school
   const waiting = read && !other ? unplaced(study, read) : []
   const asking = read ? unasked(study, read) : []
   const status = (site: Site) => {
-    const at = Math.max(old?.at[site] ?? 0, read?.at[site] ?? 0), state = read?.state[site]
+    const at = old?.at[site], state = read?.state[site] // the saved time: a read that was not saved does not count
     if (!read) return at ? `Last read ${dateTime(at)}. It updates on your computer.` : 'Not connected.'
     if (state === 'signedOut') return ['You are signed out there. Sign in to update.', at && `Last read ${dateTime(at)}.`].filter(Boolean).join(' ')
     if (state === 'error') return ['It could not be read this time.', at && `Last read ${dateTime(at)}.`].filter(Boolean).join(' ')
-    return at ? `Last read ${dateTime(at)}.` : `Open ${siteName[site]}, then press Connect in the Semita extension.`
+    return at ? `Last read ${dateTime(at)}.` : read.at[site] ? 'Not added yet.' : `Open ${siteName[site]}, then press Connect in the Semita extension.`
   }
   return (
     <>
@@ -57,9 +59,14 @@ export function SchoolSync() {
           actions={from && read && <a href={from} {...outside} className={`${quiet} flex items-center gap-1.5 text-accent phone:min-h-11`}>Open <ExternalLink size={14} /></a>} />
       })}
       <div className="py-5 empty:py-0">
-        {other && <p role="alert" className="text-sm text-miss">Someone else is signed in to {siteName[other]} on this computer. Nothing of theirs was added.</p>}
+        {warn && (notMe === read.who[warn]
+          ? <p role="status" className="text-sm">Nothing was added. Sign in there as yourself, then come back.</p>
+          : <>
+            <p role="alert" className="break-words text-sm text-miss">{siteName[warn]} on this computer is signed in as {read.name[warn] || 'someone else'}. Your week came from a different sign-in.</p>
+            <div className="mt-3 flex flex-wrap gap-3"><button onClick={() => adopt(warn)} className={`${primary} phone:min-h-11`}>This is me</button><button onClick={() => setNotMe(read.who[warn]!)} className={`${quiet} phone:min-h-11`}>Not me</button></div>
+          </>)}
         {read && !other && (asking.length > 0 || waiting.length > 0) && <Agree key={[...asking.map((s) => read.who[s]), ...waiting.map((w) => w.name)].join()} read={read} waiting={waiting} asked={asking} />}
-        {read && !!read.missed.length && <p className="mt-3 text-sm text-muted">Not read this time: {read.missed.join(', ')}.</p>}
+        {read && !other && !!read.missed.length && <p className="mt-3 text-sm text-muted">Not read this time: {read.missed.join(', ')}.</p>}
         {error && <p role="alert" className="mt-3 text-sm text-miss">{error}</p>}
         {old && <History />}
         {old && (sure

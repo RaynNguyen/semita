@@ -31,9 +31,11 @@ export function readFiles(files: readonly SchoolFile[], zone = Intl.DateTimeForm
 export const OVERDUE_DAYS = 28
 
 const cleaned = (title: string) => title.toLowerCase().replace(/\bvocabulary\b/g, 'vocab').replace(/\s+/g, ' ').trim().replace(/ due$/, '')
-export const workKey = (d: Deadline) => [d.course, d.day, cleaned(d.title)].join('/')
+// A plan item has a `kind` of its own, so these take only what they read.
+type Keyed = Pick<Deadline, 'course' | 'day' | 'title'>
+export const workKey = (d: Keyed) => [d.course, d.day, cleaned(d.title)].join('/')
 /** Marks removed work in `picks`, by date, so no sync or file brings it back, in any week. */
-export const goneKey = (d: Deadline) => ['gone', d.course, isoOf(d.day), cleaned(d.title)].join('/')
+export const goneKey = (d: Keyed) => ['gone', d.course, isoOf(d.day), cleaned(d.title)].join('/')
 
 /** What happens to each item, and the deadlines that result. `picks` maps unknown course text to a course. */
 export function addSchoolwork(items: readonly Assignment[], old: readonly Deadline[], picks: Record<string, Course>, saved: Record<string, Course | 'skip'> = {}) {

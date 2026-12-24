@@ -75,6 +75,7 @@ export default function App() {
     // Only a read that worked can say this student is new.
     if (ACCOUNT) void startCloud().then((read) => { setWaiting(false); if (read) startSchool(); if (read && !getState().ready && !asking() && current() !== 'privacy') location.hash = 'setup' })
     addEventListener('hashchange', follow)
+    follow() // the address may have changed between the first drawing and now
     document.addEventListener('visibilitychange', wake)
     return () => { clearTimeout(giveUp); removeEventListener('hashchange', follow); document.removeEventListener('visibilitychange', wake) }
   }, [])

@@ -139,7 +139,11 @@ try {
   const mine = JSON.stringify(db())
   await visit(PS + '/enter?as=bob'); await age('powerschool'); await visit(PS + '/guardian/home.html')
   await until(async () => (await stored('powerschool')).state === 'ok', 'another student signs in on this computer')
-  await comeBack(a); await until(async () => (await text(a)).includes('Someone else is signed in'), 'Semita notices')
+  await comeBack(a); await until(async () => (await text(a)).includes('Your week came from a different sign-in'), 'Semita notices')
+  const notMe = a.getByRole('button', { name: 'Not me' })
+  ok((await text(a)).includes('PowerSchool on this computer is signed in as') && await a.getByRole('button', { name: 'This is me' }).isVisible() && await notMe.isVisible(), 'it names the site and asks')
+  await notMe.click()
+  ok((await text(a)).includes('Nothing was added') && !(await text(a)).includes('different sign-in'), 'Not me puts the question away')
   await a.waitForTimeout(3000)
   ok(JSON.stringify(db()) === mine, 'and adds nothing of theirs')
 

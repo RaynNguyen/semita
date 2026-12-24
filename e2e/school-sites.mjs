@@ -31,7 +31,7 @@ export const one = (id, name, day, score, flags) => ({ assignmentid: id, _assign
 export const psWork = {
   11: () => [one(1, 'Buffer lab report', school.labDay, school.labScore), one(2, 'Moles quiz', -20, 18)],
   12: () => [one(3, 'Glaze sample', 5, null)],
-  13: () => [one(4, 'Motion problems', 2, null), one(5, 'Vectors sheet', -4, 0, { ismissing: true })],
+  13: () => [one(4, 'Motion problems', 2, null), one(5, 'Vectors sheet', -9, 0, { ismissing: true })],
 }
 export const history = '<table id="grades-tbl"><thead><tr><th>Date Compl</th><th>Grade Level</th><th>School</th><th>Course #</th><th>Course</th><th>Credit Earned</th><th>Credit Attempted</th><th>Grade</th></tr></thead><tr><td>06/2026</td><td>10</td><td>X</td><td>1</td><td>Geometry</td><td>1</td><td>1</td><td>A-<br></td></tr></table>'
 export const sgCourse = ([id, name, work, day]) => `<li class="s-grades-course-item"><div id="s-js-gradebook-course-${id}"></div><div class="gradebook-course-title"><a>${name}<span class="visually-hidden">Course</span></a></div><table>

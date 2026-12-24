@@ -3,7 +3,7 @@ import { nextTest } from './progress'
 import { testKind } from './due'
 import { PLAN_INPUT } from './planPrompt'
 import { brief, readPlan, takeLabels, type PlanItem } from './plans'
-import { addPlan, lessonsOn, newWork } from './planWork'
+import { addPlan, keepPlan, lessonsOn, newWork } from './planWork'
 import { rollWeek } from './mine'
 import { exportAll, importAll, load, save, type Snapshot } from './store'
 
@@ -66,6 +66,13 @@ test('lessons are kept by date, through a save, an export and a new week', () =>
   expect(rollWeek(next, 1).plans).toEqual(next.plans)
   expect(() => importAll(exportAll().replace('https://x.example/plan', 'javascript:alert(1)'))).toThrow('Corrupt')
   expect(() => importAll(exportAll().replace('"on":"2027-01-12"', '"on":"soon"'))).toThrow('Corrupt')
+})
+test('an ended plan keeps its link, its last date, and the lessons and work already read', () => {
+  const had = read(empty, text, answer).take(), next = { ...had, ...keepPlan(had, 'lit', { link: 'https://x.example/new', block: '2' }, -3, 9) }
+  expect(next.plans!.lit).toEqual({ read: 9, link: 'https://x.example/new', block: '2', lessons: had.plans!.lit!.lessons, work: had.plans!.lit!.work, last: '2027-01-08' })
+  save(next)
+  expect(load()?.plans).toEqual(next.plans)
+  expect(keepPlan(empty, 'lit', {}, -3, 9).plans!.lit).toEqual({ read: 9, lessons: [], work: [], last: '2027-01-08' })
 })
 
 // Items as the reader gives them; the demo clock's today is day 0, Monday Jan 11.

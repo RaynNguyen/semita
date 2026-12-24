@@ -27,6 +27,17 @@ try {
   ok(await p.getByRole('checkbox', { name: 'Vocab quiz done' }).count() === 0, 'removed')
   await p.getByRole('button', { name: 'Undo' }).click()
   ok(await p.getByRole('checkbox', { name: 'Vocab quiz done' }).count() === 1, 'and back with Undo')
+  const opener = p.getByRole('button', { name: 'Add homework' }), form = p.getByRole('form', { name: 'Add homework' })
+  const closes = async (how, what) => {
+    await opener.click(); await how()
+    await until(async () => !(await form.count()) && await focused(opener), what)
+  }
+  await closes(() => form.getByRole('button', { name: 'Cancel' }).click({ timeout: 2000 }).catch(() => {}), 'Cancel closes the form, and the keyboard is on "Add homework"')
+  for (const name of ['Title', 'Course', 'Due']) {
+    if (await form.count()) await opener.click() // a failed step must not leave it open for the next
+    await closes(async () => { await form.getByLabel(name).focus(); await p.keyboard.press('Escape') }, `Escape in ${name} does the same`)
+  }
+  if (await form.count()) await opener.click()
   await p.getByRole('button', { name: 'Add homework' }).click()
   await p.getByLabel('Title').fill('Read chapter 7 and write the questions at the end of every section')
   await p.keyboard.press('Enter')

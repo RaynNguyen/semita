@@ -6,7 +6,7 @@ import { alike, EXAM, lessonOf, type Brief, type Plan, type PlanItem } from './p
 import type { Snapshot } from './store'
 
 /** A class's daily plan as the week keeps it. The teacher's text is not kept. Dates are written out, because day numbers move every Monday. */
-export type ClassPlan = { read: number; link?: string; block?: string; lessons: { on: string; title: string }[]; work: { on: string; title: string }[] }
+export type ClassPlan = { read: number; link?: string; block?: string; last?: string; sum?: string; lessons: { on: string; title: string }[]; work: { on: string; title: string }[] }
 /** `was`: the plan had this on another day before. */
 export type Found = PlanItem & { was?: Deadline }
 
@@ -82,7 +82,7 @@ export function newWork(state: Snapshot, course: Course, items: readonly PlanIte
 }
 
 /** What the student agreed to. Work they unticked is remembered, so the next read does not offer it again. */
-export function addPlan(state: Snapshot, course: Course, plan: Plan, { days }: Brief, items: readonly PlanItem[], yes: readonly Found[], refused: readonly Found[], how: Pick<ClassPlan, 'link' | 'block'>, now: number): Partial<Snapshot> {
+export function addPlan(state: Snapshot, course: Course, plan: Plan, { days }: Brief, items: readonly PlanItem[], yes: readonly Found[], refused: readonly Found[], how: Pick<ClassPlan, 'link' | 'block' | 'last' | 'sum'>, now: number): Partial<Snapshot> {
   const moved = yes.flatMap((x) => (x.was ? [{ old: x.was, day: x.day }] : []))
   const added = yes.filter((x) => !x.was).map((x): Deadline => ({ day: x.day, title: x.title, course, ...(x.kind === 'test' && { test: true as const }) }))
   const known = new Set<string>(), deadlines = [
@@ -95,11 +95,18 @@ export function addPlan(state: Snapshot, course: Course, plan: Plan, { days }: B
     deadlines, ...(next && { plan: next }),
     ...(skipped.length && { picks: { ...state.picks, ...Object.fromEntries(skipped.map((x) => [goneKey({ ...x, course }), 'skip' as const])) } }),
     plans: { ...state.plans, [course]: {
-      read: now, ...(how.link && { link: how.link }), ...(how.block && { block: how.block }),
+      read: now, ...(how.link && { link: how.link }), ...(how.block && { block: how.block }), ...(how.last && { last: how.last }), ...(how.sum && { sum: how.sum }),
       lessons: days.flatMap((d) => { const title = lessonOf(plan, d.day); return title ? [{ on: isoOf(d.day), title }] : [] }),
       work: [...items.map((x) => ({ on: isoOf(x.day), title: x.title })), ...kept],
     } },
   }
+}
+
+/** A plan with no class ahead goes to no AI. Its link and last class date are kept, and so are the lessons and work already read: match() needs them. */
+export function keepPlan(state: Snapshot, course: Course, how: Pick<ClassPlan, 'link' | 'block'>, last: number, now: number): Partial<Snapshot> {
+  const old = state.plans?.[course]
+  const kept = { read: now, ...(how.link && { link: how.link }), ...(how.block && { block: how.block }), lessons: old?.lessons ?? [], work: old?.work ?? [], last: isoOf(last) }
+  return { plans: { ...state.plans, [course]: kept } }
 }
 
 /** What each class does on a day, in the order of the student's courses. */

@@ -1,5 +1,5 @@
 import type { Card } from 'ts-fsrs'
-import type { Course, Deadline, Taken } from '../data'
+import type { Course, Deadline, DeadlineKind, Taken } from '../data'
 import type { Answer, Event, History, Study } from '../engine/types'
 import type { Saved } from '../topics'
 import type { School } from '../school'
@@ -29,11 +29,15 @@ export type Snapshot = {
   markers?: Record<string, string> // the topic each AP class has reached
   later?: string[] // topics that did not fit, planned when the next week starts
   weekStart?: string // the Monday that day 0 stands for
+  caughtUp?: string // the date missed sessions were last moved
+  dayLimit?: number // the most study minutes in a day, 30 to 300
+  opensAt?: [number, number] // minute of the day studying can start: school days, weekends
 }
 
 export const key = ACCOUNT ? 'semita.account' : 'semita.study' // the demo and an account never share a save
 const version = 1
 const courses = ['stats', 'chem', 'lit', 'span', 'calc', 'econ', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12']
+const kinds: DeadlineKind[] = ['reading', 'practice', 'ahead', 'test', 'other']
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const integer = (value: unknown, min: number, max = Number.MAX_SAFE_INTEGER) =>
@@ -45,6 +49,8 @@ function validSession(s: unknown) {
   if (s.skill !== undefined && typeof s.skill !== 'string') return false
   if (s.topic !== undefined && typeof s.topic !== 'string') return false
   if (s.moved !== undefined && typeof s.moved !== 'boolean') return false
+  if (s.locked !== undefined && s.locked !== true) return false
+  if (s.from !== undefined && !(record(s.from) && integer(s.from.day, 0, 6) && integer(s.from.start, 0, 1439))) return false
   if (s.why !== undefined && typeof s.why !== 'string') return false
   if (s.mastery !== undefined && !(typeof s.mastery === 'number' && s.mastery >= 0 && s.mastery <= 1)) return false
   if (s.beforeDay !== undefined && !Number.isInteger(s.beforeDay)) return false
@@ -65,7 +71,8 @@ function validTopic(t: unknown) {
     (t.card === undefined || validCard(t.card)) && (t.questions === undefined || Array.isArray(t.questions) && t.questions.every(q => record(q) &&
       typeof q.prompt === 'string' && typeof q.quote === 'string' && Array.isArray(q.choices) &&
       q.choices.every(c => record(c) && typeof c.k === 'string' && typeof c.text === 'string' && typeof c.mistake === 'string') &&
-      q.choices.some(c => c.k === q.correct) && (q.by === undefined || q.by === 'code') && (q.right === undefined || typeof q.right === 'boolean') && (q.at === undefined || q.at instanceof Date)))
+      q.choices.some(c => c.k === q.correct) && (q.by === undefined || q.by === 'code') && (q.right === undefined || typeof q.right === 'boolean') && (q.at === undefined || q.at instanceof Date) &&
+      (q.bank === undefined || q.bank === true) && (q.open === undefined || q.open === true) && (q.src === undefined || typeof q.src === 'string') && (q.ref === undefined || typeof q.ref === 'string')))
 }
 
 const words = (value: unknown) => record(value) && Object.values(value).every(v => typeof v === 'string')
@@ -78,8 +85,11 @@ function validSchool(s: unknown) {
 }
 
 const dated = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v))
+/** Stricter than `dated`, which takes Feb 30: saves made before these fields may hold one. */
+const real = (v: unknown) => dated(v) && new Date(v as string).toISOString().startsWith(v as string)
 function validPlan(p: unknown) {
   return record(p) && typeof p.read === 'number' && (p.link === undefined || String(p.link).startsWith('https:')) && (p.block === undefined || typeof p.block === 'string') &&
+    (p.last === undefined || real(p.last)) && (p.sum === undefined || typeof p.sum === 'string') &&
     [p.lessons, p.work].every(l => Array.isArray(l) && l.every(x => record(x) && dated(x.on) && typeof x.title === 'string'))
 }
 
@@ -96,7 +106,7 @@ function decode(raw: string): Snapshot {
     throw new Error('Semita save contains invalid JSON or dates.')
   }
   if (!record(value) || value.version !== version) throw new Error('Unsupported Semita save version.')
-  const { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan = false, explain = 'diagram', weekStart, events, picks, grades, aps, topics, markers, later, school, plans, courses: taken } = value
+  const { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan = false, explain = 'diagram', weekStart, events, picks, grades, aps, topics, markers, later, school, plans, courses: taken, caughtUp, dayLimit, opensAt } = value
   if (!Array.isArray(plan) || !plan.every(validSession) ||
       !Array.isArray(answers) || !answers.every(a => record(a) && typeof a.correct === 'boolean' &&
         typeof a.sure === 'boolean' && (a.skill === undefined || typeof a.skill === 'string') &&
@@ -107,14 +117,15 @@ function decode(raw: string): Snapshot {
       !Array.isArray(blocked) || !blocked.every(d => integer(d, 0, 6)) ||
       !Array.isArray(deadlines) || !deadlines.every(d => record(d) && integer(d.day, -100000, 100000) &&
         typeof d.title === 'string' && courses.includes(d.course as string) &&
-        (d.src === undefined || typeof d.src === 'string') && (d.edited === undefined || typeof d.edited === 'boolean') && (d.done === undefined || typeof d.done === 'boolean') && (d.test === undefined || d.test === true) &&
+        (d.src === undefined || typeof d.src === 'string') && (d.edited === undefined || typeof d.edited === 'boolean') && (d.done === undefined || typeof d.done === 'boolean') && (d.test === undefined || d.test === true) && (d.kind === undefined || kinds.includes(d.kind as DeadlineKind)) &&
         (d.topics === undefined || Array.isArray(d.topics) && d.topics.every(k => typeof k === 'string'))) ||
       (events !== undefined && !(Array.isArray(events) && events.every(e => record(e) && typeof e.title === 'string' && (e.own === undefined || e.own === true) &&
         integer(e.day, 0) && integer(e.start, 0, 1439) && integer(e.dur, 1, 1440)))) ||
       (picks !== undefined && !(record(picks) && Object.values(picks).every(c => c === 'skip' || courses.includes(c as string)))) ||
       (grades !== undefined && !(record(grades) && Object.entries(grades).every(([c, g]) => courses.includes(c) && typeof g === 'string'))) ||
       (taken !== undefined && !(Array.isArray(taken) && taken.every(c => record(c) && courses.includes(c.id as string) &&
-        typeof c.name === 'string' && c.name.trim() !== '' && (c.off === undefined || typeof c.off === 'boolean')) &&
+        typeof c.name === 'string' && c.name.trim() !== '' && (c.off === undefined || typeof c.off === 'boolean') &&
+        (c.inside === undefined || c.inside !== c.id && courses.includes(c.inside as string)) && (c.second === undefined || typeof c.second === 'string')) &&
         new Set(taken.map(c => c.id)).size === taken.length)) ||
       (school !== undefined && !validSchool(school)) ||
       (plans !== undefined && !(record(plans) && Object.entries(plans).every(([c, p]) => courses.includes(c) && validPlan(p)))) ||
@@ -122,12 +133,14 @@ function decode(raw: string): Snapshot {
       (topics !== undefined && !(record(topics) && Object.values(topics).every(validTopic))) ||
       (later !== undefined && !(Array.isArray(later) && later.every(k => typeof k === 'string'))) ||
       (markers !== undefined && !(record(markers) && Object.values(markers).every(m => typeof m === 'string'))) ||
+      (caughtUp !== undefined && !real(caughtUp)) || (dayLimit !== undefined && !integer(dayLimit, 30, 300)) ||
+      (opensAt !== undefined && !(Array.isArray(opensAt) && opensAt.length === 2 && opensAt.every(m => integer(m, 0, 1439)))) ||
       !record(mastery) || !Object.values(mastery).every(m => typeof m === 'number' && m >= 0 && m <= 1) ||
       !Number.isInteger(testDay) || typeof ready !== 'boolean' ||
       typeof startPlan !== 'boolean' || (explain !== 'diagram' && explain !== 'text') ||
       (weekStart !== undefined && (typeof weekStart !== 'string' || Number.isNaN(Date.parse(weekStart)))))
     throw new Error('Corrupt Semita save. Check every field.')
-  return { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan, explain, events, picks, grades, aps, topics, markers, later, school, plans, courses: taken, ...(weekStart !== undefined && { weekStart }) } as Snapshot
+  return { plan, answers, cards, history, blocked, deadlines, mastery, testDay, ready, startPlan, explain, events, picks, grades, aps, topics, markers, later, school, plans, courses: taken, ...(caughtUp !== undefined && { caughtUp }), ...(dayLimit !== undefined && { dayLimit }), ...(opensAt !== undefined && { opensAt }), ...(weekStart !== undefined && { weekStart }) } as Snapshot
 }
 
 export function load(): Snapshot | null {
