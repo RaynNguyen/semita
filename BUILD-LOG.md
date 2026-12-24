@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-129 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+130 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -385,6 +385,7 @@ Each row is one request, or several sent together.
 | 04:16 | `44ad094` | Claude | No key is kept in the repository: the site gets its three public values from an ignored file when it is built, and the plan server gets the database key as a Worker secret |
 | 04:54 | `e48529b` | Claude | An edit or a close during a plan read drops that read before it reaches the AI; Google's permission running out, its window being closed and its file window failing each get their own message; the plan server counts a body as it arrives |
 | 15:22 | `495e2ce` | Claude | Read from Google looks at every tab of a sheet instead of only the one the link opens, reads the one with classes coming up, and names it |
+| 01:26 | `3dbf27b` | Claude | Daily plans are read from the last class to the end, in the column of the block PowerSchool gives the class, and the result shows the exact text the AI got. Weekly lists and some week grids are read, and grids that can't be placed give no dates |
 
 ### The planning folder
 
