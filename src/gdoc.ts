@@ -86,20 +86,24 @@ async function get<T>(url: string, t: string): Promise<T | null> {
   return res.json().catch(() => { throw new Error('Google did not answer. Check your connection and try again.') })
 }
 
-type Sheets = { sheets?: { properties?: { sheetId?: number; title?: string; hidden?: boolean } }[] }
-async function texts(file: GFile, t: string): Promise<string[] | null> {
-  if (file.kind === 'doc') { const doc = await get<Parameters<typeof docText>[0]>(`https://docs.googleapis.com/v1/documents/${file.id}?includeTabsContent=true`, t); const one = doc && file.tab ? (function find(tabs: Tab[] = []): Tab | undefined { for (const x of tabs) { const hit = x.tabProperties?.tabId === file.tab ? x : find(x.childTabs); if (hit) return hit } })(doc.tabs) : undefined; return doc && [docText(one ? { tabs: [one] } : doc)] }
-  const base = `https://sheets.googleapis.com/v4/spreadsheets/${file.id}`, book = await get<Sheets>(`${base}?fields=sheets.properties(sheetId,title,hidden)`, t)
+/** `tab`: the sheet's tab this text is from, when there are several. */
+export type Piece = { text: string; tab?: string }
+type Sheets = { sheets?: { properties?: { sheetId?: number; title?: string; hidden?: boolean; sheetType?: string } }[] }
+async function texts(file: GFile, t: string): Promise<Piece[] | null> {
+  if (file.kind === 'doc') { const doc = await get<Parameters<typeof docText>[0]>(`https://docs.googleapis.com/v1/documents/${file.id}?includeTabsContent=true`, t); const one = doc && file.tab ? (function find(tabs: Tab[] = []): Tab | undefined { for (const x of tabs) { const hit = x.tabProperties?.tabId === file.tab ? x : find(x.childTabs); if (hit) return hit } })(doc.tabs) : undefined; return doc && [{ text: docText(one ? { tabs: [one] } : doc) }] }
+  const base = `https://sheets.googleapis.com/v4/spreadsheets/${file.id}`, book = await get<Sheets>(`${base}?fields=sheets.properties(sheetId,title,hidden,sheetType)`, t)
   if (!book) return null
-  // Only the tab the link opens, when it names one. shortcut: without one at most 12 tabs are read; read them in pages if a plan ever has more.
-  const shown = (book.sheets ?? []).map((s) => s.properties ?? {}).filter((p) => !p.hidden && p.title), linked = shown.filter((p) => p.sheetId === file.gid), tabs = linked.length ? linked : shown.slice(0, 12)
+  // Every tab on show, the one the link opens first: the address bar names whichever tab was open, and the classes may be in another. A tab that is only a chart has no cells to ask for. The tab numbered 0 can come without its number.
+  // shortcut: at most 12 tabs are read; read them in pages if a plan ever has more.
+  const shown = (book.sheets ?? []).map((s) => s.properties ?? {}).filter((p) => !p.hidden && p.title && (p.sheetType ?? 'GRID') === 'GRID'), linked = (p: { sheetId?: number }) => (p.sheetId ?? 0) === file.gid
+  const tabs = [...shown.filter(linked), ...shown.filter((p) => !linked(p))].slice(0, 12)
   if (!tabs.length) return []
   const got = await get<{ valueRanges?: { values?: unknown[][] }[] }>(`${base}/values:batchGet?${tabs.map((p) => `ranges=${encodeURIComponent(`'${p.title!.replace(/'/g, "''")}'`)}`).join('&')}`, t)
-  return got && (got.valueRanges ?? []).map((r) => tsv(r.values ?? [])).filter(Boolean)
+  return got && (got.valueRanges ?? []).map((r, i) => ({ text: tsv(r.values ?? []), tab: tabs.length > 1 ? tabs[i].title : undefined })).filter((p) => p.text)
 }
 
 /** The plan's text: one piece for a document, one for each tab of a sheet. Call it from a click, because Google's window opens. `stale` says the form no longer wants this read. */
-export async function readFile(file: GFile, stale = () => false): Promise<string[]> {
+export async function readFile(file: GFile, stale = () => false): Promise<Piece[]> {
   await warm()
   const t = await token()
   let found = await texts(file, t)
@@ -107,6 +111,6 @@ export async function readFile(file: GFile, stale = () => false): Promise<string
   if (!found) { await pick(file, t).catch((e) => { forget(); throw e }); found = await texts(file, t) }
   if (!found) forget()
   if (!found) throw new Error('Google would not open this file for Semita. Check you chose the account that can see it, or paste the plan.')
-  if (!found.some((x) => x.trim())) throw new Error('The file is empty. Check the link, or paste the plan.')
+  if (!found.some((x) => x.text.trim())) throw new Error('The file is empty. Check the link, or paste the plan.')
   return found
 }

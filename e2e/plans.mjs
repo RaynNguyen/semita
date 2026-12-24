@@ -97,7 +97,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   sent.length = 0; answer = { status: 200, json: { answer: 'H|2|Read sonnet 18\nT|3|Sonnet quiz' } }
   await page.evaluate(() => { window.__refuse = false }); await fromGoogle.click(); await page.getByText('Is this right?').waitFor()
   ok(await page.evaluate((id) => window.__shown === id && window.__picks === 1 && window.__scope === 'https://www.googleapis.com/auth/drive.file', FILE), `${w} Google’s window shows this one file, and only picked files are asked for`)
-  ok(asked.length === 3 && asked.every((a) => a[1] === 'Bearer g-token' && a[0].startsWith(`/v4/spreadsheets/${FILE}`)) && decodeURIComponent(asked[2][0]).endsWith("values:batchGet?ranges='Ms. O''Neil plan'"), `${w} only the linked tab is read: ${asked.at(-1)?.[0]}`)
+  ok(asked.length === 3 && asked.every((a) => a[1] === 'Bearer g-token' && a[0].startsWith(`/v4/spreadsheets/${FILE}`)) && decodeURIComponent(asked[2][0]).endsWith("values:batchGet?ranges='Ms. O''Neil plan'&ranges='Notes'"), `${w} the tab the link opens is asked for first, and the hidden tab never: ${asked.at(-1)?.[0]}`)
   ok(sent.length === 1 && sent[0][1] === 'Bearer a.b.c' && sent[0][0] === '# Mon 3/15\n1 Class: Sonnets\n2 HW: Read sonnet 18\n# Wed 3/17\n3 Class: Sonnet quiz\n# Mon 3/22\n4 Class: Staging', `${w} the sheet is cut like a pasted one, and Google’s key stays out of it: ${JSON.stringify(sent[0])}`)
   await page.getByRole('button', { name: /Add \d to Homework/ }).click()
   ok((await page.getByRole('link', { name: /Open/ }).getAttribute('href')) === sheetLink, `${w} the Google link is kept`)
@@ -159,6 +159,55 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await page.getByText(/Is this right\?|Nothing new to add\./).first().waitFor()
   ok(sent[0]?.[0] === '# Mon 3/15\n1 Sonnets\n2 Read sonnet 18\n# Wed 3/17\n3 Sonnet quiz', `${w} a Google Doc reads like a pasted plan, and only the tab the link names: ${JSON.stringify(sent[0]?.[0])}`)
   ok(docAsked.length === 1 && docAsked[0][0] === `/v1/documents/${FILE}?includeTabsContent=true` && docAsked[0][1] === 'Bearer g-token', `${w} the Doc is asked for once, with the student’s own permission: ${docAsked[0]?.[0]}`)
+  // A sheet with a tab for each term. The address bar names whichever tab was open, and the classes may be in another.
+  const [TERMS, PERIODS, BREAK, LATE, CHART, MANY] = ['1Tt', '1Pp', '1Bb', '1Ll', '1Cc', '1Mm'].map((x) => FILE.replace('1Ab', x)), grid = (...days) => [['Date', 'Class', 'Homework'], ...days], tabAsked = []
+  const ended = { sheetId: 0, title: 'Term 1', sheetType: 'GRID', values: grid(['Feb 12', 'Satire'], ['Feb 19', 'Satire quiz'], ['Feb 26', 'Satire review', 'Fix the essay']) }, longName = `Unit-13-${'long'.repeat(20)}`
+  const books = {
+    [TERMS]: [{ sheetId: 0, title: 'Term 1', values: grid(['Jan 12', 'Epic poems', 'Read book 1'], ['Jan 19', 'Epic quiz'], ['Feb 16', 'Term review', 'Term essay']) }, { sheetId: 5, title: 'Term 2', values: grid(['Mar 2', 'Haiku', 'Write three haiku'], ['Mar 4', 'Haiku quiz'], ['Mar 9', 'Free verse', 'n/a']) }, { sheetId: 8, title: 'Last year', hidden: true, values: grid(['Mar 2', 'Old class', 'Old work'], ['Mar 4', 'Old quiz'], ['Mar 9', 'Old verse']) }],
+    // Two classes in one file, both meeting now. The tab numbered 0 comes without its number, as Google leaves out a zero in some answers.
+    [PERIODS]: [{ sheetId: 4, title: 'Period 1', values: grid(['Mar 2', 'Odes', 'Read ode 1'], ['Mar 4', 'Ode quiz'], ['Mar 9', 'Elegy']) }, { title: 'Period 3', values: grid(['Mar 3', 'Ballads', 'Read ballad 2'], ['Mar 5', 'Ballad quiz'], ['Mar 10', 'Epics']) }],
+    // A term that ended three days ago, beside the next one: a week away, and four weeks away.
+    [BREAK]: [ended, { sheetId: 5, title: 'Term 2', sheetType: 'GRID', values: grid(['Mar 8', 'Novel', 'Read chapter 1'], ['Mar 10', 'Novel quiz'], ['Mar 15', 'Novel talk']) }],
+    [LATE]: [ended, { sheetId: 5, title: 'Term 2', sheetType: 'GRID', values: grid(['Mar 29', 'Novel', 'Read chapter 1'], ['Mar 31', 'Novel quiz'], ['Apr 5', 'Novel talk']) }],
+    // A tab that is only a chart has no cells to ask for.
+    [CHART]: [{ sheetId: 0, title: 'Plan', sheetType: 'GRID', values: grid(['Mar 2', 'Fables', 'Read fable 1'], ['Mar 4', 'Fable quiz'], ['Mar 9', 'Proverbs']) }, { sheetId: 3, title: 'Scores', sheetType: 'OBJECT' }],
+    // More tabs than are read. The link opens the last one, and its name is as long as names get.
+    [MANY]: [...Array.from({ length: 12 }, (_, i) => ({ sheetId: i + 1, title: `Unit ${i + 1}`, sheetType: 'GRID', values: [['Just notes']] })), { sheetId: 13, title: longName, sheetType: 'GRID', values: grid(['Mar 2', 'Sagas', 'Read saga 1'], ['Mar 4', 'Saga quiz'], ['Mar 9', 'Myths']) }],
+  }
+  // Like Google, it gives only the fields asked for. It refuses the whole request when one of the tabs has no cells, which is the worst Google could do.
+  await page.route(/sheets\.googleapis\.com\/v4\/spreadsheets\/1(Tt|Pp|Bb|Ll|Cc|Mm)/, (r) => {
+    const u = new URL(r.request().url()), tabs = books[u.pathname.split('/')[3]], names = u.searchParams.getAll('ranges'), found = names.map((name) => tabs.find((t) => `'${t.title}'` === name)?.values)
+    tabAsked.push(decodeURIComponent(u.search))
+    const fields = /properties\((.*)\)/.exec(u.searchParams.get('fields') ?? '')?.[1].split(',')
+    if (fields) return r.fulfill({ json: { sheets: tabs.map((t) => ({ properties: Object.fromEntries(Object.entries(t).filter(([k]) => fields.includes(k))) })) } })
+    return r.fulfill(found.every(Boolean) ? { json: { valueRanges: found.map((values) => ({ values })) } } : { status: 400, json: { error: { code: 400, message: 'Unable to parse range' } } })
+  })
+  /** What goes to the AI when this link is read, or the message shown instead. */
+  const readOf = async (link) => {
+    if (await page.getByRole('button', { name: 'Back' }).count()) await page.getByRole('button', { name: 'Back' }).click()
+    sent.length = 0; tabAsked.length = 0
+    await page.getByLabel('Link (optional)').fill(link); await fromGoogle.click()
+    await page.getByText(/Is this right\?|Nothing new to add\./).or(page.getByRole('alert')).first().waitFor()
+    return sent[0]?.[0] ?? `nothing sent: ${await page.getByRole('alert').innerText().catch(() => '')}`
+  }
+  const sheetOf = (id, gid) => `https://docs.google.com/spreadsheets/d/${id}/edit${gid === undefined ? '' : `?gid=${gid}#gid=${gid}`}`
+  const term2 = '# Tue 3/2\n1 Class: Haiku\n2 HW: Write three haiku\n# Thu 3/4\n3 Class: Haiku quiz\n# Tue 3/9\n4 Class: Free verse', period1 = '# Tue 3/2\n1 Class: Odes\n2 HW: Read ode 1\n# Thu 3/4\n3 Class: Ode quiz\n# Tue 3/9\n4 Class: Elegy', period3 = '# Wed 3/3\n1 Class: Ballads\n2 HW: Read ballad 2\n# Fri 3/5\n3 Class: Ballad quiz\n# Wed 3/10\n4 Class: Epics'
+  let got = await readOf(sheetOf(TERMS, 0))
+  ok(got === term2, `${w} a link that opens a finished tab reads the tab with classes now: ${JSON.stringify(got)}`)
+  ok(tabAsked.length === 2 && tabAsked[1] === "?ranges='Term 1'&ranges='Term 2'", `${w} every tab on show is asked for, the linked one first and the hidden one never: ${tabAsked[1]}`)
+  got = await readOf(sheetOf(TERMS)); ok(got === term2, `${w} and so does a link that names no tab: ${JSON.stringify(got)}`)
+  got = await readOf(sheetOf(PERIODS, 0)); ok(got === period3, `${w} of two tabs with classes now, the one the link opens is read: ${JSON.stringify(got)}`)
+  got = await readOf(sheetOf(PERIODS)); ok(got === period1, `${w} and the first of them when the link names none: ${JSON.stringify(got)}`)
+  // Another tab than the linked one can be read, so the student is told which before anything is added.
+  const review = () => page.getByRole('region', { name: 'Found in World Literature' }).innerText({ timeout: 3000 }).catch(() => ''), says = async (t) => (await review()).includes(t)
+  ok(await says('From the tab “Period 1”.'), `${w} the tab that was read is named`)
+  got = await readOf(sheetOf(TERMS, 8)); ok(got === term2 && await says('From the tab “Term 2”.') && !tabAsked[1].includes('Last year'), `${w} a link that opens a hidden tab reads the one with classes now, and never the hidden one: ${tabAsked[1]}`)
+  got = await readOf(sheetOf(BREAK, 0)); ok(got === '# Mon 3/8\n1 Class: Novel\n2 HW: Read chapter 1\n# Wed 3/10\n3 Class: Novel quiz\n# Mon 3/15\n4 Class: Novel talk', `${w} days after a term ends, the tab with classes to come is read: ${JSON.stringify(got)}`)
+  got = await readOf(sheetOf(LATE, 5)); ok(got === '# Fri 2/26\n1 Class: Satire review\n2 HW: Fix the essay', `${w} when no class comes soon, the tab with the last class is read: ${JSON.stringify(got)}`)
+  got = await readOf(sheetOf(CHART, 0)); ok(got === '# Tue 3/2\n1 Class: Fables\n2 HW: Read fable 1\n# Thu 3/4\n3 Class: Fable quiz\n# Tue 3/9\n4 Class: Proverbs' && tabAsked[1] === "?ranges='Plan'", `${w} a tab that is only a chart does not stop the read: ${JSON.stringify(got)}`)
+  const one = await review(); ok(one && !one.includes('From the tab'), `${w} with one tab to read, no tab is named`)
+  got = await readOf(sheetOf(MANY, 13)); ok(got === '# Tue 3/2\n1 Class: Sagas\n2 HW: Read saga 1\n# Thu 3/4\n3 Class: Saga quiz\n# Tue 3/9\n4 Class: Myths' && tabAsked[1].startsWith(`?ranges='${longName}'&ranges='Unit 1'&`) && tabAsked[1].split('ranges=').length === 13, `${w} of 13 tabs, 12 are asked for and the linked last one is among them: ${JSON.stringify(got)}`)
+  ok(await says(longName) && !(await wide(page)), `${w} a very long tab name fits`)
   ok(!errors.length, `${w} no errors ${errors.slice(0, 2)}`)
 }
 await browser.close()

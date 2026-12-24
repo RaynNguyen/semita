@@ -89,7 +89,7 @@ The first question prompt got 4 of 8 questions past the checks. Of 27 questions 
 - When you are signed in, Semita can't read unusual ways of saying you're busy, so you pick the dates.
 - The extension's reading code has been tried on one real school, and the installed extension by one student.
 - The phone layout and "Read from Google" have not been tried on a real phone, and screen readers are not tested.
-- "Read from Google" has been tested with stand-in Google servers, and Google's sign-in window was checked to open. No real teacher document has been read through it yet. In a Google Doc, a list item that starts with a date is read as a new class day.
+- "Read from Google" has been tested with stand-in Google servers, and Google's sign-in window was checked to open. No real teacher document has been read through it yet. In a Google Doc, a list item that starts with a date is read as a new class day. In a Google Sheet, Semita looks at up to 12 tabs and reads one of them: the tab the link opens, or another tab when that one has no classes coming up. It tells you which tab it read. A plan split over several tabs is not joined.
 - In the demo and private copy, adding the same file again brings back work that an email had moved.
 
 ## Run your own copy
