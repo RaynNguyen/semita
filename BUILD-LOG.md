@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-131 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+132 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -387,6 +387,7 @@ Each row is one request, or several sent together.
 | 15:22 | `495e2ce` | Claude | Read from Google looks at every tab of a sheet instead of only the one the link opens, reads the one with classes coming up, and names it |
 | 01:26 | `3dbf27b` | Claude | Daily plans are read from the last class to the end, in the column of the block PowerSchool gives the class, and the result shows the exact text the AI got. Weekly lists and some week grids are read, and grids that can't be placed give no dates |
 | 05:28 | `6c7b261` | Claude | Daily plans: a date with a note under it counts as a class day, a plan that has ended keeps its link without an error, and "no class dates" shows the first line read. PowerSchool names a different sign-in and asks. Add homework has Cancel, and Plan sessions made for a skill open its videos |
+| 07:04 | `59eb49d` | Claude | A session opens with what it is, why it is there, videos, notes, practice and a lock. My week holds study hours, a daily limit and a re-plan. Busy times by the hour, a homework table with filters, grade history by school year, a Daily plans tab, Micro and Macro as one class. Missed sessions move to free times with Undo. One button checks all linked plans. 382 practice questions copied from open sources with credit: 171 of 224 topics now have some |
 
 ### The planning folder
 
