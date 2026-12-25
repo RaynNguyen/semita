@@ -96,7 +96,7 @@ test('one class page shows both courses by semester, with the start the student 
 test('without the switch the classes are as before', () => {
   const list = page(undefined)
   expect(list).toContain('AP Microeconomics')
-  expect(list).toContain('href="#plans"')
+  expect(list).not.toContain('href="#plans"') // the menu has Daily plans
   expect(page(linh, 'Microeconomics')).not.toContain('Semester')
 })
 

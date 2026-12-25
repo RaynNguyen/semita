@@ -54,11 +54,10 @@ function ClassList() {
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <div className="flex items-center justify-between gap-6 phone:flex-wrap phone:gap-3">
         <h1 className={title}>Classes</h1>
-        <div className="flex min-w-0 flex-wrap items-center gap-3"><a href="#plans" className={`${quiet} phone:flex phone:min-h-11 phone:items-center`}>Daily plans</a>
         <select aria-label="Add an AP class" value="" onChange={(e) => { update({ aps: [...aps, e.target.value] }); setGone(null) }} className={`${field} max-w-full px-3 py-2 font-medium`}>
           <option value="" disabled>Add an AP class</option>
           {Object.keys(channels).filter((ap) => !aps.includes(ap) && !(top && econ.includes(ap))).map((ap) => <option key={ap}>{ap}</option>)}
-        </select></div>
+        </select>
       </div>
       {gone && <p role="status" className="mt-4 flex items-center gap-3 text-sm text-muted">AP {gone.ap} removed. <button key={gone.ap} autoFocus onClick={() => { update({ aps: gone.before }); setGone(null) }} className={small}>Undo</button></p>}
       {!cards.length && <p className="mt-6 text-muted">Add your AP classes to see their units and videos.</p>}

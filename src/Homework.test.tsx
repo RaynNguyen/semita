@@ -9,7 +9,8 @@ const page = (deadlines: import('./data').Deadline[]) => { mine.deadlines = dead
 
 test('each row says what, class, type, due and from where, with named controls', () => {
   const html = page([{ title: 'Vocab quiz', course: 'span', day: 1 }, { title: 'Read chapter 4', course: 'chem', day: 2, src: 'u1' }])
-  for (const text of ['href="#plans"', 'aria-label="Class"', 'aria-label="Type"', 'aria-label="Type of Vocab quiz"', 'aria-label="Vocab quiz done"', 'aria-label="Remove Vocab quiz"', 'aria-label="Plan time for Vocab quiz"', 'Schoology', 'Added in Semita', 'data-row="1"']) expect(html).toContain(text)
+  expect(html).not.toContain('href="#plans"') // the menu has Daily plans
+  for (const text of ['aria-label="Class"', 'aria-label="Type"', 'aria-label="Type of Vocab quiz"', 'aria-label="Vocab quiz done"', 'aria-label="Remove Vocab quiz"', 'aria-label="Plan time for Vocab quiz"', 'Schoology', 'Added in Semita', 'data-row="1"']) expect(html).toContain(text)
   expect(html).toMatch(/<option value="reading" selected="">Reading/)
   expect(html).not.toContain('Showing')
 })

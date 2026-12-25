@@ -110,7 +110,7 @@ export function Homework() {
     <div ref={root} onKeyDown={(e) => { if (adding && e.key === 'Escape') close() }} className="mx-auto max-w-[1100px] px-8 pt-8 pb-12 phone:px-4 phone:pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={pageTitle}>Homework</h1>
-        <div className="flex gap-2"><a href="#plans" className={`${quiet} phone:flex phone:min-h-11 phone:items-center`}>Daily plans</a><button data-add aria-expanded={adding} onClick={() => setAdding(!adding)} className={`${quiet} phone:min-h-11`}>Add homework</button></div>
+        <button data-add aria-expanded={adding} onClick={() => setAdding(!adding)} className={`${quiet} phone:min-h-11`}>Add homework</button>
       </div>
 
       {adding && (courseIds.length ? (
