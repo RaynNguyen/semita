@@ -1,43 +1,37 @@
 # <img src="public/favicon.svg" width="36" alt=""> Semita
 
-Semita is a free study planner for high school students. When you lose a day or an evening, it moves the unfinished work to open times. It is live at [semita.ryanguyen.com](https://semita.ryanguyen.com).
+It's hard to keep my schoolwork organized. Homework is on Schoology, grades are on PowerSchool, and my teachers put class plans in Google Docs and Sheets.
 
-I built it for the ForgeHacks hackathon (December 2026, AI + Education track). I'm Ryan, a Grade 11 student, and this is my first hackathon.
+Semita puts your schoolwork in one dashboard. It's a free website for high school students, live at [semita.ryanguyen.com](https://semita.ryanguyen.com). The Today page shows what to study next, how many days are left before a test and what's late. Homework and tests are in one list.
 
-Semita is Latin for a path. The logo is an open book with an S-shaped path.
+In AP Chemistry, Microeconomics, Macroeconomics and Statistics, you can see how many topics you need to catch up on. If you want to get ahead, open a unit, watch its videos and plan it. Every topic has practice questions. If you're busy for a few days, say which ones and the sessions on those days move.
 
-![The demo week before and after two busy days: four sessions moved, one shortened, all eleven kept](docs/screenshots/squeeze.png)
+I'm Ryan, a Grade 11 student. I built Semita for the ForgeHacks hackathon (December 2026, AI + Education track), and it's my first hackathon. Semita is Latin for a path. The logo is an open book with an S-shaped path.
+
+![The demo's Today page with the next study session, the AP Statistics Unit 4 test in 7 days, the minutes planned for each day, and AP Chemistry falling behind with Lab 3 and Unit 5 HW](docs/screenshots/today.png)
 
 ## Start using it
 
-Without signing in, you see a demo week for Linh, a made-up student, with the clock fixed at Monday, January 11, 2027, 4:00 PM. Try this:
+You can try the demo without an account. It shows a week for Linh, a made-up student, with the clock fixed at Monday, January 11, 2027, 4:00 PM.
 
-1. Open [semita.ryanguyen.com](https://semita.ryanguyen.com) and go to Plan.
-2. Press "I'm busy...". The box already says "I'm busy the next 2 days".
-3. Press "Squeeze my week". Four sessions move, one gets shorter and all 11 stay.
-4. Tap a moved session to read why it landed there, or press "Undo squeeze".
+1. Open [semita.ryanguyen.com](https://semita.ryanguyen.com) and read Today. It shows the next study session, how many days are left before the Unit 4 test, the minutes planned for each day and that AP Chemistry is falling behind.
+2. Go to Homework. It's one list by due date, and you can filter it by class and type. "Plan time" books a study time before something is due.
+3. Go to Classes and open AP Chemistry. It says "2 topics to catch up".
+4. Open Unit 6 and press "Plan this unit". On a fresh demo week, 5 of the 9 topics fit.
+5. Go to Plan and press "I'm busy...". The box already says "I'm busy the next 2 days".
+6. Press "Squeeze my week". The sessions on those two days move to free times on other days, and none is deleted. Tap a moved session to read why it landed there, or press "Undo squeeze".
 
-For your own classes, sign in with Google. Without the extension, "Courses & accounts" also imports Schoology calendars (.ics) and assignment CSVs.
+For your own classes, sign in with Google. You get your own empty week, saved online. Without the extension, "Courses & accounts" also imports Schoology calendars (.ics) and assignment CSVs.
 
 ## What you can do
 
-### Planning and homework
+### Homework
 
-Click a calendar session to see its kind, source and reason, plus links to any videos, notes and practice. A locked time stays put through re-planning and busy times, until you mark it missed or a new week starts.
+Homework and tests are in one list by due date, with overdue work at the top. You can filter it by class and type. "Plan time" books 45 minutes before something is due.
 
-If you can't study, type something like "busy tomorrow 4 to 6", or pick the days. After you sign in, you can block picked days all day or for the same hours on each, and "My week" holds your study hours and daily limit, plans homework and topics, and previews a re-plan.
+### Classes and practice
 
-You can filter homework by class and type, and join Microeconomics and Macroeconomics into one class.
-
-### Daily plans
-
-Signed-in students can paste a teacher's plan, or give its Google Docs or Sheets link and press "Read from Google". Pasting still works if a school blocks third-party apps. An AI model picks out the homework and tests, and you choose what to add. Items start ticked unless a second word check alone found them or the date is a guess. "What the AI read" shows the text it was given.
-
-"Check all plans" rereads linked Google plans without AI and shows which changed; some need "Read from Google" once. Today and Daily plans remind you when a linked plan goes 7 days without a check. Pressing "Review" on a changed plan reads it again with AI, the only time a check leads to AI.
-
-![The demo's sample daily plan, with each item it found, the line from the plan and the date](docs/screenshots/daily-plan.png)
-
-### Practice
+To catch up, set the topic your class is on. Semita counts the topics you still have to catch up on, or how far ahead you are. To get ahead, open a unit and press "Plan this unit". You can join Microeconomics and Macroeconomics into one class.
 
 AP Chemistry, Microeconomics, Macroeconomics and Statistics have topic maps from College Board's course pages: 26 units and 224 topics, each with at least one video.
 
@@ -45,17 +39,33 @@ All 224 topics have practice questions. For 44, code works out the questions and
 
 The copied questions come from New York State Regents exams, University of West Georgia chemistry questions, a York University macroeconomics test bank, the University of Victoria's Principles of Microeconomics and OpenIntro's Advanced High School Statistics ([notices](public/THIRD-PARTY-NOTICES.txt)).
 
-![AP Chemistry Unit 6 in the demo, with the planned time or "Next week" beside each topic](docs/screenshots/unit.png)
+![AP Chemistry Unit 6 in the demo, with videos for each topic and a study time or "Next week" beside it](docs/screenshots/unit.png)
+
+### Daily plans
+
+Signed-in students can paste a teacher's plan, or give its Google Docs or Sheets link and press "Read from Google". Pasting still works if a school blocks third-party apps. An AI model picks out the homework and tests, and you choose what to add. Items start ticked unless a second word check alone found them or the date is a guess. "What the AI read" shows the text it was given.
+
+"Check all plans" rereads linked Google plans without AI and shows which changed; some need "Read from Google" once. Today and Daily plans remind you when a linked plan goes 7 days without a check. Pressing "Review" on a changed plan reads it again with AI, the only time a check leads to AI.
+
+![The work found in the demo's sample AP Chemistry daily plan, with dates, lines from the plan and boxes to choose what to keep](docs/screenshots/daily-plan.png)
 
 ### School sites
 
 A Chrome extension, downloaded from "Courses & accounts" after sign-in, reads Schoology and PowerSchool while you are signed in there: courses, grades and grade history, assignments and scores, absences and tardies, class periods and rooms, teachers' names and emails, and links to course materials. Semita adds nothing from a site signed in differently from your week unless you press "This is me". The extension is not in the Chrome Web Store. PowerSchool's terms, which cover Schoology too, do not allow automated data collection without written permission, so ask your school beforehand ([extension notes](extension/README.md)).
 
+### Planning and busy days
+
+Click a calendar session to see its kind, source and reason, plus links to any videos, notes and practice. A locked time stays put through re-planning and busy times, until you mark it missed or a new week starts.
+
+If you can't study, type something like "busy tomorrow 4 to 6", or pick the days. After you sign in, you can block picked days all day or for the same hours on each, and "My week" holds your study hours and daily limit, plans homework and topics, and previews a re-plan.
+
+![The demo week before and after two busy days, where four sessions moved, one got shorter and all eleven were kept](docs/screenshots/squeeze.png)
+
 ### Only in the demo
 
 The demo has sample emails, a sample notes page and a planned review on standard error. Signed-in accounts have no Inbox or Notes tab, and Gmail is not connected.
 
-![The demo Inbox: the sentence that moves a test is highlighted, next to the sessions that would change](docs/screenshots/inbox.png)
+![The demo Inbox, with the sentence that moves a test highlighted next to the 3 sessions that would change](docs/screenshots/inbox.png)
 
 ## Your data and privacy
 
