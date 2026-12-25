@@ -1,0 +1,203 @@
+[
+ {
+  "id": "ontario-03-9",
+  "topic": "Macroeconomics 1.2",
+  "ask": "Which of the following would shift a PPF inward?",
+  "choices": [
+   "a larger labour force",
+   "a smaller labour force",
+   "higher price level",
+   "lower price level",
+   "none of the other answers"
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 03, question 9",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-1-2",
+  "topic": "Macroeconomics 1.6",
+  "ask": "Lithium is a metal used to produce semiconductor chips. Which statement demonstrates a shortage of semiconductor chips?",
+  "choices": [
+   "There is not enough lithium to produce all the semiconductor chips people would want.",
+   "With the introduction of \"smart appliances\" the price of lithium has increased.",
+   "With the introduction of \"smart appliances\" the price of semiconductor chips has increased.",
+   "At current market prices, producers of semiconductor chips cannot supply as many chips as businesses want to buy.",
+   "At current market prices, suppliers of lithium do not produce as much lithium as producers of semiconductor chips want to buy."
+  ],
+  "right": 3,
+  "why": "Scarcity means that there is not enough of a resource for all productive and potential uses. A shortage of a good means that at the current price more units are demanded than are being supplied. A good with particular characteristics is rare if among all the goods of that kind, those characteristics are not often met.",
+  "src": "ontario",
+  "ref": "Chapter 00, question 1-2",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-00-1-3",
+  "topic": "Macroeconomics 1.1",
+  "ask": "You are running a charity. Thanks to a generous donation your budget has been doubled. As a result,",
+  "choices": [
+   "money is no longer scarce for your charity.",
+   "your charity can implement all possible projects to further its cause.",
+   "your charity does not need to run another fundraiser ever.",
+   "your charity can implement more projects than before.",
+   "All of the above options are true."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 00, question 1-3",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-00-1-4",
+  "topic": "Macroeconomics 1.1",
+  "ask": "If people lived forever, then",
+  "choices": [
+   "time would not be scarce.",
+   "there would be no shortage of time.",
+   "the opportunity cost of time would be zero.",
+   "money would lose its meaning.",
+   "people would still need to choose among several options what to do with every hour of the day."
+  ],
+  "right": 4,
+  "why": "Scarcity is not just about resources being limited but also about resources per day or per year being limited. Without using magic, we will never have unlimited time per hour.",
+  "src": "ontario",
+  "ref": "Chapter 00, question 1-4",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-00-2-10",
+  "topic": "Macroeconomics 1.4",
+  "ask": "We see the price of pasta rises. We expect",
+  "choices": [
+   "the demand for rice to shift right.",
+   "the demand for rice to shift left.",
+   "the quantity of pasta demanded to increase.",
+   "a shortage of pasta.",
+   "the opportunity cost of eating pasta to fall."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 00, question 2-10",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-00-2-11",
+  "topic": "Macroeconomics 1.4",
+  "ask": "As the price of cereal rises, we expect",
+  "choices": [
+   "the demand for milk to shift left.",
+   "the demand for milk to shift right.",
+   "the quantity of cereal demanded to increase.",
+   "milk becomes more scarce.",
+   "the opportunity cost of eating cereal to fall."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 00, question 2-11",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-2-15",
+  "topic": "Macroeconomics 1.5",
+  "ask": "When the opportunity cost of producing smartphones increases, the supply of smartphones",
+  "choices": [
+   "shifts right.",
+   "shifts left.",
+   "remains unchanged.",
+   "becomes perfectly elastic.",
+   "becomes perfectly inelastic."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 00, question 2-15",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-2-16",
+  "topic": "Macroeconomics 1.5",
+  "ask": "A farmer can use their land to produce corn or soybeans. When the price of soybeans rises,",
+  "choices": [
+   "the supply of corn shifts right.",
+   "the supply of corn shifts left.",
+   "the supply of corn remains unchanged",
+   "the supply of corn becomes perfectly elastic",
+   "the supply of corn becomes perfectly inelastic"
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 00, question 2-16",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-2-36",
+  "topic": "Macroeconomics 1.6",
+  "ask": "The equilibrium price for soccer balls is $24. At a price of $12, most likely",
+  "choices": [
+   "the quantity of soccer balls demanded is smaller than the quantity supplied.",
+   "the quantity of soccer balls supplied is smaller than the quantity demanded.",
+   "some consumers stop demanding soccer balls.",
+   "new businesses start making soccer balls.",
+   "existing businesses develop new ways of producing soccer balls."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 00, question 2-36",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-2-39",
+  "topic": "Macroeconomics 1.6",
+  "ask": "As the price of smartphones falls, we expect the equilibrium quantity of charger cables sold to ____________ and the equilibrium price of charger cables to ____________.",
+  "choices": [
+   "increase; rise",
+   "increase; fall",
+   "decrease; rise",
+   "decrease; fall",
+   "remain unchanged; fall"
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 00, question 2-39",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-00-2-41",
+  "topic": "Macroeconomics 1.6",
+  "ask": "Last year, more used cars were sold than in the year before. This means the demand for used cars shifted ____________ or the supply of used cars shifted ____________ or both.",
+  "choices": [
+   "left; left",
+   "left; right",
+   "right; left",
+   "right; right",
+   "in parallel; orthogonal"
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 00, question 2-41",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-00-2-44",
+  "topic": "Macroeconomics 1.6",
+  "ask": "The price of air travel from Toronto Pearson to Puerto Rico recently fell while the number of plane tickets decreased. This is likely due to a ____________ shift of the ____________ air travel to Puerto Rico.",
+  "choices": [
+   "left; demand for",
+   "left; supply of",
+   "right; demand for",
+   "right; supply of",
+   "parallel; elasticity of"
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 00, question 2-44",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ }
+]

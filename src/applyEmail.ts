@@ -1,6 +1,6 @@
 import type { EmailChange } from './ai/types'
 import { followWork, squeezeWeek } from './busy'
-import { DAY_LIMIT, DAYS, dayMinutes, dayOf, LAST_DATE_DAY, ME, TODAY, type Deadline } from './data'
+import { DAY_LIMIT, DAYS, dayMinutes, dayOf, home, LAST_DATE_DAY, ME, TODAY, type Deadline } from './data'
 import { goneKey, OVERDUE_DAYS } from './imports'
 import { isDone } from './progress'
 import type { Snapshot } from './store'
@@ -19,13 +19,14 @@ export function isUnit4Test({ kind, title, course }: EmailChange) {
 /** The saved deadline an email is about: same course, no conflicting number, and every word of the shorter title in the other. */
 export function findDeadline(state: Snapshot, { kind, title, course, date }: EmailChange) {
   const live = (d: Deadline) => +(!d.done && d.day >= TODAY)
+  const here = (d: Deadline) => (course ? home(d.course) === home(course) : false) // Micro and Macro as one class count as one
   // New work never takes the place of last week's overdue work with the same name.
-  if (kind === 'new') return state.deadlines.find((d) => d.day >= TODAY && d.course === course && name(d.title) === name(title))
+  if (kind === 'new') return state.deadlines.find((d) => d.day >= TODAY && here(d) && name(d.title) === name(title))
   const wanted = words(title)
   const shared = (other: string) => words(other).filter((a) => wanted.some((b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))))).length
   const dated = (d: Deadline) => +(kind === 'cancelled' && !!date && d.day === dayOf(date)) // a cancelled one's date says which of two it is
   return state.deadlines
-    .filter((d) => d.course === course && shared(d.title) && shared(d.title) >= Math.min(wanted.length, words(d.title).length) && (!numbers(d.title) || !numbers(title) || numbers(d.title) === numbers(title)))
+    .filter((d) => here(d) && shared(d.title) && shared(d.title) >= Math.min(wanted.length, words(d.title).length) && (!numbers(d.title) || !numbers(title) || numbers(d.title) === numbers(title)))
     .sort((a, b) => shared(b.title) - shared(a.title) || dated(b) - dated(a) || live(b) - live(a))[0]
 }
 
@@ -46,7 +47,7 @@ export function applyEmail(state: Snapshot, change: EmailChange): Partial<Snapsh
   if (kind === 'cancelled') return old && !test ? dropDeadline(state, old) : {}
   const day = date ? dayOf(date) : NaN
   if (!course || !title.trim() || Number.isNaN(day) || day < TODAY - OVERDUE_DAYS || day > LAST_DATE_DAY) return {}
-  const patch: Partial<Snapshot> = old?.day === day || (test && !old) ? {} : { deadlines: [...rest, { ...(old?.src && { src: old.src, edited: true }), title: old?.title ?? title.trim(), course, day, ...(old?.done && { done: true }), ...(old?.topics && { topics: old.topics }), ...(old?.test && { test: old.test }), ...(old?.kind && { kind: old.kind }) }] }
+  const patch: Partial<Snapshot> = old?.day === day || (test && !old) ? {} : { deadlines: [...rest, { ...(old?.src && { src: old.src, edited: true }), title: old?.title ?? title.trim(), course: old?.course ?? course, day, ...(old?.done && { done: true }), ...(old?.topics && { topics: old.topics }), ...(old?.test && { test: old.test }), ...(old?.kind && { kind: old.kind }) }] }
   if (test) return day === state.testDay ? patch : { ...patch, testDay: day, plan: squeezeWeek(state, state.blocked, day).plan }
   if (!old || old.day === day) return patch
   const plan = followWork(state, [{ old, day }])

@@ -1,5 +1,5 @@
 import { mergeTasks, parsePowerSchool, parseSchoology, type Assignment } from './connect/imports'
-import { courseId, courseName, dayOf, isoOf, LAST_DATE_DAY, type Course, type Deadline } from './data'
+import { courseId, courseName, dayOf, home, isoOf, LAST_DATE_DAY, type Course, type Deadline } from './data'
 
 export type SchoolFile = { name: string; text: string }
 export type Row = Assignment & { status: 'new' | 'known' | 'outside' | 'choose' }
@@ -36,17 +36,19 @@ type Keyed = Pick<Deadline, 'course' | 'day' | 'title'>
 export const workKey = (d: Keyed) => [d.course, d.day, cleaned(d.title)].join('/')
 /** Marks removed work in `picks`, by date, so no sync or file brings it back, in any week. */
 export const goneKey = (d: Keyed) => ['gone', d.course, isoOf(d.day), cleaned(d.title)].join('/')
+/** Removed under this course, its shared class or a course inside that class. Each mark stays under the name it was removed from. */
+export const wasRemoved = (picks: Record<string, string> = {}, d: Keyed) => [d.course, ...(Object.keys(courseName) as Course[]).filter((c) => home(c) === home(d.course))].some((course) => picks[goneKey({ ...d, course })])
 
 /** What happens to each item, and the deadlines that result. `picks` maps unknown course text to a course. */
 export function addSchoolwork(items: readonly Assignment[], old: readonly Deadline[], picks: Record<string, Course>, saved: Record<string, Course | 'skip'> = {}) {
-  const deadlines = [...old], known = new Set(old.map(workKey))
+  const deadlines = [...old], known = new Set(old.map((d) => workKey({ ...d, course: home(d.course) })))
   const rows = items.map((x): Row => {
     const course = courseId(x.course) ?? (Object.hasOwn(picks, x.course) ? picks[x.course] : undefined)
     const day = dayOf(x.dueDate)
     if (!(day >= 0 && day <= LAST_DATE_DAY)) return { ...x, status: 'outside' }
     if (!course) return { ...x, status: 'choose' }
     const found = { day, title: x.title, course }
-    if (saved[goneKey(found)] || known.has(workKey(found))) return { ...x, status: 'known' }
+    if (wasRemoved(saved, found) || known.has(workKey(found))) return { ...x, status: 'known' }
     deadlines.push(found); known.add(workKey(found))
     return { ...x, status: 'new' }
   })

@@ -1,0 +1,508 @@
+[
+ {
+  "id": "uwg-uwg1212-17",
+  "topic": "Chemistry 3.1",
+  "ask": "The molecules in a sample of solid SO₂ are attracted to each other by a combination of",
+  "choices": [
+   "H-bonding and ionic bonding",
+   "covalent bonding and dipole-dipole interactions",
+   "London forces and dipole-dipole interactions",
+   "London forces and H-bonding",
+   "None of these"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 17",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-5",
+  "topic": "Chemistry 3.1",
+  "ask": "Which of the following molecules has the hydrogen bonding intermolecular force?\nI. NH₃\nII. NF₃\nIII. CH₃OCH₃\nIV. HCl\nV. CH₃CH₂OH",
+  "choices": [
+   "I, IV, V",
+   "III, V",
+   "II, IV",
+   "I, IV",
+   "I, V"
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 5",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-6",
+  "topic": "Chemistry 3.1",
+  "ask": "Which molecule is the most polarizable?",
+  "choices": [
+   "I₂",
+   "Br₂",
+   "Cl₂",
+   "F₂",
+   "Each of these molecules have the same amount of polarizability."
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 6",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-38",
+  "topic": "Chemistry 3.1",
+  "ask": "Which of the following is the correct order of increasing boiling points for NaCl, CH₃OH, C₂H₆, Ne?",
+  "choices": [
+   "Ne < CH₃OH < C₂H₆ < NaCl",
+   "NaCl < CH₃OH < C₂H₆ < Ne",
+   "Ne < C₂H₆ < NaCl < CH₃OH",
+   "C₂H₆ < Ne < CH₃OH < NaCl",
+   "Ne < C₂H₆ < CH₃OH < NaCl"
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 38",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-825-38",
+  "topic": "Chemistry 3.1",
+  "ask": "Compared to the vapor pressure of ethanol at 1.0 atm and 25°C, the vapor pressure of water at 1.0 atm and 25°C is",
+  "choices": [
+   "lower because water has weaker intermolecular forces",
+   "lower because water has stronger intermolecular forces",
+   "higher because water has weaker intermolecular forces",
+   "higher because water has stronger intermolecular forces"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "August 2025, question 38",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-3",
+  "topic": "Chemistry 3.1",
+  "ask": "Which of the following molecular hydrocarbons has the lowest boiling point temperature?",
+  "choices": [
+   "CH₃CH₂CH₂CH₂CH₃",
+   "CH₃CH₂CH₂CH₃",
+   "CH₃CH₂CH₃",
+   "CH₃CH₃",
+   "All of these molecular hydrocarbons will have approximately the same boiling point temperature"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 3",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-52",
+  "topic": "Chemistry 3.2",
+  "ask": "A crystal of NaCl is",
+  "choices": [
+   "soft, low melting, a good electrical conductor.",
+   "hard, high melting, a good electrical conductor.",
+   "soft, low melting, a poor electrical conductor.",
+   "hard, high melting, a poor electrical conductor.",
+   "soft, high melting, a poor electrical conductor."
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 52",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-47",
+  "topic": "Chemistry 3.2",
+  "ask": "Which of the following is a molecular solid?",
+  "choices": [
+   "CaCl₂",
+   "Diamond",
+   "Graphite",
+   "Steel",
+   "Ice"
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 47",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-49",
+  "topic": "Chemistry 3.2",
+  "ask": "Which of the following is a metallic solid?",
+  "choices": [
+   "Diamond",
+   "Graphite",
+   "Nickel",
+   "Glass",
+   "Silicone"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 49",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-50",
+  "topic": "Chemistry 3.2",
+  "ask": "What type of solid substance is malleable and ductile?",
+  "choices": [
+   "Molecular",
+   "Ionic network",
+   "Covalent network",
+   "Metallic",
+   "All 4 types of solids are"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 50",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-4",
+  "topic": "Chemistry 3.3",
+  "ask": "If matter is rigid in shape and has a definite shape it is what phase?",
+  "choices": [
+   "Solid",
+   "Liquid",
+   "Gas",
+   "Plasma"
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 4",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-5",
+  "topic": "Chemistry 3.3",
+  "ask": "If matter flows to take the shape of its container and has a definite volume, it is what phase?",
+  "choices": [
+   "Solid",
+   "Liquid",
+   "Gas",
+   "Plasma"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 5",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-6",
+  "topic": "Chemistry 3.3",
+  "ask": "If matter changes shape to fit its container and changes volume to fit its container, it is what phase?",
+  "choices": [
+   "Solid",
+   "Liquid",
+   "Gas",
+   "Plasma"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 6",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-626-10",
+  "topic": "Chemistry 3.5",
+  "ask": "Which sample of argon gas has atoms with the highest average kinetic energy?",
+  "choices": [
+   "40 g of argon gas at 20°C",
+   "30 g of argon gas at 40°C",
+   "20 g of argon gas at 60°C",
+   "10 g of argon gas at 80°C"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "June 2026, question 10",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-825-18",
+  "topic": "Chemistry 3.5",
+  "ask": "A sample of gas is in a sealed, rigid cylinder at constant volume. Which changes occur in the force of collisions of the gas particles and frequency of their collisions when the sample is cooled?",
+  "choices": [
+   "Force of collisions decreases and frequency of collisions increases.",
+   "Force of collisions decreases and frequency of collisions decreases.",
+   "Force of collisions increases and frequency of collisions increases.",
+   "Force of collisions increases and frequency of collisions decreases."
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "August 2025, question 18",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-625-14",
+  "topic": "Chemistry 3.5",
+  "ask": "According to the kinetic molecular theory, which statement describes the particles of an ideal gas?",
+  "choices": [
+   "The force of attraction between the particles is strong.",
+   "The particles are arranged in a regular, geometric pattern.",
+   "The particles move in random, constant, straight-line motion.",
+   "The collisions between particles result in a net loss of energy."
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "June 2025, question 14",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-825-16",
+  "topic": "Chemistry 3.5",
+  "ask": "The kinetic molecular theory states that the particles of an ideal gas",
+  "choices": [
+   "constantly move in circular paths",
+   "have no attractive forces between them",
+   "create energy when gas particles collide with each other",
+   "are separated by very small distances relative to their sizes"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "August 2025, question 16",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-625-37",
+  "topic": "Chemistry 3.6",
+  "ask": "At which temperature and pressure will a sample of a real gas behave most like an ideal gas?",
+  "choices": [
+   "250. K and 100. atm",
+   "500. K and 10. atm",
+   "750. K and 1 atm",
+   "1000. K and 0.1 atm"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "June 2025, question 37",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-626-11",
+  "topic": "Chemistry 3.6",
+  "ask": "Gas behavior becomes more ideal when a gas has a",
+  "choices": [
+   "higher temperature and a lower pressure",
+   "higher temperature and a higher pressure",
+   "lower temperature and a lower pressure",
+   "lower temperature and a higher pressure"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "June 2026, question 11",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-825-15",
+  "topic": "Chemistry 3.6",
+  "ask": "At which pressure and temperature does a sample of He(g) behave most like an ideal gas?",
+  "choices": [
+   "0.5 atm and 137 K",
+   "0.5 atm and 546 K",
+   "2.0 atm and 137 K",
+   "2.0 atm and 546 K"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "August 2025, question 15",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1211-215",
+  "topic": "Chemistry 3.7",
+  "ask": "What is the mass of sodium chloride needed to prepare 500.0 mL of saline (0.15 M NaCl)?",
+  "choices": [
+   "0.4383 g",
+   "4.383 g",
+   "5.844 g",
+   "8.766 g",
+   "58.44 g"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 215",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-216",
+  "topic": "Chemistry 3.7",
+  "ask": "Given that milk is 0.0250 M in calcium ions, what is the mass of calcium ions in a quart of milk?\n(To an excellent approximation, the mass of a calcium atom equals that of a calcium ion)\nUseful conversion: 1 quart = 946 mL",
+  "choices": [
+   "0.948 g",
+   "1.06 g",
+   "0.250 g",
+   "2.50 g",
+   "2.37 g"
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 216",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-223",
+  "topic": "Chemistry 3.7",
+  "ask": "Sulfuric acid (H₂SO₄) is widely used in manufacturing processes. A concentrated\naqueous solution of sulfuric acid has a density of 1.509 g/mL and a concentration of\n9.39 M. Calculate the percentage by mass of sulfuric acid.",
+  "choices": [
+   "39.0",
+   "59.0",
+   "61.0",
+   "93.9"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 223",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-625-35",
+  "topic": "Chemistry 3.7",
+  "ask": "What is the molarity of an aqueous solution that contains 0.60 mole of KCl dissolved in 3.5 liters of solution?",
+  "choices": [
+   "0.17 M",
+   "0.60 M",
+   "2.1 M",
+   "5.8 M"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "June 2025, question 35",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-626-40",
+  "topic": "Chemistry 3.7",
+  "ask": "How many moles of solute are dissolved in 0.50 liter of a 0.40 M solution?",
+  "choices": [
+   "0.20 mol",
+   "0.40 mol",
+   "0.50 mol",
+   "0.90 mol"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "June 2026, question 40",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-826-16",
+  "topic": "Chemistry 3.9",
+  "ask": "Which property allows the separation of a mixture of two different liquids by distillation?",
+  "choices": [
+   "boiling point",
+   "density",
+   "particle size",
+   "solubility"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "August 2026, question 16",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-60",
+  "topic": "Chemistry 3.10",
+  "ask": "Which solvent is Br₂ most likely to be miscible in?",
+  "choices": [
+   "CH₃OH",
+   "C₆H₆",
+   "CH₃C(O)CH₃",
+   "H₂O"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 60",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-61",
+  "topic": "Chemistry 3.10",
+  "ask": "Which liquid is most likely to be immiscible in water?",
+  "choices": [
+   "CH₃OH",
+   "CH₃CH₂OH",
+   "CH₃CH₂CH₂OH",
+   "CH₃CH₂CH₂CH₂OH"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 61",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-97",
+  "topic": "Chemistry 3.12",
+  "ask": "Calculate the frequency (in s⁻¹) for light emitted by a diode laser with a wavelength of 650 nm.",
+  "choices": [
+   "2.2 x 10⁻¹⁵",
+   "220",
+   "4.6 x 10⁵",
+   "4.6 x 10¹⁴"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 97",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-98",
+  "topic": "Chemistry 3.12",
+  "ask": "Calculate the energy (in J) for a photon emitted by a diode laser with a wavelength of 650 nm.",
+  "choices": [
+   "3.1 x 10⁻²⁸",
+   "3.1 x 10⁻¹⁹",
+   "3.3 x 10¹⁸",
+   "3.3 x 10²⁷"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 98",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-99",
+  "topic": "Chemistry 3.12",
+  "ask": "Select the color that corresponds to the highest energy per photon.",
+  "choices": [
+   "Red, 650 nm",
+   "Yellow, 590 nm",
+   "Green, 539 nm",
+   "Blue, 460 nm"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 99",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-101",
+  "topic": "Chemistry 3.12",
+  "ask": "Calculate the energy (in kJ/mol) for ONE MOLE OF PHOTONS of red light, with a wavelength of 650.0 nm.",
+  "choices": [
+   "3.062 x 10⁻²⁸",
+   "3.062 x 10⁻¹⁹",
+   "0.1840",
+   "184.0"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 101",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-626-3",
+  "topic": "Chemistry 3.12",
+  "ask": "What energy change occurs when light is produced by excited lithium atoms?",
+  "choices": [
+   "Energy is released as electrons move from lower to higher energy states.",
+   "Energy is released as electrons move from higher to lower energy states.",
+   "Energy is absorbed as electrons move from lower to higher energy states.",
+   "Energy is absorbed as electrons move from higher to lower energy states."
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "June 2026, question 3",
+  "url": "https://www.nysedregents.org/chemistry/"
+ }
+]

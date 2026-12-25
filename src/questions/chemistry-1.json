@@ -1,0 +1,400 @@
+[
+ {
+  "id": "nysed-chem-625-4",
+  "topic": "Chemistry 1.2",
+  "ask": "The atomic mass of chlorine is the weighted average of the atomic masses of the",
+  "choices": [
+   "radioactive isotopes of chlorine",
+   "naturally occurring isotopes of chlorine",
+   "artificially produced isotopes of chlorine",
+   "radioactive and artificial isotopes of chlorine"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "June 2025, question 4",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1211-208",
+  "topic": "Chemistry 1.3",
+  "ask": "In an experiment, 10.0 g of sulfur and 10.0 g of oxygen react completely to form an oxide of sulfur. What is its empirical formula?",
+  "choices": [
+   "SO",
+   "S₂O",
+   "SO₂",
+   "SO₃"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 208",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-210",
+  "topic": "Chemistry 1.3",
+  "ask": "A compound consists of 36.33% carbon, 6.11% hydrogen, 21.20% nitrogen and 36.31% oxygen. What is the empirical formula for this compound?",
+  "choices": [
+   "CHNO",
+   "C₂H₄NO₂",
+   "C₂H₄NO",
+   "C₃H₆N₂O₂",
+   "C₄H₈N₂O₃"
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 210",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-211",
+  "topic": "Chemistry 1.3",
+  "ask": "What is the empirical formula for a compound that is 59.95% carbon, 13.44% hydrogen, and 26.62% oxygen by mass?",
+  "choices": [
+   "CHO",
+   "C₂H₄O",
+   "C₂H₆O",
+   "C₃H₈O",
+   "C₄H₈O₂"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 211",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-207",
+  "topic": "Chemistry 1.3",
+  "ask": "Which of the following pairs of compounds have the same percentage by mass of carbon?",
+  "choices": [
+   "C₂H₄ and C₃H₆",
+   "C₂H₄ and C₆H₆",
+   "C₃H₆ and C₆H₆",
+   "C₂H₂ and C₂H₄"
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 207",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-55",
+  "topic": "Chemistry 1.3",
+  "ask": "Which is true about two samples if they are of the same compound and are a pure substance?",
+  "choices": [
+   "They must have the exact same mass.",
+   "They must have the same ratio of atoms.",
+   "They must be able to react with each other to form a new compound.",
+   "They must be made of only one type of atom."
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 55",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-125-12",
+  "topic": "Chemistry 1.4",
+  "ask": "A solution is made by completely dissolving a sample of sodium hydrogen carbonate in water. This solution is classified as a",
+  "choices": [
+   "heterogeneous compound",
+   "heterogeneous mixture",
+   "homogeneous compound",
+   "homogeneous mixture"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "January 2025, question 12",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-625-12",
+  "topic": "Chemistry 1.4",
+  "ask": "Which sample of matter has proportions of components that can be varied?",
+  "choices": [
+   "solid iodine",
+   "gaseous iodine",
+   "liquid ammonia",
+   "aqueous ammonia"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "June 2025, question 12",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-825-14",
+  "topic": "Chemistry 1.4",
+  "ask": "All aqueous solutions of glucose are classified as",
+  "choices": [
+   "mixtures with a fixed proportion",
+   "compounds with a fixed proportion",
+   "mixtures with proportions that may vary",
+   "compounds with proportions that may vary"
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "August 2025, question 14",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1211-2",
+  "topic": "Chemistry 1.4",
+  "ask": "Which of these is a mixture?",
+  "choices": [
+   "A glass of water",
+   "A balloon filled with carbon dioxide",
+   "A bowl of Halloween candy",
+   "A sugar cube"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 2",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-116",
+  "topic": "Chemistry 1.5",
+  "ask": "Select the correct ground state electron configuration for Fe²⁺.",
+  "choices": [
+   "[Ar]4s²3d⁶",
+   "[Ar]4s²3d⁴",
+   "[Ar]4s¹3d⁵",
+   "[Ar]3d⁶"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 116",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-117",
+  "topic": "Chemistry 1.5",
+  "ask": "Select the correct ground state electron configuration for Cr³⁺.",
+  "choices": [
+   "[Ar]3d³",
+   "[Ar]4s¹3d²",
+   "[Ar]4s²3d¹",
+   "[Ar]4s¹3d⁵"
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 117",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-118",
+  "topic": "Chemistry 1.5",
+  "ask": "Select the correct ground state electron configuration for the fluoride ion, F⁻.",
+  "choices": [
+   "[He]2s²2p⁴",
+   "[He]2s²2p⁵",
+   "[He]2s²2p⁶",
+   "[He]2s²2p⁴3s²"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 118",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-626-2",
+  "topic": "Chemistry 1.5",
+  "ask": "Which electron configuration represents a bromine atom in an excited state?",
+  "choices": [
+   "2-8-18-7-1",
+   "2-8-18-6-1",
+   "2-8-18-8",
+   "2-8-18-7"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "June 2026, question 2",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-625-2",
+  "topic": "Chemistry 1.5",
+  "ask": "Which statement compares the energy of an electron in the third shell of a rubidium atom to the energy of an electron in a different shell of the same atom?",
+  "choices": [
+   "An electron in the third shell has less energy than an electron in the second shell.",
+   "An electron in the third shell has less energy than an electron in the first shell.",
+   "An electron in the third shell has more energy than an electron in the first shell.",
+   "An electron in the third shell has more energy than an electron in the fifth shell."
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "June 2025, question 2",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1211-128",
+  "topic": "Chemistry 1.7",
+  "ask": "Which of the following has the largest SECOND ionization energy?",
+  "choices": [
+   "Na",
+   "Mg",
+   "Al",
+   "Si",
+   "P"
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 128",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-127",
+  "topic": "Chemistry 1.7",
+  "ask": "Which of the following has the largest FIRST ionization energy?",
+  "choices": [
+   "K",
+   "Rb",
+   "Be",
+   "Mg",
+   "Sr"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 127",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-121",
+  "topic": "Chemistry 1.7",
+  "ask": "Which one of the following atoms has the largest radius?",
+  "choices": [
+   "F",
+   "Ne",
+   "O",
+   "S",
+   "He"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 121",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-122",
+  "topic": "Chemistry 1.7",
+  "ask": "Which of the following has the largest radius?",
+  "choices": [
+   "Mg",
+   "Mg²⁺",
+   "Ca",
+   "Ca²⁺"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 122",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-125-34",
+  "topic": "Chemistry 1.7",
+  "ask": "Which statement describes the general trends in electronegativity and atomic radius as the first seven elements in Period 3 are considered in order of increasing atomic number?",
+  "choices": [
+   "Electronegativity decreases and atomic radius decreases.",
+   "Electronegativity decreases and atomic radius increases.",
+   "Electronegativity increases and atomic radius decreases.",
+   "Electronegativity increases and atomic radius increases."
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "January 2025, question 34",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-826-12",
+  "topic": "Chemistry 1.7",
+  "ask": "Which statement describes what happens when an atom of iodine gains an electron?",
+  "choices": [
+   "The atom becomes a positive ion with a smaller radius.",
+   "The atom becomes a positive ion with a larger radius.",
+   "The atom becomes a negative ion with a smaller radius.",
+   "The atom becomes a negative ion with a larger radius."
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "August 2026, question 12",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-826-5",
+  "topic": "Chemistry 1.8",
+  "ask": "Which two elements have the most similar chemical properties?",
+  "choices": [
+   "magnesium and calcium",
+   "nitrogen and oxygen",
+   "gallium and germanium",
+   "rubidium and barium"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "August 2026, question 5",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-126-37",
+  "topic": "Chemistry 1.8",
+  "ask": "In the ground state, ions of which two elements each have the same electron configuration as an atom of neon in the ground state?",
+  "choices": [
+   "lithium and fluorine",
+   "sodium and chlorine",
+   "magnesium and oxygen",
+   "calcium and sulfur"
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "January 2026, question 37",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1211-139",
+  "topic": "Chemistry 1.8",
+  "ask": "What is the formula of the compound formed by the following ions, Al³⁺ and O²⁻?",
+  "choices": [
+   "AlO",
+   "Al₃O",
+   "AlO₃",
+   "Al₃O₂",
+   "Al₂O₃"
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 139",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-157",
+  "topic": "Chemistry 1.8",
+  "ask": "What is the generic formula for a halide of an alkali metal (M), where the halide ion is X⁻?",
+  "choices": [
+   "MX₂",
+   "M₂X",
+   "MX",
+   "MX₃",
+   "M₃X"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 157",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-142",
+  "topic": "Chemistry 1.8",
+  "ask": "An alkaline earth metal, upon the loss of ___ electron(s), has the electron configuration of a rare gas, also called a noble gas.",
+  "choices": [
+   "1",
+   "2",
+   "3",
+   "7",
+   "8"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 142",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ }
+]

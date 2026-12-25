@@ -1,0 +1,462 @@
+[
+ {
+  "id": "uvic-3.3-2",
+  "topic": "Microeconomics 2.1",
+  "ask": "Which of the following is NOT a determinant of the demand for good X?",
+  "choices": [
+   "The income of consumers who buy good X.",
+   "The cost of labor used to produce good X.",
+   "The price of good Y, a complement to X.",
+   "The number of buyers of good X."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 3.3, question 2",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-3-other-determinants-of-demand/"
+ },
+ {
+  "id": "uvic-3.3-3",
+  "topic": "Microeconomics 2.1",
+  "ask": "Which of the following will result in a DECREASE in demand (i.e., a leftward shift of the demand curve)?",
+  "choices": [
+   "An increase in income, if the good is normal.",
+   "A decrease in the price of a complement to the good.",
+   "An increase in the price of a substitute for the good.",
+   "None of the above."
+  ],
+  "right": 3,
+  "src": "uvic",
+  "ref": "Section 3.3, question 3",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-3-other-determinants-of-demand/"
+ },
+ {
+  "id": "uvic-3.3-7",
+  "topic": "Microeconomics 2.1",
+  "ask": "A decrease in quantity demanded is, graphically, represented by:",
+  "choices": [
+   "A leftward shift in the demand curve.",
+   "A rightward shift in the demand curve.",
+   "A movement up and to the left along a demand curve.",
+   "A movement down and to the right along a demand curve."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 3.3, question 7",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-3-other-determinants-of-demand/"
+ },
+ {
+  "id": "uvic-3.3-16",
+  "topic": "Microeconomics 2.1",
+  "ask": "Which of the following CANNOT result in a shift of the demand curve for a good?",
+  "choices": [
+   "A change in consumers’ incomes.",
+   "A change in the price of the good.",
+   "A change in the price of a complement to the good.",
+   "All of the above will shift the demand curve."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 3.3, question 16",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-3-other-determinants-of-demand/"
+ },
+ {
+  "id": "ontario-00-2-5",
+  "topic": "Microeconomics 2.1",
+  "ask": "When a sales manager says “Last month, we decided to cut our prices. Since then, our sales have doubled.”, they imply that their business experienced a / an",
+  "choices": [
+   "leftward shift of the demand curve.",
+   "rightward shift of the demand curve.",
+   "movement up and along the same demand curve.",
+   "movement down and along the same demand curve.",
+   "increase in the cost of production."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 00, question 5",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-2-8",
+  "topic": "Microeconomics 2.1",
+  "ask": "At a price of $2, David buys 3 bagels each week and Danah buys 5 bagels each week. The market demand for these two individuals at a price of $2 is",
+  "choices": [
+   "8 bagels.",
+   "16 dollars.",
+   "5 bagels.",
+   "3 bagels.",
+   "2 dollars."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 00, question 8",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "uvic-3.5-5",
+  "topic": "Microeconomics 2.2",
+  "ask": "A decrease in supply is, graphically, represented by:",
+  "choices": [
+   "A leftward shift in the supply curve.",
+   "A rightward shift in the supply curve.",
+   "A movement up and to the right along a supply curve.",
+   "A movement down and to the left along a supply curve."
+  ],
+  "right": 0,
+  "src": "uvic",
+  "ref": "Section 3.5, question 5",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/other-determinants-of-supply/"
+ },
+ {
+  "id": "uvic-3.5-1",
+  "topic": "Microeconomics 2.2",
+  "ask": "Which of the following will NOT shift the market supply curve of good X?",
+  "choices": [
+   "A change in the cost of inputs used to produce good X.",
+   "A change in the technology used to produce X.",
+   "A change number of sellers of good X.",
+   "A change in the price of good X."
+  ],
+  "right": 3,
+  "src": "uvic",
+  "ref": "Section 3.5, question 1",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/other-determinants-of-supply/"
+ },
+ {
+  "id": "uvic-3.5-7",
+  "topic": "Microeconomics 2.2",
+  "ask": "Which of the following is NOT a determinant of the supply of good X?",
+  "choices": [
+   "The cost of labor used to produce good X.",
+   "Consumer preferences.",
+   "Technology.",
+   "All of the above are determinants of the supply of good X."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 3.5, question 7",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/other-determinants-of-supply/"
+ },
+ {
+  "id": "ontario-00-2-25",
+  "topic": "Microeconomics 2.2",
+  "ask": "There are three firms in London, ON, that offer to clean your home. At a price of $150, firm 1 is willing to supply 20 home cleanings each month. At the same price of $150, firm 2 is willing to supply 30 home cleanings each month and firm 3 is willing to supply 40 home cleanings each month. The market supply of home cleanings in London, ON, at a price of $150 is",
+  "choices": [
+   "90 home cleanings per month.",
+   "40 home cleanings per month.",
+   "60 home cleanings per month.",
+   "30 home cleanings per month.",
+   "Impossible to determine without more information."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 00, question 25",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-2-26",
+  "topic": "Microeconomics 2.2",
+  "ask": "Josh runs a local cab business. When the price of gasoline rises, Josh’s",
+  "choices": [
+   "supply curve of cab rides shifts left.",
+   "supply curve of cab rides shifts right.",
+   "quantity of cab rides supplied increases.",
+   "demand curve for cab rides shifts right.",
+   "opportunity cost of time increases."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 00, question 26",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-2-34",
+  "topic": "Microeconomics 2.2",
+  "ask": "Fan has a farm. She can use the land to raise cattle (beef) or grow corn. When the price of corn rises, Fan’s",
+  "choices": [
+   "supply curve for corn shifts right.",
+   "supply curve for corn shifts left.",
+   "supply curve for beef shifts right.",
+   "supply curve for beef shifts left.",
+   "quantity of beef supplied increases."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 00, question 34",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "uvic-4.1-4",
+  "topic": "Microeconomics 2.4",
+  "ask": "Suppose you are told that the own-price elasticity of supply equal 0.5. Which of the following is the correct interpretation of this number?",
+  "choices": [
+   "A 1% increase in price will result in a 50% increase in quantity supplied.",
+   "A 1% increase in price will result in a 5% increase in quantity supplied.",
+   "A 1% increase in price will result in a 2% increase in quantity supplied.",
+   "A 1% increase in price will result in a 0.5% increase in quantity supplied."
+  ],
+  "right": 3,
+  "src": "uvic",
+  "ref": "Section 4.1, question 4",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/4-2-elasticity/"
+ },
+ {
+  "id": "uvic-4.1-6",
+  "topic": "Microeconomics 2.5",
+  "ask": "If goods X and Y are SUBSTITUTES, then which of the following could be the value of the cross price elasticity of demand for good Y?",
+  "choices": [
+   "-1.",
+   "-2.",
+   "Neither a) nor b).",
+   "Both a) and b)."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 4.1, question 6",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/4-2-elasticity/"
+ },
+ {
+  "id": "uvic-4.1-7",
+  "topic": "Microeconomics 2.5",
+  "ask": "If pizza is a normal good, then which of the following could be the value of income elasticity of demand?",
+  "choices": [
+   "0.2.",
+   "0.8.",
+   "1.4",
+   "All of the above."
+  ],
+  "right": 3,
+  "src": "uvic",
+  "ref": "Section 4.1, question 7",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/4-2-elasticity/"
+ },
+ {
+  "id": "uvic-4.1-8",
+  "topic": "Microeconomics 2.5",
+  "ask": "If goods X and Y are COMPLEMENTS, the which of the following could be the value of cross price elasticity of demand?",
+  "choices": [
+   "0.",
+   "1.",
+   "-1.",
+   "All of the above could be the value of cross price elasticity of demand."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 4.1, question 8",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/4-2-elasticity/"
+ },
+ {
+  "id": "uvic-3.6-13",
+  "topic": "Microeconomics 2.7",
+  "ask": "Suppose the equilibrium price of good X is $10 and the equilibrium quantity is 60 units. If the price of good X is $4:",
+  "choices": [
+   "The quantity demanded will be less than 60 units.",
+   "The quantity supplied will be more than 60 units.",
+   "There will be an excess demand for good X.",
+   "There will be an excess supply of good X."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 3.6, question 13",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-6-equilibrium-and-market-surplus/"
+ },
+ {
+  "id": "uvic-3.6-19",
+  "topic": "Microeconomics 2.7",
+  "ask": "Consider the market for oranges. Suppose that both of the following occur simultaneously: (i) the price of apples (a substitute for oranges) decreases; and (ii) world-wide droughts reduce the harvest of oranges by 30%. Then, in the market for oranges we would expect:",
+  "choices": [
+   "The equilibrium price of oranges could either increase or decrease, but equilibrium quantity will definitely decrease.",
+   "The equilibrium quantity of oranges could either increase or decrease, but equilibrium price will definitely decrease.",
+   "The equilibrium price of oranges could either increase or decrease, but equilibrium quantity will definitely increase.",
+   "The equilibrium quantity of oranges could either increase or decrease, but equilibrium price will definitely increase."
+  ],
+  "right": 0,
+  "src": "uvic",
+  "ref": "Section 3.6, question 19",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-6-equilibrium-and-market-surplus/"
+ },
+ {
+  "id": "uvic-3.6-20",
+  "topic": "Microeconomics 2.7",
+  "ask": "Suppose that, following a decrease in the supply of good X, we observe that the price of good Y decreases. If no other curves have shifted, which of the following can we infer?",
+  "choices": [
+   "Good X is an inferior good.",
+   "Goods X and Y are complements.",
+   "Goods X and Y are substitutes.",
+   "None of the above."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 3.6, question 20",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-6-equilibrium-and-market-surplus/"
+ },
+ {
+  "id": "uvic-3.6-23",
+  "topic": "Microeconomics 2.7",
+  "ask": "Suppose that in the market for good X (a normal good), the following occur simultaneously: (i) consumer incomes increase and (ii) the price of oil (an input to the production of X) increases. Which of the following statements is TRUE?",
+  "choices": [
+   "The equilibrium price of X could either increase or decrease, but equilibrium quantity will definitely decrease.",
+   "The equilibrium quantity of X could either increase or decrease, but equilibrium price will definitely decrease.",
+   "The equilibrium price of X could either increase or decrease, but equilibrium quantity will definitely increase.",
+   "The equilibrium quantity of X could either increase or decrease, but equilibrium price will definitely increase."
+  ],
+  "right": 3,
+  "src": "uvic",
+  "ref": "Section 3.6, question 23",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-6-equilibrium-and-market-surplus/"
+ },
+ {
+  "id": "uvic-3.6-25",
+  "topic": "Microeconomics 2.7",
+  "ask": "A recent news story reported that OPEC is expected to decrease the supply of oil next summer. Summer is traditionally a time of increased demand for oil because of the many families driving and flying to vacation sites. What would be the combined effect of these two activities on the summer market for gasoline?",
+  "choices": [
+   "An increase in the equilibrium price and the quantity.",
+   "An increase in the equilibrium price and an unpredictable change in the equilibrium quantity.",
+   "An unpredictable change in both the equilibrium price and the quantity.",
+   "An unpredictable change in the equilibrium price and a decrease in the equilibrium quantity."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 3.6, question 25",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-6-equilibrium-and-market-surplus/"
+ },
+ {
+  "id": "uvic-3.6-21",
+  "topic": "Microeconomics 2.7",
+  "ask": "In recent years there have been a couple of high profile cases of contamination of baby formula produced in China. As a result, many Chinese parents buy baby formula that is produced outside China. Which of the following accurately describes the likely effect of this on baby formula prices?",
+  "choices": [
+   "An increase in the price of baby formula produced in China and a decrease in the price of baby formula produced outside China.",
+   "A decrease in the price of baby formula produced in China and an increase in the price of baby formula produced outside China.",
+   "A decrease in the price of both baby formula produced in China and baby formula produced outside China.",
+   "An increase in the price of both baby formula produced in China and baby formula produced outside China."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 3.6, question 21",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-6-equilibrium-and-market-surplus/"
+ },
+ {
+  "id": "uvic-4.5-9",
+  "topic": "Microeconomics 2.8",
+  "ask": "If a price ceiling (set below the initial equilibrium price) is introduced in a market, then:",
+  "choices": [
+   "Producer surplus definitely decreases.",
+   "Consumer surplus definitely increases.",
+   "Neither a) nor b) are true.",
+   "Both a) and b) are true."
+  ],
+  "right": 0,
+  "src": "uvic",
+  "ref": "Section 4.5, question 9",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/4-6-price-controls/"
+ },
+ {
+  "id": "uvic-4.7-4",
+  "topic": "Microeconomics 2.8",
+  "ask": "Assume that the marginal cost of producing socks is constant for all sock producers, and is equal to $5 per pair. If government introduces a constant per-unit tax on socks, then which of the following statements is FALSE, given the after-tax equilibrium in the sock market? (Assume a downward-sloping demand curve for socks.)",
+  "choices": [
+   "Consumers are worse off as a result of the tax.",
+   "Spending on socks may either increase or decrease as a result of the tax.",
+   "Producers are worse off as a result of the tax.",
+   "This tax will result in a deadweight loss."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 4.7, question 4",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/4-6-taxes/"
+ },
+ {
+  "id": "uvic-4.7-11",
+  "topic": "Microeconomics 2.8",
+  "ask": "Which of the following correctly describes the equilibrium effects of a per unit subsidy?",
+  "choices": [
+   "Consumer price rises, producer price falls, and quantity increases.",
+   "Consumer price falls, producer price falls, and quantity increases.",
+   "Consumer price rises, producer price rises, and quantity increases.",
+   "Consumer price falls, producer price rises, and quantity increases."
+  ],
+  "right": 3,
+  "src": "uvic",
+  "ref": "Section 4.7, question 11",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/4-6-taxes/"
+ },
+ {
+  "id": "uvic-4.8-1",
+  "topic": "Microeconomics 2.8",
+  "ask": "Suppose a tax is levied in a market in which demand is downward sloping and supply is perfectly elastic. Which of the following statements is/are TRUE? (Assume no externalities.)\nI. Producer surplus decreases.\nII. The deadweight loss is zero.\nIII. Consumers bear all the burden of the tax.",
+  "choices": [
+   "II only.",
+   "I and II only.",
+   "I, II, and III.",
+   "III only."
+  ],
+  "right": 3,
+  "src": "uvic",
+  "ref": "Section 4.8, question 1",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/4-9-elasticity-and-policy/"
+ },
+ {
+  "id": "uvic-4.8-4",
+  "topic": "Microeconomics 2.8",
+  "ask": "In which of the following cases will the deadweight loss from taxation be zero?",
+  "choices": [
+   "If demand is perfectly elastic.",
+   "If demand is unit elastic.",
+   "If demand is perfectly inelastic.",
+   "Either a) or c) will result in zero deadweight loss from taxation."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 4.8, question 4",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/4-9-elasticity-and-policy/"
+ },
+ {
+  "id": "ontario-11-26",
+  "topic": "Microeconomics 2.9",
+  "ask": "A Tariff is",
+  "choices": [
+   "a tax on exported goods.",
+   "a tax on imported goods.",
+   "a subsidy on imported goods.",
+   "a form of import quota.",
+   "not an example of protectionism."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 11, question 4",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-11-28",
+  "topic": "Microeconomics 2.9",
+  "ask": "A Canadian import quota on imported cheese",
+  "choices": [
+   "taxes cheese imports in Canada.",
+   "benefits the rest of the world's exporters of this good.",
+   "limits Canadian exports of cheese.",
+   "limits Canadian imports of cheese.",
+   "limits cheese production in Canada."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 11, question 6",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-11-29",
+  "topic": "Microeconomics 2.9",
+  "ask": "Who is most likely to lobby Canadian government for a quota on imported milk?",
+  "choices": [
+   "Canadian dairy farmers.",
+   "Canadian consumers.",
+   "Dairy farmers from the rest of the world.",
+   "Canadian grocery stores selling cheese.",
+   "All other choices are correct."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 11, question 7",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ }
+]

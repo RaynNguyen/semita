@@ -1,4 +1,4 @@
-import { courseId, type Course } from '../data'
+import { courseId, half, insideOf, ownName, type Course } from '../data'
 import type { Assignment } from './imports'
 
 // Readers for the files the student's own Schoology and PowerSchool tools write.
@@ -23,7 +23,9 @@ export function readAssignments(text: string) {
 export function readGrades(text: string) {
   const grades: Partial<Record<Course, string>> = {}
   for (const row of text.split(/^- (?=\*\*)/m).slice(1)) {
-    const course = courseId(/^\*\*(.+?)\*\*/.exec(row)?.[1] ?? '')
+    const name = /^\*\*(.+?)\*\*/.exec(row)?.[1] ?? '', top = courseId(name)
+    // While Micro and Macro are one class, each grade stays with its own half.
+    const course = top && (insideOf(top).find((c) => half(name) && half(ownName[c]) === half(name)) ?? top)
     const last = [...row.matchAll(/(?:— |\| )([QS]\d) ([^|(]*)/g)].map(([, term, grade]) => ({ term, grade: grade.trim().replace(/\s+/g, ' ') })).filter((x) => /^([A-F]\b|\d)/.test(x.grade)).at(-1)
     if (course && last) grades[course] = `${last.grade} (${last.term})`
   }

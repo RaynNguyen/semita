@@ -10,7 +10,7 @@ vi.mock('react', async (load) => ({ ...await load<typeof import('react')>(), use
 const { isoOf, TODAY } = await import('./data')
 const { getState, reset, update } = await import('./state')
 const { accept, adopt, check, merge, readMessage } = await import('./school')
-const { SchoolSync } = await import('./SchoolPage')
+const { SchoolSync, stillMine } = await import('./SchoolPage')
 
 const soon = isoOf(TODAY + 2), MINE = Date.UTC(2026, 0, 5, 12), LATER = Date.UTC(2026, 1, 20, 12)
 const message = (more: object = {}) => ({ version: 1, powerschool: {
@@ -82,4 +82,23 @@ test('a PowerSchool read without a history keeps the saved one, and one with a h
   expect(getState().school!.history.map((h) => h.course)).toEqual(['Geometry'])
   update(merge(getState(), readMessage(message({ at: LATER, history: [{ course: 'Biology', grade: 'B' }] }))!))
   expect(getState().school!.history.map((h) => h.course)).toEqual(['Biology'])
+})
+test.each([['signedOut', 'You are signed out of PowerSchool.'], ['error', 'PowerSchool could not be read this time.']])('a %s page says what stays and what to do', async (state, happened) => {
+  saved()
+  await hear(message({ state }))
+  expect(page()).toContain(happened)
+  expect(page()).toContain('What you saved stays.')
+  expect(page()).toContain('Why this happens')
+  expect(page()).toContain('Last read Jan 5')
+  expect(page()).not.toContain('role="alert"')
+})
+test('"This is me" is confirmed only while that sign-in is the one in use and signed in', async () => {
+  saved()
+  await hear(other())
+  adopt('powerschool')
+  const read = readMessage(other())!
+  expect(stillMine(getState(), read, 'powerschool', 'cc33')).toBe(true)
+  expect(stillMine(getState(), readMessage(other({ state: 'signedOut' }))!, 'powerschool', 'cc33')).toBe(false)
+  update({ school: undefined })
+  expect(stillMine(getState(), read, 'powerschool', 'cc33')).toBe(false)
 })

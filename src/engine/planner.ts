@@ -60,10 +60,10 @@ export function squeeze(plan: readonly Study[], change: Change, opts: Options = 
   return schedule(plan, change, opts)
 }
 
-export function rebuildMissed(plan: readonly Study[], missedIds: readonly string[], now: Slot, blocked: readonly number[] = [], events: readonly Span[] = []) {
+export function rebuildMissed(plan: readonly Study[], missedIds: readonly string[], now: Slot, blocked: readonly number[] = [], events: readonly Span[] = [], dayLimitMin?: number) {
   if (!Number.isInteger(now.day) || !DAYS[now.day] || !Number.isInteger(now.start) || now.start < 0 || now.start >= 1440)
     throw new RangeError('Expected a weekday and minute in this week')
-  return schedule(plan, { type: 'missed', ids: new Set(missedIds), now }, { today: now.day, blocked, events })
+  return schedule(plan, { type: 'missed', ids: new Set(missedIds), now }, { today: now.day, blocked, events, dayLimitMin })
 }
 
 export function catchUpPlan(tasks: readonly CatchUpTask[], plan: readonly Study[], now: Slot) {

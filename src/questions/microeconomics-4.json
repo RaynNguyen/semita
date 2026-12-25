@@ -1,0 +1,62 @@
+[
+ {
+  "id": "uvic-8.1-1",
+  "topic": "Microeconomics 4.2",
+  "ask": "Which of the following statements about a single-price monopoly is FALSE?",
+  "choices": [
+   "The monopolist will never charge a price on the inelastic portion of the demand curve.",
+   "Marginal revenue equals marginal cost at the profit-maximizing level of output.",
+   "Price equals marginal cost at the profit-maximizing level of output.",
+   "Marginal revenue is less than price, since the monopolist must lower its price to all consumers to sell an additional unit of output."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 8.1, question 1",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/8-1-monopoly/"
+ },
+ {
+  "id": "uvic-8.1-2",
+  "topic": "Microeconomics 4.2",
+  "ask": "Suppose that at a monopolist’s current output choice, marginal cost equals price. Which of the following statements is TRUE?",
+  "choices": [
+   "The monopolist is currently maximizing profits.",
+   "The monopolist should produce more output to maximize profits.",
+   "The monopolist should produce less output to maximize profits.",
+   "We do not have enough information to know whether or not the monopolist is maximizing profits."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 8.1, question 2",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/8-1-monopoly/"
+ },
+ {
+  "id": "uvic-8.4-5",
+  "topic": "Microeconomics 4.4",
+  "ask": "Which of the following statements about the comparison between monopolistic competition in the long run and monopoly in the long run is FALSE?",
+  "choices": [
+   "Marginal revenue is less than price for both monopoly and monopolistic competition.",
+   "Price is greater than marginal cost for both monopoly and monopolistic competition.",
+   "Price is greater than average total cost for both monopoly and monopolistic competition.",
+   "Neither monopoly or monopolistic competition produce at the minimum point of the average total cost curve."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 8.4, question 5",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/8-3-monopolistic-competition/"
+ },
+ {
+  "id": "uvic-8.4-6",
+  "topic": "Microeconomics 4.4",
+  "ask": "Which of the following statements about the comparison between perfect competition and monopolistic competition is TRUE?\nI. Both perfectly competitive and monopolistically competitive firms produce where marginal revenue equals marginal cost.\nII. Both perfectly competitive and monopolistically competitive firms produce where price equals marginal cost.\nIII. Both perfectly competitive and monopolistically industries are characterized by free entry and zero profits in the long run.",
+  "choices": [
+   "I only.",
+   "I and III only.",
+   "I and II only.",
+   "I, II and III."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 8.4, question 6",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/8-3-monopolistic-competition/"
+ }
+]

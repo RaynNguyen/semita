@@ -1,0 +1,271 @@
+[
+ {
+  "id": "ontario-00-1-6",
+  "topic": "Microeconomics 1.1",
+  "ask": "As the manager of a production site, you have limited funds. Consequently, you",
+  "choices": [
+   "must ensure that your buy the most productive machines for your site.",
+   "must pay particular attention to the maintenance of the building.",
+   "cannot expand production capacity.",
+   "cannot innovate and improve your product.",
+   "cannot hire all the talented people you want to hire."
+  ],
+  "right": 4,
+  "why": "Scarcity limits what you can do. It does not exclude everything and does not imply what specifically you must do.",
+  "src": "ontario",
+  "ref": "Chapter 00, question 6",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-1-7",
+  "topic": "Microeconomics 1.1",
+  "ask": "As a marketing manager you know that your customers’ attention is limited. Consequently, you",
+  "choices": [
+   "must choose carefully what you communicate to customers and how.",
+   "cannot hire every talented person for your team.",
+   "cannot use the full color spectrum in your ads.",
+   "must use a fancy font that stands out.",
+   "must make sure your ad is wherever your customers are."
+  ],
+  "right": 0,
+  "why": "Scarcity limits what you can do. It does not exclude everything and does not imply what specifically you must do.",
+  "src": "ontario",
+  "ref": "Chapter 00, question 7",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-1-8",
+  "topic": "Microeconomics 1.1",
+  "ask": "Marcus has an hour off this afternoon. He wants to study, exercise, and spend time with friends. Marcus",
+  "choices": [
+   "must choose how to spend this hour.",
+   "should spend the hour studying - it is the most important thing for him to do.",
+   "should spend the hour exercising - it is the most important thing for him to do.",
+   "should spend the hour with his friends - it is the most important thing for him to do.",
+   "should scratch whatever else he has on his schedule, so he has time for all three activities."
+  ],
+  "right": 0,
+  "why": "Quite generally, the economic framework teaches us what questions to ask. It rarely prescribes what to do.",
+  "src": "ontario",
+  "ref": "Chapter 00, question 8",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-1-10",
+  "topic": "Microeconomics 1.1",
+  "ask": "Workers generally do not work overtime without being paid. This is because",
+  "choices": [
+   "their time is scarce.",
+   "they are greedy with their time.",
+   "they are not loyal to the company.",
+   "they often hold a second job.",
+   "they know they have leverage over the company when it needs them."
+  ],
+  "right": 0,
+  "why": "Being greedy means not sharing what you have with others or wanting everything of an available resource with yourself. Being scarce means there is not enough of that resource for every potentially beneficial use.",
+  "src": "ontario",
+  "ref": "Chapter 00, question 10",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "uvic-2.2-6",
+  "topic": "Microeconomics 1.3",
+  "ask": "Consider a PPF drawn with x on the horizontal axis and y on the vertical axis. Which of the following concepts can be used to explain why this production possibility frontier could be flat at relatively lows levels of x and steep at relatively high levels of x?",
+  "choices": [
+   "Increasing marginal costs.",
+   "Scarcity",
+   "Sunk costs.",
+   "Trade"
+  ],
+  "right": 0,
+  "src": "uvic",
+  "ref": "Section 2.2, question 6",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/2-2-production-possibility-frontier/"
+ },
+ {
+  "id": "uvic-2.2-7",
+  "topic": "Microeconomics 1.3",
+  "ask": "Which of the following concepts can be used to explain why production possibility frontiers slope downwards.",
+  "choices": [
+   "Scarcity",
+   "Sunk costs.",
+   "Trade",
+   "Increasing marginal costs."
+  ],
+  "right": 0,
+  "src": "uvic",
+  "ref": "Section 2.2, question 7",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/2-2-production-possibility-frontier/"
+ },
+ {
+  "id": "uvic-1.2-2",
+  "topic": "Microeconomics 1.5",
+  "ask": "Which of the following statements about opportunity costs is TRUE?\nI. The opportunity cost of a given action is equal to the value foregone of all feasible alternative actions.\nII. Opportunity costs only measure direct out of pocket expenditures.\nIII. To calculate accurately the opportunity cost of an action we need to first identify the next best alternative to that action.",
+  "choices": [
+   "III only.",
+   "I and III only.",
+   "II only.",
+   "None of the statements is true."
+  ],
+  "right": 0,
+  "src": "uvic",
+  "ref": "Section 1.2, question 2",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/1-2-opportunity-costs-sunk-costs/"
+ },
+ {
+  "id": "uvic-1.2-4",
+  "topic": "Microeconomics 1.5",
+  "ask": "Suppose that you are willing to pay $20 to see a movie on Saturday night. A ticket costs $10, and the next-best alternative use of your time would be to go to dinner with a friend. The cost of the dinner is $20 and you value the experience of having dinner with your friend at $60. The opportunity cost of seeing the movie is equal to:",
+  "choices": [
+   "$50.",
+   "$30.",
+   "$20.",
+   "$10."
+  ],
+  "right": 0,
+  "src": "uvic",
+  "ref": "Section 1.2, question 4",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/1-2-opportunity-costs-sunk-costs/"
+ },
+ {
+  "id": "uvic-1.2-6",
+  "topic": "Microeconomics 1.5",
+  "ask": "Suppose you play a round of golf costing $75. The golf takes four hours to play. If you were not playing golf you could be working and earning $40 per hour. The opportunity cost of your golf game is:",
+  "choices": [
+   "$75.",
+   "$235.",
+   "$155.",
+   "$160."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 1.2, question 6",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/1-2-opportunity-costs-sunk-costs/"
+ },
+ {
+  "id": "uvic-1.2-9",
+  "topic": "Microeconomics 1.5",
+  "ask": "I am considering loaning my brother $10,000 for one year. He has agreed to pay 10% interest on the loan. If I don’t loan my brother the $10,000, it will stay in my bank account for the year, where it will earn 2% interest. What is the opportunity cost to me of the loan to my brother?",
+  "choices": [
+   "$200.",
+   "$800.",
+   "$1,000.",
+   "$1,200."
+  ],
+  "right": 0,
+  "src": "uvic",
+  "ref": "Section 1.2, question 9",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/1-2-opportunity-costs-sunk-costs/"
+ },
+ {
+  "id": "ontario-00-1-14",
+  "topic": "Microeconomics 1.5",
+  "ask": "Two years ago, John bought a new iPhone for $650. Recently, he switched and bought a new Android phone for $350. His friend Siren offered to buy the old iPhone for $250. But John decided to keep it so he can face time with his parents. The opportunity cost of that decision is",
+  "choices": [
+   "$300.",
+   "$400.",
+   "$650.",
+   "$350.",
+   "$250."
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 00, question 14",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-00-1-16",
+  "topic": "Microeconomics 1.5",
+  "ask": "Manu Inc. recently hired Luna, a new economics graduate. Management can assign Luna either to the group working to expand into the Mexican market or to the group working on the launch Manu’s new product. The opportunity cost of assigning Luna to work on the expansion into the Mexican market is",
+  "choices": [
+   "Luna’s salary.",
+   "the salary of the worker Luna is replacing in that group.",
+   "the expected pay-off from having Luna work on that expansion.",
+   "the development cost of that product.",
+   "the expected pay-off from having Luna work on the product launch."
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 00, question 16",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "uvic-1.3-1",
+  "topic": "Microeconomics 1.6",
+  "ask": "According to marginal analysis, optimal decision-making involves:",
+  "choices": [
+   "Taking actions whenever the marginal benefit is positive.",
+   "Taking actions only if the marginal cost is zero.",
+   "Taking actions whenever the marginal benefit exceeds the marginal cost.",
+   "All of the above."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 1.3, question 1",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/1-3-marginal-analysis/"
+ },
+ {
+  "id": "uvic-3.2-1",
+  "topic": "Microeconomics 1.6",
+  "ask": "A buyer has purchased three units of good X. The marginal benefit of the fourth unit of X exceeds the marginal cost of the fourth unit of good X. Which of the following reasons explains why the buyer should purchase the fourth unit?\nI.The marginal net benefit of the fourth unit is positive.\nII. Buying the fourth unit will increase total benefits by more than total costs.\nIII. Buying the fourth unit will increase total benefits and decrease total costs.",
+  "choices": [
+   "I only",
+   "I and II only",
+   "II only",
+   "I, II, III"
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 3.2, question 1",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-2-building-demand-and-consumer-surplus/"
+ },
+ {
+  "id": "uvic-3.6-1",
+  "topic": "Microeconomics 1.6",
+  "ask": "Suppose that – at a given level of some economic activity – marginal benefit is greater than marginal cost. The economic agent in question (the decision-maker) can increase net benefits by increasing the level of the activity, for which of the following reasons?",
+  "choices": [
+   "Total costs will fall by more than total benefits.",
+   "Total benefits will rise by more than total costs.",
+   "Neither a) nor b).",
+   "Either a) or b)."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 3.6, question 1",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/3-6-equilibrium-and-market-surplus/"
+ },
+ {
+  "id": "ontario-00-2-1",
+  "topic": "Microeconomics 1.6",
+  "ask": "Most people eat a variety of vegetables, because eating the same vegetable has ____________ benefits.",
+  "choices": [
+   "decreasing marginal",
+   "increasing marginal",
+   "decreasing total",
+   "constant total",
+   "increasing total"
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 00, question 1",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-00-2-6",
+  "topic": "Microeconomics 1.6",
+  "ask": "Before her final exam in mathematics, Yia only sleeps a few hours. The marginal benefits of her sleeping are probably ____________ and the total benefits of her sleeping are probably ____________.",
+  "choices": [
+   "low; low",
+   "low; high",
+   "high; low",
+   "high; high",
+   "infinite; zero"
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 00, question 6",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ }
+]

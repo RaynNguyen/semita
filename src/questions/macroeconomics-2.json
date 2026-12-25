@@ -1,0 +1,279 @@
+[
+ {
+  "id": "ontario-01-13",
+  "topic": "Macroeconomics 2.1",
+  "ask": "In a circular flow diagram, consumers receive income from the ____________ and spend money in the ____________.",
+  "choices": [
+   "output market; output market",
+   "output market; input market",
+   "input market; output market",
+   "input market; input market",
+   "production market; money market"
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 01, question 13",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-02-44",
+  "topic": "Macroeconomics 2.1",
+  "ask": "A country’s GDP is equal to",
+  "choices": [
+   "all of the other options.",
+   "the value of production of final goods and services.",
+   "the sum of factor incomes earned by households.",
+   "the aggregate spending by consumers, firms, governments, and exports less spending on imports.",
+   "the sum of all the value added."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 02, question 44",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-02-48",
+  "topic": "Macroeconomics 2.1",
+  "ask": "Which of the following is not included in GDP?",
+  "choices": [
+   "Sales of used goods.",
+   "Government spending on infrastructure.",
+   "The rest of the world's spending on exports.",
+   "Spending on education.",
+   "Spending on milestone events, such as weddings and funerals."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 02, question 48",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-02-49",
+  "topic": "Macroeconomics 2.1",
+  "ask": "An example of an intermediate good is",
+  "choices": [
+   "bread sold and delivered to a restaurant.",
+   "apples sold at a grocery store to a consumer.",
+   "consultancy services delivered to a governmental institution.",
+   "buildings constructed on a military base.",
+   "university tuition."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 02, question 49",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-02-54",
+  "topic": "Macroeconomics 2.1",
+  "ask": "A restaurant purchases food for $23,000, employs workers for $30,000, pays $12,000 in rent to a private landlord, and sells its meals for $85,000. The value added by the operation of the restaurant is",
+  "choices": [
+   "$85,000.",
+   "$42,000.",
+   "$23,000.",
+   "$62,000.",
+   "$20,000."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 02, question 54",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-02-32",
+  "topic": "Macroeconomics 2.2",
+  "ask": "Real GDP per person is an imperfect measurement of well-being because it",
+  "choices": [
+   "excludes non-market transactions.",
+   "includes government spending.",
+   "excludes expenditures on travel.",
+   "excludes the value added by intermediate goods.",
+   "includes the value of house work."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 02, question 32",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-02-28",
+  "topic": "Macroeconomics 2.2",
+  "ask": "If a hurricane destroys a town, output increases as the town is rebuilt. In this example, the hurricane caused real GDP per person to ____________ and overall well-being to ____________.",
+  "choices": [
+   "increase; increase",
+   "increase; decrease",
+   "decrease; increase",
+   "stay the same; increase",
+   "increase; stay the same"
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 02, question 28",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-02-35",
+  "topic": "Macroeconomics 2.2",
+  "ask": "Producing a large amount of pollution and then cleaning up 60% of that pollution, ____________ real GDP per person and ____________ overall well-being.",
+  "choices": [
+   "increases; increases",
+   "increases; decreases",
+   "decreases; increases",
+   "does not affect; increases",
+   "increases; does not affect"
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 02, question 35",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-02-36",
+  "topic": "Macroeconomics 2.2",
+  "ask": "You decided to eat healthier and save money by ordering takeaway less often. Instead, you cooked your meals from scratch. This choice ____________ real GDP per person and ____________ overall well-being.",
+  "choices": [
+   "increased; increased",
+   "increased; decreased",
+   "decreased; increased",
+   "did not affect; increased",
+   "increased; did not affect"
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 02, question 36",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-03-46",
+  "topic": "Macroeconomics 2.2",
+  "ask": "GDP overestimates economic well-being because it excludes",
+  "choices": [
+   "unreported labour income.",
+   "home-schooling.",
+   "time playing video games.",
+   "carbon emissions.",
+   "health spending."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 03, question 4",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-01-47",
+  "topic": "Macroeconomics 2.5",
+  "ask": "Inflation is a problem for households whose",
+  "choices": [
+   "income is rising faster than inflation.",
+   "income is rising at the same rate as inflation.",
+   "income is rising slower than inflation.",
+   "work is in goods production.",
+   "work is in services."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 01, question 9",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-04-44",
+  "topic": "Macroeconomics 2.5",
+  "ask": "In 2023, Joseph lent $2,000 to Peter who agreed to return $2,200 in 2024. Both of them expected a 2% inflation rate during that period, but the actual inflation rate was 3%, which was",
+  "choices": [
+   "good for Peter but bad for Joseph.",
+   "good for Joseph but bad for Peter.",
+   "good for both Peter and Joseph.",
+   "bad for both Joseph and Peter.",
+   "irrelevant as long as Peter paid Joseph $2,200 in 2024."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 04, question 3",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-04-50",
+  "topic": "Macroeconomics 2.5",
+  "ask": "All else the same, inflation",
+  "choices": [
+   "has no effect on savers or borrowers.",
+   "benefits savers and borrowers.",
+   "hurts savers and borrowers.",
+   "benefits savers but hurts borrowers.",
+   "hurts savers but benefits borrowers."
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 04, question 9",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-03-30",
+  "topic": "Macroeconomics 2.7",
+  "ask": "Fluctuations of real GDP around potential GDP over time are called",
+  "choices": [
+   "business cycles.",
+   "flow cycles.",
+   "lending cycles.",
+   "insurance cycles.",
+   "movements"
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 03, question 7",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-03-34",
+  "topic": "Macroeconomics 2.7",
+  "ask": "A trough is followed by a(an)",
+  "choices": [
+   "expansion.",
+   "fall in potential GDP.",
+   "constant output gap.",
+   "contraction.",
+   "rise in potential GDP."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 03, question 11",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-03-38",
+  "topic": "Macroeconomics 2.7",
+  "ask": "Real GDP is $2000 billion and potential GDP is $3000 billion. There is a(an)",
+  "choices": [
+   "inflationary gap of $1000 billion.",
+   "recessionary gap of $1000 billion.",
+   "growth rate of 50 percent.",
+   "growth rate of -50 percent.",
+   "growth rate of 33 percent."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 03, question 15",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-03-39",
+  "topic": "Macroeconomics 2.7",
+  "ask": "The country of Pila produced 20 weapons and 30 kg of butter. Both goods were used exclusively for final consumption. Weapons sold for $10 each while a kg of butter sold for $20. Using these prices, economists estimate that potential GDP was $950. The output gap is",
+  "choices": [
+   "-150",
+   "150",
+   "200",
+   "50",
+   "-50"
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 03, question 16",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ }
+]

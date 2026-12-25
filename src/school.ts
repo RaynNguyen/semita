@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import type { Assignment } from './connect/imports'
-import { addCourse, courseName, courseNamed, courseIds, dayOf, LAST_DATE_DAY, subjectOf, takenCourses, TODAY, type Course, type Taken } from './data'
+import { addCourse, courseName, courseNamed, courseIds, dayOf, half, home, LAST_DATE_DAY, subjectOf, takenCourses, TODAY, type Course, type Taken } from './data'
 import { followWork } from './busy'
 import { pull } from './cloud'
 import { ask } from './extension'
-import { goneKey, workKey } from './imports'
+import { wasRemoved, workKey } from './imports'
 import type { Snapshot } from './store'
 import { getState, update } from './state'
 import { picked, syncSchoology } from './sync'
@@ -44,7 +44,7 @@ export function readMessage(message: unknown): Read | null {
     out.state[site] = d.state === 'signedOut' ? 'signedOut' : d.state === 'ok' ? 'ok' : 'error'
     out.from[site] = from
     if (!who || typeof d.at !== 'number' || !Number.isFinite(d.at)) continue // never read to the end
-    out.who[site] = who; out.at[site] = d.at; out.name[site] = str(d.name, 80)
+    out.who[site] = who; out.at[site] = d.at + 0 /* -0 is saved as 0 */; out.name[site] = str(d.name, 80)
     out.missed.push(...(Array.isArray(d.missed) ? d.missed.slice(0, 20).map((m) => str(m, 80)).filter(Boolean) : []))
     for (const c of list(d.courses, 40)) {
       const name = str(c.name, 60)
@@ -76,6 +76,11 @@ export function readMessage(message: unknown): Read | null {
 
 export type Choice = Course | 'skip' | 'new'
 const chosen = (state: Snapshot, name: string): Course | 'skip' | null => picked(state, name) ?? courseNamed(name)
+/** Where a grade is kept: with Micro or Macro itself while they are one class, so both are still there after separating. */
+const gradeUnder = (state: Snapshot, name: string): Course | 'skip' | null => {
+  const id = chosen(state, name), inside = takenCourses(state.courses).filter((c) => !c.off && c.inside === id && id && home(c.id) === id)
+  return (inside.find((c) => c.id === state.picks?.[name]) ?? inside.find((c) => half(name) && half(c.name) === half(name)))?.id ?? id
+}
 /** "Ceramics: Section 2" in Schoology and "Ceramics" in PowerSchool are one course. */
 export const plainName = (name: string) => name.split(/\s*:\s/)[0] || name
 export type Unplaced = { name: string; names: string[]; suggest: Choice }
@@ -104,7 +109,7 @@ export function toAdd(state: Snapshot, read: Read, choices: Record<string, Choic
   // The two sites can write one course in different capitals.
   const placed = new Map(Object.entries(choices).map(([name, c]) => [name.toLowerCase(), c]))
   const goes = (w: Work) => placed.get(plainName(w.course).toLowerCase()) ?? chosen(state, w.course) ?? 'skip'
-  const here = (w: Work) => { const course = goes(w), found = { course: course as Course, day: dayOf(w.on!), title: w.title }; return course !== 'new' && (!!state.picks?.[goneKey(found)] || state.deadlines.some((d) => d.src === w.id || workKey(d) === workKey(found))) }
+  const here = (w: Work) => { const course = goes(w), found = { course: course as Course, day: dayOf(w.on!), title: w.title }; return course !== 'new' && (wasRemoved(state.picks, found) || state.deadlines.some((d) => d.src === w.id || workKey({ ...d, course: home(d.course) }) === workKey(found))) }
   const key = (w: Work) => workKey({ course: (goes(w) === 'new' ? plainName(w.course).toLowerCase() : goes(w)) as Course, day: dayOf(w.on!), title: w.title })
   const dated = read.work.filter((w) => w.on && dayOf(w.on) >= 0 && dayOf(w.on) <= LAST_DATE_DAY && goes(w) !== 'skip')
   const open = new Set(dated.filter(owed).map(key)), over = new Set(dated.filter(finished).map(key))
@@ -159,7 +164,7 @@ export function merge(state: Snapshot, read: Read): Partial<Snapshot> {
   })
   const done = new Set(school.work.filter((w) => over.has(sameKey(w))).map((w) => w.id))
   const grades: Snapshot['grades'] = { ...state.grades }
-  const graded = (courses: readonly SchoolCourse[] = []) => courses.flatMap((c) => { const id = chosen(state, c.name), last = latest(c); return id && id !== 'skip' && last && courseIds.includes(id) ? [[id, last] as const] : [] })
+  const graded = (courses: readonly SchoolCourse[] = []) => courses.flatMap((c) => { const id = gradeUnder(state, c.name), last = latest(c); return id && id !== 'skip' && last && courseIds.includes(home(id)) ? [[id, last] as const] : [] })
   for (const [id, last] of graded(old?.courses)) if (grades[id] === last) delete grades[id] // a dropped course does not keep its grade
   for (const [id, last] of graded(school.courses)) grades[id] = last
   const deadlines = syncSchoology(state, items).map((d) => (d.src && done.has(d.src) ? { ...d, done: true } : d))

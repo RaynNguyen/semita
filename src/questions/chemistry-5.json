@@ -1,0 +1,235 @@
+[
+ {
+  "id": "uwg-uwg1212-273",
+  "topic": "Chemistry 5.1",
+  "ask": "Which of the following can affect the rate of a reaction?",
+  "choices": [
+   "Concentration of reactants",
+   "Temperature",
+   "Type of chemical bonds in the reactant molecules",
+   "Catalyst",
+   "All of the above"
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 273",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-625-18",
+  "topic": "Chemistry 5.1",
+  "ask": "Which combination of reactants will result in the fastest rate of reaction of a 1.0-gram sample of Zn(s) and 30. milliliters of HCl(aq) at 25°C?",
+  "choices": [
+   "1.0-g cube of Zn(s) with 1.0 M HCl(aq)",
+   "1.0-g cube of Zn(s) with 2.0 M HCl(aq)",
+   "1.0-g powdered Zn(s) with 1.0 M HCl(aq)",
+   "1.0-g powdered Zn(s) with 2.0 M HCl(aq)"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "June 2025, question 18",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-126-42",
+  "topic": "Chemistry 5.1",
+  "ask": "A 2.0-gram sample of solid iron, Fe(s), reacts with 25 mL of 0.10 M HCl(aq). Which conditions will produce the fastest reaction rate?",
+  "choices": [
+   "powdered iron at 273 K",
+   "powdered iron at 303 K",
+   "strip of iron at 273 K",
+   "strip of iron at 303 K"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "January 2026, question 42",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-125-18",
+  "topic": "Chemistry 5.1",
+  "ask": "Which term identifies a factor that affects the rate of a chemical reaction?",
+  "choices": [
+   "decay mode",
+   "isotopic abundance",
+   "nuclear stability",
+   "surface area"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "January 2025, question 18",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-279",
+  "topic": "Chemistry 5.2",
+  "ask": "What is the order of chemical A in the rate law shown below:\nRate = k[A]²",
+  "choices": [
+   "First order",
+   "Second order",
+   "Third order",
+   "Fourth order"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 279",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-280",
+  "topic": "Chemistry 5.2",
+  "ask": "What is the overall order of the rate law shown below:\nRate = k[A]³[B][C]²",
+  "choices": [
+   "Second order",
+   "Third order",
+   "Fourth order",
+   "Fifth order",
+   "Sixth order"
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 280",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-286",
+  "topic": "Chemistry 5.2",
+  "ask": "The rate expression for a particular reaction is Rate = k[A]³[B] . If the initial concentration of each reactant (A, B and C) is increased from 0.1 to 0.3, the rate will increase by which of the following factors?",
+  "choices": [
+   "3",
+   "9",
+   "27",
+   "81",
+   "243"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 286",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-290",
+  "topic": "Chemistry 5.2",
+  "ask": "In the reaction (A → 2B) the rate of the reaction increased by a factor of 64 when the concentration of reactant A was increased by a factor of 4. What is the order with respect to reactant A?",
+  "choices": [
+   "0th order",
+   "1st order",
+   "2nd order",
+   "3rd order",
+   "4th order"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 290",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-826-19",
+  "topic": "Chemistry 5.5",
+  "ask": "A chemical reaction is most likely to occur when the reacting particles collide with the proper",
+  "choices": [
+   "solubility and mass",
+   "energy and orientation",
+   "alkalinity and density",
+   "conductivity and volume"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "August 2026, question 19",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-275",
+  "topic": "Chemistry 5.5",
+  "ask": "Why does the rate of chemical reactions go faster at higher temperatures?",
+  "choices": [
+   "The reactant particles are moving around more quickly",
+   "There is a greater proportion of reactant particles with enough energy in their collision to overcome the energy of activation.",
+   "The reactant particles are colliding with each other more frequently.",
+   "The reactant particles are moving around at approximately the same speed they would have at lower temperatures.",
+   "There is a greater proportion of reactant particles with enough energy in their collisions to overcome the energy of activation, and they are colliding with each other more frequently."
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 275",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-626-42",
+  "topic": "Chemistry 5.5",
+  "ask": "Which phrase describes the effect of an increase in temperature on the rate of a chemical reaction?",
+  "choices": [
+   "more collisions between reactant particles, faster reaction rate",
+   "more collisions between reactant particles, slower reaction rate",
+   "fewer collisions between reactant particles, faster reaction rate",
+   "fewer collisions between reactant particles, slower reaction rate"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "June 2026, question 42",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-307",
+  "topic": "Chemistry 5.7",
+  "ask": "The following three step mechanism has been proposed for the reaction of Cl₂ and CHCl₃. Based on the mechanism, is/are there any intermediates?\nStep 1: Cl₂ ⇄ 2 Cl\nStep 2: Cl + CHCl₃ → HCl + CCl₃\nStep 3: CCl₃ + Cl → CCl₄",
+  "choices": [
+   "There is/are no intermediates",
+   "Cl is an intermediate",
+   "CCl₃ is an intermediate",
+   "Both Cl and CCl₃ are intermediates",
+   "Cl and CHCl₃ are intermediates"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 307",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-625-39",
+  "topic": "Chemistry 5.11",
+  "ask": "Which statement explains why a catalyzed reaction occurs at a faster rate than the same reaction when uncatalyzed?",
+  "choices": [
+   "The catalyst provides a different reaction pathway for the reaction with a lower activation energy.",
+   "The catalyst provides a different reaction pathway for the reaction with a higher activation energy.",
+   "The catalyst uses the same reaction pathway for the reaction with a lower activation energy.",
+   "The catalyst uses the same reaction pathway for the reaction with a higher activation energy."
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "June 2025, question 39",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-311",
+  "topic": "Chemistry 5.11",
+  "ask": "When a catalyst is used in a reaction, which of the following is true.",
+  "choices": [
+   "the ∆H for the overall reaction does not change.",
+   "the energy barrier for the forward reaction is decreased",
+   "it does not affect the final amounts of reactants and products.",
+   "the activation energy of the reverse reaction is decreased.",
+   "All of the above are true."
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 311",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-310",
+  "topic": "Chemistry 5.11",
+  "ask": "The mechanism for the endothermic reaction [2A + D → F] is as follows: Step 1: 2A + B → C\nStep 2:\tC+ D → B+E\nStep 3:\tE → F\nWhich species is the catalyst?",
+  "choices": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 310",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ }
+]

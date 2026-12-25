@@ -4,48 +4,63 @@ import { aiReady, draftQuestions, readNotes, replayed, SAMPLE_PAGE } from './ai/
 import type { ConceptQuestion } from './ai/types'
 import { ME } from './data'
 import { getState, update, useStudy } from './state'
-import { addToTopic, classes, keyOf, linkTo, maps, sessionTitle } from './topics'
+import { creditOf, placeOf } from './questions'
+import { addToTopic, classes, keyOf, linkTo, maps, sessionTitle, type Asked } from './topics'
 import { card, field, primary, quiet, title } from './ui'
 
-export function Question({ q, n, discard, onCheck, again }: { q: ConceptQuestion; n: number; discard: () => void; onCheck?: (right: boolean) => void; again?: ReactNode }) {
+const creditLink = 'inline-flex min-h-6 items-center underline decoration-edge underline-offset-4 hover:text-ink phone:min-h-11'
+
+export function Question({ q, n, discard, onCheck, again }: { q: Asked; n: number; discard: () => void; onCheck?: (right: boolean) => void; again?: ReactNode }) {
   const [picked, setPicked] = useState<string | null>(null)
-  const [checked, setChecked] = useState(false)
+  const [checked, setChecked] = useState(false) // for an open question: its answer is shown
+  const [had, setHad] = useState<boolean | null>(null) // for an open question: what the student said about their answer
+  const credit = q.bank ? creditOf(q) : null
+  const wrong = q.open ? had === false : checked && picked !== q.correct
   const mistake = q.choices.find((c) => c.k === picked && c.k !== q.correct)?.mistake
   // Check goes away once pressed, so focus moves to what it brought.
   const result = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (checked) result.current?.focus() }, [checked])
+  useEffect(() => { if (checked) result.current?.focus() }, [checked, had])
   return (
     <li className={`${card} p-7 phone:p-4`}>
       <div className="flex items-center gap-3 border-b border-dashed border-line pb-3">
         <span className="tnum grid size-7 place-items-center rounded bg-ink text-sm font-medium text-bg">{n}</span>
-        <span className="text-sm text-muted">{q.by === 'code' ? 'Worked out by code' : 'Drafted by AI, may be wrong'}</span>
+        <span className="text-sm text-muted">{q.bank ? placeOf(q) || 'Copied question' : q.by === 'code' ? 'Worked out by code' : 'Drafted by AI, may be wrong'}</span>
         <button onClick={discard} aria-label={`Discard question ${n}`} className="ml-auto min-h-6 text-sm text-muted hover:text-ink hover:underline">Discard</button>
       </div>
-      <p id={`q${n}`} className="mt-5 text-[21px] leading-[1.45]">{q.prompt.replaceAll(' = ', '\u00a0=\u00a0')}</p>
-      <div role="group" aria-labelledby={`q${n}`} className="mt-6 space-y-2.5">
+      <p id={`q${n}`} className="mt-5 text-[21px] leading-[1.45] break-words whitespace-pre-line">{q.prompt.replaceAll(' = ', '\u00a0=\u00a0')}</p>
+      {!q.open && <div role="group" aria-labelledby={`q${n}`} className="mt-6 space-y-2.5">
         {q.choices.map((c) => {
           const isPick = picked === c.k, isRight = checked && c.k === q.correct, isWrong = checked && isPick && !isRight
           return (
             <button key={c.k} disabled={checked} aria-pressed={isPick} onClick={() => setPicked(c.k)}
               className={`flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors phone:flex-wrap phone:gap-x-3 phone:px-3 ${isRight ? 'border-ok bg-ok-wash ring-2 ring-ok' : isWrong ? 'border-miss bg-miss-wash' : isPick ? 'border-ink ring-1 ring-ink' : 'border-edge hover:border-muted'}`}>
               <span className={`grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium ${isPick && !checked ? 'mark border-ink bg-ink text-bg' : isRight ? 'mark border-ok bg-ok text-surface' : isWrong ? 'mark border-miss bg-miss text-surface' : 'border-muted'}`}>{isRight ? <><Check size={16} strokeWidth={2.5} aria-hidden /><span className="sr-only">{c.k}</span></> : c.k}</span>
-              <span className="text-lg leading-snug phone:max-w-[calc(100%-2.5rem)]">{c.text}</span>
+              <span className="min-w-0 text-lg leading-snug break-words phone:max-w-[calc(100%-2.5rem)]">{c.text}</span>
               {isRight && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-ok"><Check size={16} /> Correct</span>}
               {isWrong && <span className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium text-miss"><X size={16} /> Your answer</span>}
             </button>
           )
         })}
-      </div>
+      </div>}
       {/* Always there, so a screen reader hears what is put into it. */}
       <div ref={result} role="status" tabIndex={-1} className={checked ? 'mt-6 space-y-3' : 'sr-only'}>
         {checked && <>
-          <p className="sr-only">{picked === q.correct ? 'Right.' : 'Wrong.'}</p>
+          {!q.open && <p className="sr-only">{picked === q.correct ? 'Right.' : 'Wrong.'}</p>}
           {mistake && <p className="text-miss">{mistake}</p>}
-          <div className="rounded-xl bg-surface-2 px-4 py-3"><p className="text-sm text-muted">{q.by === 'code' ? 'How to get it' : 'From your notes'}</p><p className="mt-1 whitespace-pre-wrap">{q.quote}</p></div>
+          {q.open && <div className="rounded-xl bg-surface-2 px-4 py-3"><p className="text-sm text-muted">Answer</p><p className="mt-1 break-words whitespace-pre-wrap">{q.choices[0].text}</p></div>}
+          {q.quote && <div className="rounded-xl bg-surface-2 px-4 py-3"><p className="text-sm text-muted">{q.bank ? 'Explanation from the source' : q.by === 'code' ? 'How to get it' : 'From your notes'}</p><p className="mt-1 whitespace-pre-wrap">{q.quote}</p></div>}
+          {had !== null && <p className="text-sm font-medium">Saved as {had ? 'I had it' : 'not yet'}.</p>}
         </>}
       </div>
-      {checked ? mistake && again && <div className="mt-3">{again}</div>
-        : <button disabled={!picked} onClick={() => { setChecked(true); onCheck?.(picked === q.correct) }} className={`${primary} mt-6 ml-auto block`}>Check</button>}
+      {q.open && checked && had === null && <div role="group" aria-label={`Did you have the answer to question ${n}?`} className="mt-4 flex justify-end gap-2">
+        {([['I had it', true], ['Not yet', false]] as const).map(([text, right]) => <button key={text} onClick={() => { setHad(right); onCheck?.(right) }} className={`${quiet} phone:min-h-11`}>{text}</button>)}
+      </div>}
+      {!checked ? <button disabled={!q.open && !picked} onClick={() => { setChecked(true); if (!q.open) onCheck?.(picked === q.correct) }} className={`${primary} mt-6 ml-auto block phone:min-h-11`}>{q.open ? 'Show answer' : 'Check'}</button>
+        : wrong && again && <div className="mt-3">{again}</div>}
+      {credit?.text && <p className="mt-5 flex flex-wrap items-center gap-x-2 border-t border-dashed border-line pt-3 text-xs text-muted">
+        <a href={credit.url} target="_blank" rel="noreferrer" className={creditLink}>{credit.text}</a>
+        {credit.licenceUrl ? <a href={credit.licenceUrl} target="_blank" rel="noreferrer" className={creditLink}>{credit.licence}</a> : <span>{credit.licence}</span>}
+      </p>}
     </li>
   )
 }

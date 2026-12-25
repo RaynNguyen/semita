@@ -62,6 +62,22 @@ try {
   await until(async () => week(await local(p)) === mine, 'signing in again brings the same week, at the same times')
   await p.waitForTimeout(400)
   ok(!p.url().includes('#setup'), 'and setup does not open')
+
+  // The next morning, with Monday's sessions left unfinished.
+  const places = (s) => JSON.stringify(s.plan.map((x) => [x.id, x.day, x.start, x.dur]).sort())
+  const old = await local(p), missed = old.plan.filter((x) => x.day === 0).length
+  ok(missed > 0, 'Monday holds work to miss')
+  const news = missed === 1 ? '1 missed session moved to a free time.' : `${missed} missed sessions moved to free times.`
+  await w.travel('2027-01-12T09:00:00Z', p); await p.reload(); await p.waitForSelector('h1'); await go(p, 'today')
+  await until(async () => (await text(p)).includes(news), `Today says "${news}"`)
+  const moved = await local(p)
+  ok(!moved.plan.some((x) => x.day === 0) && moved.plan.length === old.plan.length && moved.caughtUp === '2027-01-12', 'none is left on Monday and none is lost')
+  await until(async () => { await p.clock.fastForward(2000); return w.data().caughtUp === '2027-01-12' && places(w.data()) === places(moved) }, 'the new times are saved online')
+  await p.getByRole('button', { name: 'Undo' }).focus(); await p.keyboard.press('Enter')
+  await until(async () => places(await local(p)) === places(old) && !(await text(p)).includes('moved to'), 'Undo, by keyboard, puts the old times back')
+  await until(async () => { await p.clock.fastForward(2000); return places(w.data()) === places(old) }, 'online too')
+  await p.reload(); await p.waitForSelector('h1'); await p.waitForTimeout(800)
+  ok(places(await local(p)) === places(old) && !(await text(p)).includes('moved to'), 'and after a reload they do not move again')
   ok(!w.errors.length, 'no errors: ' + [...new Set(w.errors)].join(' | '))
 } catch (e) { ok(false, 'stopped: ' + e.message.slice(0, 700)) }
 await done()

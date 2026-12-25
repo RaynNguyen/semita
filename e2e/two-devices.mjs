@@ -35,6 +35,32 @@ try {
   await comeBack(b)
   await until(async () => titles(await local(b)) === 'From the first', 'and the second device gets it')
 
+  // A missed session: the first device to open the next day moves it, and the second takes that.
+  w.write('ann', (d) => ({ ...d, plan: [{ id: 'missed', title: 'Read ahead', course: 'chem', day: 0, start: 960, dur: 30 }] }))
+  for (const p of [a, b]) { await comeBack(p); await until(async () => (await local(p)).plan.length === 1) }
+  await w.travel('2027-03-02T16:00:00Z', a, b)
+  await a.reload(); await a.waitForSelector('h1')
+  await until(async () => { await a.clock.fastForward(2000); return w.data().caughtUp === '2027-03-02' && w.data().plan[0].day > 0 }, 'the first device moves the missed session and saves that online')
+  await go(a, 'today')
+  await until(async () => (await a.locator('main').innerText()).includes('1 missed session moved to a free time.'), 'and says so for one')
+  const there = JSON.stringify(w.data().plan), before2 = sends()
+  await b.reload(); await b.waitForSelector('h1')
+  await until(async () => (await local(b))?.caughtUp === '2027-03-02', 'the second device takes the newer copy')
+  await b.clock.fastForward(10_000); await b.waitForTimeout(400)
+  ok(JSON.stringify((await local(b)).plan) === there && JSON.stringify(w.data().plan) === there && sends() === before2 && !await b.getByRole('dialog').count(), 'and moves nothing again: nothing sent, no question')
+
+  // Offline at opening: the old copy is not rearranged, so the newer week wins without a question.
+  w.write('ann', (d) => ({ ...d, plan: [{ id: 'again', title: 'Read on', course: 'chem', day: 0, start: 960, dur: 30 }] }))
+  await comeBack(b); await until(async () => (await local(b)).plan[0].id === 'again')
+  await w.travel('2027-03-03T16:00:00Z', a, b)
+  w.down = true; await b.reload(); await b.waitForSelector('h1'); await b.waitForTimeout(600)
+  ok((await local(b)).plan[0].day === 0, 'offline, a missed session stays where it was')
+  w.down = false; w.write('ann', (d) => ({ ...d, plan: [{ ...d.plan[0], title: 'Newer' }] }))
+  await b.evaluate(() => { dispatchEvent(new Event('online')) })
+  await until(async () => { await b.clock.fastForward(2000); return w.data().plan[0].day > 0 && w.data().plan[0].title === 'Newer' }, 'online again, the newer week is taken and then caught up')
+  ok(!await b.getByRole('dialog').count(), 'with no question')
+  await comeBack(a); await until(async () => (await local(a)).plan[0].title === 'Newer')
+
   await go(a, 'settings')
   await a.getByRole('button', { name: 'Delete everything' }).click(); await a.getByRole('button', { name: 'Delete', exact: true }).click()
   await until(async () => (await a.locator('main').innerText()).includes('Everything deleted.'), '"Everything deleted."')

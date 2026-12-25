@@ -40,7 +40,8 @@ try {
 
   console.log('-- another student is signed in to Schoology')
   await visit(SG + '/enter?as=bob'); await visit(SG + '/home')
-  await until(async () => (await stored('schoology'))?.state === 'ok', 'their Schoology is read')
+  // Their tab holds the reading lock until the last course's materials are in: a visit before that reads nothing.
+  await until(async () => Object.keys((await stored('schoology'))?.materials ?? {}).length === 2, 'their Schoology is read')
   await comeBack(a); await until(async () => (await text(a)).includes('Sample, Bob'), 'Semita shows whose it is, and asks')
   await shot(a, 'other-name')
   await a.getByRole('button', { name: 'No', exact: true }).click(); await a.waitForTimeout(2000)
@@ -63,7 +64,7 @@ try {
   ok(labs().length === 1 && labs()[0].day === day(6), 'it stays once when PowerSchool says the same')
 
   console.log('-- she hands it in, and the teacher moves it again')
-  await open(a, 'homework'); await a.getByRole('button', { name: /Buffer lab report/ }).or(a.getByRole('checkbox', { name: /Buffer lab report/ })).first().click()
+  await open(a, 'homework'); await a.getByRole('checkbox', { name: 'Buffer lab report done' }).click()
   await until(() => labs()[0].done, 'it is ticked')
   school.labDay = 9; await open(a, 'connections')
   await readAgain('schoology', SG + '/home', async () => (await stored('schoology')).work[0].due === iso(9)); await comeBack(a); await a.waitForTimeout(2500)
@@ -88,7 +89,8 @@ try {
   await open(a, 'settings'); await a.getByRole('button', { name: 'Sign out', exact: true }).click()
   await until(async () => !(await stored('schoology')) && !(await stored('powerschool')), 'signing out empties the extension')
   const ann = JSON.stringify(db()); google.who = 'bob'
-  await a.goto(S + '/'); await a.getByRole('button', { name: /^Sign in/ }).first().click(); await a.waitForFunction(() => localStorage.getItem('semita.account'))
+  // Signing out reloads the page by itself, which can cut this load off: then once more.
+  await a.goto(S + '/').catch(() => a.goto(S + '/')); await a.getByRole('button', { name: /^Sign in/ }).first().click(); await a.waitForFunction(() => localStorage.getItem('semita.account'))
   await open(a, 'connections'); await a.waitForTimeout(1200)
   ok(!/Is this you|Add to my week|Example|Honors|Ceramics/.test(await text(a)), 'he is offered nothing of hers')
   ok(JSON.stringify(db()) === ann && !db('bob').school, 'and neither week has changed')

@@ -3,8 +3,11 @@ import { Download, ExternalLink, GraduationCap, NotebookPen, Puzzle } from 'luci
 import { Crumbs } from './Classes'
 import { Row } from './Connections'
 import { courseIds, courseName, dot, type Course } from './data'
+import { GradeHistory } from './GradeHistory'
+import { Notice } from './Notice'
 import { about, accept, adopt, disconnectSchool, otherSignIn, plainName, sites, siteName, stranger, toAdd, unasked, unplaced, useSchool, type Choice, type Read, type Site, type Unplaced, type Work } from './school'
 import { useStudy } from './state'
+import type { Snapshot } from './store'
 import { card, field, primary, quiet, title } from './ui'
 
 const outside = { target: '_blank', rel: 'noreferrer' } as const
@@ -35,11 +38,14 @@ export function GetExtension() {
   )
 }
 
+/** The "This is me" line holds only while that sign-in is the saved one and still signed in. */
+export const stillMine = (study: Snapshot, read: Read, site: Site, who: string) => study.school?.who[site] === who && read.state[site] === 'ok' && read.who[site] === who
 /** What the extension read, and the one time the student agrees to use it. */
 export function SchoolSync() {
   const study = useStudy(), { read, busy, error } = useSchool()
   const [sure, setSure] = useState(false)
   const [notMe, setNotMe] = useState('')
+  const [adopted, setAdopted] = useState<{ site: Site; who: string } | null>(null)
   const warn = read && otherSignIn(study, read)
   const other = read && stranger(study, read), old = study.school
   const waiting = read && !other ? unplaced(study, read) : []
@@ -47,28 +53,36 @@ export function SchoolSync() {
   const status = (site: Site) => {
     const at = old?.at[site], state = read?.state[site] // the saved time: a read that was not saved does not count
     if (!read) return at ? `Last read ${dateTime(at)}. It updates on your computer.` : 'Not connected.'
-    if (state === 'signedOut') return ['You are signed out there. Sign in to update.', at && `Last read ${dateTime(at)}.`].filter(Boolean).join(' ')
-    if (state === 'error') return ['It could not be read this time.', at && `Last read ${dateTime(at)}.`].filter(Boolean).join(' ')
+    if (state === 'signedOut' || state === 'error') return at ? `Last read ${dateTime(at)}.` : 'Not added yet.' // the warning under it says why
     return at ? `Last read ${dateTime(at)}.` : read.at[site] ? 'Not added yet.' : `Open ${siteName[site]}, then press Connect in the Semita extension.`
+  }
+  const trouble = (site: Site) => {
+    const state = read?.state[site], name = siteName[site]
+    const means = old?.at[site] ? 'What you saved stays.' : 'Nothing from it is in your week yet.'
+    if (state === 'signedOut') return <Notice happened={`You are signed out of ${name}.`} means={means} now="Sign in there to update." why="The site signs you out after a while. Sign in again before you want Semita to read it." />
+    if (state === 'error') return <Notice happened={`${name} could not be read this time.`} means={means} now={`Open ${name} and let the page load. If it still fails, press Read again in the extension.`} why="The page did not load fully, or it looks different from what Semita knows. Next time, let it load before you leave it." />
   }
   return (
     <>
       {sites.map((site) => {
         const from = read?.from[site] || old?.from[site]
         return <Row key={site} icon={icons[site]} name={siteName[site]} status={status(site)}
-          actions={from && read && <a href={from} {...outside} className={`${quiet} flex items-center gap-1.5 text-accent phone:min-h-11`}>Open <ExternalLink size={14} /></a>} />
+          actions={from && read && <a href={from} {...outside} className={`${quiet} flex items-center gap-1.5 text-accent phone:min-h-11`}>Open <ExternalLink size={14} /></a>}>{trouble(site)}</Row>
       })}
       <div className="py-5 empty:py-0">
         {warn && (notMe === read.who[warn]
           ? <p role="status" className="text-sm">Nothing was added. Sign in there as yourself, then come back.</p>
-          : <>
-            <p role="alert" className="break-words text-sm text-miss">{siteName[warn]} on this computer is signed in as {read.name[warn] || 'someone else'}. Your week came from a different sign-in.</p>
-            <div className="mt-3 flex flex-wrap gap-3"><button onClick={() => adopt(warn)} className={`${primary} phone:min-h-11`}>This is me</button><button onClick={() => setNotMe(read.who[warn]!)} className={`${quiet} phone:min-h-11`}>Not me</button></div>
-          </>)}
+          : <Notice bad happened={`${siteName[warn]} on this computer is signed in as ${read.name[warn] || 'someone else'}. Your week came from a different sign-in.`}
+            means="Semita adds nothing from this sign-in. Your week is safe, but grades and due dates stop updating."
+            now={`If this is you, press This is me. If not, sign in to ${siteName[warn]} as yourself, then press Read again in the extension.`}
+            why={`Semita remembers which ${siteName[warn]} sign-in your week came from. This one shows another name, such as a parent’s, or yours written another way. Next time, sign in as yourself before Semita reads it.`}>
+            <button onClick={() => { adopt(warn); setAdopted({ site: warn, who: read.who[warn]! }) }} className={`${primary} phone:min-h-11`}>This is me</button><button onClick={() => setNotMe(read.who[warn]!)} className={`${quiet} phone:min-h-11`}>Not me</button>
+          </Notice>)}
+        {adopted && !warn && read && stillMine(study, read, adopted.site, adopted.who) && <p role="status" className="text-sm">Your week follows this sign-in now.</p>}
         {read && !other && (asking.length > 0 || waiting.length > 0) && <Agree key={[...asking.map((s) => read.who[s]), ...waiting.map((w) => w.name)].join()} read={read} waiting={waiting} asked={asking} />}
-        {read && !other && !!read.missed.length && <p className="mt-3 text-sm text-muted">Not read this time: {read.missed.join(', ')}.</p>}
-        {error && <p role="alert" className="mt-3 text-sm text-miss">{error}</p>}
-        {old && <History />}
+        {read && !other && !!read.missed.length && <div className="mt-3"><Notice happened={`Not read this time: ${read.missed.join(', ')}.`} means="What was saved for these stays." now="Open the site and press Read again in the extension." why="A page did not load in time, or looks different from what Semita knows. Let pages load fully before you leave them." /></div>}
+        {error && <div className="mt-3"><Notice bad happened="Nothing was added." means="Your week is as it was." now={error} why="Your course list has a limit, and each course is in it once. Leave out clubs you do not need." /></div>}
+        {old && <GradeHistory history={old.history ?? []} picks={study.picks} />}
         {old && (sure
           ? <div className="mt-5 flex flex-wrap items-center gap-3 text-sm"><p>Grades, teachers and links are deleted. Due dates stay in Homework.</p><button disabled={busy} onClick={() => void disconnectSchool().then(() => setSure(false))} className={quiet}>Disconnect</button><button onClick={() => setSure(false)} className={quiet}>Cancel</button></div>
           : <button onClick={() => setSure(true)} className={`${quiet} mt-5`}>Disconnect</button>)}
@@ -111,19 +125,6 @@ function Agree({ read, waiting, asked }: { read: Read; waiting: Unplaced[]; aske
       )}
       <button onClick={() => accept(choices)} className={`${primary} mt-4 phone:min-h-11 phone:w-full`}>{first ? 'Add to my week' : 'Save'}</button>
     </section>
-  )
-}
-
-function History() {
-  const list = useStudy().school?.history ?? []
-  if (!list.length) return null
-  return (
-    <details className="mt-1">
-      <summary className="cursor-pointer font-medium phone:py-2.5">Grade history</summary>
-      <ul className="mt-3 divide-y divide-line text-sm">
-        {list.map((h, i) => <li key={i} className="flex gap-4 py-2"><span className="min-w-0 flex-1 break-words">{h.course}</span><span className="tnum text-muted">{h.date}</span><span className="tnum w-12 text-right font-medium">{h.grade}</span></li>)}
-      </ul>
-    </details>
   )
 }
 

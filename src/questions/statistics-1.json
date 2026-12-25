@@ -1,0 +1,237 @@
+[
+ {
+  "id": "openintro-1-5",
+  "topic": "Statistics 1.2",
+  "ask": "Relaxing after work. The General Social Survey asked the question, “After an average work day, about how many hours do you have to relax or pursue activities that you enjoy?” to a random sample of 1,155 Americans. The average relaxing time was found to be 1.65 hours. Determine which of the following is an observation, a variable, a sample statistic (value calculated based on the observed sample), or a population parameter.\n(a) An American in the sample.\n(b) Number of hours spent relaxing after an average work day.\n(c) 1.65.\n(d) Average number of hours all Americans spend relaxing after an average work day.",
+  "answer": "(a) Observation. (b) Variable. (c) Sample statistic (mean). (d) Population parameter (mean).",
+  "src": "openintro",
+  "ref": "Exercise 1.5",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/introduction_to_data.tex"
+ },
+ {
+  "id": "openintro-3-1",
+  "topic": "Statistics 1.2",
+  "ask": "Identify the parameter, Part I. For each of the following situations, state whether the parameter of interest is a mean or a proportion. It may be helpful to examine whether individual responses are numerical or categorical.\n(a) In a survey, one hundred college students are asked how many hours per week they spend on the Internet.\n(b) In a survey, one hundred college students are asked: “What percentage of the time you spend on the Internet is part of your course work?”\n(c) In a survey, one hundred college students are asked whether or not they cited information from Wikipedia in their papers.\n(d) In a survey, one hundred college students are asked what percentage of their total weekly spending is on alcoholic beverages.\n(e) In a sample of one hundred recent college graduates, it is found that 85 percent expect to get a job within one year of their graduation date.",
+  "answer": "(a) Mean. Each student reports a numerical value: a number of hours. (b) Mean. Each student reports a number, which is a percentage, and we can average over these percentages. (c) Proportion. Each student reports Yes or No, so this is a categorical variable and we use a proportion. (d) Mean. Each student reports a number, which is a percentage like in part (b). (e) Proportion. Each student reports whether or not s/he expects to get a job, so this is a categorical variable and we use a proportion.",
+  "src": "openintro",
+  "ref": "Exercise 3.1",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/point_estimators.tex"
+ },
+ {
+  "id": "openintro-1-25",
+  "topic": "Statistics 1.6",
+  "ask": "Distributions and appropriate statistics, Part I. For each of the following, state whether you expect the distribution to be symmetric, right skewed, or left skewed. Also specify whether the mean or median would best represent a typical observation in the data, and whether the variability of observations would be best represented using the standard deviation or IQR. Explain your reasoning.\n(a) Number of pets per household.\n(b) Distance to work, i.e. number of miles between work and home.\n(c) Heights of adult males.",
+  "answer": "(a) The distribution of number of pets per household is likely right skewed as there is a natural boundary at 0 and only a few people have many pets. Therefore the center would be best described by the median, and variability would be best described by the IQR. (b) The distribution of number of distance to work is likely right skewed as there is a natural boundary at 0 and only a few people live a very long distance from work. Therefore the center would be best described by the median, and variability would be best described by the IQR. (c) The distribution of heights of males is likely symmetric. Therefore the center would be best described by the mean, and variability would be best described by the standard deviation.",
+  "src": "openintro",
+  "ref": "Exercise 1.25",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/numerical_summaries_and_box_plots.tex"
+ },
+ {
+  "id": "openintro-1-51",
+  "topic": "Statistics 1.6",
+  "ask": "TV watchers. Students in an AP Statistics class were asked how many hours of television they watch per week (including online streaming). This sample yielded an average of 4.71 hours, with a standard deviation of 4.18 hours. Is the distribution of number of hours students watch television weekly symmetric? If not, what shape would you expect this distribution to have? Explain your reasoning.",
+  "answer": "No, we would expect this distribution to be right skewed. There are two reasons for this: (1) there is a natural boundary at 0 (it is not possible to watch less than 0 hours of TV), (2) the standard deviation of the distribution is very large compared to the mean.",
+  "src": "openintro",
+  "ref": "Exercise 1.51",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/review_exercises.tex"
+ },
+ {
+  "id": "nysed-alg2-824-1",
+  "topic": "Statistics 1.10",
+  "ask": "A grocery store owner wonders how many customers bring reusable bags to the store. An employee stands at the store entrance for two hours and counts the number of people bringing in reusable bags. This type of study is best classified as",
+  "choices": [
+   "a census",
+   "an experiment",
+   "an observational study",
+   "a survey"
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "Algebra II, August 2024, question 1",
+  "url": "https://www.nysedregents.org/algebratwo/"
+ },
+ {
+  "id": "nysed-alg2-125-2",
+  "topic": "Statistics 1.10",
+  "ask": "A teacher randomly divides all of her students into two groups. She grades the homework for one group but does not grade the homework for the other group. All homework is returned to the students. She then compares test scores for each of the groups to see if grading homework has an effect on the test scores. This method of data collection is best described as",
+  "choices": [
+   "an experiment",
+   "an unbiased survey",
+   "a simulation",
+   "an observational study"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "Algebra II, January 2025, question 2",
+  "url": "https://www.nysedregents.org/algebratwo/"
+ },
+ {
+  "id": "nysed-alg2-626-18",
+  "topic": "Statistics 1.10",
+  "ask": "Researchers want to see if drivers are more distracted by talking on a cell phone than talking to a passenger. From a group of 100 college students, half were randomly assigned to drive in a simulator while talking on a cell phone. The other half drove in a simulator while talking to a passenger. Researchers recorded whether or not the drivers safely exited a simulated highway at the designated exit. Is this an observational study?",
+  "choices": [
+   "No, because researchers randomly assigned a treatment on students.",
+   "Yes, because the researchers observed what students were doing while driving.",
+   "No, because the researchers should have randomly assigned some students to drive without talking.",
+   "Yes, because the students were divided into two groups of equal size."
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "Algebra II, June 2026, question 18",
+  "url": "https://www.nysedregents.org/algebratwo/"
+ },
+ {
+  "id": "openintro-1-39",
+  "topic": "Statistics 1.10",
+  "ask": "Haters are gonna hate, study confirms. A study published in the Journal of Personality and Social Psychology asked a group of 200 randomly sampled men and women to evaluate how they felt about various subjects, such as camping, health care, architecture, taxidermy, crossword puzzles, and Japan in order to measure their attitude towards mostly independent stimuli. Then, they presented the participants with information about a new product: a microwave oven. This microwave oven does not exist, but the participants didn’t know this, and were given three positive and three negative fake reviews. People who reacted positively to the subjects on the dispositional attitude measurement also tended to react positively to the microwave oven, and those who reacted negatively tended to react negatively to it. Researchers concluded that “some people tend to like things, whereas others tend to dislike things, and a more thorough understanding of this tendency will lead to a more thorough understanding of the psychology of attitudes.”\n(a) What are the cases?\n(b) What is (are) the response variable(s) in this study?\n(c) What is (are) the explanatory variable(s) in this study?\n(d) Does the study employ random sampling?\n(e) Is this an observational study or an experiment? Explain your reasoning.\n(f) Can we establish a causal link between the explanatory and response variables?\n(g) Can the results of the study be generalized to the population at large?",
+  "answer": "(a) The cases are 200 randomly sampled men and women. (b) The response variable is attitude towards a fictional microwave oven. (c) The explanatory variable is dispositional attitude. (d) Yes, the cases are sampled randomly. (e) This is an observational study since there is no random assignment to treatments. (f) No, we cannot establish a causal link between the explanatory and response variables since the study is observational. (g) Yes, the results of the study can be generalized to the population at large since the sample is random.",
+  "src": "openintro",
+  "ref": "Exercise 1.39",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/sampling_methods_and_sources_of_bias.tex"
+ },
+ {
+  "id": "openintro-1-35",
+  "topic": "Statistics 1.11",
+  "ask": "Course satisfaction across sections. A large college class has 160 students. All 160 students attend the lectures together, but the students are divided into 4 groups, each of 40 students, for lab sections administered by different teaching assistants. The professor wants to conduct a survey about how satisfied the students are with the course, and he believes that the lab section a student is in might affect the student’s overall satisfaction with the course.\n(a) What type of study is this?\n(b) Suggest a sampling strategy for carrying out this study.",
+  "answer": "(a) Observational. (b) Use stratified sampling to randomly sample a fixed number of students, say 10, from each section for a total sample size of 40 students.",
+  "src": "openintro",
+  "ref": "Exercise 1.35",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/sampling_methods_and_sources_of_bias.tex"
+ },
+ {
+  "id": "openintro-1-37",
+  "topic": "Statistics 1.11",
+  "ask": "Evaluate sampling methods. A university wants to determine what fraction of its undergraduate student body support a new $25 annual fee to improve the student union. For each proposed method below, indicate whether the method is reasonable or not.\n(a) Survey a simple random sample of 500 students.\n(b) Stratify students by their field of study, then sample 10% of students from each stratum.\n(c) Cluster students by their ages (e.g. 18 years old in one cluster, 19 years old in one cluster, etc.), then randomly sample three clusters and survey all students in those clusters.",
+  "answer": "(a) Simple random sampling is okay. In fact, it’s rare for simple random sampling to not be a reasonable sampling method! (b) The student opinions may vary by field of study, so the stratifying by this variable makes sense and would be reasonable. (c) Students of similar ages are probably going to have more similar opinions, and we want clusters to be diverse with respect to the outcome of interest, so this would not be a good approach. (Additional thought: the clusters in this case may also have very different numbers of people, which can also create unexpected sample sizes.)",
+  "src": "openintro",
+  "ref": "Exercise 1.37",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/sampling_methods_and_sources_of_bias.tex"
+ },
+ {
+  "id": "openintro-1-41",
+  "topic": "Statistics 1.11",
+  "ask": "Sampling strategies. A statistics student who is curious about the relationship between the amount of time students spend on social networking sites and their performance at school decides to conduct a survey. Various research strategies for collecting data are described below. In each, name the sampling method proposed and any bias you might expect.\n(a) He randomly samples 40 students from the study’s population, gives them the survey, asks them to fill it out and bring it back the next day.\n(b) He gives out the survey only to his friends, making sure each one of them fills out the survey.\n(c) He posts a link to an online survey on Facebook and asks his friends to fill out the survey.\n(d) He randomly samples 5 classes and asks a random sample of students from those classes to fill out the survey.",
+  "answer": "(a) Simple random sample. Non-response bias, if only those people who have strong opinions about the survey responds his sample may not be representative of the population. (b) Convenience sample. His sample may not be representative of the population since it consists only of his friends. It is also possible that the study will have non-response bias if some choose to not bring back the survey. (c) Convenience sample. This will have a similar issues to handing out surveys to friends. (d) Multi-stage sampling. If the classes are similar to each other with respect to student composition this approach should not introduce bias, other than potential non-response bias.",
+  "src": "openintro",
+  "ref": "Exercise 1.41",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/sampling_methods_and_sources_of_bias.tex"
+ },
+ {
+  "id": "openintro-1-59",
+  "topic": "Statistics 1.12",
+  "ask": "Flawed reasoning. Identify the flaw(s) in reasoning in the following scenarios. Explain what the individuals in the study should have done differently if they wanted to make such strong conclusions.\n(a) Students at an elementary school are given a questionnaire that they are asked to return after their parents have completed it. One of the questions asked is, “Do you find that your work schedule makes it difficult for you to spend time with your kids after school?” Of the parents who replied, 85% said “no”. Based on these results, the school officials conclude that a great majority of the parents have no difficulty spending time with their kids after school.\n(b) A survey is conducted on a simple random sample of 1,000 women who recently gave birth, asking them about whether or not they smoked during pregnancy. A follow-up survey asking if the children have respiratory problems is conducted 3 years later. However, only 567 of these women are reached at the same address. The researcher reports that these 567 women are representative of all mothers.\n(c) An orthopedist administers a questionnaire to 30 of his patients who do not have any joint problems and finds that 20 of them regularly go running. He concludes that running decreases the risk of joint problems.",
+  "answer": "(a) Non-responders may have a different response to this question, e.g. parents who returned the surveys likely don’t have difficulty spending time with their children. (b) It is unlikely that the women who were reached at the same address 3 years later are a random sample. These missing responders are probably renters (as opposed to homeowners) which means that they might have a lower socio-economic status than the respondents. (c) There is no control group in this study, this is an observational study, and there may be confounding variables, e.g. these people may go running because they are generally healthier and/or do other exercises.",
+  "src": "openintro",
+  "ref": "Exercise 1.59",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/review_exercises.tex"
+ },
+ {
+  "id": "openintro-1-43",
+  "topic": "Statistics 1.13",
+  "ask": "Light and exam performance. A study is designed to test the effect of light level on exam performance of students. The researcher believes that light levels might have different effects on males and females, so wants to make sure both are equally represented in each treatment. The treatments are fluorescent overhead lighting, yellow overhead lighting, no overhead lighting (only desk lamps).\n(a) What is the response variable?\n(b) What is the explanatory variable? What are its levels?\n(c) What is the blocking variable? What are its levels?",
+  "answer": "(a) Exam performance. (b) Light level: fluorescent overhead lighting, yellow overhead lighting, no overhead lighting (only desk lamps). (c) Sex: man, woman.",
+  "src": "openintro",
+  "ref": "Exercise 1.43",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/experimental_design.tex"
+ },
+ {
+  "id": "openintro-1-57",
+  "topic": "Statistics 1.13",
+  "ask": "Chia seeds and weight loss. Chia Pets – those terra-cotta figurines that sprout fuzzy green hair – made the chia plant a household name. But chia has gained an entirely new reputation as a diet supplement. In one 2009 study, a team of researchers recruited 38 men and divided them randomly into two groups: treatment or control. They also recruited 38 women, and they randomly placed half of these participants into the treatment group and the other half into the control group. One group was given 25 grams of chia seeds twice a day, and the other was given a placebo. The subjects volunteered to be a part of the study. After 12 weeks, the scientists found no significant difference between the groups in appetite or weight loss.\n(a) What type of study is this?\n(b) What are the experimental and control treatments in this study?\n(c) Has blocking been used in this study? If so, what is the blocking variable?\n(d) Has blinding been used in this study?\n(e) Comment on whether or not we can make a causal statement, and indicate whether or not we can generalize the conclusion to the population at large.",
+  "answer": "(a) Experiment. (b) Treatment: 25 grams of chia seeds twice a day, control: placebo. (c) Yes, gender. (d) Yes, single blind since the patients were blinded to the treatment they received. (e) Since this is an experiment, we can make a causal statement. However, since the sample is not random, the causal statement cannot be generalized to the population at large.",
+  "src": "openintro",
+  "ref": "Exercise 1.57",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/review_exercises.tex"
+ },
+ {
+  "id": "openintro-1-61",
+  "topic": "Statistics 1.13",
+  "ask": "Eat better, feel better? In a public health study on the effects of consumption of fruits and vegetables on psychological well-being in young adults, participants were randomly assigned to three groups: (1) diet-as-usual, (2) an ecological momentary intervention involving text message reminders to increase their fruits and vegetable consumption plus a voucher to purchase them, or (3) a fruit and vegetable intervention in which participants were given two additional daily servings of fresh fruits and vegetables to consume on top of their normal diet. Participants were asked to take a nightly survey on their smartphones. Participants were student volunteers at the University of Otago, New Zealand. At the end of the 14-day study, only participants in the third group showed improvements to their psychological well-being across the 14-days relative to the other groups.\n(a) What type of study is this?\n(b) Identify the explanatory and response variables.\n(c) Comment on whether the results of the study can be generalized to the population.\n(d) Comment on whether the results of the study can be used to establish causal relationships.\n(e) A newspaper article reporting on the study states, “The results of this study provide proof that giving young adults fresh fruits and vegetables to eat can have psychological benefits, even over a brief period of time.” How would you suggest revising this statement so that it can be supported by the study?",
+  "answer": "(a) Randomized controlled experiment. (b) Explanatory: treatment group (categorical, with 3 levels). Response variable: Psychological well-being. (c) No, because the participants were volunteers. (d) Yes, because it was an experiment. (e) The statement should say “evidence” instead of “proof”.",
+  "src": "openintro",
+  "ref": "Exercise 1.61",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/review_exercises.tex"
+ },
+ {
+  "id": "nysed-alg2-126-3",
+  "topic": "Statistics 1.10",
+  "ask": "Researchers wanted to determine if listening to classical music can reduce math anxiety. They divided 100 students randomly into two groups and put them in identical rooms. Both groups completed a math test and a survey rating their level of math anxiety. One group then listened to classical music for 10 minutes while the other group sat quietly. Both groups then took another math test, rated their level of math anxiety, and the researchers compared their results. Is this an observational study or an experiment?",
+  "choices": [
+   "It is an observational study because the participants completed a survey about math anxiety.",
+   "It is an observational study because the researchers watched the participants take math tests.",
+   "It is an experiment because one group was randomly assigned to listen to classical music while the other group was not.",
+   "It is an experiment because the participants took a math test."
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "Algebra II, January 2026, question 3",
+  "url": "https://www.nysedregents.org/algebratwo/"
+ },
+ {
+  "id": "nysed-alg2-625-2",
+  "topic": "Statistics 1.10",
+  "ask": "Which investigation technique is most often used to determine the cause and effect of a medication?",
+  "choices": [
+   "observational study",
+   "survey",
+   "controlled experiment",
+   "census"
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "Algebra II, June 2025, question 2",
+  "url": "https://www.nysedregents.org/algebratwo/"
+ },
+ {
+  "id": "openintro-1-gp8",
+  "topic": "Statistics 1.5",
+  "ask": "Consider a data set that consists of the following numbers: 12, 12, 12, 12, 12, 13, 13, 14, 14, 15, 19. Which graph would better illustrate the data: a stem-and-leaf plot or a dot plot? Explain.",
+  "answer": "Because all the values begin with 1, there would be only one stem (or two in a split stem-and-leaf). This would not provide a good sense of the distribution. For example, the gap between 15 and 19 would not be visually apparent. A dot plot would be better here.",
+  "src": "openintro",
+  "ref": "Guided practice, Stem-and-leaf plots and dot plots",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/ch_one_variable_data_collecting_data.tex"
+ },
+ {
+  "id": "openintro-1-gp10",
+  "topic": "Statistics 1.5",
+  "ask": "How will the appearance of a relative frequency histogram differ from that of the corresponding frequency histogram?",
+  "answer": "Changing from frequency to relative frequency involves dividing all the frequencies by the same number, so only the vertical scale (the numbers on the y-axis) changes. The appearance of the histogram remains the same.",
+  "src": "openintro",
+  "ref": "Guided practice, Histograms",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/ch_one_variable_data_collecting_data.tex"
+ },
+ {
+  "id": "openintro-1-gp17",
+  "topic": "Statistics 1.8",
+  "ask": "Consider the distribution of individual income in the United States. Which is greater: the mean or median? Why?",
+  "answer": "Because a small percent of individuals earn extremely large amounts of money while the majority earn a modest amount, the distribution is skewed to the right. Therefore, the mean is greater than the median.",
+  "src": "openintro",
+  "ref": "Guided practice, Measures of center",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/ch_one_variable_data_collecting_data.tex"
+ },
+ {
+  "id": "openintro-1-19",
+  "topic": "Statistics 1.9",
+  "ask": "Means and SDs. For each part, compare distributions (1) and (2) based on their means and standard deviations. You do not need to calculate these statistics; simply state how the means and the standard deviations compare. Make sure to explain your reasoning. Hint: It may be useful to sketch dot plots of the distributions.\n(a) (1) 3, 5, 5, 5, 8, 11, 11, 11, 13\n(2) 3, 5, 5, 5, 8, 11, 11, 11, 20\n(b) (1) -20, 0, 0, 0, 15, 25, 30, 30\n(2) -40, 0, 0, 0, 15, 25, 30, 30\n(c) (1) 0, 2, 4, 6, 8, 10\n(2) 20, 22, 24, 26, 28, 30\n(d) (1) 100, 200, 300, 400, 500\n(2) 0, 50, 300, 550, 600",
+  "answer": "(a) Dist 2 has a higher mean since 20 > 13, and a higher standard deviation since 20 is further from the rest of the data than 13. (b) Dist 1 has a higher mean since −20 > −40, and Dist 2 has a higher standard deviation since -40 is farther away from the rest of the data than -20. (c) Dist 2 has a higher mean since all values in this distribution are higher than those in Dist 1, but both distribution have the same standard deviation since they are equally variable around their respective means. (d) Both distributions have the same mean since they’re both centered at 300, but Dist 2 has a higher standard deviation since the observations are farther from the mean than in Dist 1.",
+  "src": "openintro",
+  "ref": "Exercise 1.19",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_one_variable_data_collecting_data/TeX/numerical_summaries_and_box_plots.tex",
+  "edited": true
+ },
+ {
+  "id": "nysed-alg1-816-3",
+  "topic": "Statistics 1.8",
+  "ask": "Which statistic can not be determined from a box plot representing the scores on a math test in Mrs. DeRidder’s algebra class?",
+  "choices": [
+   "the lowest score",
+   "the median score",
+   "the highest score",
+   "the score that occurs most frequently"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "Algebra I, August 2016, question 3",
+  "url": "https://www.nysedregents.org/algebraone/"
+ }
+]

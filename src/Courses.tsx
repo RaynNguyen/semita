@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { Plus, X } from 'lucide-react'
-import { addCourse, courseIds, courseName, dot, takenCourses, type Course } from './data'
+import { addCourse, combineEcon, courseIds, courseName, dot, econSwitch, separateEcon, sharedEcon, takenCourses, type Course } from './data'
 import { reread } from './links'
 import { ACCOUNT } from './mode'
 import { getState, update, useStudy } from './state'
@@ -11,9 +11,13 @@ import { quiet } from './ui'
 export function Courses() {
   useStudy() // redraws when the list changes
   const [error, setError] = useState('')
+  /** Whether saved work still names a course. */
+  const used = (id: Course) => {
+    const { plan, deadlines, picks, grades, plans } = getState()
+    return [...plan, ...deadlines].some((x) => x.course === id) || Object.values(picks ?? {}).includes(id) || !!grades?.[id] || !!plans?.[id]
+  }
   const add = (name: string) => {
-    const { courses, plan, deadlines, picks, grades } = getState()
-    const used = (id: Course) => [...plan, ...deadlines].some((x) => x.course === id) || Object.values(picks ?? {}).includes(id) || !!grades?.[id]
+    const { courses } = getState()
     const next = addCourse(takenCourses(courses), name, used)
     update({ courses: next })
     void reread()
@@ -27,10 +31,16 @@ export function Courses() {
     try { add(name); then?.(); setError('') } catch (x) { setError(x instanceof Error ? x.message : String(x)) }
   }
   // AP courses Semita has units for, to add with one press.
-  const offered = ACCOUNT ? Object.keys(maps).filter((ap) => !courseIds.some((id) => courseName[id].toLowerCase() === `ap ${ap}`.toLowerCase())) : []
+  const list = takenCourses(getState().courses)
+  const offered = ACCOUNT ? Object.keys(maps).filter((ap) => !list.some((c) => !c.off && c.name.toLowerCase() === `ap ${ap}`.toLowerCase())) : []
+  const join = (on: boolean) => {
+    try { update({ courses: (on ? combineEcon : separateEcon)(takenCourses(getState().courses), used) }); setError('') } catch (x) { setError(x instanceof Error ? x.message : String(x)) }
+  }
   const remove = (id: Course) => {
     const gone = ACCOUNT ? apsFor(id) : []
-    update({ courses: takenCourses(getState().courses).map((c) => (c.id === id ? { ...c, off: true } : c)) })
+    let next = takenCourses(getState().courses)
+    if (sharedEcon(next)?.id === id) next = separateEcon(next, () => true) // or Micro and Macro would go with it
+    update({ courses: next.map((c) => (c.id === id ? { ...c, off: true } : c)) })
     const { aps } = getState()
     if (gone.length && aps) update({ aps: aps.filter((ap) => !gone.includes(ap) || courseIds.some((other) => apsFor(other).includes(ap))) })
   }
@@ -45,6 +55,12 @@ export function Courses() {
           </li>
         ))}
       </ul>
+      {econSwitch(list) && (
+        <label className="mt-3 flex min-h-6 w-fit cursor-pointer items-center gap-3 text-sm phone:min-h-11">
+          <input type="checkbox" role="switch" checked={!!sharedEcon(list)} onChange={(e) => join(e.target.checked)} className="size-5 min-h-0! min-w-0! shrink-0 accent-accent" />
+          Micro and Macro are one class
+        </label>
+      )}
       {offered.length > 0 && (
         <div role="group" aria-label="AP courses with units" className="mt-3 flex flex-wrap gap-2">
           {offered.map((ap) => <button key={ap} type="button" onClick={() => tryAdd(`AP ${ap}`)} className={`${quiet} flex items-center gap-1.5 phone:min-h-11`}><Plus size={14} />AP {ap}</button>)}

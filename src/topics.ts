@@ -2,11 +2,12 @@ import type { Card } from 'ts-fsrs'
 import type { ConceptQuestion } from './ai/types'
 import { planTopics } from './busy'
 import { apsOf, channels } from './channels'
-import { courseIds, courseName, DAYS, GOAL, isoOf, LAST_DATE_DAY, ME, NOW, TODAY, type Course, type Deadline } from './data'
+import { courseIds, DAYS, GOAL, home, isoOf, LAST_DATE_DAY, ME, NOW, ownName, TODAY, type Course, type Deadline } from './data'
 import { drill, drillTopics } from './drills'
 import { nextReview } from './engine/learning'
 import { reviewSessions } from './engine/planner'
 import { ACCOUNT, REAL } from './mode'
+import { hasQuestions } from './questions'
 import type { Study } from './engine/types'
 import { isDone, sameDay, SKILL, toggleDone } from './progress'
 import type { Snapshot } from './store'
@@ -38,11 +39,14 @@ const skillTopics: Record<string, string> = {
   [SKILL]: '4.1', 'One-variable data': '1.7', 'Collecting data': '1.11', Probability: '2.4', 'Random variables': '2.8',
   Binomial: '2.10', 'Normal distribution': '2.11', 'Sampling distributions': '2.12', 'Linear regression': '5.3',
 }
-export const topicOfSkill = (skill: string) => skillTopics[skill] && keyOf('Statistics', skillTopics[skill])
+export const topicOfSkill = (skill: string) => Object.hasOwn(skillTopics, skill) ? keyOf('Statistics', skillTopics[skill]) : undefined
 
-export const apsFor = (id: Course) => { const ap = courseName[id].replace(/^AP /i, ''); return channels[ap] ? [ap] : apsOf[id] ?? [] }
+const ownAps = (id: Course) => { const ap = ownName[id].replace(/^AP /i, ''); return channels[ap] ? [ap] : /^AP econ(omics)?$/i.test(ownName[id]) ? apsOf.econ! : apsOf[id] ?? [] }
+/** A course and the ones inside it: a shared class also covers theirs, whatever it is named. */
+const members = (id: Course) => [id, ...(Object.keys(ownName) as Course[]).filter((c) => c !== id && home(c) === id)]
+export const apsFor = (id: Course) => [...new Set(members(id).flatMap(ownAps))]
 /** The AP classes a course named "AP …" stands for. A plain "Pre-Calculus" is not one. */
-export const apClass = (id: Course) => /^AP\s/i.test(courseName[id]) ? apsFor(id) : []
+export const apClass = (id: Course) => [...new Set(members(id).filter((c) => /^AP\s/i.test(ownName[c])).flatMap(ownAps))]
 /** The AP classes on the Classes screen. An account always lists the ones among its courses, then any it added there. Elsewhere: the student's choice, or the ones among their courses. The demo adds economics so all four maps can be seen. */
 export const classes = ({ aps }: Snapshot) => (ACCOUNT ? [...new Set([...courseIds.flatMap(apClass), ...aps ?? []])] : aps ?? [...new Set([...courseIds.flatMap(apsFor), ...(REAL ? [] : ['Microeconomics', 'Macroeconomics'])])]).filter((ap) => Object.hasOwn(channels, ap))
 /** The course whose color and sessions an AP class uses. */
@@ -119,10 +123,10 @@ export function answerTopic(state: Snapshot, key: string, index: number, right: 
 }
 /** Draws new numbers. Questions made from the student's own notes stay. */
 export const newNumbers = (state: Snapshot, key: string) =>
-  saveTopic(state, key, { questions: [...drill(key), ...(state.topics?.[key]?.questions ?? []).filter((q) => q.by !== 'code')] })
-/** The topics of a class that have questions: worked out by code, or saved from notes. */
+  saveTopic(state, key, { questions: [...(drillTopics.includes(key) ? drill(key) : []), ...(state.topics?.[key]?.questions ?? []).filter((q) => q.by !== 'code')] })
+/** The topics of a class that have questions: worked out by code, copied from open sources, or saved from notes. */
 export const askable = (state: Snapshot, ap: string) =>
-  topicsOf(ap).filter((t) => drillTopics.includes(keyOf(ap, t.n)) || state.topics?.[keyOf(ap, t.n)]?.questions?.length)
+  topicsOf(ap).filter((t) => hasQuestions(keyOf(ap, t.n)) || state.topics?.[keyOf(ap, t.n)]?.questions?.length)
 export const discardQuestion = (state: Snapshot, key: string, index: number) =>
   settle(state, key, { ...state.topics![key], questions: state.topics![key].questions!.filter((_q, i) => i !== index) })
 

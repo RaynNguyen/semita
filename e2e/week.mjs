@@ -1,6 +1,6 @@
 // A busy week on a computer, in the demo: homework, then the planner by mouse and keyboard. Run `npm run build` first.
 //   PLAYWRIGHT=/path/to/playwright/index.mjs [CHROME=/path/to/chrome] [ENGINE=webkit] node e2e/week.mjs
-import { done, engine, go, local, ok, S, shot, text, until, world } from './site.mjs'
+import { done, engine, enter, go, local, ok, S, shot, text, until, world } from './site.mjs'
 
 console.log(`-- week in ${engine}`)
 const w = world('2027-03-01T16:00:00Z')
@@ -136,6 +136,72 @@ try {
   await t.waitForTimeout(400)
   const kept = await have(), removed = await t.getByText(/^Removed /).count()
   ok(!removed && kept.length === 4, 'a double click on "Add" removes nothing' + (removed ? `: ${await t.getByText(/^Removed /).innerText()}` : ''))
+  // A signed-in student: lock, "My week", re-planning and busy hours, each with its Undo, and Escape.
+  const a = world('2027-03-01T16:00:00Z')
+  const m = await a.page(await a.device({ viewport: { width: 1440, height: 900 } }), 'account')
+  await enter(m, ['AP Chemistry', 'Pre-Calculus'])
+  await go(m, 'homework')
+  for (const [title, day] of [['Map sketch', '2027-03-03'], ['Poster draft', '2027-03-04'], ['Garden notes', '2027-03-05']]) {
+    await m.getByRole('button', { name: 'Add homework' }).click()
+    await m.getByLabel('Title').fill(title); await m.getByLabel('Due').fill(day); await m.keyboard.press('Enter')
+    if (title !== 'Garden notes') await m.getByRole('button', { name: `Plan time for ${title}` }).click() // the third waits for "My week"
+  }
+  await go(m, 'plan')
+  const saved = () => local(m)
+  const sorted = (v) => Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted(v[k])])) : v
+  // No busy times and no list of them are the same week.
+  const exact = async () => JSON.stringify(sorted({ ...(await saved()), events: (await saved()).events ?? [] }))
+  const session = async (title) => (await saved()).plan.find((s) => s.title === title)
+  await until(async () => (await session('Map sketch'))?.day >= 0 && (await session('Poster draft'))?.day >= 0, 'an account has two planned sessions')
+  const map = m.getByRole('button', { name: /^Map sketch,/ }), details = m.getByRole('dialog', { name: 'Map sketch' })
+  const lock = details.getByRole('button', { name: 'Lock this time' })
+  const undoBy = (name) => m.getByRole('button', { name, exact: true }).click()
+  const open = await exact()
+  await map.click(); await lock.click()
+  await until(async () => (await session('Map sketch')).locked === true && await lock.getAttribute('aria-pressed') === 'true', 'locked in its details')
+  await lock.click()
+  await until(async () => !('locked' in (await session('Map sketch'))) && await exact() === open, 'and unlocked: the week is exactly as before')
+  await lock.click(); await until(async () => (await session('Map sketch')).locked === true)
+  await lock.focus(); await m.keyboard.press('Escape')
+  await until(async () => !(await details.count()) && await map.evaluate((e) => e === document.activeElement), 'Escape closes the details, and the keyboard is on the block')
+  await undoBy('Undo')
+  await until(async () => !(await session('Map sketch')).locked, 'Undo takes the last lock back')
+
+  const mineBtn = m.getByRole('button', { name: 'My week', exact: true }), panel = m.getByRole('dialog', { name: 'My week' })
+  await mineBtn.click(); await m.keyboard.press('Escape')
+  await until(async () => !(await panel.count()) && await mineBtn.evaluate((e) => e === document.activeElement), 'Escape closes "My week", and the keyboard is on its button')
+  const plain = await exact(), had0 = (await saved()).plan.length
+  await mineBtn.click(); await panel.getByRole('checkbox', { name: /^Garden notes/ }).check(); await panel.getByRole('button', { name: 'Add to week' }).click()
+  await until(async () => (await session('Garden notes'))?.day >= 0 && (await saved()).plan.length === had0 + 1, '"Add to week" plans the picked homework')
+  await undoBy('Undo')
+  await until(async () => await exact() === plain, 'Undo gives back the exact week')
+
+  // Later study hours, so re-planning has something to move.
+  await mineBtn.click(); await panel.getByLabel('School days from').selectOption('1140')
+  await until(async () => (await saved()).opensAt?.[0] === 1140, 'study hours are saved')
+  const late = await exact()
+  await panel.getByRole('button', { name: 'Re-plan my week' }).click()
+  await panel.getByRole('button', { name: 'Apply' }).waitFor()
+  ok(await exact() === late, 'the preview changes nothing')
+  await panel.getByRole('button', { name: 'Apply' }).click()
+  await until(async () => (await saved()).plan.every((s) => s.day < 0 || s.start >= 1140), '"Apply" moves the sessions into the study hours')
+  await undoBy('Undo re-plan')
+  await until(async () => await exact() === late, '"Undo re-plan" gives back the exact week')
+
+  const still = await exact(), had = ((await saved()).events ?? []).length
+  await m.getByRole('button', { name: "I'm busy…" }).click(); await m.getByRole('button', { name: 'Pick dates' }).click()
+  await m.getByRole('button', { name: 'From … to …' }).click()
+  await m.getByLabel('From', { exact: true }).selectOption('900'); await m.getByLabel('To', { exact: true }).selectOption('1260')
+  // Monday and Tuesday come marked: the pick is Tuesday and Wednesday.
+  await m.getByRole('button', { name: 'Busy on Mon 1' }).click(); await m.getByRole('button', { name: 'Busy on Wed 3' }).click()
+  await m.getByRole('button', { name: 'Squeeze my week' }).click()
+  await until(async () => ((await saved()).events ?? []).length === had + 2, 'busy from 3 to 9 is kept on the two picked days')
+  const after = await saved()
+  ok(JSON.stringify(after.events.map((e) => [e.day, e.start, e.dur]).sort()) === '[[1,900,360],[2,900,360]]' && !after.blocked.length, 'those hours only, and no day is blocked')
+  ok(after.plan.every((s) => !(s.day === 1 || s.day === 2) || s.start + s.dur <= 900 || s.start >= 1260), 'no session is left in them')
+  await undoBy('Undo squeeze')
+  await until(async () => await exact() === still, 'Undo gives back the exact week')
+  ok(!a.errors.length, 'no errors in the account: ' + [...new Set(a.errors)].join(' | '))
   ok(!w.errors.length, 'no errors: ' + [...new Set(w.errors)].join(' | '))
 } catch (e) { ok(false, 'stopped: ' + e.message.slice(0, 700)) }
 await done()

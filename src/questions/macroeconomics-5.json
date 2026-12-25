@@ -1,0 +1,180 @@
+[
+ {
+  "id": "ontario-04-81",
+  "topic": "Macroeconomics 5.2",
+  "ask": "The relationship between inflation and unemployment can be positive during",
+  "choices": [
+   "a peak.",
+   "an inflationary gap.",
+   "stagflation.",
+   "a trough.",
+   "a positive demand shock."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 04, question 10",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-04-82",
+  "topic": "Macroeconomics 5.2",
+  "ask": "According to the Phillips Curve, reducing inflation requires",
+  "choices": [
+   "supply shocks.",
+   "increased costs.",
+   "foreign aid.",
+   "stagflation.",
+   "higher unemployment."
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 04, question 11",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-09-12",
+  "topic": "Macroeconomics 5.2",
+  "ask": "The Phillips curve suggests a higher",
+  "choices": [
+   "rate of inflation leads to higher unemployment.",
+   "rate of inflation leads to lower unemployment.",
+   "average price leads to higher unemployment.",
+   "average price leads to lower unemployment.",
+   "average price leads to lower economic growth."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 09, question 12",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-10-24",
+  "topic": "Macroeconomics 5.4",
+  "ask": "The provincial government begins the year with a debt of $85 billion, collects $20 billion in tax revenues and spends $25 billion. Debt at the end of the year is",
+  "choices": [
+   "$55 billion.",
+   "$90 billion.",
+   "$105 billion.",
+   "$110 billion.",
+   "$65 billion."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 10, question 1",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-10-36",
+  "topic": "Macroeconomics 5.5",
+  "ask": "Crowding out occurs when the government deficit increases ____________ and decreases ____________ investment spending.",
+  "choices": [
+   "interest rates; private",
+   "interest rates; public",
+   "exchange rates; private",
+   "inflation rates; private",
+   "inflation rates; public"
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 10, question 4",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-03-10",
+  "topic": "Macroeconomics 5.6",
+  "ask": "When members of the labour force learn new skills, there is",
+  "choices": [
+   "a movement up and along the PPF",
+   "a movement down and along the PPF",
+   "a shift outward of the PPF.",
+   "a shift inward of the PPF.",
+   "no change on the PPF."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 03, question 10",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-03-19",
+  "topic": "Macroeconomics 5.6",
+  "ask": "Real GDP is currently 10 trillion and grows at 5 percent per year. How many years until it is 40 trillion?",
+  "choices": [
+   "14",
+   "28",
+   "56",
+   "84",
+   "112"
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 03, question 19",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-03-21",
+  "topic": "Macroeconomics 5.6",
+  "ask": "Productivity is measured as",
+  "choices": [
+   "real GDP per dollar of capital equipment.",
+   "real GDP per dollar of financing.",
+   "real GDP per hour of labour.",
+   "real GDP per litre of gasoline.",
+   "real GDP per person."
+  ],
+  "right": 2,
+  "why": "Living standards are measured as output per person. Productivity is output per hour worked by labour.",
+  "src": "ontario",
+  "ref": "Chapter 03, question 21",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-10-17",
+  "topic": "Macroeconomics 5.7",
+  "ask": "Holding aggregate demand fixed, aggregate supply policies for economic growth",
+  "choices": [
+   "increase real GDP, increase potential GDP, and lower the price level.",
+   "shift long-run aggregate supply (LAS) rightward.",
+   "increase the quantity and quality of inputs.",
+   "do all of the above.",
+   "do none of the above."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 10, question 3",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-10-19",
+  "topic": "Macroeconomics 5.7",
+  "ask": "Which fiscal policy does not affect aggregate supply?",
+  "choices": [
+   "education and training subsidies",
+   "taxing consumption instead of income",
+   "research and development subsidies",
+   "tax incentives to stimulate savings",
+   "transfer payments"
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 10, question 5",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-03-4",
+  "topic": "Macroeconomics 5.6",
+  "ask": "Economic growth on a production possibilities diagram is represented as a(an)",
+  "choices": [
+   "movement up and along the PPF.",
+   "movement down and along the PPF.",
+   "shift of the PPF outward.",
+   "shift of PPF inward.",
+   "point outside the PPF."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 03, question 4",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ }
+]

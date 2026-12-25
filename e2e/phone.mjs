@@ -30,7 +30,7 @@ try {
   const more = p.locator('#more')
   await press('More')
   const names = (await more.locator(':scope > button').allInnerTexts()).map((t) => t.trim())
-  ok(names.join() === 'Practice,Courses & accounts,Settings', 'More lists the rest, without Inbox or Notes: ' + names)
+  ok(names.join() === 'Daily plans,Practice,Courses & accounts,Settings', 'More lists the rest, without Inbox or Notes: ' + names)
   await more.getByRole('button', { name: 'Practice' }).tap()
   await until(async () => !(await more.isVisible()) && (await p.locator('h1').innerText()).includes('Practice'), 'choosing one opens it and closes the list')
 
@@ -99,7 +99,7 @@ try {
   await dialog.getByRole('button', { name: /other/i }).tap()
   await until(async () => (await local(p)).deadlines.some((d) => d.title === 'From the computer'), 'and a tap answers it')
 
-  for (const [name, list] of [['Today'], ['Classes'], ['Courses & accounts', true], ['Settings', true]]) {
+  for (const [name, list] of [['Today'], ['Classes'], ['Daily plans', true], ['Courses & accounts', true], ['Settings', true]]) {
     if (list) await press('More')
     await (list ? more : tabs).getByRole('button', { name, exact: true }).tap()
     await p.waitForSelector('main h1'); await fits(name)

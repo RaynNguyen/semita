@@ -1,4 +1,4 @@
-// Scores the app's real plan reader with an open model on Cloudflare. node ai/eval/plan-run.mjs tune|held|fresh|dense|term|term2|term3|term4|term5|net [model] [address of the test worker]
+// Scores the app's real plan reader with an open model on Cloudflare. node ai/eval/plan-run.mjs tune|held|fresh|dense|term|term2|term3|term4|term5|net [model] [address of the test worker]. PRIVATE=folder adds your own .txt plans to net
 import { runnerImport } from 'vite'
 import { plans } from './plans.mjs'
 const [, , set = 'tune', model = '@cf/google/gemma-4-26b-a4b-it', at = 'http://127.0.0.1:8799'] = process.argv
@@ -19,7 +19,13 @@ await Promise.all(plans.filter((p) => set === 'net' || (p.tune ? 'tune' : p.fres
   sum.testsWrong += extra.filter((x) => x.k === 'T').length; sum.extra += extra.length
   if (process.env.KEEP) kept[p.id] = answer
   const u = r.out?.usage ?? {}; sum.in += u.prompt_tokens ?? 0; sum.out += u.completion_tokens ?? 0; sum.neurons += u.neurons ?? 0
+  if (set === 'net') console.log(`${p.id} days ${plan.days.length} unread ${plan.unread.length}`)
   console.log(`${missed.length || extra.length ? '!!' : 'ok'} ${p.id} ${ms} ms in ${u.prompt_tokens} out ${u.completion_tokens}${r.error ? ' ERROR ' + r.error : ''}`, missed.length ? 'MISSED ' + JSON.stringify(missed) : '', extra.length ? 'EXTRA ' + JSON.stringify(extra.map((x) => [x.k, x.date, x.title, x.check ? 'net' : ''])) : '', process.env.SHOW && (missed.length || extra.length) ? '\n' + answer : '')
 }))
+// PRIVATE=folder of .txt plans kept outside git: counts only, no names and no text.
+if (set === 'net' && process.env.PRIVATE) {
+  const fs = await import('node:fs'), dir = process.env.PRIVATE
+  fs.readdirSync(dir).filter((f) => f.endsWith('.txt')).sort().forEach((f, i) => { const plan = P.readPlan(fs.readFileSync(`${dir}/${f}`, 'utf8')); console.log(`private ${i + 1} days ${plan?.days.length ?? 0} unread ${plan?.unread.length ?? 0}`) })
+}
 console.log(model, set, JSON.stringify({ ...sum, neurons: Math.round(sum.neurons) }))
 if (process.env.KEEP) (await import('node:fs')).writeFileSync(process.env.KEEP, JSON.stringify(kept, null, 1))

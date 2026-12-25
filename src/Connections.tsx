@@ -7,7 +7,7 @@ import { useSchool } from './school'
 import { FoundWork } from './SetupSchoolwork'
 import { useImport } from './useImport'
 import { disconnect, sync, useConnections } from './links'
-import { courseIds, courseName, dateOf, dayOf, dot, LAST_DATE_DAY, ME, TODAY, type Course } from './data'
+import { courseIds, courseName, dateOf, dayOf, dot, insideOf, LAST_DATE_DAY, ME, ownName, TODAY, type Course } from './data'
 import { ACCOUNT } from './mode'
 import { field, primary, quiet, title } from './ui'
 import { getState, update, useStudy } from './state'
@@ -108,9 +108,9 @@ function Work() {
 
 function Grades() {
   const { grades = {} } = useStudy()
-  const list = courseIds.filter((id) => grades[id])
+  const list = courseIds.flatMap((id) => [id, ...insideOf(id)]).filter((id) => grades[id]) // a grade stays with Micro or Macro, under its own name
   if (!list.length) return <p className="text-sm text-muted">No grades posted yet.</p>
-  return <ul aria-label="Grades" className="divide-y divide-line text-sm">{list.map((id) => <li key={id} className="flex items-center gap-3 py-2"><span className={`mark size-2 rounded-full ${dot[id]}`} /><span className="flex-1">{courseName[id]}</span><span className="tnum">{grades[id]}</span></li>)}</ul>
+  return <ul aria-label="Grades" className="divide-y divide-line text-sm">{list.map((id) => <li key={id} className="flex items-center gap-3 py-2"><span className={`mark size-2 rounded-full ${dot[id]}`} /><span className="flex-1">{ownName[id]}</span><span className="tnum">{grades[id]}</span></li>)}</ul>
 }
 
 const fileButton = `${quiet} phone:flex phone:min-h-11 phone:items-center cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`

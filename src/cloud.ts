@@ -27,7 +27,7 @@ export type Device = {
     read(): string | null // the saved week; throws if it is damaged
     create(): void // saves the week on screen, when nothing is saved yet
     adopt(raw: string): void // throws, changing nothing, if raw is not a valid week
-    roll(): void
+    roll(newest?: boolean): boolean | void // true if it moved missed work, which is a change to send; false leaves it where it is
     reset(): void
   }
   download(name: string, text: string): void
@@ -100,8 +100,8 @@ export function createCloud(net: Net, device: Device) {
     try { week.adopt(JSON.stringify(row.data)) } catch (e) {
       throw new CloudError('other', `The copy saved online could not be opened, so this device’s week was left alone. ${e instanceof Error ? e.message : ''}`)
     }
-    week.roll()
-    remember({ ...r, rev: row.rev, base: hash(local()), sent: '' }) // rolled here is not a change to send
+    const caught = week.roll()
+    remember({ ...r, rev: row.rev, base: hash(caught ? row.data : local()), sent: '' }) // a new week rolled here is not a change to send
   }
 
   /** Brings the record up to the server's row. False: both sides changed, the student must choose. */
@@ -150,7 +150,9 @@ export function createCloud(net: Net, device: Device) {
       const data = local()
       if (data === null || (hash(data) === r.base && !unconfirmed(r))) return set({ at: 'saved' })
       set({ at: 'saving' })
-      r = { ...r, sent: hash(data) }
+      const sent = hash(data)
+      // Content equal to the base is only sent again after a lost reply. Until this one is answered there is no base, or a new week would pass for confirmed.
+      r = { ...r, sent, ...(sent === r.base && { base: '' }) }
       remember(r) // before the request: if the reply is lost, the next read recognises this content as ours
       const rev = await still(user, net.update(user, checked(data), r.rev))
       if (rev === null) { look = true; continue }
@@ -218,9 +220,9 @@ export function createCloud(net: Net, device: Device) {
       await inTurn(async () => {
         try {
           const clean = !unsent()
-          week.roll()
+          const caught = week.roll(ok)
           const r = record(), data = local()
-          if (clean && r && data !== null) remember({ ...r, base: hash(data), sent: '' })
+          if (clean && !caught && r && data !== null) remember({ ...r, base: hash(data), sent: '' })
         } catch (e) { failed(e) }
       })
       listen()

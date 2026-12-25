@@ -1,0 +1,65 @@
+[
+ {
+  "id": "nysed-alg1-626-8",
+  "topic": "Statistics 5.2",
+  "ask": "When a bicyclist increases the pressure on the brakes, the speed of the bicycle decreases. This relationship can best be described as a",
+  "choices": [
+   "negative correlation and causal relationship",
+   "negative correlation and non-causal relationship",
+   "positive correlation and causal relationship",
+   "positive correlation and non-causal relationship"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "Algebra I, June 2026, question 8",
+  "url": "https://www.nysedregents.org/algebraone/"
+ },
+ {
+  "id": "openintro-5-27",
+  "topic": "Statistics 5.2",
+  "ask": "True / False. Determine if the following statements are true or false. If false, explain why.\n(a) A correlation coefficient of -0.90 indicates a stronger linear relationship than a correlation of 0.5.\n(b) Correlation is a measure of the association between any two variables.",
+  "answer": "(a) True. (b) False, correlation is a measure of the linear association between any two numerical variables.",
+  "src": "openintro",
+  "ref": "Exercise 5.27",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_regression_analysis/TeX/review_exercises.tex"
+ },
+ {
+  "id": "openintro-5-15",
+  "topic": "Statistics 5.3",
+  "ask": "Units of regression. Consider a regression predicting weight (kg) from height (cm) for a sample of adult males. What are the units of the correlation coefficient, the intercept, and the slope?",
+  "answer": "Correlation: no units. Intercept: kg. Slope: kg/cm.",
+  "src": "openintro",
+  "ref": "Exercise 5.15",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_regression_analysis/TeX/line_fitting_and_residuals.tex"
+ },
+ {
+  "id": "openintro-5-23",
+  "topic": "Statistics 5.5",
+  "ask": "Murders and poverty, Part I. The following regression output is for predicting annual murders per million from percentage living in poverty in a random sample of 20 metropolitan areas.\n(Intercept): Estimate -29.901, Std. Error 7.789, t value -3.839, Pr(>|t|) 0.001\npoverty%: Estimate 2.559, Std. Error 0.390, t value 6.562, Pr(>|t|) 0.000\ns = 5.512 R² = 70.52% R²_adj = 68.89%\n(a) Write out the linear model.\n(b) Interpret the intercept.\n(c) Interpret the slope.\n(d) Interpret R².\n(e) Calculate the correlation coefficient.",
+  "answer": "(a) murder-hat = −29.901 + 2.559 × poverty%. (b) Expected murder rate in metropolitan areas with no poverty is -29.901 per million. This is obviously not a meaningful value, it just serves to adjust the height of the regression line. (c) For each additional percentage increase in poverty, we expect murders per million to be higher on average by 2.559. (d) 70.52% of the variation in murder rates in metropolitan areas is explained by the linear model with x=poverty. (e) √0.7052 = 0.8398.",
+  "src": "openintro",
+  "ref": "Exercise 5.23",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_regression_analysis/TeX/least_squares_regression.tex",
+  "edited": true
+ },
+ {
+  "id": "openintro-5-gp9",
+  "topic": "Statistics 5.5",
+  "ask": "If a linear model has a very strong negative relationship with a correlation coefficient of -0.97, how much of the variation in the response variable is explained by the linear model?",
+  "answer": "R² = (−0.97)² = 0.94 or 94%. 94% of the variation in y is explained by the linear model.",
+  "src": "openintro",
+  "ref": "Guided practice, Using R² to describe the strength of a fit",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_regression_analysis/TeX/ch_regression_analysis.tex",
+  "edited": true
+ },
+ {
+  "id": "openintro-5-gp10",
+  "topic": "Statistics 5.5",
+  "ask": "If a linear model has an R² or explained variance of 0.94, what is the correlation coefficient?",
+  "answer": "We take the square root of R² and get 0.97, but we must be careful, because r could be 0.97 or -0.97. Without knowing the slope or seeing the scatterplot, we have no way of knowing if r is positive or negative.",
+  "src": "openintro",
+  "ref": "Guided practice, Using R² to describe the strength of a fit",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_regression_analysis/TeX/ch_regression_analysis.tex",
+  "edited": true
+ }
+]

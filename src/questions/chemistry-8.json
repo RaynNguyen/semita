@@ -1,0 +1,86 @@
+[
+ {
+  "id": "nysed-chem-125-49",
+  "topic": "Chemistry 8.1",
+  "ask": "What is the pH value of an aqueous solution with a hydronium ion concentration 1000 times greater than an aqueous solution with a pH value of 5.0?",
+  "choices": [
+   "1.0",
+   "2.0",
+   "8.0",
+   "14.0"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "January 2025, question 49",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-188",
+  "topic": "Chemistry 8.3",
+  "ask": "A 20.0-mL sample of 0.450 M formic acid (Kₐ = 1.8 x 10⁻⁴) is titrated with 0.450 M NaOH. What is the initial pH of the sample before any NaOH is added?",
+  "answer": "2.05",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 188",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-169",
+  "topic": "Chemistry 8.4",
+  "ask": "A 50.0-mL buffer solution initially contains 0.500 M acetic acid (Kₐ = 1.8 x 10⁻⁵) and 0.500 M sodium acetate.\n29 mL of 0.220 M hydrochloric acid is added to the buffer solution. What is the pH after the hydrochloric acid is added?\nAssume that volumes are additive for this problem.",
+  "answer": "4.52",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 169",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-174",
+  "topic": "Chemistry 8.4",
+  "ask": "A 100.0-mL buffer solution initially contains 0.200 M nitrous acid (Kₐ = 4.6 x 10⁻⁴) and 0.200 M potassium nitrite.\n25 mL of 0.445 M sodium hydroxide is added to the buffer solution. What is the pH after the sodium hydroxide is added?\nAssume that volumes are additive for this problem.",
+  "answer": "3.88",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 174",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-626-48",
+  "topic": "Chemistry 8.5",
+  "ask": "In a titration, 15.0 mL of a 0.350 M KOH(aq) solution exactly neutralizes 10.0 mL of an HCl(aq) solution. What is the concentration of the HCl(aq) solution?",
+  "choices": [
+   "0.233 M",
+   "0.350 M",
+   "0.525 M",
+   "1.75 M"
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "June 2026, question 48",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-180",
+  "topic": "Chemistry 8.5",
+  "ask": "A 20.0-mL sample of 0.150 M HBr is titrated with 0.150 M NaOH. What is the pH of the sample after 34.0 mL of NaOH is added?",
+  "answer": "12.59",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 180",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-189",
+  "topic": "Chemistry 8.5",
+  "ask": "A 20.0-mL sample of 0.100 M formic acid (Kₐ = 1.8 x 10⁻⁴) is titrated with 0.100 M NaOH. What is the pH of the sample after 15.0 mL of NaOH has been added?",
+  "answer": "4.22",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 189",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-191",
+  "topic": "Chemistry 8.5",
+  "ask": "A 20.0-mL sample of 0.300 M formic acid (Kₐ = 1.8 x 10⁻⁴) is titrated with 0.100 M NaOH. What is the pH of the sample at the equivalence point?",
+  "answer": "8.31",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 191",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ }
+]

@@ -1,0 +1,332 @@
+[
+ {
+  "id": "nysed-chem-125-41",
+  "topic": "Chemistry 7.1",
+  "ask": "Which change will cause an open flask half-filled with water at 295 K and 1.0 atm to reach phase equilibrium?",
+  "choices": [
+   "increase the pressure",
+   "increase the temperature",
+   "remove some of the water",
+   "seal the flask with a stopper"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "January 2025, question 41",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-126-43",
+  "topic": "Chemistry 7.1",
+  "ask": "Which term describes a system with a sealed 100.-mL flask that contains 50. grams of water at 25°C?",
+  "choices": [
+   "physical equilibrium, only",
+   "chemical equilibrium, only",
+   "condensation, only",
+   "evaporation, only"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "January 2026, question 43",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-825-20",
+  "topic": "Chemistry 7.1",
+  "ask": "When a system is at equilibrium, the concentrations of the reactants and the products must be",
+  "choices": [
+   "equal",
+   "constant",
+   "decreasing",
+   "increasing"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "August 2025, question 20",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-37",
+  "topic": "Chemistry 7.1",
+  "ask": "Which statement best describes \"dynamic equilibrium\" for a liquid stored in a closed container?",
+  "choices": [
+   "It is a state where the rate of vaporization equals the rate of condensation.",
+   "It is a state where molecules no longer vaporize and no longer condense.",
+   "It is a state where there are no solute molecules in the liquid so the liquid does nothing.",
+   "It is a state where all molecules of a substance are in the liquid form because it is below the boiling point."
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 37",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-125",
+  "topic": "Chemistry 7.3",
+  "ask": "Select the correct Kc expression for the reaction\n2 CO₂ (g) ↔ 2 CO (g) + O₂ (g)",
+  "choices": [
+   "2[CO][O₂]/2[CO₂]",
+   "2[CO₂]/2[CO][O₂]",
+   "[CO₂]²/[CO]²[O₂]",
+   "[CO]²[O₂]/[CO₂]²"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 125",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-126",
+  "topic": "Chemistry 7.3",
+  "ask": "Select the correct Kc expression for the reaction\nCO (g) + Cl₂ (g) ↔ COCl₂ (g)",
+  "choices": [
+   "[CO]/[COCl₂]",
+   "[COCl₂]/[CO]",
+   "[CO][Cl₂]/[COCl₂]",
+   "[COCl₂]/[CO][Cl₂]"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 126",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-127",
+  "topic": "Chemistry 7.3",
+  "ask": "Select the correct Kc expression for the reaction\nC₂H₄ (g) + 3 O₂ (g) ↔ 2 CO₂ (g) + 2 H₂O (g)",
+  "choices": [
+   "[C₂H₄][O₂]³/[CO₂]²",
+   "[C₂H₄][O₂]³/[CO₂]²[H₂O]²",
+   "[CO₂]²/[C₂H₄][O₂]³",
+   "[CO₂]²[H₂O]²/[C₂H₄][O₂]³"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 127",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-128",
+  "topic": "Chemistry 7.3",
+  "ask": "Select the correct Kc expression for the reaction\n3 N₂H₄ (g) ↔ 4 NH₃ (g) + N₂ (g)",
+  "choices": [
+   "3[N₂H₄]/4[NH₃][N₂]",
+   "[N₂H₄]³/[NH₃]⁴[N₂]",
+   "[NH₃]⁴[N₂]/[N₂H₄]³",
+   "4[NH₃][N₂]/3[N₂H₄]"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 128",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-129",
+  "topic": "Chemistry 7.3",
+  "ask": "Select the correct Kc expression for the reaction\nS₈ (s) + 8 O₂ (g) ↔ 8 SO₂ (g)",
+  "choices": [
+   "[SO₂]⁸/[O₂]⁸",
+   "[S₈][O₂]⁸/[SO₂]⁸",
+   "[SO₂]⁸/[S₈][O₂]⁸",
+   "[O₂]⁸/[SO₂]⁸"
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 129",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-133",
+  "topic": "Chemistry 7.3",
+  "ask": "Select the correct Kc expression for the reaction\nC₆H₁₂O₆ (s) + 6 O₂ (g) ↔ 6 CO₂ (g) + 6 H₂O (l)",
+  "choices": [
+   "[CO₂]⁶[H₂O]⁶/[C₆H₁₂O₆][O₂]⁶",
+   "[C₆H₁₂O₆][O₂]⁶/[CO₂]⁶[H₂O]⁶",
+   "[CO₂]⁶/[O₂]⁶",
+   "[O₂]⁶/[CO₂]⁶"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 133",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-144",
+  "topic": "Chemistry 7.6",
+  "ask": "The reaction\n2 A (g) + B (g) ↔ C (g) has Kc of 3.7.\nCalculate Kc for the reaction shown below.\n6 A (g) + 3 B (g) ↔ 3 C (g)",
+  "answer": "51",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 144",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-145",
+  "topic": "Chemistry 7.6",
+  "ask": "The reaction\nA (g) + B (g) ↔ 2 C (g) has Kc of 0.424.\nCalculate Kc for the reaction shown below.\n2 C (g) ↔ A (g) + B (g)",
+  "answer": "2.36",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 145",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-146",
+  "topic": "Chemistry 7.6",
+  "ask": "The reaction\n2 A (g) ↔ 2 B (g) + C (g) has Kc of 0.220.\nCalculate Kc for the reaction shown below.\n4 B (g) + 2 C (g) ↔ 4 A (g)",
+  "answer": "20.66",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 146",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-147",
+  "topic": "Chemistry 7.6",
+  "ask": "The reaction\nA (g) ↔ 2 B (g) + C (g) has Kc of 39.1.\nand the reaction\n2 C (g) ↔ D (g) has Kc of 0.404\nCalculate Kc for the reaction shown below.\n2 A (g) ↔ 4 B (g) + D (g)",
+  "answer": "618",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 147",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-148",
+  "topic": "Chemistry 7.6",
+  "ask": "The reaction\n2 A (g) ↔ 3 B (g) has Kc of 34.8.\nand the reaction\nA (g) + C (g) ↔ D (g) has Kc of 9.53\nCalculate Kc for the reaction shown below.\n2 D (g) ↔ 3 B (g) + 2 C (g)",
+  "answer": "0.38",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 148",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-155",
+  "topic": "Chemistry 7.7",
+  "ask": "The reaction A (g) ↔ B (g) has Kc = 33.8. A container is originally filled with 1.42 M of A and no B. What is the concentration of B at equilibrium?\nEnter your answer in units of M.",
+  "answer": "1.38 M",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 155",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-156",
+  "topic": "Chemistry 7.7",
+  "ask": "The reaction A (g) ↔ 2 B (g) has a Kc value of 6.0. A container is initially filled with 2.80 M of A and no B. What is the concentration of B at equilibrium?\nExpress your answer in units of M.",
+  "answer": "2.86 M",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 156",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-157",
+  "topic": "Chemistry 7.7",
+  "ask": "The reaction 2 A (g) ↔ B (g) has a Kc value of 6.0. A container is initially filled with 1.49 M of A and no B. What is the concentration of B at equilibrium?\nExpress your answer in units of M.",
+  "answer": "0.59 M",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 157",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "uwg-uwg1212-158",
+  "topic": "Chemistry 7.7",
+  "ask": "The reaction A (g) + B (g) ↔ C (g) has a Kc value of 29.7. A container is initially filled with 2.57 M of A, 3.58 M of B, and no C. What is the concentration of C at equilibrium?\nExpress your answer in units of M.",
+  "answer": "2.49 M",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 158",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg",
+  "edited": true
+ },
+ {
+  "id": "nysed-chem-626-18",
+  "topic": "Chemistry 7.9",
+  "ask": "LeChatelier’s principle can be used to predict the",
+  "choices": [
+   "reactivity of a metal",
+   "volume of a gas at STP",
+   "concentration of an aqueous solution",
+   "effect of a stress on a system at equilibrium"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "June 2026, question 18",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-207",
+  "topic": "Chemistry 7.11",
+  "ask": "A salt with the formula AB dissolves according to the equilibrium\nAB (s) ↔ A²⁺ (aq) + B²⁻ (aq)\nIf the solubility product of AB is (3.4x10^-11), what is the molar solubility of AB in pure water?\nEnter your answer in units of M.",
+  "answer": "5.8 x 10⁻⁶ M",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 207",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-208",
+  "topic": "Chemistry 7.11",
+  "ask": "A salt with the formula A₂B dissolves according to the equilibrium\nA₂B (s) ↔ 2 A⁺ (aq) + B²⁻ (aq)\nIf the solubility product of A₂B is (6.9x10^-18), what is the molar solubility of A₂B in pure water?\nEnter your answer in units of M.",
+  "answer": "1.2 x 10⁻⁶ M",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 208",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-210",
+  "topic": "Chemistry 7.11",
+  "ask": "You prepare a saturated solution of SnS at 75 °C and measure the Sn²⁺ concentration to be (4.54x10^-13) M. Based on your measurement, what is the Kₛₚ of SnS at 75 °C?",
+  "answer": "2.06 x 10⁻²⁵",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 210",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-211",
+  "topic": "Chemistry 7.11",
+  "ask": "You prepare a saturated solution of BaF₂ in pure water at 10 °C and measure the Ba²⁺ concentration to be (3.12x10^-2) M. Based on your measurement, what is the Kₛₚ of BaF₂ at 10 °C?",
+  "answer": "1.21 x 10⁻⁴",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 211",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-218",
+  "topic": "Chemistry 7.12",
+  "ask": "The solubility product of AgBr is 5.0 x 10⁻¹³ at 25°C. What is the molar solubility of AgBr in a (5.5x10^-2) M solution of NaBr at 25°C?\nExpress your answer in units of M.",
+  "answer": "9.1 x 10⁻¹² M",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 218",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-222",
+  "topic": "Chemistry 7.12",
+  "ask": "The solubility product of CaF₂ is 4.0 x 10⁻¹¹ at 25°C. What is the molar solubility of CaF₂ in a (5.8x10^-2) M solution of KF at 25°C?\nExpress your answer in units of M.",
+  "answer": "1.2 x 10⁻⁸ M",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 222",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-816-21",
+  "topic": "Chemistry 7.2",
+  "ask": "What occurs when a reaction reaches equilibrium?",
+  "choices": [
+   "The concentration of the reactants increases.",
+   "The concentration of the products increases.",
+   "The rate of the forward reaction is equal to the rate of the reverse reaction.",
+   "The rate of the forward reaction is slower than the rate of the reverse reaction."
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "August 2016, question 21",
+  "url": "https://www.nysedregents.org/chemistry/"
+ }
+]

@@ -76,6 +76,12 @@ test('a new week keeps overdue work for four weeks and finished work until its w
   expect(next.deadlines.map((x) => [x.title, x.day])).toEqual([['owed', -28], ['finished, still ahead', 0]])
 })
 
+test('homework the school site says was handed in does not come back in a new week', () => {
+  const s = (id: string): Study => ({ id, title: id, course: 'chem', day: 2, start: 960, dur: 30 })
+  const next = rollWeek(base({ plan: [s('handed in'), s('owed')], deadlines: [{ title: 'handed in', day: 3, course: 'chem', done: true }, { title: 'owed', day: 3, course: 'chem' }] }), 1)
+  expect(next.plan.map((x) => x.id)).toEqual(['owed'])
+})
+
 test('a new week leaves an account’s missing test date alone', async () => {
   vi.resetModules()
   vi.doMock('./mode', () => ({ ACCOUNT: true, REAL: true }))

@@ -36,13 +36,14 @@ ok(!/immutable|max-age=31536000/.test(at('/semita-extension.zip')), 'the extensi
 
 // The sizes on December 23 plus 5%, gzip level 6. These catch a sudden jump, like a library pulled in by accident.
 // The app script's limit was raised twice on December 24: from 271,500 for small fixes, and from 275,000 when the reader of daily plans learned the ways teachers write them.
+// Raised again on December 25 with the styles (from 285,000 and 10,100): My week, event details, the homework table, grade history and one Econ class added 10 KB of the app's own code, no library.
 const gz = (name) => gzipSync(file(name), { level: 6 }).length
 const scripts = assets.filter((f) => f.endsWith('.js')), login = scripts.filter((f) => file('dist/assets/' + f).includes('GoTrueClient'))
 const main = /src="\/assets\/([^"]+\.js)"/.exec(html)[1], css = /href="\/assets\/([^"]+\.css)"/.exec(html)[1]
 ok(login.length === 1 && login[0] !== main && !html.includes(login[0]), 'the account code is a file of its own that the page does not load')
 for (const [what, size, budget] of [
-  ['app script (gzip)', gz('dist/assets/' + main), 285_000], ['account script (gzip)', gz('dist/assets/' + login[0]), 59_200],
-  ['styles (gzip)', gz('dist/assets/' + css), 10_100], ['index.html', html.length, 1_000],
+  ['app script (gzip)', gz('dist/assets/' + main), 304_000], ['account script (gzip)', gz('dist/assets/' + login[0]), 59_200],
+  ['styles (gzip)', gz('dist/assets/' + css), 10_900], ['index.html', html.length, 1_000],
   ['extension zip', file('dist/semita-extension.zip').length, 17_500], ['topics.json', file('src/topics.json').length, 82_600],
 ]) ok(size <= budget, `${what}: ${size} of ${budget}`)
 

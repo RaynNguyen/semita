@@ -4,6 +4,7 @@ import { addCourse, dayOf, home, isoOf, planFor, setCourses, TODAY, type Taken }
 import { rollWeek } from './mine'
 import saves from './old-saves.fixture.json'
 import { addPlan } from './planWork'
+import { place } from './school'
 import { exportAll, importAll, load, save, type Snapshot } from './store'
 import { syncSchoology } from './sync'
 
@@ -40,9 +41,19 @@ test('every new field is saved and comes back', () => {
   expect(fields(load()!)).toEqual(want)
 })
 
-test('a new week keeps them', () => {
-  // The roll drops work more than four weeks overdue; this row is still ahead.
-  expect(fields(rollWeek(full(), 1))).toEqual(want)
+test('the mark on a shared class the switch made is saved and comes back', () => {
+  for (const added of ['new', 'back'] as const) {
+    const state = full()
+    state.courses = [{ id: 'econ', name: 'AP Economics', added }, { id: 'c1', name: 'Micro', inside: 'econ' }]
+    save(state)
+    importAll(exportAll())
+    expect(load()!.courses).toEqual(state.courses)
+  }
+})
+
+test('a new week keeps them, but for the lock and the old place', () => {
+  // The roll drops work more than four weeks overdue; this row is still ahead. A lock and an old place last one week.
+  expect(fields(rollWeek(full(), 1))).toEqual({ ...want, from: undefined, locked: undefined })
 })
 
 test('a Schoology sync keeps the type of work it rebuilds', () => {
@@ -64,6 +75,13 @@ test('a course added again keeps where it sits, and a reused slot does not', () 
   expect(addCourse(list, 'Macro')).toEqual([{ id: 'c1', name: 'Macro', inside: 'econ', second: 'x' }])
   const taken: Taken[] = Array.from({ length: 12 }, (_, i) => ({ id: `c${i + 1}` as Taken['id'], name: `N${i}`, ...(i === 0 && { off: true, inside: 'econ' as const, second: 'x' }) }))
   expect(addCourse(taken, 'Pottery', () => false).at(-1)).toEqual({ id: 'c1', name: 'Pottery' })
+})
+
+test('a course added from school or added again keeps added, inside and second', () => {
+  const marked: Taken[] = [{ id: 'econ', name: 'AP Economics', added: 'new', second: 'Macroeconomics 1' }, { id: 'c1', name: 'Macro', inside: 'econ' }]
+  const next = place({ courses: marked } as Snapshot, [{ name: 'Art', names: ['Art'], suggest: 'new' }], {}).courses
+  expect(next.slice(0, 2)).toEqual(marked)
+  expect(addCourse(marked.map((c) => ({ ...c, off: true })), 'AP Economics')).toContainEqual(marked[0])
 })
 
 test('a plan that was read again keeps the last date and fingerprint it is given', () => {

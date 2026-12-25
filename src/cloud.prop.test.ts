@@ -132,3 +132,16 @@ test('work deleted on one device does not come back from another whose own save 
   await b.sync(true); await a.sync(true)
   expect([b.getState().at, db.items(), phone.items()]).toEqual(['conflict', [], []]) // it cannot tell, so it asks
 })
+
+test('a lost reply to a save that matched the last one does not become a conflict after the week rolls', async () => {
+  const db = server(), c = computer(db)
+  const a = await open(c)
+  c.net.online = false
+  c.edit('essay'); await a.sync()
+  await removeAll(c, a) // back to what was last saved
+  c.nextWeek(); c.net.online = true; c.net.loseReply = true
+  const b = await open(c) // the empty week lands, the reply does not, then the week rolls
+  c.edit('lab'); await b.sync(true); await b.sync(true)
+  expect(b.getState().at).not.toBe('conflict')
+  expect(db.items()).toEqual(['lab'])
+})

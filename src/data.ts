@@ -10,7 +10,13 @@ export type Session = { id: string; day: number; title: string; start: number; d
 
 export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 export const LAST_DATE_DAY = 365 // later dates are typing mistakes
-export const DAY_LIMIT = 100 // minutes; above this a day is flagged, never trimmed
+export let DAY_LIMIT = 100 // minutes; above this a day is flagged, never trimmed
+let starts: readonly [number, number] = [910, 540] // when a real student's school days and days off open
+/** The student's own study hours, or the usual ones. state.ts calls it beside setCourses. */
+export function setHours({ dayLimit = 100, opensAt = [910, 540] }: { dayLimit?: number; opensAt?: [number, number] } = {}) {
+  DAY_LIMIT = dayLimit
+  starts = opensAt
+}
 
 const t = (h: number, m = 0) => h * 60 + m
 
@@ -62,8 +68,8 @@ export const isoOf = (day: number) => dateOf(day).toISOString().slice(0, 10)
 export const dayOf = (date: string) => Math.round((Date.parse(date + 'T00:00:00Z') - MONDAY) / 86400000)
 export const noSchool = (day: number) => !!ME?.noSchool.some(([from, to]) => from <= isoOf(day) && isoOf(day) <= to)
 
-/** First minute a session can start: after school, or 9 AM on a real day without school. */
-export const opens = (day: number) => REAL ? (day > 4 || noSchool(day) ? 540 : 910) : day < 5 ? 910 : 840
+/** First minute a session can start: after school, or 9 AM on a real day without school, unless the student set other hours. */
+export const opens = (day: number) => REAL ? starts[day > 4 || noSchool(day) ? 1 : 0] : day < 5 ? 910 : 840
 
 /** What the plan works toward. */
 export const GOAL = REAL && !ME ? { test: 'next test', skills: 'Your topics' } : ME ? { test: 'AP Stats exam', skills: 'AP Statistics topics' } : { test: 'Unit 4 test', skills: 'Unit 4 skills' }
@@ -71,24 +77,38 @@ export const GOAL = REAL && !ME ? { test: 'next test', skills: 'Your topics' } :
 export const given = { stats: 'AP Statistics', chem: 'AP Chemistry', lit: 'World Literature', span: 'Spanish', calc: 'Pre-Calculus', econ: 'AP Economics' }
 const own = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'] as const
 /** One course on the student's list. A removed one keeps its name, because planned sessions may still use it. */
-export type Taken = { id: Course; name: string; off?: boolean; inside?: Course; second?: string } // inside: the shared class it is part of; second: where semester 2 starts
+export type Taken = { id: Course; name: string; off?: boolean; inside?: Course; second?: string; added?: 'new' | 'back' } // inside: the shared class it is part of; second: where semester 2 starts; added: the shared class was made by the switch, new or brought back
 export const takenCourses = (saved?: Taken[]): Taken[] =>
   saved ?? (REAL && !ME ? [] : (Object.keys(given) as (keyof typeof given)[]).slice(0, ME ? 6 : 4).map((id) => ({ id, name: given[id] })))
 
 // Filled from the saved list by setCourses, which state.ts calls before every redraw.
 export const courseName = {} as Record<Course, string>
+export const ownName = {} as Record<Course, string> // the saved names; courseName gives an inside course the shared one
 export let courseIds: Course[] = []
 let shared: Partial<Record<Course, Course>> = {}
+let inner: Course[] = [] // courses inside a shared one, which courseIds leaves out
 export function setCourses(saved?: Taken[]) {
   const list = takenCourses(saved)
-  shared = Object.fromEntries(list.map((c) => [c.id, c.inside]))
+  shared = Object.fromEntries(list.flatMap((c) => (c.inside && list.some((top) => top.id === c.inside && !top.off) ? [[c.id, c.inside]] : [])))
   Object.assign(courseName, given, Object.fromEntries(list.map((c) => [c.id, c.name])))
-  courseIds = list.filter((c) => !c.off).map((c) => c.id)
+  Object.assign(ownName, courseName)
+  for (const id of Object.keys(shared) as Course[]) courseName[id] = ownName[home(id)]
+  // A shared class made by the switch takes Micro's color, which the student knows from their sessions.
+  const colorOf = (top: Course) => {
+    const made = list.some((c) => c.id === top && c.added)
+    return (made && list.find((c) => shared[c.id] === top && half(c.name) === 'micro')?.id) || top
+  }
+  for (const id of Object.keys(tones) as Course[]) { const from = colorOf(home(id)); tone[id] = tones[from]; dot[id] = dots[from] }
+  courseIds = list.filter((c) => !c.off && !shared[c.id]).map((c) => c.id)
+  inner = list.filter((c) => !c.off && shared[c.id]).map((c) => c.id)
 }
-setCourses()
 
 /** The shared class a course sits inside, else the course itself. */
 export const home = (id: Course): Course => shared[id] ?? id
+/** "micro" or "macro", when a name says which half of economics it is. */
+export const half = (name: string) => /\bmicro/i.exec(name)?.[0].toLowerCase() ?? /\bmacro/i.exec(name)?.[0].toLowerCase()
+/** The listed courses inside a shared class. */
+export const insideOf = (id: Course) => inner.filter((c) => home(c) === id)
 
 /** The daily plan to show for a course: its shared class's own, else the newest saved under a course inside that class, else its own. */
 export function planFor({ courses, plans = {} }: { courses?: Taken[]; plans?: Partial<Record<Course, ClassPlan>> }, id: Course): ClassPlan | undefined {
@@ -109,6 +129,45 @@ export const dot: Record<Course, string> = {
   c1: 'bg-stats-dot', c2: 'bg-chem-dot', c3: 'bg-span-dot', c4: 'bg-calc-dot', c5: 'bg-lit-dot', c6: 'bg-econ-dot',
   c7: 'bg-stats-dot', c8: 'bg-chem-dot', c9: 'bg-span-dot', c10: 'bg-calc-dot', c11: 'bg-lit-dot', c12: 'bg-econ-dot',
 }
+const tones = { ...tone }, dots = { ...dot } // each course's own colors, to give back after separating
+setCourses()
+
+// Micro and Macro as one class: they point at an AP Economics course with `inside`. No saved session or due date is rewritten.
+export const econPart = (c: Taken) => /\b(micro|macro)(economics)?\b/i.test(c.name) && subjectOf(c.name) === 'econ'
+export const econWhole = (c: Taken) => [' economics ', ' econ '].includes(words(c.name))
+/** The class Micro and Macro sit inside, if any. */
+export const sharedEcon = (list: Taken[]) => list.find((c) => !c.off && list.some((m) => !m.off && m.inside === c.id))
+/** Whether there is anything to join or to take apart. */
+export function econSwitch(list: Taken[]) {
+  const live = list.filter((c) => !c.off), parts = live.filter(econPart)
+  return !!sharedEcon(list) || (live.some(econWhole) ? parts.length > 0 : parts.some((c) => /micro/i.test(c.name)) && parts.some((c) => /macro/i.test(c.name)))
+}
+export function combineEcon(list: Taken[], used: (id: Course) => boolean): Taken[] {
+  let next = list, top = list.find((c) => !c.off && econWhole(c))
+  if (!top) {
+    const gone = list.find((c) => c.off && econWhole(c))
+    if (gone) {
+      const { off: _, ...had } = gone
+      top = { ...had, added: 'back' }
+      next = list.map((c) => (c === gone ? top! : c))
+    } else {
+      next = addCourse(list, 'AP Economics', used)
+      top = { ...next.at(-1)!, added: 'new' }
+      next = [...next.slice(0, -1), top]
+    }
+  }
+  return next.map((c) => (!c.off && c.id !== top.id && econPart(c) ? { ...c, inside: top.id } : c))
+}
+/** Takes them apart. A shared class the switch made goes away again, unless something was saved under it. */
+export function separateEcon(list: Taken[], used: (id: Course) => boolean): Taken[] {
+  const tops = new Set(list.flatMap((c) => c.inside ?? []))
+  return list.flatMap((c): Taken[] => {
+    const { inside: _, second: __, added, ...rest } = c
+    if (!tops.has(c.id) || !added) return [rest]
+    if (!used(c.id)) return added === 'back' ? [{ ...rest, off: true }] : []
+    return [{ ...rest, added }] // still the switch's own, so it takes Micro's color again when combined again
+  })
+}
 
 const subjects = [['stats', /\bstat(s|istics)?\b/i], ['chem', /\bchem(istry)?\b/i], ['lit', /\b(lit(erature)?|english)\b/i], ['span', /\bspan(ish)?\b/i], ['calc', /\b(pre-?)?calc(ulus)?\b/i], ['econ', /\b(econ(omics)?|(macro|micro)(economics)?)\b/i]] as const
 /** The one subject a name belongs to: Macroeconomics and Economics are both "econ", and Home Economics or macro photography is not. */
@@ -116,13 +175,14 @@ export const subjectOf = (name: string) => { if (/\bhome econ|\b(macro|micro)[ -
 const words = (text: string) => ` ${text.toLowerCase().split(/[^\p{L}\p{M}\p{N}+#]+/u).filter((w) => w && !/^(ap|ib|honou?rs)$/.test(w)).join(' ')} `
 /** Free text from an import or an email to one of the student's courses, or null so they can choose. A course's full name wins; a typed-in course and a subject that both fit are a choice. */
 export const courseId = (text: string): Course | null => {
-  const named = courseIds.filter((id) => courseName[id].toLowerCase() === text.trim().toLowerCase())
+  const ids = [...courseIds, ...inner], homes = (found: Course[]) => [...new Set(found.map(home))]
+  const named = homes(ids.filter((id) => ownName[id].toLowerCase() === text.trim().toLowerCase()))
   if (named.length === 1) return named[0] // "AP Chemistry" is itself, even beside "Chemistry"
-  const exact = courseIds.filter((id) => words(text).trim() && words(courseName[id]) === words(text))
+  const exact = homes(ids.filter((id) => words(text).trim() && words(ownName[id]) === words(text)))
   if (exact.length === 1) return exact[0]
-  const typed = own.filter((id) => courseIds.includes(id) && words(courseName[id]).trim() && words(text).includes(words(courseName[id])))
-  const hit = subjects.filter(([id, re]) => courseIds.includes(id) && re.test(text)).map(([id]) => id)
-  const all = [...typed, ...hit]
+  const typed = own.filter((id) => ids.includes(id) && words(ownName[id]).trim() && words(text).includes(words(ownName[id])))
+  const hit = subjects.filter(([id, re]) => ids.includes(id) && re.test(text)).map(([id]) => id)
+  const all = homes([...typed, ...hit])
   return all.length === 1 ? all[0] : null
 }
 

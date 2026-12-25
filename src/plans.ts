@@ -5,7 +5,7 @@ import { spellWeeks } from './planWeeks'
 
 export type PlanDay = { day: number; next: number | null; lines: string[] } // day 0 = this Monday; `next` = the class after it
 export type Dates = { mid: number; dayFirst: boolean } // the middle of the plan's school year, and whether 9/3 is 9 March
-export type Plan = { top: string[]; days: PlanDay[]; dates: Dates; two: boolean; second: boolean; blocks: string[]; names: string[]; order: number[] } // `two`: lessons have a date for each of two blocks; `names`: what a sheet's columns are called in its lines; `order`: the class days as the text has them
+export type Plan = { top: string[]; days: PlanDay[]; dates: Dates; two: boolean; second: boolean; blocks: string[]; names: string[]; order: number[]; unread: number[] } // `unread`: dates in a table that were not taken as a class; `two`: lessons have a date for each of two blocks; `names`: what a sheet's columns are called in its lines; `order`: the class days as the text has them
 export type PlanItem = { kind: 'homework' | 'test' | 'project'; title: string; day: number; quote: string; check?: true | 'date' } // `check`: the model did not name it, or its date is a guess
 
 const MON = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\b\\.?'
@@ -206,8 +206,12 @@ function sheet(text: string, tab: boolean, block: string, own: (line: string) =>
   // "Lesson work / Homework" holds more than homework.
   const home = /homework|\bhw\b|\bhome ?(?:learning|study)|^prep$|\bnext (?:class|lesson|session|time)\b/i
   const names = head.map((h) => (home.test(h) && !h.split(/[/&+]|\band\b/i).some((s) => !home.test(s) && /\b(?:activit|class ?work|in[- ]class|topic|lesson|agenda|notes|content)/i.test(s)) ? 'HW' : h.split(' ').slice(0, 2).join(' ').replace(/(?:[\s/&–-]|\band)+$/i, '')))
+  const refused: number[] = [] // a date with more beside it than a class date has: the student is told, unless it is a day off
   const days = all.slice(top + 1).flatMap((r, row) => {
-    const exams = examPeriod(r[col], own, dates), when = exams ?? at(r[col]), early = top + 1 + row < from; if (!when && !early) return []
+    const exams = examPeriod(r[col], own, dates), when = exams ?? at(r[col]), early = top + 1 + row < from
+    const cell = when ? '' : own(r[col] ?? ''), missed = heading(cell, dates)
+    if (missed && cell.search(OFF) < 0 && r.some((c, i) => i !== col && tidy(c))) refused.push(missed.days[second ? missed.days.length - 1 : 0])
+    if (!when && !early) return []
     const lines: string[] = !when ? [] : 'lines' in when ? [...when.lines] : EXAM.test(when.rest) ? [when.rest] : []
     let given: number | null = null, last = 0
     // The date is written the plan's way.
@@ -226,7 +230,9 @@ function sheet(text: string, tab: boolean, block: string, own: (line: string) =>
   })
   // A document with commas in it also has lines that start with dates, but nothing beside them.
   const filled = days.filter((d) => d.lines.length).length // the rows of the weeks to come can still be blank
-  return filled > days.length / 2 || (tab && filled > 2 && names.filter(Boolean).length > 1) ? { ...finish(above(all.slice(0, Math.max(0, top)), own), days, blocks, second, dates), names: names.filter(Boolean) } : null
+  if (filled <= days.length / 2 && !(tab && filled > 2 && names.filter(Boolean).length > 1)) return null
+  const plan = finish(above(all.slice(0, Math.max(0, top)), own), days, blocks, second, dates), unread = [...new Set(refused)].filter((d) => !plan.order.includes(d)).sort((a, b) => a - b)
+  return { ...plan, names: names.filter(Boolean), unread }
 }
 
 const OFF = /\b(?:no (?:school|class(?:es)?|lessons?)|holidays?|day off|recess|half[ -]?term|(?:winter|spring|fall|autumn|summer|ski|tet|christmas|easter|thanksgiving|lunar new year|mid-?(?:term|year|winter)) (?:break|vacation|week)|(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]* break|snow day|(?:staff|teachers?|faculty|professional|pd)(?: [\w/]+){0,2} (?:day|workday|development|in-?service)|in-?service(?: day)?|(?:mlk|martin luther king(?:,? jr\.?)?|presidents?|labou?r|memorial|veterans?|columbus|independence|teachers?)['’]?s?['’]? day|thanksgiving|non-?(?:student|school|instructional|teaching) day|(?:schools?|campus) (?:is |are )?closed)\b/gi
@@ -255,7 +261,7 @@ const finish = (top: string[], days: { days: number[]; lines: string[] }[], bloc
   // Where every row is a week, one holiday does not take the week away.
   const weekly = list.length > 2 && list.slice(1).filter((d, i) => d.day - list[i].day >= 7).length > list.length / 2
   const off = (lines: string[]) => noSchool(lines) && !(weekly && /\bday\b/i.test(lines.join(' ')) && !/\bno (?:school|class|lesson)|break/i.test(lines.join(' ')))
-  return { top, dates, blocks, second, names: [], order: [...byDay.keys()], two: days.filter((d) => d.days.length > 1).length > days.length / 3, days: list.map((d, i) => ({ ...d, next: list.slice(i + 1).find((x) => !off(x.lines))?.day ?? null })) }
+  return { top, dates, blocks, second, names: [], unread: [], order: [...byDay.keys()], two: days.filter((d) => d.days.length > 1).length > days.length / 3, days: list.map((d, i) => ({ ...d, next: list.slice(i + 1).find((x) => !off(x.lines))?.day ?? null })) }
 }
 
 /** Cuts a plan into its days, or null if it holds no dates. `column` is a date column of a sheet, or "2" for the second date of "Dec 8/9"; `block` is the student's, from PowerSchool. */

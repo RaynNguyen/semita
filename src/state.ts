@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import { dayOf, deadlines, demoWeek, given, isoOf, LAST_DATE_DAY, mastery, ME, setCourses } from './data'
+import { dayOf, deadlines, demoWeek, given, isoOf, LAST_DATE_DAY, mastery, ME, setCourses, setHours } from './data'
 import { ACCOUNT, REAL } from './mode'
 import { rollWeek, starterWeek } from './mine'
+import { catchUp } from './busy'
 import { demoTopics } from './demoTopics'
 import { deleteAll, importAll, key, load, save, type Snapshot } from './store'
 
@@ -20,15 +21,31 @@ const demo = (): Snapshot => ACCOUNT ? {
 let error: string | null = null
 let state = demo()
 const listeners = new Set<() => void>()
-const emit = () => { setCourses(state.courses); listeners.forEach((f) => f()) }
+/** The planner reads courses and study hours from data.ts, so they follow every change of the save. */
+const apply = () => { setCourses(state.courses); setHours(state) }
+const emit = () => { apply(); listeners.forEach((f) => f()) }
 const attempt = (f: () => void) => { try { f(); error = null } catch (e) { error = e instanceof Error ? e.message : String(e) } }
 /** Moves a save from an earlier week on to this one. An account does it after reading the newest save, or each device would roll its own copy. */
-export function roll() {
+export function roll(newest = true) {
+  let caught = false
   attempt(() => {
     const weeks = REAL && state.weekStart ? Math.round(-dayOf(state.weekStart) / 7) : 0
+    apply() // the roll plans with the saved hours
     if (weeks > 0) { state = { ...rollWeek(state, weeks), weekStart: isoOf(0) }; save(state) }
   })
+  // Missed work moves before the page shows. A failure leaves the week as it was.
+  // An old copy is never rearranged: `newest` is false when an account could not read the newest save.
+  if (REAL && newest) try {
+    const patch = catchUp(state)
+    if (patch) {
+      const next = { ...state, ...patch }
+      save(next) // first, so a failed save changes nothing
+      state = next
+      caught = true
+    }
+  } catch (e) { error = e instanceof Error ? e.message : String(e) }
   emit()
+  return caught
 }
 attempt(() => {
   const saved = load()
@@ -36,7 +53,7 @@ attempt(() => {
   if (ME && !saved) save(state) // or a reload would plan the first week again and hide what was missed
 })
 if (!ACCOUNT) roll()
-setCourses(state.courses)
+apply()
 // Another window saved: take its version, so this one cannot write old data over it.
 globalThis.addEventListener?.('storage', (e) => { if (e.key === key || e.key === null) { attempt(() => { state = load() ?? demo() }); emit() } })
 

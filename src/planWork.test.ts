@@ -3,7 +3,7 @@ import { nextTest } from './progress'
 import { testKind } from './due'
 import { PLAN_INPUT } from './planPrompt'
 import { brief, readPlan, takeLabels, type PlanItem } from './plans'
-import { addPlan, keepPlan, lessonsOn, newWork } from './planWork'
+import { addPlan, bestPiece, checkPlan, keepPlan, lastClass, lessonsOn, markPlan, newWork, stalePlans, sumOf, type ClassPlan } from './planWork'
 import { rollWeek } from './mine'
 import { exportAll, importAll, load, save, type Snapshot } from './store'
 
@@ -150,4 +150,40 @@ test('a quiz and a sheet about the same thing on one day are both offered', () =
   expect(newWork(empty, 'lit', [item(9, 'Colour code sheet', 'project'), item(9, 'Quiz: Colour codes')]).map((x) => x.title)).toEqual(['Colour code sheet', 'Quiz: Colour codes'])
   const saved = reads(empty, [item(9, 'Colour code sheet', 'project')]).take()
   expect(newWork(saved, 'lit', [item(9, 'Colour code sheet', 'project'), item(9, 'Quiz: Colour codes')]).map((x) => x.title)).toEqual(['Quiz: Colour codes'])
+})
+
+// The demo clock's today is Monday Jan 11.
+const table = (...rows: string[][]) => [['Date', 'Class', 'Homework'], ...rows].map((r) => r.join('\t')).join('\n')
+const ahead = table(['Jan 12', 'Rivers', 'Draw a river'], ['Jan 14', 'Lakes']), over = table(['Jan 5', 'Rivers'], ['Jan 7', 'Lakes'])
+const unreadAhead = table(['Jan 5', 'Rivers'], ['Jan 6', 'Hills'], ['Jan 7', 'Lakes'], ['Jan 18 visit to the pottery studio', 'Clay'])
+const plan = (more: Partial<ClassPlan> = {}): ClassPlan => ({ read: 1, link: 'https://x.example/p', lessons: [], work: [], ...more })
+test('a check says no change only for the very text that was saved', () => {
+  expect(checkPlan(ahead, plan({ sum: sumOf(ahead) }), '')).toEqual({ is: 'same' })
+  expect(checkPlan(ahead + '\nJan 19\tHills', plan({ sum: sumOf(ahead) }), '')).toEqual({ is: 'changed' })
+  expect(checkPlan(ahead, plan(), '')).toEqual({ is: 'changed' }) // saved before plans had a fingerprint
+  expect(sumOf('a\r\nb')).toBe(sumOf('a\nb'))
+})
+test('a check says a plan with no class ahead has ended, whatever was saved, unless dates ahead were not read', () => {
+  expect(checkPlan(over, plan(), '')).toEqual({ is: 'ended', last: -4 })
+  expect(checkPlan(unreadAhead, plan({ sum: sumOf(unreadAhead) }), '')).toEqual({ is: 'unread', unread: [7] })
+})
+test('the last class is saved only while it is ahead and no later date went unread', () => {
+  expect(lastClass(readPlan(ahead)!)).toBe('2027-01-14')
+  expect(lastClass(readPlan(over)!)).toBeUndefined()
+  expect(lastClass({ ...readPlan(ahead)!, unread: [7] })).toBeUndefined()
+})
+test('the tab with classes ahead is the piece that is read', () => {
+  expect(bestPiece([{ text: over }, { text: ahead, tab: 'B' }], '', '').tab).toBe('B')
+})
+const econ = { courses: [{ id: 'c1' as const, name: 'AP Economics' }, { id: 'c2' as const, name: 'AP Microeconomics', inside: 'c1' as const }], plans: { c2: plan() } }
+test('a check is saved on the plan that was read, also one saved under Micro', () => {
+  const state = { ...empty, ...econ }
+  expect(markPlan(state, 'c1', 'https://x.example/p', { read: 9 }).plans).toEqual({ c2: plan({ read: 9 }) })
+  expect(markPlan(state, 'c1', 'https://x.example/other', { read: 9 })).toEqual({}) // the link was changed while Google answered
+})
+test('a linked plan read over 7 days ago is due for a check', () => {
+  const week = 7 * 864e5, state = { ...empty, plans: { lit: plan({ read: 0 }), chem: plan({ read: 0, link: undefined }), span: plan({ read: 2 }) } }
+  expect(stalePlans(state, ['lit', 'chem', 'span', 'calc'], week + 1)).toEqual(['lit'])
+  expect(stalePlans(state, ['lit'], week)).toEqual([])
+  expect(stalePlans({ ...empty, ...econ }, ['c1'], week + 2)).toEqual(['c1'])
 })

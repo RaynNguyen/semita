@@ -5,6 +5,7 @@ import { drillTopics } from './drills'
 import { DAYS, fmtTime } from './data'
 import { REAL } from './mode'
 import { Question } from './Notes'
+import { bankTopics } from './questions'
 import { getState, update, useStudy } from './state'
 import { answerTopic, discardQuestion, keyOf, linkTo, markKnown, newNumbers, plannedFor, saveTopic, statusOf, topicOfSkill, topicsOf, type Topic, type Unit, type Video } from './topics'
 import { card, primary, quiet, small, title } from './ui'
@@ -50,7 +51,7 @@ export function TopicQuestions({ ap, topic, again, more }: { ap: string; topic: 
   if (!questions.length) return null
   return (
     <section aria-label="Questions" className="mx-auto mt-10 max-w-[720px] scroll-mt-6 phone:mt-6">
-      <ol className="space-y-6">{questions.map((q, i) => <Question key={`${round}/${q.prompt}`} q={q} n={i + 1} discard={() => update(discardQuestion(getState(), key, i))}
+      <ol className="space-y-6">{questions.map((q, i) => <Question key={`${round}/${q.ref}/${q.prompt}`} q={q} n={i + 1} discard={() => update(discardQuestion(getState(), key, i))}
         onCheck={(right) => update(answerTopic(getState(), key, i, right))} again={again} />)}</ol>
       <div className="mt-6 flex items-center justify-between gap-3 text-sm text-muted phone:flex-wrap"><p role="status" className="tnum">{questions.filter((q) => q.right).length} right of {questions.filter((q) => q.at).length} answered{card && session && ` · Back ${DAYS[session.day]} ${fmtTime(session.start)}`}</p>
         {questions.every((q) => q.at) && <span className="flex gap-2"><button onClick={() => setRound(round + 1)} className={small}>Try them again</button>{more}</span>}</div>
@@ -90,7 +91,8 @@ export function TopicPage({ ap, unit, topic, video }: { ap: string; unit: Unit; 
       </div>
       <Player videos={topic.videos} start={video}>
         {drillTopics.includes(key) && <button onClick={practise} className={primary}>{questions[0]?.by === 'code' ? 'New numbers' : 'Practice questions'}</button>}
-        {!REAL && key === topicOfSkill('SE') && <a href="#practice/review" className={`${quiet} phone:flex phone:min-h-11 phone:items-center`}>Practise standard error</a>}
+        {bankTopics.has(key) && !drillTopics.includes(key) && !questions.some((q) => q.bank) && <a href={`#practice/${encodeURIComponent(ap)}/${topic.n}`} className={`${primary} text-center phone:flex phone:min-h-11 phone:items-center`}>Practice questions</a>}
+        {!REAL && key === topicOfSkill('SE') && <a href="#practice/review" className={`${quiet} phone:flex phone:min-h-11 phone:items-center`}>Practice standard error</a>}
       </Player>
       {notes.trim() && (
         <section aria-label="Your notes" className={`${card} mt-6 p-5 phone:mt-4 phone:p-4`}>

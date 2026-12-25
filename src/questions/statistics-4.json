@@ -1,0 +1,39 @@
+[
+ {
+  "id": "openintro-3-17",
+  "topic": "Statistics 4.3",
+  "ask": "Waiting at an ER, Part I. A hospital administrator hoping to improve wait times decides to estimate the average emergency room waiting time at her hospital. She collects a simple random sample of 64 patients and determines the time (in minutes) between when they checked in to the ER until they were first seen by a doctor. A 95% confidence interval based on this sample is (128 minutes, 147 minutes), which is based on the normal model for the mean. Determine whether the following statements are true or false, and explain your reasoning.\n(a) We are 95% confident that the average waiting time of these 64 emergency room patients is between 128 and 147 minutes.\n(b) We are 95% confident that the average waiting time of all patients at this hospital’s emergency room is between 128 and 147 minutes.\n(c) 95% of random samples have a sample mean between 128 and 147 minutes.\n(d) A 99% confidence interval would be narrower than the 95% confidence interval since we need to be more sure of our estimate.\n(e) The margin of error is 9.5 and the sample mean is 137.5.\n(f) In order to decrease the margin of error of a 95% confidence interval to half of what it is now, we would need to double the sample size.",
+  "answer": "(a) False. Inference is made on the population parameter, not the point estimate. The point estimate is always in the confidence interval. (b) True. (c) False. The confidence interval is not about a sample mean. (d) False. To be more confident that we capture the parameter, we need a wider interval. Think about needing a bigger net to be more sure of catching a fish in a murky lake. (e) True. Optional explanation: This is true since the normal model was used to model the sample mean. The margin of error is half the width of the interval, and the sample mean is the midpoint of the interval. (f) False. In the calculation of the standard error, we divide the standard deviation by the square root of the sample size. To cut the SE (or margin of error) in half, we would need to sample 2² = 4 times the number of people in the initial sample.",
+  "src": "openintro",
+  "ref": "Exercise 3.17",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/confidence_intervals_for_a_population_proportion.tex"
+ },
+ {
+  "id": "openintro-4-21",
+  "topic": "Statistics 4.4",
+  "ask": "Sample size and pairing. Determine if the following statement is true or false, and if false, explain your reasoning: If comparing means of two groups with equal sample sizes, always use a paired test.",
+  "answer": "False. While it is true that paired analysis requires equal sample sizes, only having the equal sample sizes isn’t, on its own, sufficient for doing a paired test. Paired tests require that there be a special correspondence between each pair of observations in the two groups.",
+  "src": "openintro",
+  "ref": "Exercise 4.21",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_means/TeX/confidence_intervals_for_a_population_mean_with_the_t-distribution.tex"
+ },
+ {
+  "id": "openintro-4-37",
+  "topic": "Statistics 4.4",
+  "ask": "Air quality. Air quality measurements were collected in a random sample of 25 country capitals in 2013, and then again in the same cities in 2014. We would like to use these data to compare average air quality between the two years. Should we use a paired or non-paired test? Explain your reasoning.",
+  "answer": "Paired, data are recorded in the same cities at two different time points. The air quality in a city at one point is not independent of the air quality in the same city at another time point.",
+  "src": "openintro",
+  "ref": "Exercise 4.37",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_means/TeX/confidence_intervals_for_a_difference_in_population_means.tex"
+ },
+ {
+  "id": "openintro-4-43",
+  "topic": "Statistics 4.10",
+  "ask": "Gaming and distracted eating, Part I. A group of researchers are interested in the possible effects of distracting stimuli during eating, such as an increase or decrease in the amount of food consumption. To test this hypothesis, they monitored food intake for a group of 44 patients who were randomized into two equal groups. The treatment group ate lunch while playing solitaire, and the control group ate lunch without any added distractions. Patients in the treatment group ate 52.1 grams of biscuits, with a standard deviation of 45.1 grams, and patients in the control group ate 27.1 grams of biscuits, with a standard deviation of 26.4 grams. Do these data provide convincing evidence that the average food intake (measured in amount of biscuits consumed) is different for the patients in the treatment group? Assume that conditions for inference are satisfied.",
+  "answer": "H₀: μ_T = μ_C. H_A: μ_T ≠ μ_C. T = 2.24, df = 21 → p-value = 0.036. Since p-value < 0.05, reject H₀. The data provide strong evidence that the average food consumption by the patients in the treatment and control groups are different. Furthermore, the data indicate patients in the distracted eating (treatment) group consume more food than patients in the control group.",
+  "src": "openintro",
+  "ref": "Exercise 4.43",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_means/TeX/hypothesis_testing_for_a_difference_in_population_means.tex",
+  "edited": true
+ }
+]

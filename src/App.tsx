@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, CalendarDays, Ellipsis, ListChecks, House, Link2, Lock, Mail, Moon, NotebookText, PencilLine, SlidersHorizontal, Sun } from 'lucide-react'
+import { BookOpen, CalendarDays, ClipboardList, Ellipsis, ListChecks, House, Link2, Lock, Mail, Moon, NotebookText, PencilLine, SlidersHorizontal, Sun } from 'lucide-react'
 import { Dashboard } from './Dashboard'
 import { Planner } from './Planner'
 import { Practice } from './Practice'
@@ -9,6 +9,8 @@ import { Notes } from './Notes'
 import { Settings } from './Settings'
 import { Connections } from './Connections'
 import { Classes } from './Classes'
+import { DailyPlans } from './DailyPlans'
+import { Notice } from './Notice'
 import { Logo } from './Logo'
 import { Homework } from './Homework'
 import { Account } from './Account'
@@ -23,15 +25,17 @@ import { usePhone } from './phone'
 import { setTheme, useDark } from './theme'
 import { float } from './ui'
 
-const screens = ['today', 'plan', 'homework', 'classes', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup', 'privacy'] as const
+const screens = ['today', 'plan', 'homework', 'classes', 'plans', 'practice', 'inbox', 'notes', 'connections', 'settings', 'setup', 'privacy'] as const
 export type Screen = (typeof screens)[number]
-const screenOf = (path: string) => screens.find((s) => s === path.split('/')[0]) ?? 'today'
+// The page was once under Classes, and saved links still say so.
+const screenOf = (path: string) => (/^classes\/plans(\/|$)/.test(path) ? 'plans' : screens.find((s) => s === path.split('/')[0]) ?? 'today')
 const current = () => screenOf(location.hash.slice(1))
 const all = [
   { id: 'today', label: 'Today', icon: House },
   { id: 'plan', label: 'Plan', icon: CalendarDays },
   { id: 'homework', label: 'Homework', icon: ListChecks },
   { id: 'classes', label: 'Classes', icon: BookOpen },
+  { id: 'plans', label: 'Daily plans', icon: ClipboardList },
   { id: 'practice', label: 'Practice', icon: PencilLine },
   { id: 'inbox', label: 'Inbox', icon: Mail },
   { id: 'notes', label: 'Notes', icon: NotebookText },
@@ -90,7 +94,7 @@ export default function App() {
           <div className="-my-1 -mr-3 flex items-center gap-1">{!REAL && <p className="text-xs text-muted">Made-up student: Linh</p>}{SIGN_IN && !ACCOUNT && <button onClick={() => void signIn()} className="min-h-11 px-1.5 text-sm font-medium text-accent">Sign in</button>}<ThemeButton /></div>
         </header>
       )}
-      <aside className="flex w-[232px] shrink-0 flex-col border-r border-line bg-surface px-4 py-6 phone:hidden">
+      <aside className="flex w-[232px] shrink-0 flex-col overflow-y-auto border-r border-line bg-surface px-4 py-6 phone:hidden">
         <div className="flex items-center justify-between pl-2"><Logo size={24} /><ThemeButton /></div>
         {!REAL && <p className="mt-3 px-2 text-xs text-muted">Made-up student: Linh</p>}
         <nav className="mt-8 flex flex-1 flex-col gap-1">
@@ -105,13 +109,16 @@ export default function App() {
         <p className="mt-3 flex gap-2.5 border-t border-line px-2.5 pt-4 text-xs text-muted"><Lock size={17} strokeWidth={1.75} className="shrink-0" /> {ACCOUNT ? 'Other students cannot open your saved week.' : 'Your school data stays on this device.'}</p>
       </aside>
       <main key={path} ref={main} tabIndex={-1} className="relative flex-1 overflow-auto outline-none phone:min-h-0">{/* relative: hidden screen-reader lines stay inside this scrolling area instead of making the whole page taller */}
-        {storageError && <p role="alert" className="bg-miss-wash px-8 py-2 text-sm text-miss phone:px-4">{storageError} Changes are not being saved.</p>}
+        {storageError && <div className="bg-miss-wash px-8 py-2 phone:px-4">{/Semita save/.test(storageError)
+          ? <Notice bad happened="Semita could not open what this browser saved." means="The saved copy is left as it is. Changes made now are not saved." now="Reload the page. If this stays, open Settings and import a backup." why={`${storageError} An old tab or a damaged file can cause this. Reload old tabs after Semita updates.`} />
+          : <Notice bad happened="This browser is not saving." means="Changes made now are lost when the tab closes." now="Leave private browsing or free some space, then reload." why={`${storageError} A private window or a full disk can stop a browser from saving. Use a normal window with free space.`} />}</div>}
         {screen === 'today' && <Dashboard go={go} />}
         {screen === 'plan' && <Planner />}
         {screen === 'homework' && <Homework />}
         {screen === 'inbox' && (ACCOUNT ? <Homework /> : <Inbox />)}
         {screen === 'notes' && (ACCOUNT ? <Homework /> : <Notes />)}
         {screen === 'classes' && <Classes path={path.split('/').slice(1)} />}
+        {screen === 'plans' && <DailyPlans />}
         {screen === 'connections' && <Connections />}
         {screen === 'settings' && <Settings />}
         {screen === 'privacy' && <Privacy />}

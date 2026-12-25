@@ -1,12 +1,13 @@
 import { ArrowRight, Check, Play } from 'lucide-react'
-import { useState } from 'react'
-import { missSession } from './busy'
-import { CLOCK as minute, courseName, DAY_LIMIT, dayMinutes, DAYS, dot, fmtDur, fmtTime, GOAL, ME, NOW, TODAY, tone, dateOf } from './data'
+import { useRef, useState } from 'react'
+import { caughtUpCount, missSession, undoCatchUp } from './busy'
+import { CLOCK as minute, courseName, DAY_LIMIT, dayMinutes, DAYS, dot, fmtDur, fmtTime, GOAL, home, ME, NOW, TODAY, tone, dateOf } from './data'
 import { ACCOUNT, REAL } from './mode'
 import { catchUpOrder, isDone, nextTest, practiceSkill, sessionAnswers, skillName, totalFor } from './progress'
 import { update, useStudy } from './state'
-import { sessionOf, testKind } from './due'
+import { kindOf, sessionOf } from './due'
 import { lessonsOn } from './planWork'
+import { PlanReminder } from './PlanReminder'
 import { classes, firstStep, keyOf, knownIn, linkTo, topicOfSkill, topicsOf } from './topics'
 import { card, primary, quiet, title } from './ui'
 
@@ -15,6 +16,8 @@ const date = NOW.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long',
 export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void }) {
   const state = useStudy()
   const { plan, blocked, testDay } = state
+  const moved = caughtUpCount(state) // missed work moved when the page opened
+  const heading = useRef<HTMLHeadingElement>(null)
   const today = plan.filter((s) => s.day === TODAY).sort((a, b) => a.start - b.start)
   const next = plan.filter((s) => !isDone(state, s) && (s.day > TODAY || (s.day === TODAY && s.start + s.dur > minute)))
     .sort((a, b) => a.day - b.day || a.start - b.start)[0]
@@ -26,7 +29,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
   const testOn = ACCOUNT ? test?.day ?? Infinity : testDay
   const left = testOn - TODAY
   const testCourse = test?.course ?? 'stats'
-  const forTest = plan.filter((x) => x.course === testCourse && x.day >= TODAY && !isDone(state, x)).reduce((sum, x) => sum + x.dur, 0)
+  const forTest = plan.filter((x) => home(x.course) === home(testCourse) && x.day >= TODAY && !isDone(state, x)).reduce((sum, x) => sum + x.dur, 0)
   // An account has no skill percentages yet: it shows how much of each AP class it knows.
   const known = (ap: string) => { const keys = topicsOf(ap).map((t) => keyOf(ap, t.n)); return knownIn(state, keys) / keys.length }
   const skills: [string, number | undefined][] = ACCOUNT ? classes(state).filter((ap) => topicsOf(ap).length).map((ap) => [`AP ${ap}`, known(ap)]) : ME ? ME.skills.map((k) => [k, state.mastery[k]]) : Object.entries(state.mastery)
@@ -42,7 +45,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
   // A session planned by skill, from an imported week, opens that skill's topic.
   const topic = next?.topic ?? (ACCOUNT && next?.skill ? topicOfSkill(next.skill) : undefined)
   const step = firstStep(state)
-  const due = REAL ? state.deadlines.filter((d) => !d.done && d.day <= TODAY && !testKind(d) && !sessionOf(state, d)).sort((a, b) => a.day - b.day) : []
+  const due = REAL ? state.deadlines.filter((d) => !d.done && d.day <= TODAY && kindOf(d) !== 'test' && !sessionOf(state, d)).sort((a, b) => a.day - b.day) : []
   const nextDay = minute >= 910 ? 1 : 0, lessons = lessonsOn(state, TODAY + nextDay) // after school, tomorrow's classes matter
   const testChip = <span className="shrink-0 rounded bg-miss-wash px-1 py-0.5 text-xs leading-none font-medium text-miss">Test</span>
 
@@ -50,12 +53,23 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
     <div className="flex min-h-full flex-col px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <div className="flex items-center justify-between gap-6 phone:flex-wrap phone:gap-3">
         <div>
-          <h1 className={title}>{date}</h1>
+          <h1 ref={heading} tabIndex={-1} className={`${title} outline-none`}>{date}</h1>
           <p className="tnum mt-1 text-sm text-muted">{today.length ? `${today.length} session${today.length === 1 ? '' : 's'} today · ${week[TODAY]} min` : 'No sessions today'}</p>
         </div>
         {!(ACCOUNT && !plan.length) && <p className="flex items-center gap-4 text-sm text-muted phone:w-full phone:justify-between">Lost an evening? Your week can move.
           <a href="#plan/busy" className={`${quiet} shrink-0 text-ink phone:flex phone:min-h-11 phone:items-center`}>I’m busy…</a></p>}
       </div>
+
+      <div role="status">
+        {moved > 0 && (
+          <p className="tnum mt-4 flex flex-wrap items-center gap-x-3 text-sm">
+            {moved === 1 ? '1 missed session moved to a free time.' : `${moved} missed sessions moved to free times.`}
+            <button onClick={() => { const back = undoCatchUp(state); if (back) { heading.current?.focus(); update(back) } }} className={`${quiet} phone:min-h-11`}>Undo</button>
+          </p>
+        )}
+      </div>
+
+      <PlanReminder />
 
       {lessons.length > 0 && (
         <section aria-label="In class" className="mt-5 text-sm"><h2 className="text-muted">In class {nextDay ? 'tomorrow' : 'today'}</h2>

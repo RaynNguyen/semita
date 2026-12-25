@@ -1,0 +1,149 @@
+[
+ {
+  "id": "nysed-chem-625-40",
+  "topic": "Chemistry 9.1",
+  "ask": "At standard pressure, which 10.0-gram sample of nitrogen has the greatest entropy?",
+  "choices": [
+   "nitrogen at 30. K",
+   "nitrogen at 50. K",
+   "nitrogen at 70. K",
+   "nitrogen at 90. K"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "June 2025, question 40",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-106",
+  "topic": "Chemistry 9.1",
+  "ask": "List the following in order of decreasing molar entropy at 298 K. Ne(g), H₂O(l), CO₂(g), N₂(g)",
+  "choices": [
+   "Ne(g) > CO₂(g) > N₂(g) > H₂O(l)",
+   "CO₂(g) > N₂(g) > Ne(g) > H₂O(l)",
+   "CO₂(g) > Ne(g) > N₂(g) > H₂O(l)",
+   "H₂O(l) > N₂(g) > Ne(g) > CO₂(g)",
+   "Ne(g) > N₂(g) > CO₂(g) > H₂O(l)"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 106",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-107",
+  "topic": "Chemistry 9.1",
+  "ask": "Which of the following reactions leads to a decrease in entropy of the system?",
+  "choices": [
+   "PCl₅(s) → PCl₃(l) + Cl₂(g)",
+   "2H₂O(liq) → 2H₂(g) + O₂(g)",
+   "2NO₂(g) → N₂O₄(g)",
+   "C₆H₁₂O₆(s) + 6O₂(g) → 6CO₂(g) + 6H₂O(l)",
+   "C(s) + H₂O(g) → CO(g) + H₂(g)"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 107",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-108",
+  "topic": "Chemistry 9.1",
+  "ask": "Which of these reactions would have the largest increase in entropy?",
+  "choices": [
+   "CH₃OH (l) → CH₃OH (g)",
+   "2 NO₂(g) → N₂O₄ (g)",
+   "Ag⁺(aq) + Cl⁻(aq) → AgCl (s)",
+   "2 NO (g) → N₂(g) + O₂(g)"
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 108",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-109",
+  "topic": "Chemistry 9.1",
+  "ask": "Which element is expected to have the highest standard molar entropy?",
+  "choices": [
+   "Xe",
+   "Kr",
+   "Ar",
+   "He"
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 109",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-114",
+  "topic": "Chemistry 9.5",
+  "ask": "If ΔG° is negative for a reaction, then",
+  "choices": [
+   "K < 0",
+   "K = 0",
+   "K is between 0 and 1",
+   "K > 1",
+   "None of these options are correct"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 114",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-125-27",
+  "topic": "Chemistry 9.8",
+  "ask": "Which statement identifies where oxidation and reduction occur in an electrochemical cell?",
+  "choices": [
+   "Both oxidation and reduction occur at the anode.",
+   "Both oxidation and reduction occur at the cathode.",
+   "Oxidation occurs at the anode and reduction occurs at the cathode.",
+   "Oxidation occurs at the cathode and reduction occurs at the anode."
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "January 2025, question 27",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-626-25",
+  "topic": "Chemistry 9.8",
+  "ask": "Which statement describes the energy conversion that occurs in an operating voltaic cell?",
+  "choices": [
+   "Chemical energy is converted to electrical energy.",
+   "Electrical energy is converted to chemical energy.",
+   "Chemical energy is converted to nuclear energy.",
+   "Nuclear energy is converted to chemical energy."
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "June 2026, question 25",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-272",
+  "topic": "Chemistry 9.10",
+  "ask": "You prepare a concentration cell to measure the concentration of Cu²⁺ in a test sample. Copper wires are used to connect a 0.100 M Cu²⁺ solution in the anode position and the test sample in the cathode position as shown by the cell notation\nCu(s) | Cu²⁺ (aq, 0.100 M) || Cu²⁺ (aq, ? M) | Cu (s)\nIf the concentration cell produces a voltage of 0.016 V at 25°C, what is the concentration of Cu²⁺ in the test sample?\nExpress your answer with units of M.",
+  "answer": "0.347 M",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 272",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-618-24",
+  "topic": "Chemistry 9.7",
+  "ask": "Which process requires energy to decompose a substance?",
+  "choices": [
+   "electrolysis",
+   "neutralization",
+   "sublimation",
+   "synthesis"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "June 2018, question 24",
+  "url": "https://www.nysedregents.org/chemistry/"
+ }
+]

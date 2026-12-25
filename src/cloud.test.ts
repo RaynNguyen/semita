@@ -479,3 +479,56 @@ test('a conflict settled in one tab ends in the other', async () => {
   await vi.advanceTimersByTimeAsync(100)
   expect(two.getState().at).toBe('saved')
 })
+
+// Missed work moved on opening: a change the student did not type, which still has to reach the other device.
+const catching = (c: ReturnType<typeof computer>, day: { n: number }) => {
+  c.device.week.roll = (newest = true) => {
+    const raw = c.device.week.read()
+    if (!newest || !raw || JSON.parse(raw).caughtUp === day.n) return false
+    c.put({ ...JSON.parse(raw), caughtUp: day.n })
+    return true
+  }
+  return c
+}
+
+test('what was caught up on opening is sent, and the second device takes it without doing it again', async () => {
+  const db = server(), day = { n: 1 }, laptop = computer(db), phone = computer(db)
+  const a = await open(laptop)
+  laptop.edit('x'); await a.flush()
+  await open(phone)
+  catching(laptop, day); catching(phone, day)
+  day.n = 2
+  await open(laptop); await vi.advanceTimersByTimeAsync(0)
+  expect(db.rows.get('a')!.data).toMatchObject({ caughtUp: 2, items: ['x'] })
+  const b = await open(phone)
+  expect(phone.net.writes).toBe(0)
+  expect(b.getState().at).toBe('saved')
+  expect(JSON.parse(phone.device.week.read()!).caughtUp).toBe(2)
+})
+
+test('a copy taken from another device and caught up here is sent', async () => {
+  const db = server(), day = { n: 2 }, laptop = computer(db), phone = computer(db)
+  const a = await open(laptop)
+  await open(phone)
+  laptop.edit('x'); await a.flush()
+  catching(phone, day)
+  const b = await open(phone); await vi.advanceTimersByTimeAsync(0)
+  expect(db.rows.get('a')!.data).toMatchObject({ caughtUp: 2, items: ['x'] })
+  expect(b.getState().at).toBe('saved')
+})
+
+test('a copy that could not be checked is not rearranged, so the newer week wins without a question', async () => {
+  const db = server(), day = { n: 1 }, laptop = computer(db), phone = computer(db)
+  const a = await open(laptop)
+  await open(phone)
+  laptop.edit('x'); await a.flush()
+  catching(phone, day)
+  day.n = 2
+  phone.net.online = false
+  const b = await open(phone)
+  phone.net.online = true
+  await b.sync(true); await vi.advanceTimersByTimeAsync(0)
+  expect(b.getState().at).toBe('saved')
+  expect(phone.items()).toEqual(['x'])
+  expect(db.items()).toEqual(['x'])
+})

@@ -285,3 +285,21 @@ test('going over an exam is no test', () => {
   for (const verb of ['Go over', 'Going over', 'Go through', 'Going through']) expect(offered(`${verb} the exam booklets`), verb).toEqual([])
   expect(offered('Hand in the exam booklets')).toEqual(['test'])
 })
+
+const table = (...rows: string[]) => ['Date\tLesson', ...rows].join('\n')
+const RIVERS = ['Jan 11\tRivers', 'Jan 13\tLakes', 'Jan 15\tHills']
+const unreadOf = (text: string) => readPlan(text)!.unread.map((d) => isoOf(d))
+
+test('a row whose date was not taken as a class is listed, once and in order', () => {
+  const text = table(...RIVERS, 'Jan 20 walk along the harbour wall\tBoats', 'Jan 18 visit to the pottery studio\tClay', 'Jan 20 packing up the pottery wheels\tNets')
+  expect(readPlan(text)!.days).toHaveLength(3)
+  expect(unreadOf(text)).toEqual(['2027-01-18', '2027-01-20'])
+})
+
+test('a day off, a row with nothing else and a date that is a class anyway are not listed', () => {
+  expect(unreadOf(table(...RIVERS, 'Jan 18 no school while the roof is repaired\tStay home', 'Jan 19 walk along the harbour wall\t', 'Jan 13 visit to the pottery studio\tClay'))).toEqual([])
+})
+
+test('only tables list unread dates', () => {
+  expect(unreadOf('Jan 11\nRivers\nJan 13\nLakes\nJan 15 walk along the harbour wall\nBoats')).toEqual([])
+})

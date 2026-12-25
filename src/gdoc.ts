@@ -102,6 +102,11 @@ async function texts(file: GFile, t: string): Promise<Piece[] | null> {
   return got && (got.valueRanges ?? []).map((r, i) => ({ text: tsv(r.values ?? []), tab: tabs.length > 1 ? tabs[i].title : undefined })).filter((p) => p.text)
 }
 
+/** Google's leave for this hour. Its window opens at most once, so call it from a click, and once for all the files that click reads. */
+export const permit = async () => (await warm(), token())
+/** A linked plan read again, with the leave `permit` gave. Google's file window never opens. null: the student has to press Read from Google on this one first. */
+export const readSaved = (file: GFile, t: string): Promise<Piece[] | null> => texts(file, t)
+
 /** The plan's text: one piece for a document, one for each tab of a sheet. Call it from a click, because Google's window opens. `stale` says the form no longer wants this read. */
 export async function readFile(file: GFile, stale = () => false): Promise<Piece[]> {
   await warm()

@@ -1,0 +1,360 @@
+[
+ {
+  "id": "ontario-07-39",
+  "topic": "Macroeconomics 4.1",
+  "ask": "The interest rate is the",
+  "choices": [
+   "price of a bond.",
+   "opportunity cost of holding bonds.",
+   "opportunity cost of holding money.",
+   "price of a central bank asset.",
+   "stock market rate of return."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 07, question 2",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-41",
+  "topic": "Macroeconomics 4.1",
+  "ask": "When the price of a bond rises, the",
+  "choices": [
+   "interest rate falls.",
+   "interest rate rises.",
+   "reserve requirements increase.",
+   "reserve requirements decrease.",
+   "demand for a bond decreases."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 07, question 4",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-47",
+  "topic": "Macroeconomics 4.1",
+  "ask": "The asset with the most liquidity is",
+  "choices": [
+   "money.",
+   "bonds.",
+   "stocks.",
+   "real estate.",
+   "commodities."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 07, question 10",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-51",
+  "topic": "Macroeconomics 4.1",
+  "ask": "When the interest rate increases, the bondholders receive ____________ payments from a bond and can sell the bond for ____________ money.",
+  "choices": [
+   "higher; more",
+   "higher; less",
+   "lower; more",
+   "lower; less",
+   "the same; less"
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 07, question 14",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-07-1",
+  "topic": "Macroeconomics 4.3",
+  "ask": "Nour is looking online at the price of concert tickets to see if she can afford them. What function of money does this describe?",
+  "choices": [
+   "Medium of exchange",
+   "Store of value",
+   "Unit of account",
+   "Velocity",
+   "Elasticity"
+  ],
+  "right": 2,
+  "why": "She wants to know the value of the tickets in money to measure their relative worth.",
+  "src": "ontario",
+  "ref": "Chapter 07, question 1",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-2",
+  "topic": "Macroeconomics 4.3",
+  "ask": "Hala pays $400 to fly to Montreal. What function of money does this describe?",
+  "choices": [
+   "Medium of exchange",
+   "Store of value",
+   "Unit of account",
+   "Velocity",
+   "Elasticity"
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 07, question 2",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-6",
+  "topic": "Macroeconomics 4.3",
+  "ask": "Bình deposits $500 in a savings account. What function of money does this describe?",
+  "choices": [
+   "Medium of exchange",
+   "Store of value",
+   "Unit of account",
+   "Velocity",
+   "Elasticity"
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 07, question 6",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-7",
+  "topic": "Macroeconomics 4.3",
+  "ask": "Money solves the problem of the",
+  "choices": [
+   "multiplier effect.",
+   "double coincidence of wants.",
+   "farmer’s dilemma",
+   "government services provision.",
+   "none of the other answers is correct."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 07, question 7",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-30",
+  "topic": "Macroeconomics 4.3",
+  "ask": "The broadest definition of money is",
+  "choices": [
+   "monetary base",
+   "M2",
+   "money in circulation",
+   "deposits",
+   "M1"
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 07, question 5",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-34",
+  "topic": "Macroeconomics 4.3",
+  "ask": "An example of commodity money would be",
+  "choices": [
+   "paper money.",
+   "silver coins.",
+   "digital money.",
+   "any money that can be converted into gold.",
+   "none of the other options are correct."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 07, question 9",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-18",
+  "topic": "Macroeconomics 4.5",
+  "ask": "All else the same, a higher rate of interest",
+  "choices": [
+   "decreases the demand for money.",
+   "increases the demand for money.",
+   "decreases the quantity demanded of money.",
+   "increases the quantity demanded of money.",
+   "has no impact on money demand or the quantity demanded of money."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 07, question 18",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-21",
+  "topic": "Macroeconomics 4.5",
+  "ask": "When real GDP increases, the",
+  "choices": [
+   "demand for money increases.",
+   "demand for money decreases.",
+   "quantity demanded of money decreases.",
+   "quantity demanded of money increases.",
+   "demand for money and the quantity demanded of money stay the same."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 07, question 21",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-23",
+  "topic": "Macroeconomics 4.5",
+  "ask": "When average prices decrease, the",
+  "choices": [
+   "demand for money increases.",
+   "demand for money decreases.",
+   "quantity demanded of money decreases.",
+   "quantity demanded of money increases.",
+   "demand for money and the quantity demanded of money stay the same."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 07, question 23",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-64",
+  "topic": "Macroeconomics 4.5",
+  "ask": "When the supply of money increases, the direct effect is to",
+  "choices": [
+   "increase business investment.",
+   "decrease business investment.",
+   "increase the interest rate.",
+   "decrease the interest rate.",
+   "decrease the demand for money."
+  ],
+  "right": 3,
+  "why": "More money leads to a fall in interest rates. Lower rates make borrowing for business investment spending less costly.",
+  "src": "ontario",
+  "ref": "Chapter 07, question 7",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-65",
+  "topic": "Macroeconomics 4.5",
+  "ask": "When the demand for money increases, the direct effect is to",
+  "choices": [
+   "increase business investment.",
+   "decrease business investment.",
+   "increase the interest rate.",
+   "decrease the interest rate.",
+   "decrease the demand for money."
+  ],
+  "right": 2,
+  "why": "Direct: An increase in the demand for money causes interest rates to rise, which indirectly makes borrowing for investment more expensive. This higher rate decreases business investment.",
+  "src": "ontario",
+  "ref": "Chapter 07, question 8",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-07-63",
+  "topic": "Macroeconomics 4.6",
+  "ask": "When the supply of money increases, the indirect affect is to",
+  "choices": [
+   "increase business investment.",
+   "decrease business investment.",
+   "increase the interest rate.",
+   "decrease the interest rate.",
+   "decrease the demand for money."
+  ],
+  "right": 0,
+  "why": "More money leads to a fall in interest rates. Lower rates make borrowing for business investment spending less costly.",
+  "src": "ontario",
+  "ref": "Chapter 07, question 6",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-09-4",
+  "topic": "Macroeconomics 4.6",
+  "ask": "The goal of monetary policy for the economy is",
+  "choices": [
+   "steady growth",
+   "low unemployment",
+   "low inflation",
+   "avoid or limit recessions",
+   "All of the above"
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 09, question 4",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-09-39",
+  "topic": "Macroeconomics 4.6",
+  "ask": "In the domestic economy, interest rates affect",
+  "choices": [
+   "investment and consumption.",
+   "investment, consumption, and government spending.",
+   "investment only.",
+   "consumption only.",
+   "investment and government spending."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 09, question 1",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-09-41",
+  "topic": "Macroeconomics 4.6",
+  "ask": "Lower interest rates are like a",
+  "choices": [
+   "positive demand shock.",
+   "positive supply shock.",
+   "negative demand shock.",
+   "negative supply shock.",
+   "both a positive demand shock and a negative supply shock."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 09, question 3",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-06-15",
+  "topic": "Macroeconomics 4.7",
+  "ask": "The banking system can best be described as the market for",
+  "choices": [
+   "real estate and mortgages.",
+   "loanable funds.",
+   "inventories.",
+   "consumption.",
+   "investment."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 06, question 15",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-06-17",
+  "topic": "Macroeconomics 4.7",
+  "ask": "In the loanable funds market, ____________ demand loanable funds and ____________ supply loanable funds.",
+  "choices": [
+   "lenders; borrowers",
+   "borrowers; savers",
+   "government; banks",
+   "borrowers; government",
+   "businesses; borrowers"
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 06, question 17",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-06-18",
+  "topic": "Macroeconomics 4.7",
+  "ask": "In the loanable funds market, a",
+  "choices": [
+   "lower interest rate increases savings.",
+   "higher interest rate increases savings.",
+   "higher interest rate decreases the cost of borrowing.",
+   "lower interest rate increases the cost of borrowing.",
+   "all the other choices are correct."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 06, question 18",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ }
+]

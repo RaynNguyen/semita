@@ -17,7 +17,7 @@ const journeys = {
     }
     ok(new Set(headings).size === 9, 'nine screens from the menu, each with its own heading: ' + headings.join(', '))
     await go(p, 'homework')
-    const quiz = p.getByRole('checkbox', { name: /Vocab/ }).or(p.getByRole('button', { name: /Vocab/ })).first()
+    const quiz = p.getByRole('checkbox', { name: 'Vocab quiz done' })
     await quiz.click()
     await go(p, 'plan'); ok(!(await text(p)).includes('Vocab quiz'), 'ticked homework leaves the plan')
     await p.reload(); await p.waitForSelector('h1')

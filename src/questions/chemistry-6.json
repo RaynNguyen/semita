@@ -1,0 +1,154 @@
+[
+ {
+  "id": "uwg-uwg1211-275",
+  "topic": "Chemistry 6.1",
+  "ask": "A change that releases heat is called?",
+  "choices": [
+   "An endothermic process",
+   "An exothermic process",
+   "A precipitation reaction",
+   "A solution reaction"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 275",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-125-40",
+  "topic": "Chemistry 6.3",
+  "ask": "Which statement describes the energy transfer that occurs when a sample of copper at 100.°C is placed in a sample of water at 20.°C?",
+  "choices": [
+   "Thermal energy is transferred from the copper to the water.",
+   "Thermal energy is transferred from the water to the copper.",
+   "Chemical energy is transferred from the copper to the water.",
+   "Chemical energy is transferred from the water to the copper."
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "January 2025, question 40",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1211-274",
+  "topic": "Chemistry 6.3",
+  "ask": "The transfer of thermal energy between two bodies at different temperatures is called what?",
+  "choices": [
+   "Work",
+   "Moles",
+   "Potential energy",
+   "heat"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 274",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-288",
+  "topic": "Chemistry 6.3",
+  "ask": "Which statement is true when a hot piece of metal is placed into cool water?",
+  "choices": [
+   "Heat flows from the hot piece of metal to the cool water until the temperatures of both objects are the same.",
+   "Cool flows from the cool water to the hot piece of metal until the temperatures of both objects are the same.",
+   "The metal and water remain at the same temperature unless a chemical reaction occurs to cause energy transfer to occur.",
+   "The flow of energy is unpredictable."
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 288",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-826-41",
+  "topic": "Chemistry 6.5",
+  "ask": "What is the amount of heat required to completely melt a 92.6-gram sample of solid lead at its melting point? The heat of fusion of lead is 23.0 J/g.",
+  "choices": [
+   "2130 J",
+   "8950 J",
+   "30 900 J",
+   "55 600 J"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "August 2026, question 41",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-626-16",
+  "topic": "Chemistry 6.5",
+  "ask": "What happens to the energy of the molecules in a liquid sample of a substance as it solidifies at its freezing point?",
+  "choices": [
+   "Potential energy and average kinetic energy both decrease.",
+   "Potential energy and average kinetic energy both increase.",
+   "Potential energy decreases and average kinetic energy remains constant.",
+   "Potential energy remains constant and average kinetic energy increases."
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "June 2026, question 16",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1212-25",
+  "topic": "Chemistry 6.5",
+  "ask": "Choose the phase transition of a molecular system that releases the largest amount of molar heat.",
+  "choices": [
+   "Melting",
+   "Deposition",
+   "Boiling",
+   "Condensation",
+   "sublimation"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 25",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-26",
+  "topic": "Chemistry 6.5",
+  "ask": "Choose the phase transition of a molecular system that absorbs the smallest amount of molar heat.",
+  "choices": [
+   "Sublimation",
+   "Deposition",
+   "Boiling",
+   "Melting",
+   "freezing"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1212, question 26",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-625-19",
+  "topic": "Chemistry 6.6",
+  "ask": "Which term represents the energy absorbed or released during a chemical change?",
+  "choices": [
+   "heat of fusion",
+   "heat of reaction",
+   "heat of vaporization",
+   "heat capacity"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "June 2025, question 19",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-125-19",
+  "topic": "Chemistry 6.6",
+  "ask": "Which phrase represents the net amount of energy released or absorbed during a chemical reaction?",
+  "choices": [
+   "the kinetic energy of the reactants plus the potential energy of the products",
+   "the kinetic energy of the reactants minus the potential energy of the products",
+   "the potential energy of the products plus the potential energy of the reactants",
+   "the potential energy of the products minus the potential energy of the reactants"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "January 2025, question 19",
+  "url": "https://www.nysedregents.org/chemistry/"
+ }
+]

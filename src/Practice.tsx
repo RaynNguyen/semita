@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bookmark, CalendarClock, Check, ChevronRight, Play, X } from 'lucide-react'
+import { ArrowUpRight, Bookmark, CalendarClock, Check, ChevronRight, Play, X } from 'lucide-react'
 import { Crumbs, StatusDot } from './Classes'
 import { dot, ME, NOW, TODAY, type Item } from './data'
 import { drillTopics } from './drills'
@@ -8,10 +8,11 @@ import { toView } from './engine/view'
 import { pickQuestions } from './mine'
 import { ACCOUNT } from './mode'
 import { bringUp, usePhone } from './phone'
+import { bankTopics, hasQuestions, loadBank } from './questions'
 import { isDone, practiceSkill, recordAnswer, sessionAnswers, SKILL, skillName, totalFor } from './progress'
 import { getState, update, useStudy } from './state'
 import { TopicQuestions } from './TopicPage'
-import { askable, classes, courseFor, keyOf, linkTo, maps, newNumbers, statusAt, topicOf, topicOfSkill, type Topic } from './topics'
+import { askable, classes, courseFor, keyOf, linkTo, maps, newNumbers, saveTopic, statusAt, topicOf, topicOfSkill, topicsOf, type Asked, type Topic, type Unit } from './topics'
 import { card, primary, quiet, small, title } from './ui'
 
 const FIRST_SEED = 2380164672 // shuffles the approved first question into A 12, B 2, C 0.33, D 2.03
@@ -66,21 +67,23 @@ const mySkills = [...new Set(ME?.items.map((i) => i.skill))]
 export function Practice({ path, done }: { path: string[]; done: () => void }) {
   const study = useStudy()
   if (path[0] === 'review' && !ACCOUNT) return <Review chosen={named(mySkills, path[1])} done={done} />
-  const aps = classes(study).filter((ap) => askable(study, ap).length || (ap === 'Statistics' && mySkills.length))
+  const aps = classes(study).filter((ap) => maps[ap]) // a class with no questions is listed too
   const ap = named(aps, path[0])
   const topic = ap && topicOf(keyOf(ap, path[1]))
   // A topic stays open when its last question is discarded.
-  return topic && (drillTopics.includes(keyOf(ap, topic.n)) || study.topics?.[keyOf(ap, topic.n)]?.questions) ? <TopicPractice ap={ap} topic={topic} /> : <Choose aps={aps} ap={ap ?? aps[0]} />
+  return topic && (hasQuestions(keyOf(ap, topic.n)) || study.topics?.[keyOf(ap, topic.n)]?.questions) ? <TopicPractice key={keyOf(ap, topic.n)} ap={ap} topic={topic} /> : <Choose aps={aps} ap={ap ?? aps[0]} />
 }
 
 function Choose({ aps, ap }: { aps: string[]; ap?: string }) {
   const study = useStudy()
   const due = practiceSkill(study), answered = due ? sessionAnswers(study, due).length : 0, total = due ? totalFor(due) : 0
-  const topics = ap ? askable(study, ap) : []
-  const row = 'group flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-2 phone:min-h-11'
+  const saved = ap ? askable(study, ap) : []
+  const has = (t: Topic) => hasQuestions(keyOf(ap!, t.n)) || saved.includes(t)
+  const keys = Object.keys(maps).flatMap((x) => topicsOf(x).map((t) => keyOf(x, t.n)))
   return (
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <h1 className={title}>Practice</h1>
+      <p className="tnum mt-1.5 text-sm text-muted">{keys.filter(hasQuestions).length} of {keys.length} topics have questions</p>
       {due && answered < total && (
         <section aria-label="Planned review" className={`${card} mt-6 flex items-center justify-between gap-4 p-6 phone:flex-col phone:items-stretch phone:p-4`}>
           <div><p className="text-sm text-muted">Planned review · AP Statistics</p><p className="mt-1 text-2xl font-semibold tracking-tight">{skillName(due)}</p></div>
@@ -98,27 +101,58 @@ function Choose({ aps, ap }: { aps: string[]; ap?: string }) {
           {ap === 'Statistics' && mySkills.length > 0 && (
             <li className="grid grid-cols-[240px_minmax(0,1fr)] gap-x-4 px-6 py-3 phone:grid-cols-[minmax(0,1fr)] phone:px-2">
               <h3 className="py-2 text-sm font-medium phone:px-3">Your own questions</h3>
-              <div className="grid grid-cols-2 phone:grid-cols-[minmax(0,1fr)]">{mySkills.map((k) => <a key={k} href={practiceLink('review', k)} className={row}><span className="min-w-0 flex-1 font-medium">{k}</span>{study.mastery[k] !== undefined && <span className="tnum text-muted">{pct(study.mastery[k])}%</span>}<ChevronRight size={16} className="shrink-0 text-muted" /></a>)}</div>
+              <div className="grid grid-cols-2 phone:grid-cols-[minmax(0,1fr)]">{mySkills.map((k) => <a key={k} href={practiceLink('review', k)} className={rowLink}><span className="min-w-0 flex-1 font-medium">{k}</span>{study.mastery[k] !== undefined && <span className="tnum text-muted">{pct(study.mastery[k])}%</span>}<ChevronRight size={16} className="shrink-0 text-muted" /></a>)}</div>
             </li>
           )}
-          {maps[ap]!.map((u) => ({ u, own: u.topics.filter((t) => topics.includes(t)) })).filter(({ own }) => own.length).map(({ u, own }) => (
-            <li key={u.n} className="grid grid-cols-[240px_minmax(0,1fr)] gap-x-4 px-6 py-3 phone:grid-cols-[minmax(0,1fr)] phone:px-2">
-              <h3 className="py-2 text-sm text-muted phone:px-3"><span className="tnum">Unit {u.n}</span> · {u.name}</h3>
-              <div className="grid grid-cols-2 phone:grid-cols-[minmax(0,1fr)]">{own.map((t) => (
-                <a key={t.n} href={practiceLink(ap, t.n)} className={row}><StatusDot status={statusAt(study, keyOf(ap, t.n))} /><span className="tnum w-8 shrink-0 text-muted">{t.n}</span><span className="min-w-0 flex-1 font-medium">{t.name}</span><ChevronRight size={16} className="shrink-0 text-muted" /></a>
-              ))}</div>
-            </li>
-          ))}
+          {maps[ap]!.map((u) => <UnitRow key={u.n} ap={ap} unit={u} has={has} />)}
         </ul>
       </> : <p className="mt-6 text-muted">Practice has questions for AP Chemistry, Statistics, Microeconomics and Macroeconomics. <a href="#classes" className="font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent">Add one in Classes</a></p>}
     </div>
   )
 }
 
+const rowLink = 'group flex items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-2 phone:min-h-11'
+
+/** Every unit is listed. The topics without questions stand in one line, with the unit's own page on Khan Academy. */
+function UnitRow({ ap, unit, has }: { ap: string; unit: Unit; has: (t: Topic) => boolean }) {
+  const study = useStudy()
+  const missing = unit.topics.filter((t) => !has(t))
+  return (
+    <li className="grid grid-cols-[240px_minmax(0,1fr)] gap-x-4 px-6 py-3 phone:grid-cols-[minmax(0,1fr)] phone:px-2">
+      <h3 className="py-2 text-sm text-muted phone:px-3"><span className="tnum">Unit {unit.n}</span> · {unit.name}</h3>
+      <div>
+        <div className="grid grid-cols-2 phone:grid-cols-[minmax(0,1fr)]">{unit.topics.filter(has).map((t) => (
+          <a key={t.n} href={practiceLink(ap, t.n)} className={rowLink}><StatusDot status={statusAt(study, keyOf(ap, t.n))} /><span className="tnum w-8 shrink-0 text-muted">{t.n}</span><span className="min-w-0 flex-1 font-medium">{t.name}</span><ChevronRight size={16} className="shrink-0 text-muted" /></a>
+        ))}</div>
+        {missing.length > 0 && <p className="tnum px-3 py-1 text-sm text-muted">No questions yet: {missing.map((t) => t.n).join(', ')}. <a href={unit.khan} target="_blank" rel="noreferrer" aria-label={`Practice this unit on Khan Academy, Unit ${unit.n}, opens in a new tab`} className="inline-flex min-h-6 items-center gap-1 font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:min-h-11">Practice this unit on Khan Academy<ArrowUpRight size={14} aria-hidden /></a></p>}
+      </div>
+    </li>
+  )
+}
+
+/** The copied questions a topic is still missing, or null when it has some or the bank has none. The student's own stay as they are. */
+export function withBank(saved: readonly Asked[], bank: readonly Asked[]): Asked[] | null {
+  if (saved.some((q) => q.bank)) return null
+  const more = bank.filter((q) => !saved.some((x) => x.prompt === q.prompt))
+  return more.length ? [...saved, ...more] : null
+}
+
 function TopicPractice({ ap, topic }: { ap: string; topic: Topic }) {
   const key = keyOf(ap, topic.n)
   const [draws, setDraws] = useState(0)
   useEffect(() => { if (!getState().topics?.[key]?.questions?.length && drillTopics.includes(key)) update(newNumbers(getState(), key)) }, [key])
+  // A unit's copied questions are fetched only when one of its topics is opened, and saved with the topic.
+  const [load, setLoad] = useState<'loading' | 'failed' | ''>(() => (bankTopics.has(key) && !getState().topics?.[key]?.questions?.some((q) => q.bank) ? 'loading' : ''))
+  const n = maps[ap]!.find((u) => u.topics.includes(topic))!.n
+  useEffect(() => {
+    if (!bankTopics.has(key)) return
+    if (getState().topics?.[key]?.questions?.some((q) => q.bank)) return
+    loadBank(ap, n).then((bank) => {
+      const questions = withBank(getState().topics?.[key]?.questions ?? [], bank[key] ?? [])
+      if (questions) update(saveTopic(getState(), key, { questions }))
+      setLoad('')
+    }, () => setLoad('failed'))
+  }, [ap, n, key])
   const redraw = drillTopics.includes(key) && <button onClick={() => { update(newNumbers(getState(), key)); setDraws(draws + 1); document.querySelector('main')?.scrollTo(0, 0) }} className={small}>New numbers</button>
   const watch = 'flex items-center gap-1.5 text-sm font-medium text-accent underline decoration-edge underline-offset-4 hover:decoration-accent phone:min-h-11'
   return (
@@ -128,6 +162,8 @@ function TopicPractice({ ap, topic }: { ap: string; topic: Topic }) {
         <h1 className={`${title} leading-tight`}><span className="tnum text-muted">{topic.n}</span> {topic.name}</h1>
         <div className="flex shrink-0 items-center gap-4"><a href={linkTo(key)} className={watch}><Play size={14} />Watch {topic.n}</a>{redraw}</div>
       </div>
+      {load === 'loading' && <p role="status" className="mt-6 text-center text-sm text-muted">Loading questions…</p>}
+      {load === 'failed' && <p role="alert" className="mx-auto mt-6 max-w-[720px] rounded-[10px] bg-miss-wash px-4 py-2.5 text-sm text-miss">These questions could not be loaded. Reload the page to try again.</p>}
       <TopicQuestions key={draws} ap={ap} topic={topic} more={redraw} again={<a href={linkTo(key)} className={watch}><Play size={14} />Watch {topic.n}</a>} />
     </div>
   )

@@ -26,9 +26,16 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
       await page.route('**/src/auth.ts*', async (r) => r.fulfill({ contentType: 'text/javascript', body: `export const client = async () => ({ auth: { getSession: async () => ({ data: { session: { access_token: 'a.b.c' } } }) } })\nexport const useUser = () => ({ email: 'mai@school.example' })\nexport const useAuthError = () => null\nexport const clearAuthError = () => {}\nexport const signIn = async () => {}\nexport const signOut = async () => {}\nexport const deleteAccount = async () => {}` }))
       await page.addInitScript(() => { localStorage.setItem('semita.signedIn', '1'); localStorage.getItem('semita.account') ?? localStorage.setItem('semita.account', JSON.stringify({ version: 1, plan: [], answers: [], cards: {}, history: [], blocked: [], deadlines: [], mastery: {}, testDay: 365, ready: true, startPlan: false, explain: 'text', weekStart: '2027-03-01', courses: [{ id: 'lit', name: 'World Literature' }, { id: 'c1', name: 'Ceramics' }] })) })
     }
-    await page.goto(base + '#classes'); await page.getByRole('link', { name: 'Daily plans' }).click(); await page.waitForSelector('h1:text("Daily plans")')
+    await page.goto(base + '#classes/plans'); await page.waitForSelector('h1:text("Daily plans")')
+    const marked = () => page.locator('nav [aria-current="page"]').allTextContents()
+    const tab = async () => (w > 800 ? (await marked()).join().trim() === 'Daily plans' : (await page.locator('#more [aria-current="page"]').textContent())?.trim() === 'Daily plans')
+    ok(await tab(), `${w} the old #classes/plans link opens the Daily plans tab and marks it`)
+    await page.goto(base + '#classes'); await page.goto(base + '#plans'); await page.waitForSelector('h1:text("Daily plans")')
+    ok(await tab(), `${w} #plans opens it too`)
     return page
   }
+  // A warning that is not red. The form's own status line is a paragraph, a warning is not.
+  const warning = (page) => page.locator('form div[role]')
   const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
 
   const demo = await open(false)
@@ -60,7 +67,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await paste.fill(plan); await find.click()
   await page.getByText('Which are yours?').waitFor(); ok(await find.isDisabled() && !sent.length, `${w} asks which date is yours first`)
   await page.getByLabel('The second date').check(); await page.screenshot({ path: `${S}${w}-plans-form.png`, fullPage: true }); await find.click()
-  ok((await page.getByRole('alert').innerText()).includes('used up for today') && (await paste.inputValue()) === plan, `${w} when the free AI is used up it says so and keeps the text`)
+  ok((await warning(page).innerText()).includes('used up for today') && (await paste.inputValue()) === plan, `${w} when the free AI is used up it says so and keeps the text`)
   ok(sent[0][1] === 'Bearer a.b.c' && sent[0][0] === '# Top of the plan\n1 Upcoming: Mar 11/12 → Unit exam\n# Tue 3/2\n2 Poems\n3 Pair work\n--\n4 Read poem 3\n# Thu 3/4\n5 Poem quiz\n--\n6 Essay plan due next class\n# Tue 3/9\n7 Drama', `${w} only the numbered lines are sent: ${JSON.stringify(sent[0][0])}`)
   answer = { status: 200, json: { answer: 'H|4|Read poem 3\nP|6|Essay plan\nT|1|Unit exam\nH|7|Bring a <img src=x onerror=alert(1)>' } }
   await find.click(); await page.getByText('Is this right?').waitFor()
@@ -91,7 +98,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     if (u.searchParams.has('fields')) return r.fulfill({ json: { sheets: [{ properties: { sheetId: 0, title: 'Notes' } }, { properties: { sheetId: 7, title: 'Ms. O\'Neil plan' } }, { properties: { sheetId: 9, title: 'Old', hidden: true } }] } })
     return r.fulfill({ json: { valueRanges: u.searchParams.getAll('ranges').map((name) => ({ values: name === "'Notes'" ? [['Just notes']] : [['Lesson', 'Date', 'Class', 'Homework'], ['1', 'Mar 15', 'Sonnets', 'Read sonnet 18'], ['2', 'Mar 17', 'Sonnet quiz'], ['3', 'Mar 22', 'Staging', 'n/a']] })) } })
   })
-  await page.goto(base + '#classes'); await page.getByRole('link', { name: 'Daily plans' }).click()
+  await page.goto(base + '#plans')
   await page.getByRole('button', { name: 'Update the plan for World Literature' }).click()
   ok(await page.getByRole('button', { name: 'Find work' }).isDisabled(), `${w} a link that is not Google’s still needs the pasted text`)
   const sheetLink = `https://docs.google.com/spreadsheets/d/${FILE}/edit?gid=7#gid=7`, fromGoogle = page.getByRole('button', { name: 'Read from Google' })
@@ -108,7 +115,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await page.getByRole('button', { name: 'Update the plan for World Literature' }).click(); await fromGoogle.click(); await page.getByText('Nothing new to add.').waitFor()
   ok(await page.evaluate(() => window.__asked === 2 && window.__picks === 1) && asked.length === 5, `${w} an update reads the saved link again with no new window`)
   // Google's permission can run out, its window can be closed and its file window can fail. Each says what to do next, and none leaves the button stuck.
-  const alertSays = async (t) => (await page.getByRole('alert').innerText({ timeout: 3000 }).catch(() => '')).includes(t)
+  const alertSays = async (t) => (await warning(page).innerText({ timeout: 3000 }).catch(() => '')).includes(t)
   await page.getByRole('button', { name: 'Back' }).click()
   once = 401; await fromGoogle.click()
   ok(await alertSays('Press Read from Google again'), `${w} when Google’s permission has run out it says to press again`)
@@ -123,18 +130,18 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await page.getByLabel('Link (optional)').fill(`https://docs.google.com/spreadsheets/d/${FILE.replace('1Ab', '1Zz')}/edit`)
   ok(!(await page.getByRole('button', { name: 'Reading…' }).count()) && await fromGoogle.isEnabled(), `${w} editing the link during a read gives the button back`)
   go(); gate = null; await page.waitForTimeout(500)
-  ok(!sent.length && !(await page.getByText(/Is this right\?|Nothing new to add\./).count()) && !(await page.getByRole('alert').count()), `${w} and the old read is dropped: nothing goes to the AI and no answer appears`)
+  ok(!sent.length && !(await page.getByText(/Is this right\?|Nothing new to add\./).count()) && !(await warning(page).count()), `${w} and the old read is dropped: nothing goes to the AI and no answer appears`)
   // A dropped read that then fails shows no error, and never opens Google's file window for the link that is gone.
   const other = `https://docs.google.com/spreadsheets/d/${FILE.replace('1Ab', '1Zz')}/edit`, reading = page.getByRole('button', { name: 'Reading…' })
   gate = new Promise((f) => { go = f }); once = 500
   await page.getByLabel('Link (optional)').fill(sheetLink); await fromGoogle.click(); await reading.waitFor(); await page.getByLabel('Link (optional)').fill(other)
   go(); gate = null; await page.waitForTimeout(500)
-  ok(!(await page.getByRole('alert').count()), `${w} a dropped read that then fails shows no error`)
+  ok(!(await warning(page).count()), `${w} a dropped read that then fails shows no error`)
   const picks = await page.evaluate(() => window.__picks)
   gate = new Promise((f) => { go = f }); once = 404
   await fromGoogle.click(); await reading.waitFor(); await page.getByLabel('Link (optional)').fill(sheetLink)
   go(); gate = null; await page.waitForTimeout(500)
-  ok(await page.evaluate((n) => window.__picks === n, picks) && !(await page.getByRole('alert').count()), `${w} and Google’s file window does not open for the link that is gone`)
+  ok(await page.evaluate((n) => window.__picks === n, picks) && !(await warning(page).count()), `${w} and Google’s file window does not open for the link that is gone`)
   // Closing the form drops its read as well: no AI read is spent for a form the student closed.
   gate = new Promise((f) => { go = f }); sent.length = 0
   await fromGoogle.click(); await reading.waitFor(); await page.getByRole('button', { name: 'Close the plan for World Literature' }).click()
@@ -152,7 +159,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   planGate = new Promise((f) => { go = f }); answer = { status: 503, json: { error: 'Semita’s free AI is used up for today. Try again tomorrow.' } }
   await find.click(); await reading.waitFor(); await paste.fill(plan + '\n')
   go(); planGate = null; await page.waitForTimeout(500)
-  ok(!(await page.getByRole('alert').count()) && !(await page.getByText(/Is this right\?|Nothing new to add\./).count()), `${w} an edit to the pasted text drops a read that then fails`)
+  ok(!(await warning(page).count()) && !(await page.getByText(/Is this right\?|Nothing new to add\./).count()), `${w} an edit to the pasted text drops a read that then fails`)
   answer = { status: 200, json: { answer: 'H|2|Read sonnet 18\nT|3|Sonnet quiz' } }
   // A Google Doc, through the same stand-ins. It reads like a pasted plan, and only the tab the link names is read.
   const para = (text, bullet) => ({ paragraph: { ...(bullet && { bullet: { listId: 'kix.1' } }), elements: [{ textRun: { content: text + '\n' } }] } })
@@ -192,8 +199,8 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     if (await page.getByRole('button', { name: 'Back' }).count()) await page.getByRole('button', { name: 'Back' }).click()
     sent.length = 0; tabAsked.length = 0
     await page.getByLabel('Link (optional)').fill(link); await fromGoogle.click()
-    await page.getByText(/Is this right\?|Nothing new to add\./).or(page.getByRole('alert')).or(endedSays).first().waitFor()
-    return sent[0]?.[0] ?? `nothing sent: ${await page.getByRole('alert').or(endedSays).innerText().catch(() => '')}`
+    await page.getByText(/Is this right\?|Nothing new to add\./).or(warning(page)).or(endedSays).first().waitFor()
+    return sent[0]?.[0] ?? `nothing sent: ${await warning(page).or(endedSays).innerText().catch(() => '')}`
   }
   const sheetOf = (id, gid) => `https://docs.google.com/spreadsheets/d/${id}/edit${gid === undefined ? '' : `?gid=${gid}#gid=${gid}`}`
   const term2 = '# Tue 3/2\n1 Class: Haiku\n2 HW: Write three haiku\n# Thu 3/4\n3 Class: Haiku quiz\n# Tue 3/9\n4 Class: Free verse', period1 = '# Tue 3/2\n1 Class: Odes\n2 HW: Read ode 1\n# Thu 3/4\n3 Class: Ode quiz\n# Tue 3/9\n4 Class: Elegy', period3 = '# Wed 3/3\n1 Class: Ballads\n2 HW: Read ballad 2\n# Fri 3/5\n3 Class: Ballad quiz\n# Wed 3/10\n4 Class: Epics'
@@ -224,7 +231,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     }, [COURSES, periods, plans, deadlines, picks])
     await page.goto(base + '#classes'); await page.reload()
   }
-  const list = async () => { await page.goto(base + '#classes'); await page.getByRole('link', { name: 'Daily plans' }).click(); await page.waitForSelector('h1:text("Daily plans")') }
+  const list = async () => { await page.goto(base + '#classes'); await page.goto(base + '#plans'); await page.waitForSelector('h1:text("Daily plans")') }
   const openPlan = async (name) => { await list(); await page.getByRole('button', { name: new RegExp(`(Add|Update) the plan for ${name}$`) }).click() }
   const status = (name) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) }).getByRole('status').first().innerText({ timeout: 3000 }).catch(() => '')
   const main = () => page.locator('main').innerText()
@@ -232,7 +239,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   const settle = async () => {
     for (let i = 0; i < 50; i++) {
       const t = await main()
-      if (/Is this right\?|Nothing new to add\./.test(t) || await page.getByRole('alert').count() || t.includes('This plan ends on') || (t.includes('Which are yours?') && !t.includes('Reading…'))) return
+      if (/Is this right\?|Nothing new to add\./.test(t) || await warning(page).count() || t.includes('This plan ends on') || (t.includes('Which are yours?') && !t.includes('Reading…'))) return
       await page.waitForTimeout(100)
     }
   }
@@ -327,10 +334,12 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await pasted('Ceramics', days(['Mar 15', 'Glazing'], ['Mar 29', 'Kiln loading'], ['Apr 5', 'Wheel work'], ['Jun 8', 'Critique']))
   ok(sent[0]?.[0] === '# Mon 3/15\n1 Glazing\n# Mon 3/29\n2 Kiln loading\n# Mon 4/5\n3 Wheel work\n# Tue 6/8\n4 Critique', `${w} the plan is sent to its end: ${show()}`)
   await pasted('Ceramics', days(['Mar 29', 'Glazing'], ['Mar 31', 'Kiln loading']))
-  ok(sent[0]?.[0] === '# Mon 3/29\n1 Glazing\n# Wed 3/31\n2 Kiln loading', `${w} a next class more than three weeks away is read: ${show() ?? await page.getByRole('alert').innerText({ timeout: 1000 }).catch(() => 'nothing sent')}`)
+  ok(sent[0]?.[0] === '# Mon 3/29\n1 Glazing\n# Wed 3/31\n2 Kiln loading', `${w} a next class more than three weeks away is read: ${show() ?? await warning(page).innerText({ timeout: 1000 }).catch(() => 'nothing sent')}`)
 
   await pasted('Ceramics', days(['Feb 26', 'Glazing'], ['Mar 15', 'Kiln loading']))
   ok(sent[0]?.[0] === '# Fri 2/26\n1 Glazing\n# Mon 3/15\n2 Kiln loading', `${w} the last class is sent even when the next is two weeks away: ${show()}`)
+  await pasted('Ceramics', 'Date\tLesson\nMar 8\tRivers\nMar 10\tLakes\nMar 12\tHills\nMar 15 visit to the pottery studio\tClay')
+  ok((await page.locator('main').innerText()).includes('Semita could not read this date: Mar 15. Check it in the plan.'), `${w} a date that was not read is named`)
   const over = 'This plan ends on Feb 26. The link is saved. If homework was set that day, add it in Homework. Check again when your teacher adds classes.'
   await pasted('Ceramics', days(['Feb 22', 'Glazing'], ['Feb 26', 'Kiln loading']))
   line = await page.locator('form').getByRole('status').innerText({ timeout: 1000 }).catch(() => ''); ok(line === over.replace(' The link is saved.', '') && !sent.length && !(await page.getByRole('alert').count()), `${w} a plan with no class to come says so, not as an error, and sends nothing: ${line} ${show() ?? ''}`)
@@ -477,6 +486,105 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     answer = { status: 200, json: { answer: 'T|1|Glaze quiz\nT|2|Kiln quiz', ...(cut && { cut }) } }
     await as(null); await pasted('Ceramics', three); text = await found('Ceramics'); n = await page.getByRole('region', { name: 'Found in Ceramics' }).getByRole('checkbox').count()
     ok(cut ? long_.test(text) && n === 1 : !long_.test(text) && n === 2, `${w} ${cut ? 'a cut answer keeps the days before its last row and says the rest was not read' : 'a whole answer keeps every row and says nothing of the kind'} (${n})`)
+  }
+
+  // "Check all plans": one click reads every linked plan, with Google's stand-ins, and no AI.
+  {
+    const page = await open(true), asked = []
+    const rows = (...days) => [['Date', 'Class', 'Homework'], ...days], shelf = {
+      A: rows(['Mar 2', 'Glazing', 'Sketch a bowl'], ['Mar 9', 'Kiln loading']),
+      B: rows(['Feb 19', 'Satire'], ['Feb 26', 'Satire quiz']),
+      D: rows(['Mar 3', 'Markets'], ['Mar 10', 'Prices']),
+    }
+    const id = (x) => `1Check${x}qRsTuVwXyZ0123456789`, link = (x) => `https://docs.google.com/spreadsheets/d/${id(x)}/edit`
+    await page.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.google = Object.assign(window.google || {}, { accounts: { oauth2: { initTokenClient: (o) => ({ requestAccessToken: () => { window.__asked = (window.__asked || 0) + 1; setTimeout(() => o.callback({ access_token: 'g-token', expires_in: 3600 })) } }) } } })` }))
+    await page.route('https://apis.google.com/js/api.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.gapi = { load: (n, how) => { window.google = Object.assign(window.google || {}, { picker: { DocsView: class { setFileIds() {} setMode() {} }, DocsViewMode: { LIST: 1 }, PickerBuilder: class { setAppId() { return this } setDeveloperKey() { return this } setOAuthToken() { return this } addView() { return this } setCallback(f) { this.f = f; return this } build() { const f = this.f; return { setVisible() { window.__picks = (window.__picks || 0) + 1; setTimeout(() => f({ action: 'picked' })) } } } } } }); how.callback() } }` }))
+    await page.route('https://sheets.googleapis.com/**', (r) => {
+      const u = new URL(r.request().url()), key = /1Check(.)/.exec(u.pathname)[1]
+      asked.push(key)
+      if (!shelf[key]) return r.fulfill({ status: 403, json: { error: { code: 403 } } })
+      return r.fulfill({ json: u.searchParams.get('fields') ? { sheets: [{ properties: { sheetId: 0, title: 'Plan', sheetType: 'GRID' } }] } : { valueRanges: [{ values: shelf[key] }] } })
+    })
+    let sent = 0
+    await page.route('**/api/plan', (r) => { sent++; return r.fulfill({ json: { answer: 'H|2|Sketch a bowl' } }) })
+    const old = Date.parse('2027-02-19T16:00:00Z'), plan = (x, more) => ({ read: old, link: link(x), lessons: [], work: [], ...more })
+    await page.evaluate(([plans]) => {
+      const a = JSON.parse(localStorage.getItem('semita.account'))
+      a.courses = [{ id: 'c1', name: 'Ceramics' }, { id: 'lit', name: 'World Literature' }, { id: 'c2', name: 'Debate' }, { id: 'c3', name: 'Studio Art' }, { id: 'c4', name: 'AP Economics' }, { id: 'c5', name: 'AP Microeconomics', inside: 'c4' }]
+      a.plans = plans; localStorage.setItem('semita.account', JSON.stringify(a))
+    }, [{ c1: plan('A'), lit: plan('B'), c2: plan('C'), c5: plan('D') }])
+    await page.reload(); await page.waitForSelector('h1:text("Daily plans")')
+    const row = (name) => page.getByRole('listitem').filter({ has: page.getByRole('heading', { name, exact: true }) }).getByRole('status').first()
+    const says = async (name, want) => { const got = await row(name).innerText(); ok(got === want, `${w} check: ${name} says ${want} (${got})`) }
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('semita.account')).plans)
+    const reminder = page.getByText(/last checked over 7 days ago/), check = page.getByRole('button', { name: 'Check all plans' })
+    const shots = async (name) => { for (const scheme of ['light', 'dark']) { await page.emulateMedia({ colorScheme: scheme }); await page.screenshot({ path: `${S}${w}-plans-${name}-${scheme}.png`, fullPage: true }) } await page.emulateMedia({ colorScheme: 'light' }) }
+    ok(await reminder.innerText() === '4 plans were last checked over 7 days ago.', `${w} plans read over a week ago get a reminder`)
+    await shots('reminder')
+    await check.click(); await page.getByRole('button', { name: 'Check all plans' }).and(page.locator('[aria-disabled="false"]')).waitFor()
+    await says('Ceramics', 'Not compared before. · Last read Feb 19')
+    await says('World Literature', 'Ended Feb 26. New unit? Press Update and paste the new link. · Last checked Mar 1')
+    await says('Debate', 'Semita cannot open this one yet. Press Update, then Read from Google once. · Last read Feb 19')
+    await says('Studio Art', 'No link saved.')
+    await says('AP Economics', 'Not compared before. · Last read Feb 19')
+    const button = (what, name) => page.getByRole('button', { name: `${what} the plan for ${name}`, exact: true })
+    ok(await button('Review', 'Ceramics').innerText() === 'Review' && await button('Review', 'AP Economics').count() === 1 && await button('Update', 'Debate').count() === 1, `${w} only a row with something to compare says Review`)
+    ok(!(await reminder.count()), `${w} after a check the reminder is gone from Daily plans`)
+    ok(await page.evaluate(() => window.__asked === 1 && !window.__picks) && !sent, `${w} one Google window for all, no file window and no AI`)
+    ok(asked.filter((k) => k === 'D').length === 2, `${w} the combined class is read once`)
+    let saved = await stored()
+    ok(saved.c1.read === old && !saved.c1.sum && saved.c5.read === old && saved.lit.read > old && saved.lit.last === '2027-02-26', `${w} a changed plan keeps its old time, an ended one is checked off`)
+    ok(!(await wide(page)), `${w} the checked list fits`)
+    await shots('checked')
+    // Review one: it reads the link at once, the AI runs now, and the fingerprint kept is the one the check compares.
+    const keep = page.getByRole('button', { name: /^Add \d+ to Homework$|^Save plan$/ })
+    const review = async (name, shot) => { await button('Review', name).click(); await keep.waitFor({ timeout: 5000 }).catch(() => {}); ok(await keep.count() === 1, `${w} Review reads the link with no second press: ${name}`); if (!(await keep.count())) { await page.getByRole('button', { name: 'Read from Google' }).click(); await keep.waitFor() } if (shot) await shots(shot); await keep.click() }
+    await review('Ceramics', 'review')
+    ok(await page.evaluate(() => window.__asked === 1 && !window.__picks), `${w} Review uses the check's permission`)
+    saved = await stored()
+    ok(sent === 1 && !!saved.c1.sum && saved.c1.last === '2027-03-09', `${w} a reviewed plan keeps its fingerprint and last class`)
+    await check.click(); await page.getByRole('button', { name: 'Check all plans' }).and(page.locator('[aria-disabled="false"]')).waitFor()
+    await says('Ceramics', 'No change · Last checked Mar 1')
+    shelf.A = rows(['Mar 2', 'Glazing', 'Sketch two bowls'], ['Mar 9', 'Kiln loading'])
+    await check.click(); await page.getByRole('button', { name: 'Check all plans' }).and(page.locator('[aria-disabled="false"]')).waitFor()
+    await says('Ceramics', 'Changed. · Last read Mar 1')
+    ok(sent === 1, `${w} checking never calls the AI`)
+    await shots('changed')
+    await review('AP Economics'); await review('Ceramics'); ok(sent === 3, `${w} each review asks the AI once (${sent})`)
+    await check.click(); await page.getByRole('button', { name: 'Check all plans' }).and(page.locator('[aria-disabled="false"]')).waitFor()
+    await says('Ceramics', 'No change · Last checked Mar 1'); await says('AP Economics', 'No change · Last checked Mar 1')
+
+    // No class ahead, but a later date that was not read: the plan has not ended, and nothing is saved.
+    const before = JSON.stringify(await stored())
+    await page.getByRole('button', { name: 'Add the plan for Studio Art' }).click()
+    await page.getByLabel(/paste it here/).fill('Date\tLesson\nFeb 22\tRivers\nFeb 24\tLakes\nFeb 26\tHills\nMar 15 visit to the pottery studio\tClay')
+    await page.getByLabel('Link (optional)').fill('https://docs.example/art'); await page.getByRole('button', { name: 'Find work' }).click()
+    await page.getByText('Semita could not read the dates from Mar 15 on.').waitFor()
+    ok(await page.getByRole('link', { name: 'Open the plan' }).getAttribute('href') === 'https://docs.example/art' && await page.getByText('Paste that part, or check the dates in the plan.').isVisible(), `${w} it gives the link and what to do`)
+    ok(JSON.stringify(await stored()) === before && sent === 3 && !(await page.getByText('This plan ends on').count()), `${w} and nothing is saved as ended, and no AI is asked`)
+    await shots('unread')
+
+    await page.goto(base + '#today')
+    ok(await page.getByText('1 daily plan was last checked over 7 days ago.').waitFor({ timeout: 5000 }).then(() => true, () => false), `${w} after the reviews Today counts only the plan still not reviewed`)
+
+    await page.goto(base + '#privacy'); await page.getByRole('heading', { level: 1 }).waitFor()
+    ok((await page.locator('main').innerText()).includes('Opening Daily plans with a saved Google link, or typing one in, loads Google’s sign-in and file picker scripts.'), `${w} Privacy says when Google's scripts load`)
+
+    // Today, on a Wednesday with a session missed on Monday: the reminder sits under the line that says it moved.
+    await page.clock.setSystemTime(new Date('2027-03-03T16:00:00Z'))
+    await page.evaluate(([plans]) => {
+      const a = JSON.parse(localStorage.getItem('semita.account'))
+      a.plans = plans; delete a.caughtUp; a.weekStart = '2027-03-01'; a.plan = [{ id: 's1', day: 0, start: 960, dur: 30, course: 'c1', title: 'Glaze notes' }]
+      localStorage.setItem('semita.account', JSON.stringify(a))
+    }, [{ c1: plan('A'), lit: plan('B'), c2: plan('C'), c5: plan('D') }])
+    await page.goto(base + '#today'); await page.reload()
+    const today = page.getByText('4 daily plans were last checked over 7 days ago.'), open_ = page.locator('main').getByRole('link', { name: 'Open Daily plans' })
+    await today.waitFor({ timeout: 5000 }).catch(() => {})
+    ok(await today.count() === 1 && await open_.getAttribute('href') === '#plans' && await page.getByText('1 missed session moved to a free time.').count() === 1, `${w} Today reminds in one line, under the moved session`)
+    ok(!(await wide(page)) && (w > 800 || (await open_.boundingBox())?.height >= 44), `${w} Today's reminder fits and its link is big enough`)
+    await shots('today')
+    await page.evaluate(() => { const a = JSON.parse(localStorage.getItem('semita.account')); a.plans = { lit: a.plans.lit }; localStorage.setItem('semita.account', JSON.stringify(a)) }); await page.reload()
+    ok(await page.getByText('1 daily plan was last checked over 7 days ago.').waitFor({ timeout: 5000 }).then(() => true, () => false), `${w} and says one plan in the singular`)
   }
   ok(!errors.length, `${w} no errors ${errors.slice(0, 2)}`)
 }

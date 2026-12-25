@@ -1,0 +1,92 @@
+[
+ {
+  "id": "uvic-7.3-6",
+  "topic": "Microeconomics 3.6",
+  "ask": "Suppose that a perfectly competitive firm is currently producing 25 units of output. You also have the following additional information:\nP = $12.\nThe firms is operating at the minimum point of AVC\nAVC = $4.\nATC = $10.\nThe minimum point of ATC is where ATC = $8.\nIf the firm wishes to maximize profits, which of the following statements is TRUE?",
+  "choices": [
+   "This firm should continue to produce 25 units in the short run, but exit in the long run.",
+   "The firm should increase output in the short run, but exit in the long run.",
+   "The firm should increase output in the short run, and will remain in the industry in the long run.",
+   "None of the above."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 7.3, question 6",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/7-3-short-runlong-run/"
+ },
+ {
+  "id": "uvic-7.3-7",
+  "topic": "Microeconomics 3.6",
+  "ask": "Which of the following statements about a competitive firm producing positive output is TRUE?\nI. Price equals marginal cost in both the short run and the long run.\nII. Price can be less than average total cost in the short run, but not in the long run.\nIII. If price is less than average total cost (so that the firm makes negative economic profits) it will shut down in the short run and exit in the long run.",
+  "choices": [
+   "I only.",
+   "I and II only.",
+   "I and III.",
+   "I, II, and III."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 7.3, question 7",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/7-3-short-runlong-run/"
+ },
+ {
+  "id": "uvic-7.3-1",
+  "topic": "Microeconomics 3.6",
+  "ask": "Suppose that a perfectly competitive firm is currently producing 10 units of output. You also have the following additional information:\nP = $6; MC; = $6; AVC = $3; ATC = $8.\nGiven this:",
+  "choices": [
+   "This firm should continue to produce 10 units in the short run, but should exit the industry in the long run, unless price rises.",
+   "This firm should shut down in the short run, and exit the industry in the long run, unless price rises.",
+   "This firm should increase its price in order to maximize profits.",
+   "This firm should increase its output in order to maximize profits."
+  ],
+  "right": 0,
+  "src": "uvic",
+  "ref": "Section 7.3, question 1",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/7-3-short-runlong-run/"
+ },
+ {
+  "id": "uvic-7.3-2",
+  "topic": "Microeconomics 3.7",
+  "ask": "Suppose that a perfectly competitive industry is initially in long run equilibrium.\nThe government then introduces a $1,000 annual fee that each firm in the industry must pay, no matter how much output it produces. Which of the following statements is TRUE?",
+  "choices": [
+   "Price will increase in the short run, but return to its initial level in the long run.",
+   "Price will not change in the short run, but will increase in the long run.",
+   "Price will increase in both the short and the long run, but the increase will be greater in the short run than in the long run.",
+   "Price will increase in both the short and the long run, but the increase will be greater in the long run than in the short run."
+  ],
+  "right": 1,
+  "src": "uvic",
+  "ref": "Section 7.3, question 2",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/7-3-short-runlong-run/"
+ },
+ {
+  "id": "uvic-7.3-4",
+  "topic": "Microeconomics 3.7",
+  "ask": "Which of the following statements about competitive firms is FALSE?",
+  "choices": [
+   "A competitive firm maximizes profit by producing the level of output at which price equal marginal cost.",
+   "A competitive firm maximizes profit by producing the level of output at which marginal revenue equals marginal cost.",
+   "For a competitive firm, marginal revenue is less than price.",
+   "For a competitive firm, economic profits equal zero in the long run."
+  ],
+  "right": 2,
+  "src": "uvic",
+  "ref": "Section 7.3, question 4",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/7-3-short-runlong-run/"
+ },
+ {
+  "id": "uvic-7.3-11",
+  "topic": "Microeconomics 3.7",
+  "ask": "Suppose that the wages competitive firms must pay to their workers increase. Which of the following statements is TRUE?",
+  "choices": [
+   "The firms’ marginal costs will rise.",
+   "The market supply curve will shift left and price will rise.",
+   "In the long run firms will be making zero economic profits.",
+   "All of the above are true."
+  ],
+  "right": 3,
+  "src": "uvic",
+  "ref": "Section 7.3, question 11",
+  "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/7-3-short-runlong-run/"
+ }
+]

@@ -27,7 +27,7 @@ test('a busy week is the same when reopened, and each new Monday rolls it once a
 
   const hours = page.parseHours('busy tomorrow 4 to 6')!
   expect(hours).toMatchObject({ day: 3, start: 960, dur: 120 })
-  page.update({ events: [hours], plan: page.addHours(page.getState(), hours).plan })
+  page.update({ events: [hours], plan: page.addHours(page.getState(), [hours]).plan })
   const friday = page.parseBusy('busy Friday')!
   expect(friday).toEqual({ type: 'block', from: 4, to: 4 })
   page.update({ plan: page.squeezeWeek(page.getState(), [4], page.getState().testDay).plan, blocked: [4] })

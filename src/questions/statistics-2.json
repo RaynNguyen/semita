@@ -1,0 +1,53 @@
+[
+ {
+  "id": "nysed-alg2-125-6",
+  "topic": "Statistics 2.3",
+  "ask": "Abby is told that each day there is a 50% chance it will rain. Which simulation can Abby perform to determine the likelihood of it raining for the next seven days?",
+  "choices": [
+   "Flip a coin seven times, count how many heads, and repeat 50 times.",
+   "Roll a die seven times, count how many twos, and repeat 50 times.",
+   "Roll a pair of dice, count totals of seven, and repeat 50 times.",
+   "Flip a coin 50 times and count how many heads."
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "Algebra II, January 2025, question 6",
+  "url": "https://www.nysedregents.org/algebratwo/"
+ },
+ {
+  "id": "openintro-2-9",
+  "topic": "Statistics 2.4",
+  "ask": "Four games, one winner. Below are four versions of the same game. Your archnemesis gets to pick the version of the game, and then you get to choose how many times to flip a coin: 10 times or 100 times. Identify how many coin flips you should choose for each version of the game. It costs $1 to play each game. Explain your reasoning.\n(a) If the proportion of heads is larger than 0.60, you win $1.\n(b) If the proportion of heads is larger than 0.40, you win $1.\n(c) If the proportion of heads is between 0.40 and 0.60, you win $1.\n(d) If the proportion of heads is smaller than 0.30, you win $1.",
+  "answer": "(a) 10 tosses. Fewer tosses mean more variability in the sample fraction of heads, meaning there’s a better chance of getting at least 60% heads. (b) 100 tosses. More flips means the observed proportion of heads would often be closer to the average, 0.50, and therefore also above 0.40. (c) 100 tosses. With more flips, the observed proportion of heads would often be closer to the average, 0.50. (d) 10 tosses. Fewer flips would increase variability in the fraction of tosses that are heads.",
+  "src": "openintro",
+  "ref": "Exercise 2.9",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_probability/TeX/probability_basics.tex"
+ },
+ {
+  "id": "openintro-2-11",
+  "topic": "Statistics 2.4",
+  "ask": "Coin flips. If you flip a fair coin 10 times, what is the probability of\n(a) getting all tails?\n(b) getting all heads?\n(c) getting at least one tails?",
+  "answer": "(a) 0.5¹⁰ = 0.00098. (b) 0.5¹⁰ = 0.00098. (c) P(at least one tails) = 1 − P(no tails) = 1 − (0.5¹⁰) ≈ 1 − 0.001 = 0.999.",
+  "src": "openintro",
+  "ref": "Exercise 2.11",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_probability/TeX/probability_basics.tex"
+ },
+ {
+  "id": "openintro-2-7",
+  "topic": "Statistics 2.5",
+  "ask": "True or false. Determine if the statements below are true or false, and explain your reasoning.\n(a) If a fair coin is tossed many times and the last eight tosses are all heads, then the chance that the next toss will be heads is somewhat less than 50%.\n(b) Drawing a face card (jack, queen, or king) and drawing a red card from a full deck of playing cards are mutually exclusive events.\n(c) Drawing a face card and drawing an ace from a full deck of playing cards are mutually exclusive events.",
+  "answer": "(a) False. These are independent trials. (b) False. There are red face cards. (c) True. A card cannot be both a face card and an ace.",
+  "src": "openintro",
+  "ref": "Exercise 2.7",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_probability/TeX/probability_basics.tex"
+ },
+ {
+  "id": "openintro-4-3",
+  "topic": "Statistics 2.12",
+  "ask": "Housing prices. A housing survey was conducted to determine the price of a typical home in Topanga, CA. The mean price of a house was roughly $1.3 million with a standard deviation of $300,000. There were no houses listed below $600,000 but a few houses above $3 million.\n(a) Is the distribution of housing prices in Topanga symmetric, right skewed, or left skewed? Hint: Sketch the distribution.\n(b) Would you expect most houses in Topanga to cost more or less than $1.3 million?\n(c) Can we estimate the probability that a randomly chosen house in Topanga costs more than $1.4 million using the normal distribution?\n(d) What is the probability that the mean of 60 randomly chosen houses in Topanga is more than $1.4 million?\n(e) How would doubling the sample size affect the standard deviation of the mean?",
+  "answer": "(a) Right skewed. There is a long tail on the higher end of the distribution but a much shorter tail on the lower end. (b) Less than, as the median would be less than the mean in a right skewed distribution. (c) We should not. (d) Even though the population distribution is not normal, the conditions for inference are reasonably satisfied, with the possible exception of skew. If the skew isn’t very strong (we should ask to see the data), then we can use the Central Limit Theorem to estimate this probability. For now, we’ll assume the skew isn’t very strong, though the description suggests it is at least moderate to strong. Use N(1.3, 0.3/√60): Z = 2.58 → 0.0049. (e) It would decrease it by a factor of √2.",
+  "src": "openintro",
+  "ref": "Exercise 4.3",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_means/TeX/sampling_distribution_of_a_sample_mean.tex"
+ }
+]

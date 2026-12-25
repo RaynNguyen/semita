@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
 import { applyEmail } from './applyEmail'
 import { parseSchoology } from './connect/imports'
-import { demoWeek, type Deadline } from './data'
+import { demoWeek, isoOf, type Deadline } from './data'
 import { catchUpOrder } from './progress'
-import { groupsOf, markDone, removeWork, sessionOf, takeBack, testKind } from './due'
+import { fromOf, groupsOf, kindOf, markDone, removeWork, sessionOf, shown, takeBack, testKind, withKind } from './due'
 import type { Study } from './engine/types'
 import { addSchoolwork } from './imports'
 import type { Snapshot } from './store'
@@ -115,4 +115,33 @@ test('only a session for this very work counts as its planned time', () => {
   const week = base({ plan: [s('x', 'Reading', 2), s('y', 'Catch-up: Lab 3 report', 3)] })
   expect(sessionOf(week, lab)?.id).toBe('y')
   expect(sessionOf(week, other)).toBeUndefined()
+})
+
+test('the type comes from the title, and a saved one wins', () => {
+  const titles = ['Vocab quiz', 'Unit 6 test', 'Read ahead: 6.4', 'Preview unit 7', 'Read chapter 4', 'Pages 10 to 20', 'Problem set 3', 'Titration worksheet', 'Practice test', 'Unit 5 HW', 'Lab 3 report', 'Ready the poster']
+  expect(titles.map((title) => kindOf(d(title, 1)))).toEqual(['test', 'test', 'ahead', 'ahead', 'reading', 'reading', 'practice', 'practice', 'test', 'other', 'other', 'other'])
+  expect(kindOf(d('Unit 6', 1, { test: true }))).toBe('test')
+  expect(kindOf(d('Vocab quiz', 1, { kind: 'reading' }))).toBe('reading')
+})
+
+test('only a correction of the type is saved', () => {
+  const list = [d('Read chapter 4', 1), d('Essay', 2)]
+  const fixed = withKind(list, list[0], 'practice')
+  expect(fixed).toEqual([{ ...list[0], kind: 'practice' }, list[1]])
+  expect(fixed[1]).toBe(list[1])
+  expect(withKind(fixed, fixed[0], 'reading')[0]).toStrictEqual(list[0])
+})
+
+test('where work came from', () => {
+  const state = base({ plans: { chem: { read: 0, lessons: [], work: [{ on: isoOf(2), title: 'Titration worksheet' }] } } })
+  const from = (x: Deadline) => fromOf(state, x)
+  expect([from(d('A', 1, { src: 'p12' })), from(d('A', 1, { src: 'u1' })), from(d('Titration worksheet', 2)), from(d('Titration worksheet', 3)), from(d('Unit 2 test', 5, { topics: ['Chemistry 2.1'] })), from(d('Mine', 1))])
+    .toEqual(['PowerSchool', 'Schoology', 'Daily plan', 'Added in Semita', 'Classes', 'Added in Semita'])
+  expect(from(d('Titration worksheet', 2, { course: 'lit' }))).toBe('Added in Semita')
+})
+
+test('the class and type filters work together', () => {
+  const list = [d('Vocab quiz', 1, { course: 'span' }), d('Unit 6 test', 2), d('Essay', 3)]
+  const titles = (course: '' | 'chem' | 'span', kind: '' | 'test') => shown(list, course, kind).map((x) => x.title)
+  expect([titles('', ''), titles('chem', ''), titles('', 'test'), titles('chem', 'test'), titles('span', 'test')]).toEqual([['Vocab quiz', 'Unit 6 test', 'Essay'], ['Unit 6 test', 'Essay'], ['Vocab quiz', 'Unit 6 test'], ['Unit 6 test'], ['Vocab quiz']])
 })

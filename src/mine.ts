@@ -1,4 +1,5 @@
 import { CLOCK, TODAY, NOW, type Item } from './data'
+import { handedIn } from './busy'
 import { squeeze, reviewSessions } from './engine/planner'
 import { OVERDUE_DAYS } from './due'
 import { ACCOUNT } from './mode'
@@ -29,7 +30,8 @@ export function pickQuestions<T extends Pick<Item, 'id' | 'skill'>>(items: reado
 /** Moves a save on by whole weeks: finished work leaves, overdue work stays for a while, unfinished work gets a new time, and reviews due by Sunday join. Topics that waited for this week come last. */
 export function rollWeek(state: Snapshot, weeks: number): Snapshot {
   const by = weeks * 7
-  const left = state.plan.filter((s) => !isDone(state, s)).map((s) => ({
+  // A lock and the place a session came from last one week.
+  const left = state.plan.filter((s) => !isDone(state, s) && !handedIn(state, s)).map(({ locked: _l, from: _f, ...s }) => ({
     ...s, moved: undefined, why: undefined, task: s.task && { ...s.task, due: s.task.due - by },
     beforeDay: s.beforeDay !== undefined && s.beforeDay - by > TODAY ? s.beforeDay - by : undefined, // an overdue session still needs a time
   }))

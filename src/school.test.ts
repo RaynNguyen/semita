@@ -234,3 +234,8 @@ test('work already in the week is not promised again after an email moved it, an
   update({ deadlines: [] })
   expect([365, 366].map((day) => toAdd(getState(), one(isoOf(day)), {}))).toEqual([1, 0])
 })
+
+test('a read time of minus zero is saved as it is held', () => {
+  take({ version: 1, powerschool: { who: 'aa11', at: -0, courses: [], work: [] } })
+  expect(load()).toEqual(getState())
+})

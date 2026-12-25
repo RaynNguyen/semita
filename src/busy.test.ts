@@ -26,7 +26,7 @@ test('model answers outside the week or malformed are dropped', () => {
 
 test('blocking Mon and Tue gives exactly the engine’s own squeeze', () => {
   const ours = squeezeWeek(week(), [0, 1], 7)
-  expect(ours).toEqual({ plan: squeeze(demoWeek, { type: 'block', from: 0, to: 1 }).plan, moved: 4, shorter: 1, unplaced: 0, warnings: [] })
+  expect(ours).toEqual({ plan: squeeze(demoWeek, { type: 'block', from: 0, to: 1 }).plan, moved: 4, shorter: 1, unplaced: 0, warnings: [], stayed: 0 })
 })
 
 test('a second squeeze never uses a day blocked earlier, even when the days are not adjacent', () => {
@@ -127,7 +127,7 @@ test('busy hours are read on one day, and unclear ones are left alone', () => {
 
 test('busy hours move only what they cover, and that session goes elsewhere', () => {
   const lit = demoWeek.find((s) => s.day === 1)!
-  const { plan, moved, unplaced } = addHours(week(), { title: 'Busy', own: true, day: 1, start: lit.start, dur: lit.dur })
+  const { plan, moved, unplaced } = addHours(week(), [{ title: 'Busy', own: true, day: 1, start: lit.start, dur: lit.dur }])
   expect([plan.length, moved, unplaced]).toEqual([11, 1, 0])
   expect(plan.filter((s) => s.id !== lit.id)).toEqual(demoWeek.filter((s) => s.id !== lit.id))
   const now = plan.find((s) => s.id === lit.id)!
@@ -136,11 +136,11 @@ test('busy hours move only what they cover, and that session goes elsewhere', ()
 
 test('busy hours that only touch a session, or cover finished or past work, move nothing', () => {
   const lit = demoWeek.find((s) => s.day === 1)!, busy = { title: 'Busy', own: true as const, day: 1 }
-  for (const [start, dur] of [[lit.start - 60, 60], [lit.start + lit.dur, 60]]) expect(addHours(week(), { ...busy, start, dur })).toMatchObject({ plan: demoWeek, moved: 0 })
-  expect(addHours(week(), { ...busy, day: 2, start: lit.start, dur: lit.dur }).plan.find((s) => s.id === lit.id), 'another day').toEqual(lit)
-  expect(addHours(week(), { ...busy, start: lit.start + lit.dur - 1, dur: 60 }).moved, 'one shared minute').toBe(1)
+  for (const [start, dur] of [[lit.start - 60, 60], [lit.start + lit.dur, 60]]) expect(addHours(week(), [{ ...busy, start, dur }])).toMatchObject({ plan: demoWeek, moved: 0 })
+  expect(addHours(week(), [{ ...busy, day: 2, start: lit.start, dur: lit.dur }]).plan.find((s) => s.id === lit.id), 'another day').toEqual(lit)
+  expect(addHours(week(), [{ ...busy, start: lit.start + lit.dur - 1, dur: 60 }]).moved, 'one shared minute').toBe(1)
   const earlier = { ...lit, id: 'earlier', day: 0, start: 915, dur: 30 } // today at 3:15 PM, and it is 4:00 PM now
-  expect(addHours(week({ plan: [earlier, ...demoWeek] }), { ...busy, day: 0, start: 900, dur: 60 }).plan[0]).toEqual(earlier)
+  expect(addHours(week({ plan: [earlier, ...demoWeek] }), [{ ...busy, day: 0, start: 900, dur: 60 }]).plan[0]).toEqual(earlier)
 })
 
 test('a due date finds its own session: same course, title and day', () => {

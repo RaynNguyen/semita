@@ -1,0 +1,148 @@
+[
+ {
+  "id": "openintro-3-23",
+  "topic": "Statistics 3.4",
+  "ask": "Gender equality. The General Social Survey asked a random sample of 1,390 Americans the following question: “On the whole, do you think it should or should not be the government’s responsibility to promote equality between men and women?” 82% of the respondents said it “should be”. At a 95% confidence level, this sample has 2% margin of error. Based on this information, determine if the following statements are true or false, and explain your reasoning.\n(a) We are 95% confident that between 80% and 84% of Americans in this sample think it’s the government’s responsibility to promote equality between men and women.\n(b) We are 95% confident that between 80% and 84% of all Americans think it’s the government’s responsibility to promote equality between men and women.\n(c) If we considered many random samples of 1,390 Americans, and we calculated 95% confidence intervals for each, 95% of these intervals would include the true population proportion of Americans who think it’s the government’s responsibility to promote equality between men and women.\n(d) In order to decrease the margin of error to 1%, we would need to quadruple (multiply by 4) the sample size.\n(e) Based on this confidence interval, there is sufficient evidence to conclude that a majority of Americans think it’s the government’s responsibility to promote equality between men and women.",
+  "answer": "(a) False. A confidence interval is constructed to estimate the population proportion, not the sample proportion. (b) True. 95% CI: 82% ± 2%. (c) True. By the definition of the confidence level. (d) True. Quadrupling the sample size decreases the SE and ME by a factor of 1/√4. (e) True. The 95% CI is entirely above 50%.",
+  "src": "openintro",
+  "ref": "Exercise 3.23",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/confidence_intervals_for_a_population_proportion.tex"
+ },
+ {
+  "id": "openintro-3-39",
+  "topic": "Statistics 3.4",
+  "ask": "Which is higher? In each part below, there is a value of interest and two scenarios (I and II). For each part, report if the value of interest is larger under scenario I, scenario II, or whether the value is equal under the scenarios.\n(a) The standard error of p̂ when (I) n = 125 or (II) n = 500.\n(b) The margin of error of a confidence interval when the confidence level is (I) 90% or (II) 80%.",
+  "answer": "(a) Scenario I is higher. Recall that a sample mean based on less data tends to be less accurate and have larger standard errors. (b) Scenario I is higher. The higher the confidence level, the higher the corresponding margin of error.",
+  "src": "openintro",
+  "ref": "Exercise 3.39",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/hypothesis_testing_for_a_population_proportion.tex"
+ },
+ {
+  "id": "nysed-alg2-625-5",
+  "topic": "Statistics 3.4",
+  "ask": "Four different surveys gathered data about the purchasing behaviors of pet owners. Pet owners from the same population were randomly selected. While collecting data, Chris surveyed 942 pet owners, John surveyed 410, Brooke surveyed 800, and Shane surveyed 100. Whose survey will likely have the smallest margin of error?",
+  "choices": [
+   "Brooke",
+   "Chris",
+   "John",
+   "Shane"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "Algebra II, June 2025, question 5",
+  "url": "https://www.nysedregents.org/algebratwo/"
+ },
+ {
+  "id": "nysed-alg2-826-18",
+  "topic": "Statistics 3.1",
+  "ask": "A school counselor wants to estimate the proportion of the 503 juniors at her school who plan to attend a SUNY school. The counselor surveys 50 randomly chosen juniors at her school to ask about their post-graduation plans and finds that 38% of them plan to attend a SUNY school. What is the parameter of interest?",
+  "choices": [
+   "the mean number of juniors who plan to attend a SUNY school",
+   "the 38 students who responded yes to the survey",
+   "the proportion of students who are not planning to attend a SUNY school",
+   "the proportion of all juniors from this high school who plan to attend a SUNY school"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "Algebra II, August 2026, question 18",
+  "url": "https://www.nysedregents.org/algebratwo/"
+ },
+ {
+  "id": "openintro-3-33",
+  "topic": "Statistics 3.5",
+  "ask": "Online communication. A study suggests that 60% of college student spend 10 or more hours per week communicating with others online. You believe that this is incorrect and decide to collect your own sample for a hypothesis test. You randomly sample 160 students from your dorm and find that 70% spent 10 or more hours a week communicating with others online. A friend of yours, who offers to help you with the hypothesis test, comes up with the following set of hypotheses. Indicate any errors you see.\nH₀: p̂ < 0.6\nH_A: p̂ > 0.7",
+  "answer": "(1) The hypotheses should be about the population proportion (p), not the sample proportion. (2) The null hypothesis should have an equal sign. (3) The alternative hypothesis should have a not-equals sign, and (4) it should reference the null value, p₀ = 0.6, not the observed sample proportion. The correct way to set up these hypotheses is: H₀: p = 0.6 and H_A: p ≠ 0.6.",
+  "src": "openintro",
+  "ref": "Exercise 3.33",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/hypothesis_testing_for_a_population_proportion.tex",
+  "edited": true
+ },
+ {
+  "id": "openintro-3-37",
+  "topic": "Statistics 3.8",
+  "ask": "Testing for Fibromyalgia. A patient named Diana was diagnosed with Fibromyalgia, a long-term syndrome of body pain, and was prescribed anti-depressants. Being the skeptic that she is, Diana didn’t initially believe that anti-depressants would help her symptoms. However after a couple months of being on the medication she decides that the anti-depressants are working, because she feels like her symptoms are in fact getting better.\n(a) Write the hypotheses in words for Diana’s skeptical position when she started taking the anti-depressants.\n(b) What is a Type 1 Error in this context?\n(c) What is a Type 2 Error in this context?",
+  "answer": "(a) H₀: Anti-depressants do not affect the symptoms of Fibromyalgia. H_A: Anti-depressants do affect the symptoms of Fibromyalgia (either helping or harming). (b) Concluding that anti-depressants either help or worsen Fibromyalgia symptoms when they actually do neither. (c) Concluding that anti-depressants do not affect Fibromyalgia symptoms when they actually do.",
+  "src": "openintro",
+  "ref": "Exercise 3.37",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/hypothesis_testing_for_a_population_proportion.tex",
+  "edited": true
+ },
+ {
+  "id": "openintro-3-gp18",
+  "topic": "Statistics 3.8",
+  "ask": "A group of women bring a class action lawsuit that claims discrimination in promotion rates. What would a Type I error represent in this context?",
+  "answer": "We must first identify which is the null hypothesis and which is the alternative. The alternative hypothesis is the one that bears the burden of proof, so the null hypothesis is that there was no discrimination and the alternative hypothesis is that there was discrimination. Making a Type I error in this context would mean we concluded that women were discriminated against when in fact there was no discrimination. Notice that this does not necessarily mean something was wrong with the data or that we made a computational mistake. Sometimes data simply point us to the wrong conclusion, which is why scientific studies are often repeated to check initial findings.",
+  "src": "openintro",
+  "ref": "Guided practice, Decision errors and power",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/ch_inference_for_props.tex"
+ },
+ {
+  "id": "openintro-3-45",
+  "topic": "Statistics 3.11",
+  "ask": "Gender and color preference. A study asked 1,924 male and 3,666 female undergraduate college students their favorite color. A 95% confidence interval for the difference between the proportions of males and females whose favorite color is black (p_male − p_female) was calculated to be (0.02, 0.06). Based on this information, determine if the following statements about undergraduate college students are true or false, and explain your reasoning for each statement you identify as false.\n(a) We are 95% confident that the true proportion of males whose favorite color is black is 2% lower to 6% higher than the true proportion of females whose favorite color is black.\n(b) We are 95% confident that the true proportion of males whose favorite color is black is 2% to 6% higher than the true proportion of females whose favorite color is black.\n(c) 95% of random samples will produce 95% confidence intervals that include the true difference between the population proportions of males and females whose favorite color is black.\n(d) We can conclude that there is a significant difference between the proportions of males and females whose favorite color is black and that the difference between the two sample proportions is too large to plausibly be due to chance.\n(e) The 95% confidence interval for (p_female − p_male) cannot be calculated with only the information given in this exercise.",
+  "answer": "(a) False. The entire confidence interval is above 0. (b) True. (c) True. (d) True. (e) False. It is simply the negated and reordered values: (-0.06,-0.02).",
+  "src": "openintro",
+  "ref": "Exercise 3.45",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/confidence_intervals_for_a_difference_in_population_proportions.tex",
+  "edited": true
+ },
+ {
+  "id": "openintro-3-49",
+  "topic": "Statistics 3.13",
+  "ask": "Sleep deprived transportation workers. The National Sleep Foundation conducted a survey on the sleep habits of randomly sampled transportation workers and randomly sampled non-transportation workers that serve as a “control” for comparison. The results of the survey are shown below.\nTransportation Professionals: Pilots, Truck Drivers, Train Operators, Bus/Taxi/Limo Drivers\nLess than 6 hours of sleep: Control 35, Pilots 19, Truck Drivers 35, Train Operators 29, Bus/Taxi/Limo Drivers 21\n6 to 8 hours of sleep: Control 193, Pilots 132, Truck Drivers 117, Train Operators 119, Bus/Taxi/Limo Drivers 131\nMore than 8 hours: Control 64, Pilots 51, Truck Drivers 51, Train Operators 32, Bus/Taxi/Limo Drivers 58\nTotal: Control 292, Pilots 202, Truck Drivers 203, Train Operators 180, Bus/Taxi/Limo Drivers 210\nConduct a hypothesis test to evaluate if these data provide evidence of a difference between the proportion of truck drivers and non-transportation workers (the “control” group) who get less than 6 hours of sleep per day (i.e. are considered sleep deprived). Remember to Identify, Check, Calculate, and Conclude.",
+  "answer": "Identify: Use a two-sample Z-test for p₁−p₂: rate of sleep deprivation for non-transportation workers − rate of sleep deprivation for truck drivers. Let α = 0.05. H₀: p_C = p_T. H_A: p_C ≠ p_T. α = 0.05. Check: Independence is satisfied (random samples that are independent), as is the success-failure condition, which we check using the pooled proportion (p̂_pool = 70/495 = 0.141). Calculate: Z = −1.65 → p-value = 0.0989. Conclude: Since the p-value is > α, we fail to reject H₀. The data do not provide strong evidence that the rates of sleep deprivation are different for non-transportation workers and truck drivers.",
+  "src": "openintro",
+  "ref": "Exercise 3.49",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/hypothesis_testing_for_a_difference_in_population_proportions.tex",
+  "edited": true
+ },
+ {
+  "id": "openintro-3-51",
+  "topic": "Statistics 3.13",
+  "ask": "Malaria vaccine. With no currently licensed vaccines to inhibit malaria, good news was welcomed with a recent study reporting long-awaited vaccine success for children in Burkina Faso. With 450 children randomized to either one of two different doses of the malaria vaccine or a control vaccine, 89 of 292 malaria vaccine and 106 out of 147 control vaccine children contracted malaria within 12 months after the treatment.\n(a) Conduct a full hypothesis test to determine if these data provide evidence that a lower proportion of children like those in the study would contract malaria if given the malaria vaccine than if given the control vaccine. Remember to Identify, Check, Calculate and Conclude.\n(b) Interpret the p-value that you calculated in the context of the problem.",
+  "answer": "(a) Identify: Use a two-proportion Z-test for p₁−p₂; p₁ proportion of children that would contract malaria if given malaria vaccine; p₂ proportion of children that would contract malaria if given control vaccine. Let α = 0.05. Check: H₀: p₁ = p₂ and H_A: p₁ < p₂. Use p̂_c = (89 + 106)/(292 + 147) = 0.444 to verify the four success-failure outcomes are at least 10. Also, there were 2 randomly assigned treatments. Calculate: Z = −8.285 → p-value ≈ 0 < α. Reject H₀; Evidence that a lower proportion of children like those in the study would contract malaria if given the malaria vaccine than if given the control vaccine. (b) There is close to a 0% chance that we would get a Z statistic as small as we got (≤ −8.285) if the malaria vaccine and control vaccine were equally effective at reducing malaria rates in children.",
+  "src": "openintro",
+  "ref": "Exercise 3.51",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/hypothesis_testing_for_a_difference_in_population_proportions.tex",
+  "edited": true
+ },
+ {
+  "id": "openintro-3-55",
+  "topic": "Statistics 3.14",
+  "ask": "True or false, Part I. Determine if the statements below are true or false. For each false statement, suggest an alternative wording to make it a true statement.\n(a) The chi-square distribution, just like the normal distribution, has two parameters, mean and standard deviation.\n(b) The chi-square distribution is always right skewed, regardless of the value of the degrees of freedom parameter.\n(c) The chi-square statistic is always greater than or equal to 0.\n(d) As the degrees of freedom increases, the shape of the chi-square distribution becomes more skewed.",
+  "answer": "(a) False. The chi-square distribution has one parameter called degrees of freedom. (b) True. (c) True. (d) False. As the degrees of freedom increases, the shape of the chi-square distribution becomes more symmetric.",
+  "src": "openintro",
+  "ref": "Exercise 3.55",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/chi-square_tests_for_two-way_tables.tex"
+ },
+ {
+  "id": "openintro-3-57",
+  "topic": "Statistics 3.14",
+  "ask": "Quitters. Does being part of a support group affect the ability of people to quit smoking? A county health department enrolled 300 smokers in a randomized experiment. 150 participants were randomly assigned to a group that used a nicotine patch and met weekly with a support group; the other 150 received the patch and did not meet with a support group. At the end of the study, 40 of the participants in the patch plus support group had quit smoking while only 30 smokers had quit in the other group.\n(a) Create a two-way table presenting the results of this study.\n(b) Answer each of the following questions under the null hypothesis that being part of a support group does not affect the ability of people to quit smoking, and indicate whether the expected values are higher or lower than the observed values.\ni. How many subjects in the “patch + support” group would you expect to quit?\nii. How many subjects in the “patch only” group would you expect to not quit?",
+  "answer": "(a) Two-way table:\nTreatment\nQuit: Yes, No\nPatch + support group: Yes 40, No 110, Total 150\nOnly patch: Yes 30, No 120, Total 150\nTotal: Yes 70, No 230, Total 300\n(b-i) E_(row₁, col₁) = ((row 1 total) × (col 1 total))/(table total) = 35. This is lower than the observed value.\n(b-ii) E_(row₂, col₂) = ((row 2 total) × (col 2 total))/(table total) = 115. This is lower than the observed value.",
+  "src": "openintro",
+  "ref": "Exercise 3.57",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/chi-square_tests_for_two-way_tables.tex",
+  "edited": true
+ },
+ {
+  "id": "openintro-3-63",
+  "topic": "Statistics 3.14",
+  "ask": "Shipping holiday gifts. A local news survey asked 500 randomly sampled Los Angeles residents which shipping carrier they prefer to use for shipping holiday gifts. The table below shows the distribution of responses by age group as well as the expected counts for each cell (shown in parentheses).\nShipping Method\nAge: 18-34, 35-54, 55+\nUSPS: 18-34 72 (81), 35-54 97 (102), 55+ 76 (62), Total 245\nUPS: 18-34 52 (53), 35-54 76 (68), 55+ 34 (41), Total 162\nFedEx: 18-34 31 (21), 35-54 24 (27), 55+ 9 (16), Total 64\nSomething else: 18-34 7 (5), 35-54 6 (7), 55+ 3 (4), Total 16\nNot sure: 18-34 3 (5), 35-54 6 (5), 55+ 4 (3), Total 13\nTotal: 18-34 165, 35-54 209, 55+ 126, Total 500\n(a) State the null and alternative hypotheses for testing for independence of age and preferred shipping method for holiday gifts among Los Angeles residents.\n(b) Are the conditions for inference using a chi-square test satisfied?",
+  "answer": "(a) H₀: The age of Los Angeles residents is independent of shipping carrier preference variable. H_A: The age of Los Angeles residents is associated with the shipping carrier preference variable. (b) The conditions are not satisfied since some expected counts are below 5.",
+  "src": "openintro",
+  "ref": "Exercise 3.63",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/review_exercises.tex",
+  "edited": true
+ },
+ {
+  "id": "openintro-3-59",
+  "topic": "Statistics 3.15",
+  "ask": "Offshore drilling. A survey asked 827 randomly sampled registered voters in California “Do you support? Or do you oppose? Drilling for oil and natural gas off the Coast of California? Or do you not know enough to say?” Below is the distribution of responses, separated based on whether or not the respondent has a college degree. Complete a chi-square test for these data to test whether there is an association between opinions regarding offshore drilling for oil and having a college degree. Remember to Identify, Check, Calculate, and Conclude.\nCollege Degree: Yes, No\nSupport: Yes 154, No 132\nOppose: Yes 180, No 126\nDo not know: Yes 104, No 131\nTotal: Yes 438, No 389",
+  "answer": "Identify: Use a chi-square test for independence, with α = 0.05. H₀: Opinions regarding offshore drilling for oil and having a college degree are independent. H_A: Opinions regarding offshore drilling for oil and having a college degree are dependent. Check:\nE_(row 1, col 1) = 151.5 E_(row 1, col 2) = 134.5\nE_(row 2, col 1) = 162.1 E_(row 2, col 2) = 143.9\nE_(row 3, col 1) = 124.5 E_(row 3, col 2) = 110.5\nIndependence: The sample is random, and from less than 10% of the population, so independence between observations is reasonable. Expected counts: All expected counts are at least 5. Calculate: χ² = 11.47, df = 2 → p-value = 0.003. Conclude: Since the p-value < α, we reject H₀. There is strong evidence that there is an association between support for off-shore drilling and having a college degree.",
+  "src": "openintro",
+  "ref": "Exercise 3.59",
+  "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/chi-square_tests_for_two-way_tables.tex",
+  "edited": true
+ }
+]

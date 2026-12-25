@@ -1,0 +1,324 @@
+[
+ {
+  "id": "uwg-uwg1211-153",
+  "topic": "Chemistry 2.1",
+  "ask": "Which of the following bonds is the most polar?",
+  "choices": [
+   "O-C",
+   "O-H",
+   "O-N",
+   "O-F"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 153",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-152",
+  "topic": "Chemistry 2.1",
+  "ask": "Which of the following contains both ionic and covalent bonds?",
+  "choices": [
+   "Sodium oxide (Na₂O)",
+   "Sodium peroxide (Na₂O₂)",
+   "Dinitrogen tetroxide (N₂O₄)",
+   "Ozone (O₃)"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 152",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-826-14",
+  "topic": "Chemistry 2.1",
+  "ask": "Which property is used to determine the degree of polarity in a chemical bond that exists between two atoms?",
+  "choices": [
+   "acidity",
+   "molarity",
+   "conductivity",
+   "electronegativity"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "August 2026, question 14",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-125-8",
+  "topic": "Chemistry 2.1",
+  "ask": "Which type of bonding is present in a sample of zinc at STP?",
+  "choices": [
+   "covalent bonding",
+   "hydrogen bonding",
+   "ionic bonding",
+   "metallic bonding"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "January 2025, question 8",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-825-11",
+  "topic": "Chemistry 2.2",
+  "ask": "What occurs when two fluorine atoms react to produce a fluorine molecule?",
+  "choices": [
+   "A bond is broken as energy is absorbed.",
+   "A bond is broken as energy is released.",
+   "A bond is formed as energy is absorbed.",
+   "A bond is formed as energy is released."
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "August 2025, question 11",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-626-7",
+  "topic": "Chemistry 2.2",
+  "ask": "When two iodine atoms become an iodine molecule, energy is",
+  "choices": [
+   "released as a bond is formed",
+   "absorbed as a bond is formed",
+   "released as a bond is broken",
+   "absorbed as a bond is broken"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "June 2026, question 7",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-825-9",
+  "topic": "Chemistry 2.4",
+  "ask": "A sample of solid tungsten has mobile valence electrons throughout the sample. Which type of bonding is present in the sample?",
+  "choices": [
+   "nonpolar covalent",
+   "polar covalent",
+   "metallic",
+   "ionic"
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "August 2025, question 9",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1211-160",
+  "topic": "Chemistry 2.5",
+  "ask": "The Lewis dot structure for a molecule of nitrogen molecule (N₂) contains _____ .",
+  "choices": [
+   "1 lone pair of electrons and a triple bond",
+   "2 lone pairs of electrons and a triple bond",
+   "4 lone pairs of electrons and a double bond",
+   "1 lone pair of electrons and a single bond"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 160",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-162",
+  "topic": "Chemistry 2.5",
+  "ask": "Which of the following molecules violate the octet rule?",
+  "choices": [
+   "CH₄",
+   "SF₄",
+   "XeF₄",
+   "Both SF₄ and XeF₄"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 162",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-161",
+  "topic": "Chemistry 2.5",
+  "ask": "How many single covalent bonds must a nitrogen atom form to have a complete octet in its valence shell?",
+  "choices": [
+   "4",
+   "3",
+   "2",
+   "1"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 161",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-625-23",
+  "topic": "Chemistry 2.5",
+  "ask": "What is the number of electrons shared between the carbon atoms in an ethene molecule?",
+  "choices": [
+   "6",
+   "2",
+   "3",
+   "4"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "June 2025, question 23",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-125-25",
+  "topic": "Chemistry 2.5",
+  "ask": "Molecules of which two substances each contain a multiple covalent bond?",
+  "choices": [
+   "ethene and ethane",
+   "ethene and ethyne",
+   "methane and ethane",
+   "methane and ethyne"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "January 2025, question 25",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1211-167",
+  "topic": "Chemistry 2.6",
+  "ask": "What is the sum of formal charges on all atoms in the nitrate ion?",
+  "choices": [
+   "-2",
+   "-1",
+   "0",
+   "+1",
+   "+2"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 167",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-168",
+  "topic": "Chemistry 2.6",
+  "ask": "What is the sum of formal charges on all atoms in the sulfate ion?",
+  "choices": [
+   "-2",
+   "-1",
+   "0",
+   "+1",
+   "+2"
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 168",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-169",
+  "topic": "Chemistry 2.6",
+  "ask": "The Lewis structure of carbon monoxide is shown below.\n:C≡O:\nThe formal charges are, for carbon and oxygen, respectively, _____ and ______.",
+  "choices": [
+   "0,0",
+   "+1, +1",
+   "-1, -1",
+   "-1, +1",
+   "+1, -1"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 169",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-175",
+  "topic": "Chemistry 2.7",
+  "ask": "Which of the following molecules has bond angles of 120 degrees?",
+  "choices": [
+   "H₂O",
+   "NH₃",
+   "CO₂",
+   "SO₃",
+   "CH₄"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 175",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-181",
+  "topic": "Chemistry 2.7",
+  "ask": "A central atom is surrounded by four fluorine atoms and two lone pairs. The molecular structure is _____.",
+  "choices": [
+   "Octahedral",
+   "Trigonal pyramidal",
+   "Tetrahedral",
+   "Trigonal bipyramidal",
+   "Square planar"
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 181",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-180",
+  "topic": "Chemistry 2.7",
+  "ask": "What is the molecular structure of SF₄?",
+  "choices": [
+   "Seesaw",
+   "T-shaped",
+   "Trigonal pyramidal",
+   "Tetrahedral",
+   "Trigonal bipyramidal"
+  ],
+  "right": 0,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 180",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-173",
+  "topic": "Chemistry 2.7",
+  "ask": "Which of the following molecules is non-polar?",
+  "choices": [
+   "NF₃",
+   "PF₃",
+   "BF₃",
+   "ClF₃"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 173",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-176",
+  "topic": "Chemistry 2.7",
+  "ask": "For which of the following molecules are the electron pair geometry and the molecular structure identical?",
+  "choices": [
+   "H₂O",
+   "NH₃",
+   "CH₄",
+   "SF₄"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 176",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-189",
+  "topic": "Chemistry 2.7",
+  "ask": "Identify the hybridization of the carbon atoms in C₂H₄.",
+  "choices": [
+   "sp",
+   "sp²",
+   "sp³",
+   "sp³d",
+   "sp³d²"
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 189",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ }
+]

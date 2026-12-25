@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { makeRoom, planTopics, squeezeWeek } from './busy'
 import { DAY_LIMIT, dayMinutes, deadlines, demoWeek, LAST_DATE_DAY, NOW, TODAY, type Session } from './data'
 import type { Snapshot } from './store'
+import { hasQuestions } from './questions'
 import { addToTopic, answerTopic, askable, classes, courseFor, discardQuestion, keyOf, makeTest, maps, markKnown, markUnknown, newNumbers, pace, plannedFor, statusAt, testsFor, topicsOf, type Video } from './topics'
 
 const words = (s: string) => new Set((s.toLowerCase().replace(/’|'/g, '').normalize('NFD').replace(/\p{M}/gu, '').match(/[a-z]{3,}/g) ?? []).map((w) => w.replace(/(ies|s|ic|al)$/, ''))
@@ -196,8 +197,9 @@ test('new numbers keep the questions made from notes', () => {
 test('Practice lists a topic when it has questions of either kind', () => {
   const listed = (s: Snapshot) => askable(s, 'Chemistry').map((t) => t.n)
   expect(listed(base)).toContain('6.4')
-  expect(listed(base)).not.toContain('6.1')
-  expect(listed({ ...base, ...addToTopic(base, 'Chemistry 6.1', 'page', [q('1')]) })).toContain('6.1')
+  const bare = topicsOf('Chemistry').find((t) => !hasQuestions(keyOf('Chemistry', t.n)))!.n // copied questions cover more topics over time
+  expect(listed(base)).not.toContain(bare)
+  expect(listed({ ...base, ...addToTopic(base, keyOf('Chemistry', bare), 'page', [q('1')]) })).toContain(bare)
 })
 
 test('a finished topic can be taken back, also when its answers made it known', () => {

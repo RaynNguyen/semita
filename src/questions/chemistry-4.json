@@ -1,0 +1,173 @@
+[
+ {
+  "id": "uwg-uwg1211-9",
+  "topic": "Chemistry 4.4",
+  "ask": "Which of these is a physical change?",
+  "choices": [
+   "A nail rusting as it gets rained on over time.",
+   "Dissolving sugar and lemon juice into water to make lemonade.",
+   "A piece of wood burning in a fire.",
+   "Stomach acid digesting a piece of food."
+  ],
+  "right": 1,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 9",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-10",
+  "topic": "Chemistry 4.4",
+  "ask": "Which of these is a chemical change?",
+  "choices": [
+   "An aluminum can being crushed",
+   "A seed being grinded into powder using a mortar and pestle",
+   "A plant producing sugar from water and carbon dioxide",
+   "Sugar being dissolved into a cup of coffee"
+  ],
+  "right": 2,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 10",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-126-6",
+  "topic": "Chemistry 4.4",
+  "ask": "Which statement describes a chemical property of chlorine?",
+  "choices": [
+   "Chlorine has an atomic radius of 100. pm.",
+   "Chlorine reacts with sodium to form a salt.",
+   "Chlorine has a melting point of 172 K.",
+   "Chlorine is a green-yellow gas at STP."
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "January 2026, question 6",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1211-231",
+  "topic": "Chemistry 4.7",
+  "ask": "Select the precipitate that forms when the following reactants are mixed: Aqueous barium nitrate and aqueous sodium carbonate.",
+  "choices": [
+   "NaNO₃",
+   "Na₂NO₃",
+   "Na₂CO₃",
+   "Ba₂CO₃",
+   "BaCO₃"
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 231",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-125-28",
+  "topic": "Chemistry 4.7",
+  "ask": "Which type of reaction yields a salt and water as the only products?",
+  "choices": [
+   "combustion",
+   "fermentation",
+   "neutralization",
+   "polymerization"
+  ],
+  "right": 2,
+  "src": "nysed",
+  "ref": "January 2025, question 28",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-825-28",
+  "topic": "Chemistry 4.8",
+  "ask": "Which products are formed when an Arrhenius acid and an Arrhenius base react?",
+  "choices": [
+   "an alcohol and an ester",
+   "an alcohol and water",
+   "a salt and an ester",
+   "a salt and water"
+  ],
+  "right": 3,
+  "src": "nysed",
+  "ref": "August 2025, question 28",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "uwg-uwg1211-234",
+  "topic": "Chemistry 4.9",
+  "ask": "What is the oxidation number for manganese in MnO₂?",
+  "choices": [
+   "-4",
+   "-2",
+   "+2",
+   "+4",
+   "+7"
+  ],
+  "right": 3,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 234",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1211-235",
+  "topic": "Chemistry 4.9",
+  "ask": "What is the oxidation number for manganese in potassium permanganate, KMnO₄?",
+  "choices": [
+   "+1",
+   "+3",
+   "+4",
+   "+5",
+   "+7"
+  ],
+  "right": 4,
+  "src": "uwg",
+  "ref": "CHEM 1211, question 235",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-236",
+  "topic": "Chemistry 4.9",
+  "ask": "Al³⁺ (aq) + Br⁻ (aq) → Al (s) + Br₂ (aq)\nFor each species listed below, enter the stoichiometry in the balanced reaction.\nExpress your answers as numerals (1, 2, 3, ...).\nAl³⁺ (aq):\nBr⁻ (aq):\nAl (s):\nBr₂ (aq):",
+  "answer": "Al³⁺ (aq): 2\nBr⁻ (aq): 6\nAl (s): 2\nBr₂ (aq): 3",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 236",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "uwg-uwg1212-240",
+  "topic": "Chemistry 4.9",
+  "ask": "Al (s) + NiO₂ (s) → Al³⁺ (aq) + Ni²⁺ (aq)\nFor each of the species listed below, enter its stoichiometry in the balanced reaction.\nEnter your answers as numerals (1, 2, 3, ...).\nAl (s):\nNiO₂ (s):\nAl³⁺ (aq):\nNi²⁺ (aq):\nH⁺ (aq):\nH₂O (l):",
+  "answer": "Al (s): 2\nNiO₂ (s): 3\nAl³⁺ (aq): 2\nNi²⁺ (aq): 3\nH⁺ (aq): 12\nH₂O (l): 6",
+  "src": "uwg",
+  "ref": "CHEM 1212, question 240",
+  "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "nysed-chem-119-19",
+  "topic": "Chemistry 4.1",
+  "ask": "Given the equation: I₂(s) → I₂(g) Which phrase describes this change?",
+  "choices": [
+   "endothermic chemical change",
+   "endothermic physical change",
+   "exothermic chemical change",
+   "exothermic physical change"
+  ],
+  "right": 1,
+  "src": "nysed",
+  "ref": "January 2019, question 19",
+  "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "nysed-chem-816-19",
+  "topic": "Chemistry 4.1",
+  "ask": "Which change is most likely to occur when a molecule of H₂ and a molecule of I₂ collide with proper orientation and sufficient energy?",
+  "choices": [
+   "a chemical change, because a compound is formed",
+   "a chemical change, because an element is formed",
+   "a physical change, because a compound is formed",
+   "a physical change, because an element is formed"
+  ],
+  "right": 0,
+  "src": "nysed",
+  "ref": "August 2016, question 19",
+  "url": "https://www.nysedregents.org/chemistry/"
+ }
+]

@@ -16,8 +16,9 @@ export async function machine(now?: Date) {
     vi.doMock('./mode', () => ({ ME: null, ACCOUNT: true, REAL: true, SIGN_IN: true }))
   }
   const { applyEmail } = await import('./applyEmail')
-  const { addHours, makeRoom, missSession, planTime, planTopics, squeezeWeek } = await import('./busy')
-  const { CLOCK, DAY_LIMIT, dayMinutes, deadlines, demoWeek, given, isoOf, setCourses, TODAY } = await import('./data')
+  const { addHours, catchUp, makeRoom, missSession, planTime, planTopics, planWeek, replanWeek, squeezeWeek, undoCatchUp, weekChoices } = await import('./busy')
+  const data = await import('./data') // the day limit is read through the module: a step changes it
+  const { CLOCK, dayMinutes, deadlines, demoWeek, given, isoOf, setCourses, setHours, TODAY } = data
   const { addSession, moveSession, removeSession } = await import('./engine/edits')
   const { isDone, recordAnswer, toggleDone } = await import('./progress')
   const { key, load, save } = await import('./store')
@@ -39,6 +40,11 @@ export async function machine(now?: Date) {
     fc.record({ do: fc.constant('finish' as const), pick }),
     fc.record({ do: fc.constant('events' as const), events: fc.array(fc.record({ title: fc.constant('Match'), day, start: minute, dur: fc.integer({ min: 5, max: 400 }) }), { maxLength: 4 }) }),
     fc.record({ do: fc.constant('hours' as const), day, start: minute, dur: fc.integer({ min: 15, max: 400 }) }),
+    fc.record({ do: fc.constant('lock' as const), pick }),
+    fc.record({ do: fc.constant('replan' as const) }),
+    fc.record({ do: fc.constant('catchup' as const) }),
+    fc.record({ do: fc.constant('week' as const), n: fc.integer({ min: 1, max: 6 }), dur: fc.integer({ min: 3, max: 18 }).map((n) => n * 5) }),
+    fc.record({ do: fc.constant('limits' as const), dayLimit: fc.integer({ min: 30, max: 300 }), opensAt: fc.tuple(fc.integer({ min: 0, max: 1439 }), fc.integer({ min: 0, max: 1439 })) }),
     fc.record({ do: fc.constant('answer' as const), right: fc.boolean() }),
     fc.record({ do: fc.constant('practice' as const), correct: fc.boolean(), sure: fc.boolean() }),
     fc.record({ do: fc.constant('email' as const), day: fc.integer({ min: 0, max: 20 }), kind: fc.constantFrom('new' as const, 'moved' as const, 'cancelled' as const), what: fc.constantFrom(['Unit 4 test', 'stats'] as const, ['Lab 3 report', 'chem'] as const, ['Vocab quiz', 'span'] as const, ['Poster', 'lit'] as const) }),
@@ -60,7 +66,7 @@ export async function machine(now?: Date) {
       const u = maps[a.ap]![a.unit % maps[a.ap]!.length]
       const before = Math.max(...dayMinutes(s.plan))
       const { plan } = planTopics(s, u.topics.map((t) => ({ id: `n${ids++}`, title: t.n, topic: keyOf(a.ap, t.n), course: a.ap === 'Chemistry' ? 'chem' : a.ap === 'Statistics' ? 'stats' : 'econ', day: -1, start: -1, dur: 30 })))
-      expect(Math.max(...dayMinutes(plan)), 'planning a unit overfilled a day').toBeLessThanOrEqual(Math.max(before, DAY_LIMIT))
+      expect(Math.max(...dayMinutes(plan)), 'planning a unit overfilled a day').toBeLessThanOrEqual(Math.max(before, data.DAY_LIMIT))
       return { ...s, plan }
     }
     if (a.do === 'time') { const d = s.deadlines[a.pick % (s.deadlines.length || 1)]; return d ? { ...s, plan: planTime(s, d) ?? s.plan } : s }
@@ -69,7 +75,40 @@ export async function machine(now?: Date) {
     if (a.do === 'remove') { const r = s.plan.length ? removeSession(s.plan, at(a.pick).id) : null; return r?.ok ? { ...s, plan: r.plan } : s }
     if (a.do === 'finish') { const x = s.plan.length && at(a.pick); return x && x.day >= 0 && x.day <= TODAY ? { ...s, history: toggleDone(s, x) } : s }
     if (a.do === 'events') { const n = { ...s, events: a.events }; return { ...n, plan: makeRoom(n).plan } }
-    if (a.do === 'hours') { const e = { title: 'Busy', own: true as const, day: a.day, start: a.start, dur: a.dur }; return { ...s, events: [...s.events ?? [], e], plan: addHours(s, e).plan } }
+    if (a.do === 'hours') { const e = { title: 'Busy', own: true as const, day: a.day, start: a.start, dur: a.dur }; return { ...s, events: [...s.events ?? [], e], plan: addHours(s, [e]).plan } }
+    if (a.do === 'lock') return { ...s, plan: s.plan.map((x, i) => { if (i !== a.pick % (s.plan.length || 1) || x.day < 0) return x; const { locked, ...rest } = x; return locked ? rest : { ...rest, locked: true as const } }) }
+    if (a.do === 'replan') {
+      const seen = JSON.stringify(s), { plan } = replanWeek(s)
+      expect(JSON.stringify(s), 'a preview changed the week').toBe(seen)
+      return { ...s, plan }
+    }
+    if (a.do === 'catchup') {
+      const patch = catchUp(s)
+      if (!now) expect(patch, 'the demo caught up').toBeNull()
+      if (!patch) return s
+      const next = { ...s, ...patch }
+      expect(catchUp(next), 'ran twice in one day').toBeNull()
+      expect(next.plan.length).toBe(s.plan.length)
+      const missed = (y: Study) => y.day >= 0 && y.day < TODAY && !y.locked && !isDone(s, y)
+      const className = (y: Study) => y.topic && !y.title.startsWith('Review') ? y.topic.slice(0, y.topic.lastIndexOf(' ')) : null
+      // A class with a moved topic may trade the times of its topics still ahead.
+      const traded = new Set(next.plan.flatMap((x) => { const was = s.plan.find((y) => y.id === x.id)!; return missed(was) && x.day !== was.day && className(was) ? [className(was)] : [] }))
+      for (const x of next.plan) {
+        const was = s.plan.find((y) => y.id === x.id)!
+        const trades = traded.has(className(was)) && (was.day > TODAY || (was.day === TODAY && was.start >= CLOCK)) && !was.locked && !isDone(s, was)
+        if (JSON.stringify(x) !== JSON.stringify(was)) expect(missed(was) || trades, `${x.title} is not missed work`).toBe(true)
+      }
+      expect(undoCatchUp(next)).toEqual({ plan: s.plan, caughtUp: patch.caughtUp })
+      const { caughtUp: _, ...again } = next // a later step stands for another day
+      return again
+    }
+    if (a.do === 'week') {
+      const picked = weekChoices(s).slice(0, a.n).map((c) => ({ ...c, dur: a.dur })), r = planWeek(s, picked)
+      expect(r.added + r.waits, 'a pick was neither planned nor waiting').toBe(picked.length)
+      expect(r.plan.length - s.plan.length).toBe(r.added)
+      return { ...s, plan: r.plan, later: r.later }
+    }
+    if (a.do === 'limits') { const patch = { dayLimit: a.dayLimit, opensAt: a.opensAt }; setHours(patch); return { ...s, ...patch } }
     if (a.do === 'answer') { const n = s.topics?.[topic]?.questions ? s : { ...s, topics: { ...s.topics, [topic]: { ...s.topics?.[topic], notes: 'n', questions: [question] } } }; return { ...n, ...answerTopic(n, topic, 0, a.right) } }
     if (a.do === 'practice') return { ...s, ...recordAnswer(s, { correct: a.correct, sure: a.sure }) }
     if (a.do === 'email') return { ...s, ...applyEmail(s, { kind: a.kind, title: a.what[0], course: a.what[1], date: a.kind === 'cancelled' ? null : isoOf(a.day), quote: 'q' }) }
@@ -101,6 +140,10 @@ export async function machine(now?: Date) {
       const was = old.plan.find((y) => y.id === x.id)
       const moved = !was || was.day !== x.day || was.start !== x.start
       if (moved && x.day >= 0 && a.do !== 'add' && a.do !== 'move') expect(x.day > TODAY || (x.day === TODAY && x.start >= CLOCK), `${x.title} was planned in the past`).toBe(true)
+      // Only the student moves a locked session; missing it unlocks it first.
+      if (was?.locked && a.do !== 'move' && !(a.do === 'miss' && !x.locked)) expect([x.day, x.start, x.dur], `${x.title} was locked and moved`).toEqual([was.day, was.start, was.dur])
+      if (was && (a.do === 'replan' || a.do === 'lock' || a.do === 'catchup')) expect(x.dur, `${x.title} changed length`).toBe(was.dur)
+      if (moved && a.do === 'replan' && x.day >= 0) expect(dayMinutes(s.plan)[x.day], `${x.title} overfilled a day`).toBeLessThanOrEqual(data.DAY_LIMIT)
       if (moved) expect(isDone(s, x), `${x.title} counts as done before anyone did it`).toBe(false)
       if (moved && x.day >= 0) {
         expect(s.blocked.includes(x.day), `${x.title} landed on a busy day`).toBe(false)
@@ -116,6 +159,7 @@ export async function machine(now?: Date) {
   /** Runs one random week, checking after every step. */
   const play = (actions: Action[]) => {
     memory.clear()
+    setHours()
     let s = start
     for (const a of actions) { const next = run(s, a); check(s, next, a); s = next }
   }

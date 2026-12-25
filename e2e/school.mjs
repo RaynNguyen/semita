@@ -97,7 +97,7 @@ try {
     await shot(b, 'phone-' + hash.replace(/\W/g, '-'))
   }
   await open(b, 'homework')
-  await b.getByRole('button', { name: /Glaze sample/ }).or(b.getByRole('checkbox', { name: /Glaze sample/ })).first().click()
+  await b.getByRole('checkbox', { name: 'Glaze sample done' }).click()
   await until(() => item('Glaze sample')?.done, 'a tick on the phone is saved')
 
   console.log('-- a returning student')
@@ -133,7 +133,7 @@ try {
   ok(JSON.stringify(redesigned.work) === last, 'and the last good copy stays')
   school.changed = false; await computer.clearCookies({ domain: 'ps.school.example' }); await visit(PS + '/public/home.html')
   await until(async () => (await stored('powerschool')).state === 'signedOut', 'signed out is noticed')
-  await comeBack(a); await until(async () => (await text(a)).includes('You are signed out there'), 'and Semita says so')
+  await comeBack(a); await until(async () => (await text(a)).includes('You are signed out of PowerSchool.'), 'and Semita says so')
   await shot(a, 'signedout')
   await a.waitForTimeout(3000)
   const mine = JSON.stringify(db())
@@ -146,6 +146,8 @@ try {
   ok((await text(a)).includes('Nothing was added') && !(await text(a)).includes('different sign-in'), 'Not me puts the question away')
   await a.waitForTimeout(3000)
   ok(JSON.stringify(db()) === mine, 'and adds nothing of theirs')
+  await a.reload(); await a.getByRole('button', { name: 'This is me' }).click()
+  await until(async () => (await text(a)).includes('Your week follows this sign-in now.'), '"This is me" says it is done')
 
   console.log('-- who may ask')
   const id = worker.url().split('/')[2]

@@ -1,0 +1,231 @@
+[
+ {
+  "id": "ontario-08-63",
+  "topic": "Macroeconomics 6.1",
+  "ask": "The activity that is recorded as a negative entry on the Canadian financial account is",
+  "choices": [
+   "a Canadian buying a French government bond.",
+   "a German investor buying a winery in the Okanagan Valley in British Columbia.",
+   "an Australian tourist spending CAD 1,000 at the Toronto International Film Festival.",
+   "a Canadian tourist spending CAD 1,500 at the SXSW Festival in Austin, Texas.",
+   "a Canadian from Halifax investing in a hockey stick factory in Saskatchewan."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 08, question 63",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-08-68",
+  "topic": "Macroeconomics 6.1",
+  "ask": "Initially, Canada has a current account balance (no surplus or deficit). If Canadian businesses import new watches from Sweden, Canada’s balance of payments accounts will have",
+  "choices": [
+   "a capital service deficit.",
+   "a balanced budget.",
+   "a capital service surplus.",
+   "a current account deficit.",
+   "a current account surplus."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 08, question 68",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-08-69",
+  "topic": "Macroeconomics 6.1",
+  "ask": "Initially, Canada has a current account balance (no surplus or deficit). If Canadian businesses export Maple Syrup to Sweden, Canada’s balance of payments accounts will have",
+  "choices": [
+   "a current account deficit.",
+   "a capital service surplus.",
+   "a current account surplus.",
+   "a capital service deficit.",
+   "a balanced budget."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 08, question 69",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-08-1",
+  "topic": "Macroeconomics 6.3",
+  "ask": "In the foreign exchange market, demand for Canadian dollars increases when",
+  "choices": [
+   "Samantha from Quebec buys a bottle of Canadian wine.",
+   "Rachel from the province of New Brunswick goes to Toronto on a shopping trip.",
+   "Susan from New York goes shopping in Manitoba.",
+   "Richard from Yukon buys a Government of Canada bond.",
+   "Alexandra from Ontario pays tuition to the University of Montreal."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 08, question 1",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-08-2",
+  "topic": "Macroeconomics 6.3",
+  "ask": "When Samuel from Florida pays for a hotel in Ontario, the ____________ for Canadian dollars in the foreign exchange market ____________.",
+  "choices": [
+   "demand; increases",
+   "demand; decreases",
+   "quantity demanded; increases",
+   "quantity demanded; decreases",
+   "quantity supplied; decreases"
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 08, question 2",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-08-3",
+  "topic": "Macroeconomics 6.3",
+  "ask": "When Alexia from Hamilton, Ontario buys tickets in New York City to visit the Empire state building the",
+  "choices": [
+   "demand for Canadian dollars increases.",
+   "supply of U.S. dollars increases.",
+   "supply of U.S. dollars decreases.",
+   "supply of Canadian dollars increases.",
+   "demand for U.S. dollars decreases."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 08, question 3",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-08-16",
+  "topic": "Macroeconomics 6.3",
+  "ask": "Excess demand for Canadian dollars in the foreign exchange market intensifies competition among ____________ of Canadian dollars and the Canadian dollar ____________.",
+  "choices": [
+   "buyers; appreciates",
+   "sellers; depreciates",
+   "sellers; appreciates",
+   "buyers and sellers; depreciates",
+   "buyers; depreciates"
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 08, question 16",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-08-30",
+  "topic": "Macroeconomics 6.4",
+  "ask": "When the Bank of Canada increases money supply, what happens to the demand curve for Canadian dollars?",
+  "choices": [
+   "There is a movement down and along the demand curve for Canadian dollars.",
+   "There is a movement up and along the demand curve for Canadian dollars.",
+   "The supply curve for Canadian dollars shifts leftward.",
+   "The demand curve for Canadian dollars shifts rightward.",
+   "The demand curve for Canadian dollars shifts leftward."
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 08, question 30",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-08-32",
+  "topic": "Macroeconomics 6.4",
+  "ask": "When Canadians’ demand for imports increases,",
+  "choices": [
+   "the demand curve for Canadian dollars shifts rightward and the Canadian dollar depreciates.",
+   "the supply curve of Canadian dollars shifts leftward and the Canadian dollar appreciates.",
+   "the demand curve for Canadian dollars shifts leftward and the Canadian dollar appreciates.",
+   "the Canadian dollar neither appreciates nor depreciates.",
+   "the supply curve of Canadian dollars shifts rightward and the Canadian dollar depreciates."
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 08, question 32",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-08-10",
+  "topic": "Macroeconomics 6.5",
+  "ask": "The appreciation of the Canadian dollar results in the rest of the world's imports and assets becoming ____________ expensive for Canadians and Canadian exports and assets becoming ____________ expensive for non-Canadians.",
+  "choices": [
+   "more; less",
+   "more; more",
+   "less; more",
+   "less; less",
+   "insanely; insanely"
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 08, question 10",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-08-11",
+  "topic": "Macroeconomics 6.5",
+  "ask": "Exports will increase if there is a ____________ of Canadian dollars in the foreign exchange market causing the Canadian dollar to ____________.",
+  "choices": [
+   "shortage; appreciate",
+   "surplus; stay the same",
+   "surplus; depreciate",
+   "surplus; appreciate",
+   "shortage; depreciate"
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 08, question 11",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-08-41",
+  "topic": "Macroeconomics 6.5",
+  "ask": "In an economy, a recessionary gap results from",
+  "choices": [
+   "depreciation of the CAD leading to decreased imports.",
+   "appreciation of the CAD leading to increased exports.",
+   "appreciation of the CAD leading to decreased exports.",
+   "depreciation of the CAD leading to increased imports.",
+   "depreciation of the CAD leading to decreased exports."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 08, question 41",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-08-46",
+  "topic": "Macroeconomics 6.5",
+  "ask": "In the Foreign exchange market, when the Canadian dollar weakens,",
+  "choices": [
+   "inflation increases, real GDP decreases and unemployment increases.",
+   "inflation decreases, real GDP increases and unemployment increases.",
+   "inflation increases, real GDP increases and unemployment decreases.",
+   "inflation increases, real GDP decreases and unemployment decreases.",
+   "inflation decreases, real GDP increases and unemployment decreases."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 08, question 46",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-08-31",
+  "topic": "Macroeconomics 6.4",
+  "ask": "When the Bank of Canada decreases money supply, what happens to the demand curve for Canadian dollars?",
+  "choices": [
+   "There is a movement down and along the demand curve for Canadian dollars.",
+   "There is a movement up and along the demand curve for Canadian dollars.",
+   "The supply curve for Canadian dollars shifts leftward.",
+   "The demand curve for Canadian dollars shifts rightward.",
+   "The demand curve for Canadian dollars shifts leftward."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 08, question 31",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ }
+]

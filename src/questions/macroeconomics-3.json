@@ -1,0 +1,503 @@
+[
+ {
+  "id": "ontario-05-32",
+  "topic": "Macroeconomics 3.1",
+  "ask": "Which of the following correctly lists all components of planned spending on aggregate demand?",
+  "choices": [
+   "Planned consumer spending, planned business savings, planned government taxes, and planned net imports.",
+   "Planned consumer spending, planned business investment spending, planned government purchases of products and services, and planned net exports.",
+   "Planned consumer loans, planned business debts, planned government subsidies, and planned net financial assets.",
+   "Planned consumer taxes, planned business profits, planned government deficits, and planned gross imports.",
+   "Planned consumer income, planned business revenues, planned government budgets, and planned trade balances."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 05, question 3",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-33",
+  "topic": "Macroeconomics 3.1",
+  "ask": "The Aggregate Demand (AD) curve shows the relationship between ____________ and ____________.",
+  "choices": [
+   "tax rate; planned quantity demanded of real GDP",
+   "price level; planned quantity demanded of real GDP",
+   "price level; planned quantity demanded of consumer goods",
+   "net national income; quantity demanded of exports",
+   "price level; planned quantity demanded of capital goods"
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 05, question 5",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-05-38",
+  "topic": "Macroeconomics 3.1",
+  "ask": "All of the following would increase Aggregate demand EXCEPT",
+  "choices": [
+   "The government builds new roads and schools in the community.",
+   "the business confidence of firms decreases.",
+   "interest rate decreases.",
+   "consumer income increases.",
+   "consumers become more optimistic."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 05, question 9",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-40",
+  "topic": "Macroeconomics 3.1",
+  "ask": "Aggregate demand decreases if",
+  "choices": [
+   "interest rates rise.",
+   "interest rates fall.",
+   "the government builds schools and hospitals.",
+   "businesses become more optimistic.",
+   "the government reduces taxes."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 05, question 11",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-42",
+  "topic": "Macroeconomics 3.1",
+  "ask": "Aggregate demand shifts to the left if",
+  "choices": [
+   "interest rates fall.",
+   "the price level falls.",
+   "the GDP in the rest of the world increases.",
+   "government purchases decrease.",
+   "the price level rises."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 05, question 13",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-05-15",
+  "topic": "Macroeconomics 3.3",
+  "ask": "The short-run aggregate supply (SAS) curve is upward-slopping because aggregate quantity supplied increases if",
+  "choices": [
+   "the price level falls.",
+   "technology improves.",
+   "the price level rises.",
+   "prices of inputs rise.",
+   "quantity of input decreases."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 05, question 3",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-24",
+  "topic": "Macroeconomics 3.3",
+  "ask": "The short-run aggregate supply curve (SAS) shows the relationship between the",
+  "choices": [
+   "average price level and the planned amount of products and services in the economy.",
+   "firm’s marginal cost and the planned amount of products and services in the economy.",
+   "economy’s real GDP and potential GDP.",
+   "firm’s planned investment and the level of technological improvement.",
+   "firm’s planned investment and the potential GDP."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 05, question 12",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-26",
+  "topic": "Macroeconomics 3.3",
+  "ask": "What causes a movement along a short-run aggregate supply curve (SAS)?",
+  "choices": [
+   "none of the other answers is correct.",
+   "A change in the quantity or quality of inputs",
+   "A change in government spending",
+   "A change in the average price level",
+   "A change in consumer demand"
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 05, question 14",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-28",
+  "topic": "Macroeconomics 3.3",
+  "ask": "Which of the following can cause the short-run aggregate supply (SAS) curve to shift to the left?",
+  "choices": [
+   "A higher wage.",
+   "A lower wage.",
+   "Improved technology.",
+   "An increase in the average price level.",
+   "Lower cost of capital."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 05, question 16",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-1",
+  "topic": "Macroeconomics 3.4",
+  "ask": "The long run aggregate supply (LAS) curve shows",
+  "choices": [
+   "different combinations of consumer goods and capital goods.",
+   "the quantity and quality of inputs required to achieve potential GDP.",
+   "output of factories and farmland that are unemployed.",
+   "the fluctuations in GDP, based on different short-run economic policies.",
+   "the maximum amount of goods produced when inputs are fully employed."
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 05, question 1",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-6",
+  "topic": "Macroeconomics 3.4",
+  "ask": "The long-run aggregate supply (LAS) curve is ____________, indicating ____________.",
+  "choices": [
+   "upward sloping; increasing costs",
+   "downward sloping; decreasing costs",
+   "horizontal; full employment output",
+   "vertical; full employment output",
+   "vertical; decreasing costs"
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 05, question 6",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-8",
+  "topic": "Macroeconomics 3.4",
+  "ask": "In macroeconomics, in the long run ____________",
+  "choices": [
+   "the input market is at equilibrium, but the output market may not clear.",
+   "some input prices do not change.",
+   "all prices and wages adjust to equilibrium.",
+   "the output market is at equilibrium, but the input market may not clear.",
+   "government policies can not change."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 05, question 8",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-10",
+  "topic": "Macroeconomics 3.4",
+  "ask": "Economists assume that in the long-run,",
+  "choices": [
+   "businesses will not produce beyond the potential level of output.",
+   "the price level has no impact on potential GDP.",
+   "real GDP can never exceed potential GDP.",
+   "technology and resources do not change.",
+   "the price level remains constant."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 05, question 10",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-27",
+  "topic": "Macroeconomics 3.4",
+  "ask": "Which of the following leads to a shift in both the long-run aggregate supply (LAS) and short-run aggregate supply (SAS) curves?",
+  "choices": [
+   "A change in the overall demand for goods and services.",
+   "A change in the quantity or quality of inputs.",
+   "Short-term fiscal or monetary policy changes.",
+   "Cyclical fluctuations in the economy.",
+   "All the other choices are correct."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 05, question 15",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-23",
+  "topic": "Macroeconomics 3.5",
+  "ask": "The short-run aggregate supply (SAS) intersects the long-run aggregate supply (LAS) where the",
+  "choices": [
+   "planned output is greater than the potential output.",
+   "planned output equals the potential output.",
+   "planned output is less than the potential output.",
+   "average price level is higher than 100.",
+   "unemployment rate equals the inflation rate."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 05, question 11",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-06-2",
+  "topic": "Macroeconomics 3.5",
+  "ask": "Which of the following must be TRUE at a short-run equilibrium?",
+  "choices": [
+   "Real GDP equals potential GDP.",
+   "Real GDP is above potential GDP.",
+   "The LAS curve intersects the AD curve.",
+   "The AD curve intersects the SAS curve.",
+   "Real GDP is not affected by the price level."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 06, question 2",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-06-8",
+  "topic": "Macroeconomics 3.5",
+  "ask": "When there is a surplus of aggregate quantity, the price level tends to ____________ due to competition among ____________.",
+  "choices": [
+   "rise; suppliers",
+   "fall; suppliers",
+   "rise; consumers",
+   "fall; consumers",
+   "fall; consumers and government agencies"
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 06, question 8",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-06-20",
+  "topic": "Macroeconomics 3.5",
+  "ask": "An inflationary gap occurs when",
+  "choices": [
+   "current GDP is equal to potential GDP.",
+   "current GDP is greater than potential GDP.",
+   "current GDP is less than potential GDP.",
+   "the unemployment rate is at the natural rate of unemployment.",
+   "businesses have excess capacity."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 06, question 20",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-04-79",
+  "topic": "Macroeconomics 3.6",
+  "ask": "A ____________ shock causes Demand-pull inflation, and a ____________ shock causes Cost-push inflation.",
+  "choices": [
+   "positive supply; negative supply",
+   "positive demand; negative demand",
+   "negative demand; positive supply",
+   "positive demand; positive supply",
+   "positive demand; negative supply"
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 04, question 8",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ },
+ {
+  "id": "ontario-06-10",
+  "topic": "Macroeconomics 3.6",
+  "ask": "When aggregate demand decreases in the short-run, the",
+  "choices": [
+   "price level rises, and output remains unchanged.",
+   "price level rises, and output increases.",
+   "price level falls, and output decreases.",
+   "unemployment rate decreases, and output increases.",
+   "unemployment rate decreases, and output decreases."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 06, question 10",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-06-12",
+  "topic": "Macroeconomics 3.6",
+  "ask": "Which of the following best represents a negative supply shock?",
+  "choices": [
+   "lower wages.",
+   "Constant level of productivity.",
+   "Higher world price of oil.",
+   "Increase in aggregate demand.",
+   "Technological advancements."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 06, question 12",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-06-13",
+  "topic": "Macroeconomics 3.6",
+  "ask": "Which of the following best represents a positive demand shock?",
+  "choices": [
+   "Higher business expenditure.",
+   "Constant level of productivity.",
+   "Decrease in aggregate supply.",
+   "Increase in aggregate supply.",
+   "Higher income taxes"
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 06, question 13",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-06-23",
+  "topic": "Macroeconomics 3.6",
+  "ask": "Stagflation can be best described as a period of",
+  "choices": [
+   "rapid economic growth accompanied by high inflation and low unemployment.",
+   "consistent achievement of high returns in the stock market.",
+   "slow economic growth with rising prices and relatively high unemployment.",
+   "low inflation, but the economy is growing.",
+   "reduced government spending to reduce the output gap."
+  ],
+  "right": 2,
+  "src": "ontario",
+  "ref": "Chapter 06, question 23",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-05-9",
+  "topic": "Macroeconomics 3.7",
+  "ask": "Which of the following is aligned with long-run equilibrium?",
+  "choices": [
+   "Input prices adjust to output gaps.",
+   "Firms operate below their full capacity.",
+   "Firms operate above their full capacity.",
+   "Potential GDP adjusts to changes in input prices.",
+   "All these choices are correct."
+  ],
+  "right": 0,
+  "src": "ontario",
+  "ref": "Chapter 05, question 9",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-06-36",
+  "topic": "Macroeconomics 3.7",
+  "ask": "Proponents of a free market economy believe that when output falls below potential GDP,",
+  "choices": [
+   "employers can not easily lower wages.",
+   "unemployment causes the wage rate to fall.",
+   "unemployment causes the wage rate to increase.",
+   "government must implement policies to change the aggregate demand.",
+   "government must implement polices to change the short-run aggregate supply."
+  ],
+  "right": 1,
+  "src": "ontario",
+  "ref": "Chapter 06, question 10",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-10-2",
+  "topic": "Macroeconomics 3.8",
+  "ask": "Decreasing income tax rates",
+  "choices": [
+   "are a positive demand shock.",
+   "increase consumption.",
+   "increase disposable personal income.",
+   "cause all of the above.",
+   "cause none of the above."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 10, question 2",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-10-10",
+  "topic": "Macroeconomics 3.8",
+  "ask": "Which of the following government fiscal policy shift the AD to the right?",
+  "choices": [
+   "increasing taxes",
+   "decreasing government spending",
+   "decreasing transfer payments",
+   "all of the above",
+   "none of the above"
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 10, question 10",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-10-12",
+  "topic": "Macroeconomics 3.8",
+  "ask": "When the government cut taxes by a $100 million, the real GDP increases less than a $100 million increase in government spending because",
+  "choices": [
+   "tax rates are the same regardless of income levels.",
+   "consumers take some of the extra money from the tax cut and buy exports.",
+   "changes in government spending do not directly affect consumption.",
+   "consumers take some of the extra money from the tax cut and use it to save and buy imports.",
+   "some people do not pay their taxes."
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 10, question 12",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-10-15",
+  "topic": "Macroeconomics 3.8",
+  "ask": "Which of the following fiscal policy targets aggregate demand?",
+  "choices": [
+   "increasing diversity in the workplace",
+   "better incentive for workers and businesses",
+   "support for research and development",
+   "increasing transfer payments",
+   "subsidizing education and training"
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 10, question 1",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-10-28",
+  "topic": "Macroeconomics 3.9",
+  "ask": "The economy is experiencing a recessionary gap and the federal government is running a deficit. An expansion will",
+  "choices": [
+   "automatically increase the deficit.",
+   "leave the deficit unchanged.",
+   "automatically balance the budget.",
+   "automatically create a surplus.",
+   "automatically decrease the deficit."
+  ],
+  "right": 4,
+  "src": "ontario",
+  "ref": "Chapter 10, question 5",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ontario-10-31",
+  "topic": "Macroeconomics 3.9",
+  "ask": "During a recession, government transfer payments ____________ and tax revenues ____________.",
+  "choices": [
+   "stay the same; rise",
+   "increase; stay the same",
+   "decrease; fall",
+   "increase; fall",
+   "stay the same; fall"
+  ],
+  "right": 3,
+  "src": "ontario",
+  "ref": "Chapter 10, question 8",
+  "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
+  "edited": true
+ }
+]

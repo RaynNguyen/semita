@@ -1,8 +1,9 @@
 import { dropDeadline } from './applyEmail'
 import { matchesDeadline } from './busy'
-import { TODAY, type Deadline } from './data'
+import { home, isoOf, TODAY, type Course, type Deadline, type DeadlineKind } from './data'
 import type { Study } from './engine/types'
 import { OVERDUE_DAYS } from './imports'
+import { alike } from './plans'
 import { isDone } from './progress'
 import type { Snapshot } from './store'
 
@@ -12,6 +13,32 @@ export const testKind = ({ title, test }: Pick<Deadline, 'title' | 'test'>) => {
   const word = /\b(quiz(?:zes)?|tests?|exams?|midterms?|finals)\b/i.exec(title)?.[1].toLowerCase()
   return !word ? (test ? 'Test' : null) : word.startsWith('quiz') ? 'Quiz' : word.startsWith('test') ? 'Test' : 'Exam'
 }
+
+export const KINDS: Record<DeadlineKind, string> = { test: 'Test', ahead: 'Getting ahead', reading: 'Reading', practice: 'Practice', other: 'Other' }
+
+/** The saved type, which is a correction by hand, else what the title says. */
+export const kindOf = (d: Pick<Deadline, 'kind' | 'title' | 'test'>): DeadlineKind => d.kind ?? (testKind(d) ? 'test'
+  : /\b(read ahead|get(ting)? ahead|pre-?read\w*|preview|before class)\b/i.test(d.title) ? 'ahead'
+  : /\b(read|reading|chapters?|pages?|textbook|article|annotat\w+)\b/i.test(d.title) ? 'reading'
+  : /\b(practi[cs]e|worksheets?|problem sets?|problems|exercises?|drills?|frqs?|mcqs?)\b/i.test(d.title) ? 'practice' : 'other')
+
+/** The list with one type corrected. A choice that matches the title saves nothing. */
+export const withKind = (list: readonly Deadline[], d: Deadline, kind: DeadlineKind) => list.map((x) => {
+  if (x !== d) return x
+  const plain = { ...x }
+  delete plain.kind
+  return kindOf(plain) === kind ? plain : { ...plain, kind }
+})
+
+export function fromOf({ plans }: Pick<Snapshot, 'plans'>, d: Deadline) {
+  if (d.src) return d.src.startsWith('p') ? 'PowerSchool' : 'Schoology'
+  const planned = [d.course, home(d.course)].some((c) => plans?.[c]?.work.some((w) => w.on === isoOf(d.day) && alike(w.title, d.title)))
+  return planned ? 'Daily plan' : d.topics?.length ? 'Classes' : 'Added in Semita'
+}
+
+/** The work that passes both filters. Empty means all. A class inside a shared one counts as that one. */
+export const shown = (list: readonly Deadline[], course: Course | '', kind: DeadlineKind | '') =>
+  list.filter((d) => (!course || home(d.course) === course) && (!kind || kindOf(d) === kind))
 
 /** The page's groups in order, empty ones left out. */
 export function groupsOf(list: readonly Deadline[], today = TODAY) {

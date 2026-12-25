@@ -863,3 +863,33 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+===== Practice questions =====
+Some practice questions in Semita are copied from the sources below. They keep their own licences. The MIT licence covers Semita's code only, not these questions (src/questions/*.json). Semita is not endorsed by any of these authors or organizations.
+
+New York State Education Department: Regents Examinations in Physical Setting/Chemistry, Algebra I and Algebra II.
+From the New York State Education Department. [Paper named beside each question.] Internet. Available from https://www.nysedregents.org/chemistry/ , https://www.nysedregents.org/algebratwo/ and https://www.nysedregents.org/algebraone/ ; accessed 25, December, 2026.
+Free to copy, use and distribute for personal, private and educational purposes. Reproducing them for profit or any commercial use is forbidden. The words are not changed.
+Terms: https://www.nysed.gov/terms-of-use
+
+CHEM 1211 and CHEM 1212 questions by Logan Leslie, Farooq Khan, Martin McPhail and Spencer Slattery, University of West Georgia, University System of Georgia.
+https://alg.manifoldapp.org/projects/chem1211-uwg
+Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: text extracted by script; sub/superscripts written as Unicode characters.
+
+Principles of macroeconomic test bank for economics and business students, by McKeown, Seury, Ahasan and Bernhardt-Walther (York University).
+https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full
+Licence: CC BY-NC-SA 4.0 (not for commercial use; adaptations use the same licence), https://creativecommons.org/licenses/by-nc-sa/4.0/
+Changes: text set in plain characters; typos corrected and "R.O.W." written out in some questions.
+
+University of Victoria, Principles of Microeconomics. Copyright 2017 University of Victoria.
+https://ecampusontario.pressbooks.pub/uvicmicroeconomics/
+Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+The book is adapted from an OpenStax textbook (CC BY 4.0). Only multiple choice questions are used here, which the book lists among the University of Victoria's own additions.
+Changes: text set in plain characters.
+
+Derivative of Advanced High School Statistics (OpenIntro), CC BY-SA 3.0
+https://github.com/OpenIntroOrg/advanced-high-school-statistics
+Licence: CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ . Semita's copies of these exercises and guided practice questions are shared under the same licence.
+Changes: exercises and guided practice questions taken from the book's source files and set in plain characters, with formulas and tables written as plain text. A scatterplot that no part of its question asks about is left out.

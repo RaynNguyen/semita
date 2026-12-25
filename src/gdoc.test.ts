@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest'
 
 vi.stubEnv('VITE_GOOGLE_KEY', 'test-key')
 vi.stubEnv('VITE_GOOGLE_CLIENT', '123456789012-abc.apps.googleusercontent.com')
-const { docText, fileOf, tsv } = await import('./gdoc')
+const { docText, fileOf, readSaved, tsv } = await import('./gdoc')
 import { readPlan } from './plans'
 
 const ID = '1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789'
@@ -63,4 +63,13 @@ test('a copy built without Google’s key or its client name treats no link as a
     vi.stubEnv('VITE_GOOGLE_CLIENT', client)
     expect((await import('./gdoc')).fileOf(`https://docs.google.com/document/d/${ID}/edit`), `key “${key}”, client “${client}”`).toBeNull()
   }
+})
+
+test('a saved file is read without Google’s file window, and says null when it needs it', async () => {
+  const answers = [403, 200], asked: string[] = []
+  vi.stubGlobal('fetch', async (url: string) => { asked.push(url); const status = answers.shift()!; return { status, ok: status === 200, json: async () => ({ body: { content: [item('Mar 1: Poems\n')] } }) } })
+  expect(await readSaved({ kind: 'doc', id: ID }, 't')).toBeNull()
+  expect(await readSaved({ kind: 'doc', id: ID }, 't')).toEqual([{ text: 'Mar 1: Poems\n' }])
+  expect(asked).toHaveLength(2) // no script or window of Google's is loaded here: there is no page to load it in
+  vi.unstubAllGlobals()
 })
