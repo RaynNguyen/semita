@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-135 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+136 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -391,6 +391,7 @@ Each row is one request, or several sent together.
 | 07:18 | `82691d1` | Claude | The old Daily plans buttons on Homework and Classes are gone, because Daily plans has its own place in the menu |
 | 07:30 | `3e3e597` | Claude | README wording: the copied practice questions come from five sources that allow it |
 | 18:45 | `8dd7ec8` | Claude | 106 AI-written practice questions for the 53 topics no open source covers, two each, marked "Written by AI". A second agent answered them without the key; no teacher checked them |
+| 02:49 | `bf416b8` | Claude | README rewritten: it opens with keeping schoolwork organized and the Today page, and busy days are one feature near the end |
 
 ### The planning folder
 
