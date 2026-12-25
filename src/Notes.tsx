@@ -10,6 +10,8 @@ import { card, field, primary, quiet, title } from './ui'
 
 const creditLink = 'inline-flex min-h-6 items-center underline decoration-edge underline-offset-4 hover:text-ink phone:min-h-11'
 
+export const explanationName = (q: Asked) => q.bank ? q.src === 'ai' ? 'Explanation, written by AI' : 'Explanation from the source' : q.by === 'code' ? 'How to get it' : 'From your notes'
+
 export function Question({ q, n, discard, onCheck, again }: { q: Asked; n: number; discard: () => void; onCheck?: (right: boolean) => void; again?: ReactNode }) {
   const [picked, setPicked] = useState<string | null>(null)
   const [checked, setChecked] = useState(false) // for an open question: its answer is shown
@@ -48,7 +50,7 @@ export function Question({ q, n, discard, onCheck, again }: { q: Asked; n: numbe
           {!q.open && <p className="sr-only">{picked === q.correct ? 'Right.' : 'Wrong.'}</p>}
           {mistake && <p className="text-miss">{mistake}</p>}
           {q.open && <div className="rounded-xl bg-surface-2 px-4 py-3"><p className="text-sm text-muted">Answer</p><p className="mt-1 break-words whitespace-pre-wrap">{q.choices[0].text}</p></div>}
-          {q.quote && <div className="rounded-xl bg-surface-2 px-4 py-3"><p className="text-sm text-muted">{q.bank ? 'Explanation from the source' : q.by === 'code' ? 'How to get it' : 'From your notes'}</p><p className="mt-1 whitespace-pre-wrap">{q.quote}</p></div>}
+          {q.quote && <div className="rounded-xl bg-surface-2 px-4 py-3"><p className="text-sm text-muted">{explanationName(q)}</p><p className="mt-1 whitespace-pre-wrap">{q.quote}</p></div>}
           {had !== null && <p className="text-sm font-medium">Saved as {had ? 'I had it' : 'not yet'}.</p>}
         </>}
       </div>
@@ -58,8 +60,8 @@ export function Question({ q, n, discard, onCheck, again }: { q: Asked; n: numbe
       {!checked ? <button disabled={!q.open && !picked} onClick={() => { setChecked(true); if (!q.open) onCheck?.(picked === q.correct) }} className={`${primary} mt-6 ml-auto block phone:min-h-11`}>{q.open ? 'Show answer' : 'Check'}</button>
         : wrong && again && <div className="mt-3">{again}</div>}
       {credit?.text && <p className="mt-5 flex flex-wrap items-center gap-x-2 border-t border-dashed border-line pt-3 text-xs text-muted">
-        <a href={credit.url} target="_blank" rel="noreferrer" className={creditLink}>{credit.text}</a>
-        {credit.licenceUrl ? <a href={credit.licenceUrl} target="_blank" rel="noreferrer" className={creditLink}>{credit.licence}</a> : <span>{credit.licence}</span>}
+        {credit.url ? <a href={credit.url} target="_blank" rel="noreferrer" className={creditLink}>{credit.text}</a> : <span>{credit.text}</span>}
+        {credit.licenceUrl ? <a href={credit.licenceUrl} target="_blank" rel="noreferrer" className={creditLink}>{credit.licence}</a> : credit.licence && <span>{credit.licence}</span>}
       </p>}
     </li>
   )

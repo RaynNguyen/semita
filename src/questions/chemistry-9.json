@@ -145,5 +145,95 @@
   "src": "nysed",
   "ref": "June 2018, question 24",
   "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "ai-chemistry-9.2-1",
+  "topic": "Chemistry 9.2",
+  "ask": "For the reaction N₂(g) + 3 H₂(g) → 2 NH₃(g), the standard molar entropies in J/(mol·K) are N₂ 191.6, H₂ 130.7 and NH₃ 192.8. What is ΔS° for the reaction as written?",
+  "choices": [
+   "−198.1 J/(mol·K)",
+   "+198.1 J/(mol·K)",
+   "−129.5 J/(mol·K)",
+   "−390.9 J/(mol·K)"
+  ],
+  "right": 0,
+  "why": "ΔS° is the sum for products minus the sum for reactants, each multiplied by its coefficient: 2(192.8) − [191.6 + 3(130.7)] = −198.1 J/(mol·K).",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-9.2-2",
+  "topic": "Chemistry 9.2",
+  "ask": "For 2 SO₂(g) + O₂(g) → 2 SO₃(g), ΔS° = −188.0 J/(mol·K). The standard molar entropies are 248.2 J/(mol·K) for SO₂ and 205.2 J/(mol·K) for O₂. What is the standard molar entropy of SO₃(g)?",
+  "choices": [
+   "513.6 J/(mol·K)",
+   "256.8 J/(mol·K)",
+   "444.8 J/(mol·K)",
+   "265.4 J/(mol·K)"
+  ],
+  "right": 1,
+  "why": "−188.0 = 2S°(SO₃) − [2(248.2) + 205.2]. So 2S°(SO₃) = 513.6 and S°(SO₃) = 256.8 J/(mol·K).",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-9.4-1",
+  "topic": "Chemistry 9.4",
+  "ask": "A reaction has ΔG° < 0 at 298 K. A mixture of its reactants, with no products, is kept at 298 K for a month and no measurable change occurs. Which claim about the mixture is best supported?",
+  "choices": [
+   "It has reached equilibrium, and the equilibrium strongly favors the reactants.",
+   "It cannot form products at this temperature, since the reaction is unfavorable.",
+   "It is not at equilibrium, and the reaction toward products is extremely slow.",
+   "It has a positive ΔG° at this temperature, since no products have appeared."
+  ],
+  "right": 2,
+  "why": "ΔG° < 0 means products are favored at equilibrium, so a mixture that is still all reactants has not reached equilibrium. A high activation energy can make the rate too slow to measure, which is kinetic control.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-9.4-2",
+  "topic": "Chemistry 9.4",
+  "ask": "Data at 298 K, as ΔG° and activation energy in kJ/mol. W: −350 and 15. X: +120 and 210. Y: +25 and 12. Z: −45 and 190. Which reaction is thermodynamically favored but most likely under kinetic control?",
+  "choices": [
+   "Reaction W",
+   "Reaction X",
+   "Reaction Y",
+   "Reaction Z"
+  ],
+  "right": 3,
+  "why": "Z has a negative ΔG°, so it is favored, and a large activation energy, so it is very slow at 298 K.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-9.6-1",
+  "topic": "Chemistry 9.6",
+  "ask": "Solid NH₄NO₃ dissolves readily in water at 25°C, and the solution becomes colder. Which set of signs describes this dissolution process?",
+  "choices": [
+   "ΔH° is negative, ΔS° is positive, and ΔG° is negative.",
+   "ΔH° is positive, ΔS° is positive, and ΔG° is negative.",
+   "ΔH° is positive, ΔS° is negative, and ΔG° is negative.",
+   "ΔH° is positive, ΔS° is positive, and ΔG° is positive."
+  ],
+  "right": 1,
+  "why": "The solution cools because dissolving absorbs heat, so ΔH° is positive. The process is favored, so ΔG° = ΔH° − TΔS° is negative, which requires a positive ΔS° with TΔS° larger than ΔH°.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-9.6-2",
+  "topic": "Chemistry 9.6",
+  "ask": "When MgCl₂(s) dissolves in water, the entropy change, ΔS°, is negative even though the ions leave the crystal and spread out. Which statement best explains this?",
+  "choices": [
+   "The ions stay paired as MgCl₂ units, so they gain very little freedom.",
+   "The process releases heat, and any release of heat makes ΔS° negative.",
+   "Water molecules become more ordered around the small, charged ions.",
+   "Water molecules become less ordered as they surround the charged ions."
+  ],
+  "right": 2,
+  "why": "Separating the ions raises entropy, but water held around Mg²⁺ and Cl⁻ loses freedom. Here the ordering of the water is the larger effect.",
+  "src": "ai",
+  "ref": ""
  }
 ]

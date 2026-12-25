@@ -82,5 +82,155 @@
   "src": "uwg",
   "ref": "CHEM 1212, question 191",
   "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "ai-chemistry-8.6-1",
+  "topic": "Chemistry 8.6",
+  "ask": "CCl₃COOH is a much stronger acid than CH₃COOH. Which statement best explains this difference?",
+  "choices": [
+   "The Cl atoms push electron density toward COO⁻, which stabilizes the conjugate base.",
+   "The Cl atoms add a large amount of mass, which lets the H⁺ ion break away more easily.",
+   "The Cl atoms pull electron density away, which stabilizes the conjugate base.",
+   "The C–Cl bonds are weaker than C–H bonds, which lets more H⁺ ions be released."
+  ],
+  "right": 2,
+  "why": "Cl is much more electronegative than H, so the three Cl atoms draw electron density away from the COO⁻ group. This spreads out the negative charge and makes CCl₃COO⁻ more stable than CH₃COO⁻.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-8.6-2",
+  "topic": "Chemistry 8.6",
+  "ask": "Ethanoic acid, CH₃COOH, is a much stronger acid than ethanol, CH₃CH₂OH. Which statement best explains this difference?",
+  "choices": [
+   "CH₃COO⁻ spreads its negative charge over two O atoms by resonance.",
+   "CH₃CH₂O⁻ spreads its negative charge over two C atoms by resonance.",
+   "CH₃COOH has two O atoms, so each molecule donates two H⁺ ions.",
+   "CH₃COOH has a C=O bond that breaks in water to release an H⁺ ion."
+  ],
+  "right": 0,
+  "why": "In CH₃COO⁻ the negative charge is shared by two electronegative O atoms through resonance. In CH₃CH₂O⁻ it stays on one O atom, so that ion is less stable and holds H⁺ more strongly.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-8.7-1",
+  "topic": "Chemistry 8.7",
+  "ask": "A weak acid, HA, has a pKₐ of 4.76. In a solution of this acid and its conjugate base at pH 6.76, how do the concentrations of HA and A⁻ compare?",
+  "choices": [
+   "[HA] is about 100 times [A⁻].",
+   "[A⁻] is about 100 times [HA].",
+   "[A⁻] is about 2 times [HA].",
+   "[HA] is about 2 times [A⁻]."
+  ],
+  "right": 1,
+  "why": "The pH is 2.00 units above the pKₐ, so [A⁻]/[HA] = 10^(6.76 − 4.76) = 10² = 100. The deprotonated form predominates.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-8.7-2",
+  "topic": "Chemistry 8.7",
+  "ask": "The pKₐ of NH₄⁺ is 9.25. In a solution buffered at pH 8.00, which species is present in the higher concentration, NH₄⁺ or NH₃, and why?",
+  "choices": [
+   "NH₃, because the pH is higher than 7.00",
+   "NH₃, because the pH is lower than the pKₐ",
+   "NH₄⁺, because the pH is higher than 7.00",
+   "NH₄⁺, because the pH is lower than the pKₐ"
+  ],
+  "right": 3,
+  "why": "When the pH is below the pKₐ, the protonated form predominates. This is true here even though the solution is basic.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-8.8-1",
+  "topic": "Chemistry 8.8",
+  "ask": "A buffer contains HF and NaF. A small amount of HCl(aq) is added. Which equation shows the main reaction that keeps the pH from changing much?",
+  "choices": [
+   "H₃O⁺ + HF → H₂F⁺ + H₂O",
+   "H₃O⁺ + F⁻ → HF + H₂O",
+   "H₃O⁺ + OH⁻ → 2 H₂O",
+   "H₃O⁺ + Cl⁻ → HCl + H₂O"
+  ],
+  "right": 1,
+  "why": "The added strong acid supplies H₃O⁺, which reacts with the conjugate base F⁻. This turns a strong acid into the weak acid HF.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-8.8-2",
+  "topic": "Chemistry 8.8",
+  "ask": "A solution contains large, similar amounts of CH₃COOH and CH₃COONa. Which statement explains why its pH changes little when a small amount of strong acid or strong base is added?",
+  "choices": [
+   "CH₃COOH reacts with added H₃O⁺, and CH₃COO⁻ reacts with added OH⁻.",
+   "CH₃COO⁻ reacts with added H₃O⁺, and Na⁺ ions react with added OH⁻.",
+   "CH₃COOH ionizes completely, so added H₃O⁺ or OH⁻ cannot change it.",
+   "CH₃COO⁻ reacts with added H₃O⁺, and CH₃COOH reacts with added OH⁻."
+  ],
+  "right": 3,
+  "why": "A buffer holds both members of a conjugate pair. The base CH₃COO⁻ consumes added H₃O⁺ and the acid CH₃COOH consumes added OH⁻.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-8.10-1",
+  "topic": "Chemistry 8.10",
+  "ask": "Four buffers of equal volume are made from CH₃COOH and CH₃COONa. Which one can take in the most HCl before its pH drops sharply?",
+  "choices": [
+   "1.00 M CH₃COOH and 0.10 M CH₃COONa",
+   "0.40 M CH₃COOH and 0.40 M CH₃COONa",
+   "0.20 M CH₃COOH and 0.60 M CH₃COONa",
+   "0.10 M CH₃COOH and 0.30 M CH₃COONa"
+  ],
+  "right": 2,
+  "why": "Added HCl is used up by CH₃COO⁻. This buffer has the highest concentration of CH₃COO⁻, 0.60 M, so it can react with the most H⁺.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-8.10-2",
+  "topic": "Chemistry 8.10",
+  "ask": "Buffer X is 1.0 M HF and 1.0 M NaF. Buffer Y is 0.10 M HF and 0.10 M NaF. The volumes are equal. How do the two buffers compare?",
+  "choices": [
+   "They have the same pH, and X has the greater buffer capacity.",
+   "X has the higher pH, and X has the greater buffer capacity.",
+   "X has the higher pH, and both have the same buffer capacity.",
+   "They have the same pH, and both have the same buffer capacity."
+  ],
+  "right": 0,
+  "why": "The pH depends on the ratio [F⁻]/[HF], which is 1 in both. Buffer X has ten times as much of each component, so it can neutralize more added acid or base.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-8.11-1",
+  "topic": "Chemistry 8.11",
+  "ask": "Each of these solids is in equilibrium with its saturated solution. Which solid becomes noticeably more soluble when the pH is lowered with HNO₃?",
+  "choices": [
+   "AgCl",
+   "CaF₂",
+   "AgBr",
+   "PbI₂"
+  ],
+  "right": 1,
+  "why": "F⁻ is the conjugate base of the weak acid HF, so added H⁺ removes F⁻ and more CaF₂ dissolves. Cl⁻, Br⁻ and I⁻ come from strong acids and hardly react with H⁺.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-8.11-2",
+  "topic": "Chemistry 8.11",
+  "ask": "A saturated solution is in contact with solid Mg(OH)₂. The pH is raised by adding NaOH at constant temperature. What happens to the molar solubility and to Kₛₚ of Mg(OH)₂?",
+  "choices": [
+   "Solubility decreases, and Kₛₚ stays the same.",
+   "Solubility increases, and Kₛₚ stays the same.",
+   "Solubility decreases, and Kₛₚ decreases.",
+   "Solubility increases, and Kₛₚ increases."
+  ],
+  "right": 0,
+  "why": "Added OH⁻ shifts Mg(OH)₂(s) ⇌ Mg²⁺(aq) + 2 OH⁻(aq) toward the solid, so less dissolves. Kₛₚ changes only with temperature.",
+  "src": "ai",
+  "ref": ""
  }
 ]

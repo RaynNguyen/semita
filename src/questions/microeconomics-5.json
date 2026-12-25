@@ -1,0 +1,92 @@
+[
+ {
+  "id": "ai-microeconomics-5.1-1",
+  "topic": "Microeconomics 5.1",
+  "ask": "A firm sells its product in a perfectly competitive market for $5 per unit. With 3 workers it makes 42 units a day, and with 4 workers it makes 50 units a day. What is the marginal revenue product of the fourth worker?",
+  "choices": [
+   "$8",
+   "$40",
+   "$62.50",
+   "$250"
+  ],
+  "right": 1,
+  "why": "Marginal revenue product is marginal product times the price of the output. The fourth worker adds 50 − 42 = 8 units, and 8 × $5 = $40.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-5.1-2",
+  "topic": "Microeconomics 5.1",
+  "ask": "Economists call a firm's demand for labor a derived demand. What does this mean?",
+  "choices": [
+   "It depends on how many hours households want to work",
+   "It depends on how many people are trained to do the job",
+   "It depends on how high the legal minimum wage is set",
+   "It depends on how much buyers want what the workers make"
+  ],
+  "right": 3,
+  "why": "Firms hire workers in order to produce goods and services they can sell. Demand for labor therefore comes from the demand for that output.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-5.2-1",
+  "topic": "Microeconomics 5.2",
+  "ask": "A perfectly competitive firm hires workers to pick apples. Which of the following would increase the firm's demand for apple pickers?",
+  "choices": [
+   "A rise in the market price of apples",
+   "A fall in the wage paid to apple pickers",
+   "A rise in the number of willing apple pickers",
+   "A fall in the output of each apple picker"
+  ],
+  "right": 0,
+  "why": "A higher apple price raises the marginal revenue product of every picker, which shifts labor demand to the right. A lower wage only moves the firm along its demand curve.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-5.2-2",
+  "topic": "Microeconomics 5.2",
+  "ask": "Which of the following would shift the market supply curve of nurses to the right?",
+  "choices": [
+   "Hospitals start offering nurses a higher hourly wage",
+   "An aging population raises the need for hospital care",
+   "New visa rules let more trained nurses enter the country",
+   "New equipment lets each nurse care for more patients"
+  ],
+  "right": 2,
+  "why": "More qualified people able to work as nurses raises the quantity supplied at every wage. A higher wage is a movement along supply, and the other two changes affect demand.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-5.4-1",
+  "topic": "Microeconomics 5.4",
+  "ask": "A monopsony pays all its workers the same wage. It can hire 4 workers at $12 an hour or 5 workers at $14 an hour. What is the marginal factor cost of the fifth worker?",
+  "choices": [
+   "$2 an hour",
+   "$14 an hour",
+   "$22 an hour",
+   "$70 an hour"
+  ],
+  "right": 2,
+  "why": "Total labor cost rises from 4 × $12 = $48 to 5 × $14 = $70, so the fifth worker adds $22. This exceeds the $14 wage because the first four workers also get a raise.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-5.4-2",
+  "topic": "Microeconomics 5.4",
+  "ask": "A monopsony is the only employer in a town. The government sets a minimum wage above the wage the firm now pays but below the wage a competitive labor market would pay. What happens to the wage and employment?",
+  "choices": [
+   "The wage rises and employment rises",
+   "The wage rises and employment falls",
+   "The wage rises and employment is unchanged",
+   "The wage is unchanged and employment falls"
+  ],
+  "right": 0,
+  "why": "With a minimum wage, hiring another worker costs only that wage, up to the number willing to work for it. Marginal factor cost falls in that range, so the firm hires more workers at the higher wage.",
+  "src": "ai",
+  "ref": ""
+ }
+]

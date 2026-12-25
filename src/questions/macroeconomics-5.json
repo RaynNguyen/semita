@@ -176,5 +176,35 @@
   "src": "ontario",
   "ref": "Chapter 03, question 4",
   "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ai-macroeconomics-5.1-1",
+  "topic": "Macroeconomics 5.1",
+  "ask": "An economy is in a recession. Which combination of actions would clearly raise aggregate demand in the short run?",
+  "choices": [
+   "Raise personal income taxes and lower the policy rate",
+   "Raise government spending and lower the policy rate",
+   "Raise government spending and raise the policy rate",
+   "Cut government spending and raise the policy rate"
+  ],
+  "right": 1,
+  "why": "Higher government spending is expansionary fiscal policy and a lower policy rate is expansionary monetary policy. Both shift aggregate demand to the right.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-macroeconomics-5.1-2",
+  "topic": "Macroeconomics 5.1",
+  "ask": "In the short run, the government cuts income taxes while the central bank raises its policy interest rate. What is the combined effect?",
+  "choices": [
+   "Interest rates rise, and aggregate demand may rise or fall",
+   "Interest rates may rise or fall, and aggregate demand rises",
+   "Interest rates rise, and aggregate demand also rises",
+   "Interest rates fall, and aggregate demand may rise or fall"
+  ],
+  "right": 0,
+  "why": "Both actions push interest rates up. The tax cut raises aggregate demand while the rate increase lowers it, so the net change depends on which is stronger.",
+  "src": "ai",
+  "ref": ""
  }
 ]

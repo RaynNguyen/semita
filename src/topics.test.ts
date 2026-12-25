@@ -1,9 +1,14 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { makeRoom, planTopics, squeezeWeek } from './busy'
 import { DAY_LIMIT, dayMinutes, deadlines, demoWeek, LAST_DATE_DAY, NOW, TODAY, type Session } from './data'
 import type { Snapshot } from './store'
-import { hasQuestions } from './questions'
 import { addToTopic, answerTopic, askable, classes, courseFor, discardQuestion, keyOf, makeTest, maps, markKnown, markUnknown, newNumbers, pace, plannedFor, statusAt, testsFor, topicsOf, type Video } from './topics'
+
+// Every real topic has questions by now, so one is made bare here.
+vi.mock('./questions', async (original) => {
+  const real = await original<typeof import('./questions')>()
+  return { ...real, hasQuestions: (key: string) => key !== 'Chemistry 9.8' && real.hasQuestions(key) }
+})
 
 const words = (s: string) => new Set((s.toLowerCase().replace(/’|'/g, '').normalize('NFD').replace(/\p{M}/gu, '').match(/[a-z]{3,}/g) ?? []).map((w) => w.replace(/(ies|s|ic|al)$/, ''))
   .filter((w) => !/^(the|and|for|with|from|what|you|need|know|chem|chemistry|topic|unit|micro|macro|microeconomic|macroeconomic|introduction|propert|practice|statistic|lesson|complete|guided|note|problem|test|ap)$/.test(w)))
@@ -197,7 +202,7 @@ test('new numbers keep the questions made from notes', () => {
 test('Practice lists a topic when it has questions of either kind', () => {
   const listed = (s: Snapshot) => askable(s, 'Chemistry').map((t) => t.n)
   expect(listed(base)).toContain('6.4')
-  const bare = topicsOf('Chemistry').find((t) => !hasQuestions(keyOf('Chemistry', t.n)))!.n // copied questions cover more topics over time
+  const bare = '9.8' // mocked above to have no questions of its own
   expect(listed(base)).not.toContain(bare)
   expect(listed({ ...base, ...addToTopic(base, keyOf('Chemistry', bare), 'page', [q('1')]) })).toContain(bare)
 })

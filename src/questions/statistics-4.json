@@ -35,5 +35,125 @@
   "ref": "Exercise 4.43",
   "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_means/TeX/hypothesis_testing_for_a_difference_in_population_means.tex",
   "edited": true
+ },
+ {
+  "id": "ai-statistics-4.6-1",
+  "topic": "Statistics 4.6",
+  "ask": "Population A has mean 80 and standard deviation 12. Population B has mean 75 and standard deviation 9. Independent random samples of 36 from A and 81 from B are taken. Both populations are very large. What is the standard deviation of the sampling distribution of x̄_A − x̄_B?",
+  "choices": [
+   "1.73",
+   "2.24",
+   "3.00",
+   "5.00"
+  ],
+  "right": 1,
+  "why": "Variances of independent sample means add, even for a difference. The standard deviation is √(12²/36 + 9²/81) = √5 ≈ 2.24.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-4.6-2",
+  "topic": "Statistics 4.6",
+  "ask": "Population 1 is strongly skewed to the right and population 2 is approximately normal. Independent random samples of size 8 from population 1 and size 50 from population 2 are taken. Can the sampling distribution of x̄₁ − x̄₂ be assumed approximately normal?",
+  "choices": [
+   "Yes, because the two sample sizes add up to more than 30",
+   "Yes, because one of the two populations is nearly normal",
+   "No, because the sample from the skewed population is too small",
+   "No, because both populations must be normal at any sample size"
+  ],
+  "right": 2,
+  "why": "Each sample mean needs a normal population or a large enough sample. A sample of 8 from a strongly skewed population meets neither requirement, and the large second sample does not fix that.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-4.7-1",
+  "topic": "Statistics 4.7",
+  "ask": "Independent random samples give these results. Group 1: n = 36, mean 52, standard deviation 9. Group 2: n = 64, mean 48, standard deviation 8. Conditions are met and the critical value is t* = 2.00. Which is the 95 percent confidence interval for μ₁ − μ₂?",
+  "choices": [
+   "(0.39, 7.61)",
+   "(−1.00, 9.00)",
+   "(−2.50, 10.50)",
+   "(2.20, 5.80)"
+  ],
+  "right": 0,
+  "why": "The standard error is √(9²/36 + 8²/64) = √3.25 ≈ 1.803. The interval is 4 ± 2.00(1.803), which is (0.39, 7.61).",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-4.7-2",
+  "topic": "Statistics 4.7",
+  "ask": "A researcher takes a random sample of 40 students from one large school and a separate random sample of 45 students from another. She wants to estimate how much the mean nightly sleep differs between all students at the two schools. Which procedure is appropriate?",
+  "choices": [
+   "A matched pairs t interval for a population mean difference",
+   "A two-sample z interval for a difference in population proportions",
+   "A two-sample t interval for a difference in sample means",
+   "A two-sample t interval for a difference in population means"
+  ],
+  "right": 3,
+  "why": "The samples are independent and sleep time is quantitative, so a two-sample t interval fits. It estimates a difference in population means, since the sample means are already known from the data.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-4.8-1",
+  "topic": "Statistics 4.8",
+  "ask": "A 95 percent confidence interval for μ_new − μ_old, the difference in mean times in minutes to finish a task with a new method and an old method, is (−7.2, −1.4). Is there convincing evidence that the mean time is shorter with the new method?",
+  "choices": [
+   "No, because the interval does not include a difference of zero",
+   "No, because a difference in times cannot be a negative number",
+   "Yes, because all of the values in the interval are below zero",
+   "Yes, because every new time is shorter than every old time"
+  ],
+  "right": 2,
+  "why": "Every plausible value of μ_new − μ_old is negative, so all plausible values put the new mean time below the old mean time. The interval is about means, not individual times.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-4.8-2",
+  "topic": "Statistics 4.8",
+  "ask": "A 95 percent confidence interval for μ_A − μ_B, the difference in mean plant heights in centimeters under two fertilizers, is (−1.5, 4.5). Which conclusion about a claim that the two population means differ is justified?",
+  "choices": [
+   "The claim is supported, because most of the interval is above zero",
+   "The claim is not supported, because zero is a value in the interval",
+   "The claim is disproved, because zero shows that the means are equal",
+   "The claim is supported, because the center of the interval is not zero"
+  ],
+  "right": 1,
+  "why": "Zero is a plausible value for μ_A − μ_B, so there is not convincing evidence of a difference. This does not show the means are equal, since other values in the interval are also plausible.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-4.9-1",
+  "topic": "Statistics 4.9",
+  "ask": "A company wants to test whether batteries of brand A last longer on average than batteries of brand B. Independent random samples of each brand are tested. Here μ is a population mean lifetime and x̄ is a sample mean lifetime. Which hypotheses are appropriate?",
+  "choices": [
+   "H₀: x̄_A − x̄_B = 0 and Hₐ: x̄_A − x̄_B > 0",
+   "H₀: μ_A − μ_B = 0 and Hₐ: μ_A − μ_B ≠ 0",
+   "H₀: μ_A − μ_B = 0 and Hₐ: μ_A − μ_B < 0",
+   "H₀: μ_A − μ_B = 0 and Hₐ: μ_A − μ_B > 0"
+  ],
+  "right": 3,
+  "why": "Hypotheses are statements about population means. Brand A lasting longer on average means μ_A − μ_B is greater than zero.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-4.9-2",
+  "topic": "Statistics 4.9",
+  "ask": "For which study is a two-sample t test for a difference between two population means the appropriate test?",
+  "choices": [
+   "Comparing mean pulse rates of random samples of runners and of swimmers",
+   "Comparing mean pulse rates of one sample of runners before and after a race",
+   "Comparing mean pulse rates of older and younger siblings from the same families",
+   "Comparing proportions of runners and of swimmers with a low pulse rate"
+  ],
+  "right": 0,
+  "why": "The runners and swimmers form two independent samples and pulse rate is quantitative. Before and after readings and sibling pairs are paired data, and proportions call for a z test.",
+  "src": "ai",
+  "ref": ""
  }
 ]

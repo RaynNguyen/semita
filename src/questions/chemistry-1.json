@@ -396,5 +396,35 @@
   "src": "uwg",
   "ref": "CHEM 1211, question 142",
   "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "ai-chemistry-1.6-1",
+  "topic": "Chemistry 1.6",
+  "ask": "The photoelectron spectrum of a neutral atom in its ground state has five peaks. Each is listed as binding energy in MJ/mol, then relative number of electrons.\n151: 2\n12.1: 2\n7.79: 6\n1.09: 2\n0.58: 1\nWhich element is it?",
+  "choices": [
+   "Aluminum",
+   "Boron",
+   "Magnesium",
+   "Silicon"
+  ],
+  "right": 0,
+  "why": "The relative numbers add to 2 + 2 + 6 + 2 + 1 = 13 electrons, so the neutral atom has atomic number 13, which is aluminum.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-1.6-2",
+  "topic": "Chemistry 1.6",
+  "ask": "In photoelectron spectra, the 1s peak is at 52.6 MJ/mol for oxygen and 67.2 MJ/mol for fluorine. Which statement best explains why the fluorine value is greater?",
+  "choices": [
+   "A fluorine atom has more outer electrons shielding 1s.",
+   "A fluorine nucleus has a greater positive charge.",
+   "A fluorine atom holds its 1s electrons farther out.",
+   "A fluorine atom has a greater number of 1s electrons."
+  ],
+  "right": 1,
+  "why": "Fluorine has 9 protons and oxygen has 8. The stronger attraction on the 1s electrons means more energy is needed to remove one.",
+  "src": "ai",
+  "ref": ""
  }
 ]

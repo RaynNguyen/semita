@@ -19,7 +19,7 @@ export type Unit = { n: number; name: string; khan: string; review: Video; topic
 /** Units and topics from College Board's course pages, read 2026-12-22. topics.test.ts checks every video against its topic. */
 export const maps: Partial<Record<string, Unit[]>> = data
 
-export type Asked = ConceptQuestion & { right?: boolean; at?: Date; bank?: true; open?: true; src?: string; ref?: string } // right, at: the last answer; the rest: a copied question, its source and its place there
+export type Asked = ConceptQuestion & { right?: boolean; at?: Date; bank?: true; open?: true; src?: string; ref?: string } // right, at: the last answer; the rest: a file question, its source and its place there
 export type Saved = { known?: boolean; notes?: string; questions?: Asked[]; card?: Card }
 export type Status = 'new' | 'started' | 'known'
 
@@ -124,7 +124,7 @@ export function answerTopic(state: Snapshot, key: string, index: number, right: 
 /** Draws new numbers. Questions made from the student's own notes stay. */
 export const newNumbers = (state: Snapshot, key: string) =>
   saveTopic(state, key, { questions: [...(drillTopics.includes(key) ? drill(key) : []), ...(state.topics?.[key]?.questions ?? []).filter((q) => q.by !== 'code')] })
-/** The topics of a class that have questions: worked out by code, copied from open sources, or saved from notes. */
+/** The topics of a class that have questions: worked out by code, from a question file, or saved from notes. */
 export const askable = (state: Snapshot, ap: string) =>
   topicsOf(ap).filter((t) => hasQuestions(keyOf(ap, t.n)) || state.topics?.[keyOf(ap, t.n)]?.questions?.length)
 export const discardQuestion = (state: Snapshot, key: string, index: number) =>

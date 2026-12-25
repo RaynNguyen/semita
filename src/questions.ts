@@ -2,7 +2,7 @@ import index from './bankIndex.json'
 import { drillTopics } from './drills'
 import type { Asked } from './topics'
 
-/** Topics that have questions copied from open sources. bank.test.ts keeps the list and src/questions the same. */
+/** Topics that have questions in a file, copied from open sources or written by AI. bank.test.ts keeps the list and src/questions the same. */
 export const bankTopics: ReadonlySet<string> = new Set(index)
 export const hasQuestions = (key: string) => drillTopics.includes(key) || bankTopics.has(key)
 
@@ -30,14 +30,16 @@ const sources: Record<string, ReturnType<typeof creditOf>> = {
 
 const places: Record<string, string> = { nysed: 'New York State', uwg: 'University System of Georgia', ontario: 'York University', uvic: 'University of Victoria', openintro: 'OpenIntro' }
 
-/** A copied question's label: its source and its place there. Empty for an unknown source. */
+/** A file question's label: a copied one's source and place there, or that AI wrote it. Empty for an unknown source. */
 export function placeOf({ src = '', ref = '' }: Asked) {
+  if (src === 'ai') return 'Written by AI'
   if (!Object.hasOwn(places, src)) return ''
   return `${places[src]}, ${ref.replace(/^(Chapter|Section|Exercise)/, (word) => word.toLowerCase()).replace(/^chapter 0/, 'chapter ')}`
 }
 
-/** Who a copied question is from, worked out from the two things a save keeps. */
+/** Who a file question is from, worked out from the two things a save keeps. An AI-written one has nothing to link to. */
 export function creditOf({ src = '', ref = '' }: Asked): { text: string; url: string; licence: string; licenceUrl: string } {
+  if (src === 'ai') return { text: 'Written by AI (Claude) and checked by a second AI. It can still be wrong.', url: '', licence: '', licenceUrl: '' }
   if (src === 'nysed') { // ref is "June 2026, question 2" for chemistry, "Algebra II, June 2025, question 3" for algebra
     const [, algebra, date] = /^(?:(Algebra I+), )?([^,]*)/.exec(ref)!
     const url = `https://www.nysedregents.org/${algebra ? algebra === 'Algebra II' ? 'algebratwo' : 'algebraone' : 'chemistry'}/`

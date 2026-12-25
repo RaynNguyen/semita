@@ -58,5 +58,95 @@
   "src": "uvic",
   "ref": "Section 8.4, question 6",
   "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/8-3-monopolistic-competition/"
+ },
+ {
+  "id": "ai-microeconomics-4.1-1",
+  "topic": "Microeconomics 4.1",
+  "ask": "A firm faces a downward-sloping demand curve and charges every buyer the same price. Why is its marginal revenue below the price beyond the first unit?",
+  "choices": [
+   "To sell one more unit, it must lower the price on only that additional unit",
+   "To make one more unit, it must raise the average cost of all units it makes",
+   "To sell one more unit, it must lower the price on all of the units it sells",
+   "To make one more unit, it must use a worker who adds less than the one before"
+  ],
+  "right": 2,
+  "why": "The extra unit brings in its price, but the firm gives up revenue on the earlier units that now sell for less. Marginal revenue is the net change, so it is below the price.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-4.1-2",
+  "topic": "Microeconomics 4.1",
+  "ask": "A firm with market power can sell 5 units at a price of $20 each, or 6 units at a price of $18 each. What is the marginal revenue of the sixth unit?",
+  "choices": [
+   "−$2",
+   "$8",
+   "$18",
+   "$108"
+  ],
+  "right": 1,
+  "why": "Total revenue rises from 5 × $20 = $100 to 6 × $18 = $108. Marginal revenue is $108 − $100 = $8.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-4.3-1",
+  "topic": "Microeconomics 4.3",
+  "ask": "A firm wants to charge students and other adults different prices for the same software. Which condition is necessary for this to work?",
+  "choices": [
+   "The firm faces a perfectly elastic demand curve for the software it sells",
+   "The firm has a higher cost of serving one group than of serving the other",
+   "The firm sells to buyers who all have the same willingness to pay for it",
+   "The firm can stop low-price buyers from reselling to high-price buyers"
+  ],
+  "right": 3,
+  "why": "If students could resell to other adults, nobody would need to pay the higher price. Price discrimination also needs market power and groups with different willingness to pay.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-4.3-2",
+  "topic": "Microeconomics 4.3",
+  "ask": "Five buyers each want one unit and will pay at most $50, $40, $30, $20 and $10. Marginal cost is a constant $15, with no fixed cost. What is the profit of a firm that practices perfect price discrimination?",
+  "choices": [
+   "$50",
+   "$75",
+   "$80",
+   "$140"
+  ],
+  "right": 2,
+  "why": "The firm charges each buyer that buyer's maximum and sells to the four who will pay more than $15. Profit is $50 + $40 + $30 + $20 − 4 × $15 = $80.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-4.5-1",
+  "topic": "Microeconomics 4.5",
+  "ask": "Firms A and B each choose a High or Low price at the same time, only once, with no agreement. Profits are:\nIf A picks High and B picks High, A earns $50 and B earns $50.\nIf A picks High and B picks Low, A earns $20 and B earns $70.\nIf A picks Low and B picks High, A earns $70 and B earns $20.\nIf A picks Low and B picks Low, A earns $30 and B earns $30.\nWhat is the Nash equilibrium?",
+  "choices": [
+   "A chooses High and B chooses High",
+   "A chooses High and B chooses Low",
+   "A chooses Low and B chooses High",
+   "A chooses Low and B chooses Low"
+  ],
+  "right": 3,
+  "why": "Low earns each firm more whatever the other does, since $70 beats $50 and $30 beats $20. With both at Low, neither gains by changing alone.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-4.5-2",
+  "topic": "Microeconomics 4.5",
+  "ask": "Firm X chooses Advertise or Not advertise, and Firm Y chooses Expand or Hold, at the same time and only once. Profits are:\nIf X picks Advertise and Y picks Expand, X earns $60 and Y earns $40.\nIf X picks Advertise and Y picks Hold, X earns $50 and Y earns $30.\nIf X picks Not advertise and Y picks Expand, X earns $40 and Y earns $20.\nIf X picks Not advertise and Y picks Hold, X earns $45 and Y earns $55.\nWhich firm or firms have a dominant strategy?",
+  "choices": [
+   "Only Firm X: Advertise",
+   "Only Firm Y: Expand",
+   "Only Firm Y: Hold",
+   "Both firms: Advertise and Expand"
+  ],
+  "right": 0,
+  "why": "Advertise pays X more whether Y expands ($60 over $40) or holds ($50 over $45). Y does better with Expand if X advertises and with Hold if X does not, so Y has none.",
+  "src": "ai",
+  "ref": ""
  }
 ]

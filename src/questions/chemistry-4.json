@@ -169,5 +169,65 @@
   "src": "nysed",
   "ref": "August 2016, question 19",
   "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "ai-chemistry-4.2-1",
+  "topic": "Chemistry 4.2",
+  "ask": "Aqueous solutions of AgNO₃ and CaCl₂ are mixed, and a white solid forms. Which is the net ionic equation for the reaction?",
+  "choices": [
+   "Ag⁺(aq) + Cl⁻(aq) → AgCl(s)",
+   "Ag⁺(aq) + Cl₂⁻(aq) → AgCl₂(s)",
+   "Ca²⁺(aq) + NO₃⁻(aq) → CaNO₃(s)",
+   "Ag²⁺(aq) + 2 Cl⁻(aq) → AgCl₂(s)"
+  ],
+  "right": 0,
+  "why": "The solid is AgCl, formed from Ag⁺ and Cl⁻ ions. Ca²⁺ and NO₃⁻ stay dissolved as spectator ions.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-4.2-2",
+  "topic": "Chemistry 4.2",
+  "ask": "Aqueous hydrofluoric acid, a weak acid, reacts with aqueous sodium hydroxide, a strong base. Which is the net ionic equation?",
+  "choices": [
+   "H⁺(aq) + OH⁻(aq) → H₂O(l)",
+   "HF(aq) + OH⁻(aq) → F⁻(aq) + H₂O(l)",
+   "HF(aq) + NaOH(aq) → NaF(aq) + H₂O(l)",
+   "H⁺(aq) + F⁻(aq) + OH⁻(aq) → F⁻(aq) + H₂O(l)"
+  ],
+  "right": 1,
+  "why": "A weak acid is mostly un-ionized, so it is written as HF. NaOH is fully dissociated, and Na⁺ is a spectator ion.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-4.3-1",
+  "topic": "Chemistry 4.3",
+  "ask": "Pb(NO₃)₂(aq) and KI(aq) are mixed in exactly reacting amounts, and yellow PbI₂(s) forms. Which particle model shows the mixture after the reaction, with water molecules left out?",
+  "choices": [
+   "PbI₂ molecules floating apart, with K⁺ and NO₃⁻ ions spread out",
+   "A cluster with one I⁻ per Pb²⁺, with K⁺ and NO₃⁻ ions spread out",
+   "A cluster with two I⁻ per Pb²⁺, with K⁺ and NO₃⁻ ions spread out",
+   "A cluster with two I⁻ per Pb²⁺, with KNO₃ molecules spread out"
+  ],
+  "right": 2,
+  "why": "The solid is a connected cluster of ions in the 1 to 2 ratio of PbI₂. K⁺ and NO₃⁻ stay dissolved as separate ions.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-4.3-2",
+  "topic": "Chemistry 4.3",
+  "ask": "A particle diagram of a reaction mixture shows 4 NO molecules and 4 O₂ molecules before reaction. Afterward it shows 4 NO₂ molecules and 2 O₂ molecules. Which balanced equation represents the reaction?",
+  "choices": [
+   "NO + O₂ → NO₂ + O",
+   "NO + O₂ → NO₃",
+   "N₂ + 2 O₂ → 2 NO₂",
+   "2 NO + O₂ → 2 NO₂"
+  ],
+  "right": 3,
+  "why": "Two O₂ molecules are left over, so 4 NO react with 2 O₂ to form 4 NO₂. The simplest ratio is 2 : 1 : 2.",
+  "src": "ai",
+  "ref": ""
  }
 ]

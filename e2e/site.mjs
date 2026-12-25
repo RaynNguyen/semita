@@ -58,7 +58,7 @@ export function world(start) {
     w.hits.push(`${m} ${u.href}`)
     const mine = await w.extra?.(u, q)
     const f = join(root, 'dist', u.pathname === '/' ? 'index.html' : u.pathname)
-    const x = mine ?? (u.hostname.endsWith('supabase.co') ? await database(u, m, await q.allHeaders(), q.postData() ?? '')
+    const x = mine ?? (u.hostname.endsWith('supabase.co') ? await database(u, m, await q.allHeaders().catch(() => ({})), q.postData() ?? '')
       : u.origin === S || u.hostname === 'localhost' ? (existsSync(f) ? { status: 200, type: types[extname(f)] ?? 'application/octet-stream', body: readFileSync(f), more: { 'content-security-policy': csp } } : { status: 404, type: 'text/html', body: '' })
         : { status: 200, type: 'text/html', body: '' })
     if (!x) return r.abort().catch(() => {})

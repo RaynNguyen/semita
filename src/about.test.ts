@@ -6,6 +6,11 @@ import type { Snapshot } from './store'
 
 const mode = vi.hoisted(() => ({ account: true }))
 vi.mock('./mode', () => ({ ME: null, get ACCOUNT() { return mode.account }, REAL: true, SIGN_IN: true }))
+// Every real topic has questions by now, so one is made bare here.
+vi.mock('./questions', async (original) => {
+  const real = await original<typeof import('./questions')>()
+  return { ...real, hasQuestions: (key: string) => key !== 'Chemistry 2.3' && real.hasQuestions(key) }
+})
 
 beforeEach(() => { mode.account = true; setCourses([{ id: 'stats', name: 'AP Statistics' }, { id: 'chem', name: 'AP Chemistry' }]) })
 

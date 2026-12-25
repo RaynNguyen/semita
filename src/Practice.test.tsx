@@ -1,16 +1,22 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test, vi } from 'vitest'
-import { Question } from './Notes'
+import { explanationName, Question } from './Notes'
 import { Practice, withBank } from './Practice'
 import { maps, type Asked } from './topics'
 
-vi.mock('./questions', () => ({
-  bankTopics: new Set(['Chemistry 1.2']),
-  hasQuestions: (key: string) => key === 'Chemistry 1.1' || key === 'Chemistry 1.2',
-  loadBank: async () => ({}),
-  placeOf: () => 'Made-up board, exercise 2',
-  creditOf: () => ({ text: 'Made-up exam, question 1', url: 'https://example.org/paper', licence: 'CC BY 4.0', licenceUrl: 'https://example.org/licence' }),
-}))
+const onlyAi = vi.hoisted(() => [] as string[])
+vi.mock('./aiIndex.json', () => ({ default: onlyAi }))
+// An AI-written question gets the real label and credit.
+vi.mock('./questions', async (load) => {
+  const real = await load<typeof import('./questions')>()
+  return {
+    bankTopics: new Set(['Chemistry 1.2']),
+    hasQuestions: (key: string) => key === 'Chemistry 1.1' || key === 'Chemistry 1.2',
+    loadBank: async () => ({}),
+    placeOf: (q: Asked) => (q.src === 'ai' ? real.placeOf(q) : 'Made-up board, exercise 2'),
+    creditOf: (q: Asked) => (q.src === 'ai' ? real.creditOf(q) : { text: 'Made-up exam, question 1', url: 'https://example.org/paper', licence: 'CC BY 4.0', licenceUrl: 'https://example.org/licence' }),
+  }
+})
 
 // Server rendering has no live store: read the week as it is.
 vi.mock('./state', async (real) => { const state = await real<typeof import('./state')>(); return { ...state, useStudy: state.getState } })
@@ -55,4 +61,26 @@ test('copied questions join a topic once, beside the student’s own', () => {
   expect(withBank([], [copied])).toEqual([copied])
   expect(withBank([own, copied], [{ ...copied, prompt: 'Another?' }])).toBeNull() // already has some
   expect(withBank([own], [{ ...copied, prompt: own.prompt }])).toBeNull() // never twice
+})
+
+test('an AI-written question is never called copied, and its credit links nowhere', () => {
+  const html = shown({ ...copied, src: 'ai', ref: '' })
+  expect(html).toContain('Written by AI<')
+  expect(html).toContain('<span>Written by AI (Claude) and checked by a second AI. It can still be wrong.</span></p>')
+  expect(html).not.toContain('<a ')
+  expect(html).not.toMatch(/copied|from the source/i)
+  // Server rendering cannot press Check, so the heading is asked for by itself.
+  expect(explanationName({ ...copied, src: 'ai' })).toBe('Explanation, written by AI')
+  expect(explanationName(copied)).toBe('Explanation from the source')
+  expect(explanationName({ ...copied, bank: undefined, by: 'code' })).toBe('How to get it')
+  expect(explanationName({ ...copied, bank: undefined })).toBe('From your notes')
+})
+
+test('Practice says how many topics have only AI-written questions, and nothing at zero', () => {
+  expect(page([])).not.toContain('AI-written')
+  onlyAi.push('Chemistry 1.2')
+  expect(page([])).toContain('1 topic has only AI-written questions')
+  onlyAi.push('Chemistry 1.3')
+  expect(page([])).toContain('2 topics have only AI-written questions')
+  onlyAi.length = 0
 })

@@ -61,5 +61,35 @@
   "ref": "Guided practice, Using R² to describe the strength of a fit",
   "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_regression_analysis/TeX/ch_regression_analysis.tex",
   "edited": true
+ },
+ {
+  "id": "ai-statistics-5.1-1",
+  "topic": "Statistics 5.1",
+  "ask": "A teacher records hours studied and exam score for each of 30 students and wants a graph to see how well hours studied predicts exam score. Which graph should she make?",
+  "choices": [
+   "A scatterplot of score (x) and hours (y), with one point per student",
+   "A scatterplot of student number (x) and score (y), with one point per hour",
+   "A scatterplot of hours (x) and score (y), with one point per student",
+   "A histogram of hours (x) and frequency (y), with one bar per interval"
+  ],
+  "right": 2,
+  "why": "A scatterplot shows two quantitative variables measured on the same individuals. The explanatory variable, hours studied, goes on the horizontal axis.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-5.1-2",
+  "topic": "Statistics 5.1",
+  "ask": "A scatterplot is made from these (x, y) points: (1, 40), (2, 22), (3, 13), (4, 9), (5, 8). Which describes the form and direction of the association?",
+  "choices": [
+   "Linear and negative",
+   "Curved and negative",
+   "Linear and positive",
+   "Curved and positive"
+  ],
+  "right": 1,
+  "why": "As x increases y decreases, so the direction is negative. The drops are 18, 9, 4 and 1, which are not constant, so the form is curved.",
+  "src": "ai",
+  "ref": ""
  }
 ]

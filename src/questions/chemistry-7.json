@@ -328,5 +328,95 @@
   "src": "nysed",
   "ref": "August 2016, question 21",
   "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "ai-chemistry-7.5-1",
+  "topic": "Chemistry 7.5",
+  "ask": "Four reactions of the form R(aq) ⇌ P(aq) each start with 1.0 M R and no P. Their equilibrium constants are listed.\nW: 2 × 10⁸\nX: 3 × 10²\nY: 1\nZ: 5 × 10⁻⁶\nWhich reaction has the most R left at equilibrium?",
+  "choices": [
+   "Reaction W",
+   "Reaction Z",
+   "Reaction X",
+   "Reaction Y"
+  ],
+  "right": 1,
+  "why": "K equals [P]/[R] here, so the smallest K gives the smallest share of product. Reaction Z therefore keeps nearly all of its R.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-7.5-2",
+  "topic": "Chemistry 7.5",
+  "ask": "A gas reaction has an equilibrium constant of 3 × 10¹⁵ at 298 K. What does this value show about the reaction at 298 K?",
+  "choices": [
+   "Products predominate at equilibrium, but the speed is not known",
+   "Products predominate at equilibrium, so the reaction must be fast",
+   "Reactants predominate at equilibrium, but the speed is not known",
+   "Reactants predominate at equilibrium, so the reaction must be slow"
+  ],
+  "right": 0,
+  "why": "A very large K means the equilibrium mixture is mostly products. K says nothing about how quickly equilibrium is reached.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-7.8-1",
+  "topic": "Chemistry 7.8",
+  "ask": "For A₂(g) + B₂(g) ⇌ 2 AB(g), K = 4 at a certain temperature. Each molecule in a box stands for the same amount of gas. Which box of molecules represents an equilibrium mixture?",
+  "choices": [
+   "1 A₂, 1 B₂ and 4 AB",
+   "2 A₂, 2 B₂ and 8 AB",
+   "2 A₂, 2 B₂ and 4 AB",
+   "4 A₂, 4 B₂ and 2 AB"
+  ],
+  "right": 2,
+  "why": "K = [AB]²/([A₂][B₂]), and only 4²/(2 × 2) gives 4. The volume cancels because both sides have two moles of gas.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-7.8-2",
+  "topic": "Chemistry 7.8",
+  "ask": "For X(g) ⇌ Y(g), a box holding one equilibrium mixture contains 3 X and 9 Y. A second box of the same size, at the same temperature, starts with 20 Y and no X. Which set of particles is in the second box at equilibrium?",
+  "choices": [
+   "3 X and 9 Y",
+   "10 X and 10 Y",
+   "15 X and 5 Y",
+   "5 X and 15 Y"
+  ],
+  "right": 3,
+  "why": "The first box gives K = 9/3 = 3. The second box keeps 20 particles in total, and 15/5 = 3.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-7.10-1",
+  "topic": "Chemistry 7.10",
+  "ask": "N₂O₄(g) ⇌ 2 NO₂(g) is at equilibrium. The volume of the container is suddenly halved at constant temperature. Which statement compares Q with K just after the change and gives the net reaction that follows?",
+  "choices": [
+   "Q is greater than K, so more N₂O₄ forms",
+   "Q is greater than K, so more NO₂ forms",
+   "Q is less than K, so more N₂O₄ forms",
+   "Q is less than K, so more NO₂ forms"
+  ],
+  "right": 0,
+  "why": "Halving the volume doubles both concentrations, so Q = [NO₂]²/[N₂O₄] becomes 2²/2 = 2 times K. The net reaction runs toward N₂O₄ until Q equals K again.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-7.10-2",
+  "topic": "Chemistry 7.10",
+  "ask": "H₂(g) + I₂(g) ⇌ 2 HI(g) has K = 50. An equilibrium mixture has [H₂] = 0.10 M, [I₂] = 0.20 M and [HI] = 1.0 M. Then [H₂] is suddenly raised to 0.20 M. What are Q just after the change and the net reaction that follows?",
+  "choices": [
+   "Q = 25, and more H₂ forms",
+   "Q = 25, and more HI forms",
+   "Q = 100, and more H₂ forms",
+   "Q = 100, and more HI forms"
+  ],
+  "right": 1,
+  "why": "Q = (1.0)²/((0.20)(0.20)) = 25, which is less than K = 50. The net reaction goes forward and forms more HI.",
+  "src": "ai",
+  "ref": ""
  }
 ]

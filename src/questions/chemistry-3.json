@@ -504,5 +504,65 @@
   "src": "nysed",
   "ref": "June 2026, question 3",
   "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "ai-chemistry-3.8-1",
+  "topic": "Chemistry 3.8",
+  "ask": "A student draws a particle diagram of aqueous NaCl. Which description shows how water molecules near a Cl⁻ ion should be oriented?",
+  "choices": [
+   "Hydrogen atoms point toward the Cl⁻ ion.",
+   "Oxygen atoms point toward the Cl⁻ ion.",
+   "Water molecules point in random directions.",
+   "Hydrogen and oxygen atoms sit equally close."
+  ],
+  "right": 0,
+  "why": "Hydrogen atoms carry a partial positive charge in water, so they are attracted to the negative chloride ion.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-3.8-2",
+  "topic": "Chemistry 3.8",
+  "ask": "A particle diagram is to show 3 formula units of Mg(NO₃)₂ completely dissolved in water. Which set of solute particles should it contain? Water molecules are not listed.",
+  "choices": [
+   "3 Mg²⁺ ions and 3 NO₃⁻ ions",
+   "3 Mg²⁺ ions and 6 NO₃⁻ ions",
+   "3 Mg(NO₃)₂ units, not separated",
+   "3 Mg²⁺, 6 N⁵⁺, and 18 O²⁻ ions"
+  ],
+  "right": 1,
+  "why": "Each formula unit separates into one Mg²⁺ ion and two NO₃⁻ ions, and nitrate stays together as one ion. Three units give 3 Mg²⁺ and 6 NO₃⁻.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-3.11-1",
+  "topic": "Chemistry 3.11",
+  "ask": "A molecule absorbs infrared radiation. Which change in the molecule is most directly associated with this absorption?",
+  "choices": [
+   "A change in how the molecule rotates",
+   "A change in an electron’s energy level",
+   "A change in how its bonds vibrate",
+   "A change in the energy of its nuclei"
+  ],
+  "right": 2,
+  "why": "Infrared photons have energies that match transitions between molecular vibrational levels.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-3.11-2",
+  "topic": "Chemistry 3.11",
+  "ask": "A sample absorbs radiation that moves its valence electrons to higher energy levels. Which type of radiation is it most likely absorbing?",
+  "choices": [
+   "Infrared radiation",
+   "Microwave radiation",
+   "Radio wave radiation",
+   "Ultraviolet radiation"
+  ],
+  "right": 3,
+  "why": "Electronic transitions need more energy per photon than vibrations or rotations, and they are associated with ultraviolet and visible light.",
+  "src": "ai",
+  "ref": ""
  }
 ]

@@ -144,5 +144,125 @@
   "ref": "Exercise 3.59",
   "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_props/TeX/chi-square_tests_for_two-way_tables.tex",
   "edited": true
+ },
+ {
+  "id": "ai-statistics-3.6-1",
+  "topic": "Statistics 3.6",
+  "ask": "A test uses H₀: p = 0.30 and Hₐ: p > 0.30, where p is the proportion of all students at a large school who bike to school. A random sample gives p̂ = 0.36 and a p-value of 0.03. Which statement correctly interprets the p-value?",
+  "choices": [
+   "There is a 0.03 probability that p is 0.30, given a p̂ of 0.36 or greater.",
+   "If p is 0.36, there is a 0.03 probability of getting a p̂ of 0.30 or smaller.",
+   "If p is 0.30, there is a 0.03 probability of getting a p̂ of 0.36 or greater.",
+   "If p is 0.30, there is a 0.03 probability of getting a p̂ of exactly 0.36."
+  ],
+  "right": 2,
+  "why": "A p-value is computed assuming the null hypothesis is true. It is the probability of a result at least as extreme as the observed one, in the direction of Hₐ.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-3.6-2",
+  "topic": "Statistics 3.6",
+  "ask": "A test of H₀: p = 0.50 versus Hₐ: p ≠ 0.50 gives a test statistic of z = −1.75. The area under the standard normal curve to the left of −1.75 is 0.0401. What is the p-value?",
+  "choices": [
+   "0.0401",
+   "0.0802",
+   "0.9599",
+   "0.9198"
+  ],
+  "right": 1,
+  "why": "The alternative is two-sided, so results this extreme in both tails count. The p-value is 2(0.0401) = 0.0802.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-3.9-1",
+  "topic": "Statistics 3.9",
+  "ask": "In one large population the proportion with a certain trait is 0.60, and in another it is 0.50. Independent random samples of 100 from the first and 200 from the second are taken. What are the mean and standard deviation of the sampling distribution of p̂₁ − p̂₂?",
+  "choices": [
+   "Mean 0.10, standard deviation 0.084",
+   "Mean 0.10, standard deviation 0.034",
+   "Mean 0.10, standard deviation 0.004",
+   "Mean 0.10, standard deviation 0.060"
+  ],
+  "right": 3,
+  "why": "The mean is 0.60 − 0.50 = 0.10. Variances add for independent samples, so the standard deviation is √(0.60·0.40/100 + 0.50·0.50/200) ≈ 0.060.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-3.9-2",
+  "topic": "Statistics 3.9",
+  "ask": "Independent random samples are taken from two large populations with proportions p₁ = 0.08 and p₂ = 0.20. For which sample sizes is the sampling distribution of p̂₁ − p̂₂ approximately normal?",
+  "choices": [
+   "n₁ = 150 and n₂ = 60",
+   "n₁ = 100 and n₂ = 100",
+   "n₁ = 40 and n₂ = 40",
+   "n₁ = 60 and n₂ = 150"
+  ],
+  "right": 0,
+  "why": "All of n₁p₁, n₁(1 − p₁), n₂p₂ and n₂(1 − p₂) must be at least 10. With 150 and 60 they are 12, 138, 12 and 48.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-3.10-1",
+  "topic": "Statistics 3.10",
+  "ask": "In independent random samples from two large cities, 90 of 150 adults in City A and 80 of 200 adults in City B support a new law. The conditions for inference are met, and z* = 1.96 for 95% confidence. Which is a 95% confidence interval for p_A − p_B?",
+  "choices": [
+   "(0.113, 0.287)",
+   "(0.096, 0.304)",
+   "(0.054, 0.346)",
+   "(0.147, 0.253)"
+  ],
+  "right": 1,
+  "why": "The interval is (0.60 − 0.40) ± 1.96√(0.60·0.40/150 + 0.40·0.60/200), which is 0.20 ± 0.104.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-3.10-2",
+  "topic": "Statistics 3.10",
+  "ask": "Independent random samples are taken from two large high schools. At the first, 150 of 200 students own a calculator. At the second, 74 of 80 students do. Is a two-sample z-interval for the difference in population proportions appropriate?",
+  "choices": [
+   "No, because one of the samples has fewer than 10 failures.",
+   "No, because the two samples do not have the same size.",
+   "Yes, because each of the samples has at least 30 students.",
+   "Yes, because the two samples have at least 10 failures in total."
+  ],
+  "right": 0,
+  "why": "Each sample needs at least 10 successes and at least 10 failures. The second sample has only 80 − 74 = 6 failures.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-3.12-1",
+  "topic": "Statistics 3.12",
+  "ask": "A clinic randomly assigns patients to get a text reminder or no reminder. It wants to know whether reminders increase the proportion who keep their appointments. Let p_T be the true proportion with a reminder and p_N without one. Which hypotheses should be tested?",
+  "choices": [
+   "H₀: p̂_T − p̂_N = 0 and Hₐ: p̂_T − p̂_N > 0",
+   "H₀: p_T − p_N = 0 and Hₐ: p_T − p_N ≠ 0",
+   "H₀: p_T − p_N = 0 and Hₐ: p_T − p_N < 0",
+   "H₀: p_T − p_N = 0 and Hₐ: p_T − p_N > 0"
+  ],
+  "right": 3,
+  "why": "Hypotheses are about population parameters, not sample statistics. An increase from reminders means p_T is greater than p_N, so the alternative is one-sided with a greater than sign.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-3.12-2",
+  "topic": "Statistics 3.12",
+  "ask": "A test of H₀: p₁ = p₂ uses independent random samples. Sample 1 has 30 successes out of 100, and sample 2 has 90 successes out of 200. What combined (pooled) proportion should be used to check the Large Counts condition?",
+  "choices": [
+   "0.150",
+   "0.375",
+   "0.400",
+   "0.750"
+  ],
+  "right": 2,
+  "why": "H₀ says the two proportions are equal, so the data are combined: (30 + 90)/(100 + 200) = 0.400.",
+  "src": "ai",
+  "ref": ""
  }
 ]

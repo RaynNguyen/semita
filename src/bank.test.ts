@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest'
+import aiIndex from './aiIndex.json'
 import bankIndex from './bankIndex.json'
 import { deadlines, demoWeek } from './data'
 import { drillTopics } from './drills'
@@ -6,7 +7,7 @@ import { bankTopics, creditOf, hasQuestions, loadBank, placeOf } from './questio
 import { load, save, type Snapshot } from './store'
 import { addToTopic, askable, newNumbers, topicOfSkill, type Asked } from './topics'
 
-type Item = { topic: string; ask: string; choices?: string[]; right?: number; answer?: string; why?: string; src: string; ref: string; url: string }
+type Item = { topic: string; ask: string; choices?: string[]; right?: number; answer?: string; why?: string; src: string; ref: string; url?: string }
 const files = import.meta.glob<Item[]>('./questions/*.json', { eager: true, import: 'default' })
 const items = Object.values(files).flat()
 const topics = [...new Set(items.map((q) => q.topic))].sort()
@@ -14,7 +15,11 @@ const units = Object.keys(files).map((path) => /\/(\w+)-(\d+)\.json$/.exec(path)
 const start: Snapshot = { plan: demoWeek, answers: [], cards: {}, history: [], blocked: [], deadlines, mastery: {}, testDay: 7, ready: true, startPlan: false, explain: 'diagram' }
 const loaded = async () => (await Promise.all(units.map(([ap, n]) => loadBank(ap, n)))).flatMap((bank) => Object.entries(bank))
 
-test('the index lists exactly the topics that have copied questions', () => {
+test('the AI index lists exactly the topics that have AI-written questions', () => {
+  expect(aiIndex).toEqual(topics.filter((t) => items.some((q) => q.topic === t && q.src === 'ai')))
+})
+
+test('the index lists exactly the topics that have questions in a file', () => {
   expect(bankIndex).toEqual(topics)
   expect([...bankTopics]).toEqual(topics)
 })
@@ -44,6 +49,7 @@ test('every question credits its source from src and ref alone', () => {
   for (const item of items) {
     const credit = creditOf({ src: item.src, ref: item.ref } as Asked)
     expect(credit.text, item.ref).not.toBe('')
+    if (item.src === 'ai') continue
     expect(credit.url).toMatch(/^https:/)
     expect(credit.licenceUrl).toMatch(/^https:/)
     if (['nysed', 'uwg', 'ontario'].includes(item.src)) expect(credit.url).toBe(item.url)
@@ -61,6 +67,12 @@ test('each source is credited in the words it asks for', () => {
   expect(credit('ontario').licence).toBe('CC BY-NC-SA 4.0')
   expect(credit('uvic')).toMatchObject({ text: 'University of Victoria, Principles of Microeconomics', licence: 'CC BY 4.0' })
   expect(credit('openintro')).toMatchObject({ text: 'Derivative of Advanced High School Statistics (OpenIntro)', licence: 'CC BY-SA 3.0' })
+})
+
+test('an AI-written question says so, with nothing to link to', () => {
+  const q = { src: 'ai', ref: '' } as Asked
+  expect(placeOf(q)).toBe('Written by AI')
+  expect(creditOf(q)).toEqual({ text: 'Written by AI (Claude) and checked by a second AI. It can still be wrong.', url: '', licence: '', licenceUrl: '' })
 })
 
 test('a copied question is named by its source and place', () => {

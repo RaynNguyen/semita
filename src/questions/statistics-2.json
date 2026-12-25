@@ -49,5 +49,95 @@
   "src": "openintro",
   "ref": "Exercise 4.3",
   "url": "https://github.com/OpenIntroOrg/advanced-high-school-statistics/blob/f8a763e2f81940281e9bc7a858557c8c4be5deb5/ch_inference_for_means/TeX/sampling_distribution_of_a_sample_mean.tex"
+ },
+ {
+  "id": "ai-statistics-2.1-1",
+  "topic": "Statistics 2.1",
+  "ask": "A segmented bar graph has one bar for juniors and one for seniors, each with height 100%. The segment for students who have a job is 30% of the junior bar and 55% of the senior bar. What does the graph show?",
+  "choices": [
+   "More seniors than juniors in the school have a job.",
+   "A greater proportion of seniors than of juniors have a job.",
+   "Of the students who have a job, 55% are seniors.",
+   "Grade level and having a job are not associated in this group."
+  ],
+  "right": 1,
+  "why": "Each segment gives a proportion within one grade, and 55% is greater than 30%. Without the number of students in each grade, the graph cannot compare counts.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-2.1-2",
+  "topic": "Statistics 2.1",
+  "ask": "A mosaic plot shows pet ownership for two groups. The column for city residents is three times as wide as the column for rural residents. What does the difference in width show?",
+  "choices": [
+   "City residents are three times as likely as rural residents to own a pet.",
+   "City residents own three times as many pets each as rural residents do.",
+   "The proportion of pet owners differs by a factor of three between groups.",
+   "There are three times as many city residents as rural residents in the data."
+  ],
+  "right": 3,
+  "why": "In a mosaic plot, the width of a column is proportional to the number of individuals in that group. The proportion owning a pet is shown by the heights of the segments within a column.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-2.2-1",
+  "topic": "Statistics 2.2",
+  "ask": "A class recorded handedness for 130 students.\nRight-handed: 45 boys, 63 girls\nLeft-handed: 15 boys, 7 girls\nAmong the left-handed students, what proportion are boys?",
+  "choices": [
+   "15/130",
+   "15/60",
+   "15/22",
+   "60/130"
+  ],
+  "right": 2,
+  "why": "There are 15 + 7 = 22 left-handed students, and 15 of them are boys, so the conditional relative frequency is 15/22.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-2.2-2",
+  "topic": "Statistics 2.2",
+  "ask": "A two-way table classifies 200 adults by age group and preferred news source. There are 80 adults under age 30 and 90 adults who prefer online news, and 36 adults are in both groups. Which value is a joint relative frequency?",
+  "choices": [
+   "36/200",
+   "36/80",
+   "80/200",
+   "36/90"
+  ],
+  "right": 0,
+  "why": "A joint relative frequency is one cell count divided by the table total, here 36/200. The values 36/80 and 36/90 are conditional relative frequencies, and 80/200 is a marginal one.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-2.8-1",
+  "topic": "Statistics 2.8",
+  "ask": "A random variable X is the number of pets in a randomly chosen household in a town.\nx: 0, 1, 2, 3\nP(X = x): 0.35, 0.30, 0.20, ?\nThe four values are the only possible ones. What is P(X ≥ 2)?",
+  "choices": [
+   "0.15",
+   "0.35",
+   "0.65",
+   "0.85"
+  ],
+  "right": 1,
+  "why": "The probabilities add to 1, so P(X = 3) = 1 − 0.85 = 0.15. Then P(X ≥ 2) = 0.20 + 0.15 = 0.35.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-2.8-2",
+  "topic": "Statistics 2.8",
+  "ask": "A fair coin is tossed twice, and X is the number of heads. Which list gives the probability distribution of X for the values 0, 1, 2, in that order?",
+  "choices": [
+   "1/3, 1/3, 1/3",
+   "1/4, 1/4, 1/4",
+   "1/2, 1/4, 1/4",
+   "1/4, 1/2, 1/4"
+  ],
+  "right": 3,
+  "why": "The equally likely outcomes are HH, HT, TH and TT. They give 0 heads once, 1 head twice and 2 heads once.",
+  "src": "ai",
+  "ref": ""
  }
 ]

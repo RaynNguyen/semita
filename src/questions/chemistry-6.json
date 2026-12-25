@@ -150,5 +150,65 @@
   "src": "nysed",
   "ref": "January 2025, question 19",
   "url": "https://www.nysedregents.org/chemistry/"
+ },
+ {
+  "id": "ai-chemistry-6.2-1",
+  "topic": "Chemistry 6.2",
+  "ask": "An energy diagram for a reaction shows the reactants at 250 kJ/mol and the products at 90 kJ/mol on the potential energy axis. Which description matches the diagram?",
+  "choices": [
+   "Endothermic, with ΔH = +160 kJ/mol",
+   "Exothermic, with ΔH = −340 kJ/mol",
+   "Exothermic, with ΔH = −160 kJ/mol",
+   "Endothermic, with ΔH = +340 kJ/mol"
+  ],
+  "right": 2,
+  "why": "ΔH is the energy of the products minus the energy of the reactants: 90 − 250 = −160 kJ/mol. A negative ΔH means the reaction is exothermic.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-6.2-2",
+  "topic": "Chemistry 6.2",
+  "ask": "Solid NH₄NO₃ is stirred into water and the beaker becomes cold. In an energy diagram for this dissolving process, how do the final state and the energy transfer compare with the starting state?",
+  "choices": [
+   "The final state is higher, and the system absorbs energy",
+   "The final state is lower, and the system absorbs energy",
+   "The final state is lower, and the system releases energy",
+   "The final state is higher, and the system releases energy"
+  ],
+  "right": 0,
+  "why": "The beaker gets cold because the dissolving system takes in energy from its surroundings. A system that absorbs energy ends higher on the energy diagram than it started.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-6.8-1",
+  "topic": "Chemistry 6.8",
+  "ask": "CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(l)\nStandard enthalpies of formation in kJ/mol are CH₄(g) −75, CO₂(g) −394 and H₂O(l) −286. What is ΔH° for the reaction?",
+  "choices": [
+   "+891 kJ/mol",
+   "−891 kJ/mol",
+   "−605 kJ/mol",
+   "−1041 kJ/mol"
+  ],
+  "right": 1,
+  "why": "Subtract reactants from products, using coefficients and zero for O₂: [(−394) + 2(−286)] − (−75) = −891 kJ/mol.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-6.8-2",
+  "topic": "Chemistry 6.8",
+  "ask": "For which reaction is ΔH° equal to the standard enthalpy of formation of liquid ethanol, C₂H₅OH?",
+  "choices": [
+   "2 C(g) + 6 H(g) + O(g) → C₂H₅OH(l)",
+   "4 C(s, graphite) + 6 H₂(g) + O₂(g) → 2 C₂H₅OH(l)",
+   "C₂H₄(g) + H₂O(l) → C₂H₅OH(l)",
+   "2 C(s, graphite) + 3 H₂(g) + ½ O₂(g) → C₂H₅OH(l)"
+  ],
+  "right": 3,
+  "why": "A formation reaction makes exactly one mole of the compound from its elements in their standard states. Here those are graphite, H₂ gas and O₂ gas.",
+  "src": "ai",
+  "ref": ""
  }
 ]

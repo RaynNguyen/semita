@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Bookmark, CalendarClock, Check, ChevronRight, Play, X } from 'lucide-react'
+import aiOnly from './aiIndex.json'
 import { Crumbs, StatusDot } from './Classes'
 import { dot, ME, NOW, TODAY, type Item } from './data'
 import { drillTopics } from './drills'
@@ -84,6 +85,7 @@ function Choose({ aps, ap }: { aps: string[]; ap?: string }) {
     <div className="px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
       <h1 className={title}>Practice</h1>
       <p className="tnum mt-1.5 text-sm text-muted">{keys.filter(hasQuestions).length} of {keys.length} topics have questions</p>
+      {aiOnly.length > 0 && <p className="tnum text-sm text-muted">{aiOnly.length === 1 ? '1 topic has' : `${aiOnly.length} topics have`} only AI-written questions</p>}
       {due && answered < total && (
         <section aria-label="Planned review" className={`${card} mt-6 flex items-center justify-between gap-4 p-6 phone:flex-col phone:items-stretch phone:p-4`}>
           <div><p className="text-sm text-muted">Planned review · AP Statistics</p><p className="mt-1 text-2xl font-semibold tracking-tight">{skillName(due)}</p></div>
@@ -130,7 +132,7 @@ function UnitRow({ ap, unit, has }: { ap: string; unit: Unit; has: (t: Topic) =>
   )
 }
 
-/** The copied questions a topic is still missing, or null when it has some or the bank has none. The student's own stay as they are. */
+/** The file's questions a topic is still missing, or null when it has some or the bank has none. The student's own stay as they are. */
 export function withBank(saved: readonly Asked[], bank: readonly Asked[]): Asked[] | null {
   if (saved.some((q) => q.bank)) return null
   const more = bank.filter((q) => !saved.some((x) => x.prompt === q.prompt))
@@ -141,7 +143,7 @@ function TopicPractice({ ap, topic }: { ap: string; topic: Topic }) {
   const key = keyOf(ap, topic.n)
   const [draws, setDraws] = useState(0)
   useEffect(() => { if (!getState().topics?.[key]?.questions?.length && drillTopics.includes(key)) update(newNumbers(getState(), key)) }, [key])
-  // A unit's copied questions are fetched only when one of its topics is opened, and saved with the topic.
+  // A unit's file of questions is fetched only when one of its topics is opened, and saved with the topic.
   const [load, setLoad] = useState<'loading' | 'failed' | ''>(() => (bankTopics.has(key) && !getState().topics?.[key]?.questions?.some((q) => q.bank) ? 'loading' : ''))
   const n = maps[ap]!.find((u) => u.topics.includes(topic))!.n
   useEffect(() => {

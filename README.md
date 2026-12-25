@@ -27,11 +27,11 @@ Click a calendar session to see its kind, source and reason, plus links to any v
 
 If you can't study, type something like "busy tomorrow 4 to 6", or pick the days. After you sign in, you can block picked days all day or for the same hours on each, and "My week" holds your study hours and daily limit, plans homework and topics, and previews a re-plan.
 
-You can filter the homework table by class and type. Microeconomics and Macroeconomics can be one class with two semesters in "Courses & accounts", and separated again.
+You can filter homework by class and type, and join Microeconomics and Macroeconomics into one class.
 
 ### Daily plans
 
-Signed-in students can paste a teacher's plan, or give its Google Docs or Sheets link and press "Read from Google". Pasting still works if a school blocks third-party apps. An AI model picks out the homework and tests, and you choose what to add. Items start ticked unless a second word check alone found them or the date is a guess. Semita reads the date column that matches your PowerSchool block, if one does. "What the AI read" shows the text it was given. For a plan with no class ahead, Semita usually skips the AI and says when it ended.
+Signed-in students can paste a teacher's plan, or give its Google Docs or Sheets link and press "Read from Google". Pasting still works if a school blocks third-party apps. An AI model picks out the homework and tests, and you choose what to add. Items start ticked unless a second word check alone found them or the date is a guess. "What the AI read" shows the text it was given.
 
 "Check all plans" rereads linked Google plans without AI and shows which changed; some need "Read from Google" once. Today and Daily plans remind you when a linked plan goes 7 days without a check. Pressing "Review" on a changed plan reads it again with AI, the only time a check leads to AI.
 
@@ -41,15 +41,15 @@ Signed-in students can paste a teacher's plan, or give its Google Docs or Sheets
 
 AP Chemistry, Microeconomics, Macroeconomics and Statistics have topic maps from College Board's course pages: 26 units and 224 topics, each with at least one video.
 
-171 of the 224 topics have practice questions. For 44, code works out the questions and each wrong choice names the mistake behind it, though each topic repeats one kind of question with new numbers. Another 127 topics have 382 questions copied from five sources that allow it, including 65 where you check your own answer. Topics without questions point to Khan Academy.
+All 224 topics have practice questions. For 44, code works out the questions and each wrong choice names the mistake behind it, though each topic repeats one kind of question with new numbers. Another 127 topics have 382 questions copied from five sources that allow it, including 65 where you check your own answer. Claude wrote 106 for the 53 topics no source covered (48 Chemistry, 24 Microeconomics, 4 Macroeconomics, 30 Statistics), marked "Written by AI". A second Claude agent answered them without the key; no teacher checked them. Semita's own AI never gets these questions.
 
-They come from New York State Regents exams, University of West Georgia chemistry questions, a York University macroeconomics test bank, the University of Victoria's Principles of Microeconomics and OpenIntro's Advanced High School Statistics ([notices](public/THIRD-PARTY-NOTICES.txt)).
+The copied questions come from New York State Regents exams, University of West Georgia chemistry questions, a York University macroeconomics test bank, the University of Victoria's Principles of Microeconomics and OpenIntro's Advanced High School Statistics ([notices](public/THIRD-PARTY-NOTICES.txt)).
 
 ![AP Chemistry Unit 6 in the demo, with the planned time or "Next week" beside each topic](docs/screenshots/unit.png)
 
 ### School sites
 
-A Chrome extension, downloaded from "Courses & accounts" after sign-in, reads Schoology and PowerSchool while you are signed in there: courses, grades and grade history, assignments and scores, absences and tardies, class periods and rooms, teachers' names and emails, and links to course materials. Grade history shows one table per school year, and courses can be hidden. Semita adds nothing from a site signed in differently from your week unless you press "This is me". The extension is not in the Chrome Web Store. PowerSchool's terms, which cover Schoology too, do not allow automated data collection without written permission, so ask your school beforehand ([extension notes](extension/README.md)).
+A Chrome extension, downloaded from "Courses & accounts" after sign-in, reads Schoology and PowerSchool while you are signed in there: courses, grades and grade history, assignments and scores, absences and tardies, class periods and rooms, teachers' names and emails, and links to course materials. Semita adds nothing from a site signed in differently from your week unless you press "This is me". The extension is not in the Chrome Web Store. PowerSchool's terms, which cover Schoology too, do not allow automated data collection without written permission, so ask your school beforehand ([extension notes](extension/README.md)).
 
 ### Only in the demo
 
@@ -80,7 +80,7 @@ The app uses React, TypeScript, Vite and Tailwind. The planner is ordinary code 
 - Sessions are 10 minutes apart, end by 10 PM and can shrink to no less than 15 minutes to fit.
 - A day over your limit (100 minutes unless you change it) gets a warning, and a session with no room is listed as "No free slot".
 
-Sessions on other days usually stay put. They can move if a test moves earlier, you mark them missed or you press "Re-plan my week". The planner works one week at a time, so topics that don't fit wait for the next. Review dates come from the FSRS spaced repetition algorithm (ts-fsrs). Copied questions use their source's answers, and code computes the rest.
+Sessions on other days usually stay put. They can move if a test moves earlier, you mark them missed or you press "Re-plan my week". The planner works one week at a time, so topics that don't fit wait for the next. Review dates come from the FSRS spaced repetition algorithm (ts-fsrs).
 
 For signed-in students, opening Semita on a new day also moves missed sessions to free times at full length, with Undo until you reload or change your week. Overdue homework may pass the daily limit. Locked, ticked and handed-in work stays, and a class's equal-length topics keep their order. A session with no room waits until room opens or Monday. Nothing moves while your newest save can't be read.
 
@@ -108,7 +108,8 @@ The original question prompt got 4 of 8 questions past the checks. Of all 27 que
 - No student has used Semita for real studying yet, and I have not measured whether it helps anyone learn.
 - If you free up a day again, a shortened session does not get its old length back.
 - When signed in, Semita can't read unusual ways of saying you're busy, so you pick the dates.
-- 53 of the 224 topics have no practice questions, and 56 have only one or two copied ones. A copied question may sit under the wrong topic. Most have no explanation.
+- 53 topics have only two AI-written questions each, and 56 have only one or two copied ones. A copied question may sit under the wrong topic, and most copied ones have no explanation.
+- AI-written questions can be wrong, and the second AI did not see their explanations.
 - The extension's reading code has been tried on one real school, and the installed extension by one student.
 - The phone layout and "Read from Google" have not been tried on a real phone, and screen readers are not tested.
 - "Read from Google" and "Check all plans" have been tested with stand-in Google servers, and Google's sign-in window was checked to open. No real teacher document has been read through it yet.
@@ -153,11 +154,11 @@ ai/serve.sh
 
 Run it next to `npm run dev`. For your own questions and real dates, see [the private copy guide](docs/PRIVATE-COPY.md).
 
-At the last run, on December 25, the unit tests gave 1,409 passes and 1 expected failure in 103 files; that failure is the file bug under Limits. The 25 browser test runs had no failures, with 1,119 checks counted. The `e2e/` tests need Playwright and those three values set to anything.
+At the last run, on December 25, the unit tests gave 1,414 passes and 1 expected failure in 103 files; that failure is the file bug under Limits. The 25 browser test runs had no failures, with 1,119 checks counted. The `e2e/` tests need Playwright and those three values set to anything.
 
 ## Who made it and how
 
-I chose the idea, the features and the rules. Claude Code wrote most of the code, and OpenAI Codex wrote much of the first planning engine, the first file parsers and the first storage code. Claude and Codex also did most of the testing. See [BUILD-LOG.md](BUILD-LOG.md).
+I chose the idea, the features and the rules. Claude Code wrote most of the code, and OpenAI Codex wrote much of the first planning engine, the first file parsers and the first storage code. Claude and Codex also did most of the testing. Claude also wrote the AI questions. See [BUILD-LOG.md](BUILD-LOG.md).
 
 Before the hackathon I had a private AP practice site and tools that collect my own school data. Those tools are not in this repository. The extension was written during the event and uses what those tools had shown about how the school pages work.
 

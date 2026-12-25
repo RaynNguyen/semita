@@ -233,5 +233,95 @@
   "src": "nysed",
   "ref": "Algebra I, August 2016, question 3",
   "url": "https://www.nysedregents.org/algebraone/"
+ },
+ {
+  "id": "ai-statistics-1.1-1",
+  "topic": "Statistics 1.1",
+  "ask": "A student wants to study sleep at her school. Which of these is a statistical question, one that must be answered with data that vary?",
+  "choices": [
+   "How many hours did the school principal sleep last night?",
+   "At what time does the first class at this school begin today?",
+   "How many hours do students at this school sleep on a school night?",
+   "How many hours of sleep does the school handbook tell students to get?"
+  ],
+  "right": 2,
+  "why": "Different students sleep different amounts, so answering requires collecting data that vary. Each of the other questions has a single fixed answer.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-1.1-2",
+  "topic": "Statistics 1.1",
+  "ask": "A report says only, “The average was 42.” What is the main reason this number cannot yet be interpreted?",
+  "choices": [
+   "It does not say what was measured, in what units, or on whom.",
+   "It does not say whether 42 is higher than the average that was expected.",
+   "It does not show the calculation that was used to get the number 42.",
+   "It does not give the number to enough decimal places to be exact."
+  ],
+  "right": 0,
+  "why": "Data are numbers with a context. Without knowing the individuals, the variable and the units, 42 has no meaning.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-1.3-1",
+  "topic": "Statistics 1.3",
+  "ask": "A survey asked 80 students how they get to school. The counts were: bus 36, car 24, walk 12, bicycle 8. What is the relative frequency of students who walk or bicycle?",
+  "choices": [
+   "0.20",
+   "0.25",
+   "0.33",
+   "0.75"
+  ],
+  "right": 1,
+  "why": "Walk and bicycle together make 12 + 8 = 20 students, and 20/80 = 0.25.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-1.3-2",
+  "topic": "Statistics 1.3",
+  "ask": "Each of 150 students named one favorite sport. The relative frequencies were: soccer 0.32, basketball 0.24, swimming 0.18, and tennis for all the rest. How many students named tennis?",
+  "choices": [
+   "26",
+   "74",
+   "111",
+   "39"
+  ],
+  "right": 3,
+  "why": "Relative frequencies add to 1, so tennis has 1 − 0.74 = 0.26. The count is 0.26 × 150 = 39.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-1.4-1",
+  "topic": "Statistics 1.4",
+  "ask": "A bar chart compares votes for two club logos. Logo A got 52 votes and Logo B got 56 votes, but the vertical axis starts at 50 instead of 0. How does the chart mislead a viewer?",
+  "choices": [
+   "The bar for B looks 3 times as tall as the bar for A.",
+   "The bar for B looks 4 times as tall as the bar for A.",
+   "The two bars look equal in height despite the gap in votes.",
+   "The bar for B looks 6 times as tall as the bar for A."
+  ],
+  "right": 0,
+  "why": "The visible heights are 52 − 50 = 2 and 56 − 50 = 6, so B looks 3 times as tall. The actual vote counts differ by only 4.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-statistics-1.4-2",
+  "topic": "Statistics 1.4",
+  "ask": "In a survey, students could check every streaming service they use. The results were: Service X 70%, Service Y 55%, Service Z 40%. Which display is appropriate for these results?",
+  "choices": [
+   "A pie chart with one slice for each of the three services",
+   "A histogram with the three services along the horizontal axis",
+   "A bar chart with a separate bar for each of the three services",
+   "A dotplot with one dot for each of the three percentages"
+  ],
+  "right": 2,
+  "why": "The percentages add to 165% because students could choose more than one service, so they are not parts of one whole. Separate bars compare categories without requiring a total of 100%.",
+  "src": "ai",
+  "ref": ""
  }
 ]

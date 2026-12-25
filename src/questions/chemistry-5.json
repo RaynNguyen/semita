@@ -231,5 +231,155 @@
   "src": "uwg",
   "ref": "CHEM 1212, question 310",
   "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "ai-chemistry-5.4-1",
+  "topic": "Chemistry 5.4",
+  "ask": "The reaction 2 NO₂(g) → NO₃(g) + NO(g) is an elementary step. Which rate law applies to this step?",
+  "choices": [
+   "rate = k[NO₂]²",
+   "rate = k[NO₂]",
+   "rate = k[NO₃][NO]",
+   "rate = k[NO₃][NO]/[NO₂]²"
+  ],
+  "right": 0,
+  "why": "For an elementary step, the exponents in the rate law equal the reactant coefficients. Two NO₂ molecules collide, so the step is second order in NO₂.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-5.4-2",
+  "topic": "Chemistry 5.4",
+  "ask": "The reaction Cl(g) + O₃(g) → ClO(g) + O₂(g) is elementary. The volume of the container is suddenly halved at constant temperature. The new rate is what multiple of the original rate?",
+  "choices": [
+   "2 times the original",
+   "1/4 times the original",
+   "4 times the original",
+   "1 times the original"
+  ],
+  "right": 2,
+  "why": "The step has rate = k[Cl][O₃]. Halving the volume doubles both concentrations, so the rate changes by 2 × 2 = 4.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-5.6-1",
+  "topic": "Chemistry 5.6",
+  "ask": "A one step reaction has a forward activation energy of 50 kJ/mol and ΔH = −120 kJ/mol. What is the activation energy of the reverse reaction?",
+  "choices": [
+   "70 kJ/mol",
+   "170 kJ/mol",
+   "120 kJ/mol",
+   "50 kJ/mol"
+  ],
+  "right": 1,
+  "why": "The products lie 120 kJ/mol below the reactants, and the transition state is 50 kJ/mol above the reactants. Going back from the products takes 50 + 120 = 170 kJ/mol.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-5.6-2",
+  "topic": "Chemistry 5.6",
+  "ask": "On the energy profile of a one step reaction, the reactants are at 150 kJ/mol, the transition state is at 230 kJ/mol and the products are at 90 kJ/mol. What are the forward activation energy and ΔH?",
+  "choices": [
+   "Eₐ = 80 kJ/mol, ΔH = +60 kJ/mol",
+   "Eₐ = 230 kJ/mol, ΔH = −60 kJ/mol",
+   "Eₐ = 140 kJ/mol, ΔH = −60 kJ/mol",
+   "Eₐ = 80 kJ/mol, ΔH = −60 kJ/mol"
+  ],
+  "right": 3,
+  "why": "The activation energy is transition state minus reactants, 230 − 150 = 80 kJ/mol. ΔH is products minus reactants, 90 − 150 = −60 kJ/mol.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-5.8-1",
+  "topic": "Chemistry 5.8",
+  "ask": "A proposed mechanism is:\nStep 1: NO₂ + F₂ → NO₂F + F (slow)\nStep 2: F + NO₂ → NO₂F (fast)\nWhich rate law does this mechanism predict?",
+  "choices": [
+   "rate = k[NO₂]²[F₂]",
+   "rate = k[NO₂][F]",
+   "rate = k[NO₂][F₂]",
+   "rate = k[NO₂F][F]"
+  ],
+  "right": 2,
+  "why": "The slow first step sets the rate, and its reactants are one NO₂ and one F₂. F is an intermediate made in that step.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-5.8-2",
+  "topic": "Chemistry 5.8",
+  "ask": "For the gas reaction XO₂ + Z → XO + ZO, experiments give rate = k[XO₂]². Which proposed mechanism is consistent with this rate law?",
+  "choices": [
+   "XO₂ + XO₂ → XO₃ + XO (slow), then XO₃ + Z → XO₂ + ZO (fast)",
+   "XO₂ + XO₂ → XO₃ + XO (fast, reversible), then XO₃ + Z → XO₂ + ZO (slow)",
+   "XO₂ → XO + O (slow), then O + Z → ZO (fast)",
+   "XO₂ + Z → ZXO₂ (slow), then ZXO₂ → XO + ZO (fast)"
+  ],
+  "right": 0,
+  "why": "A slow step between two XO₂ molecules gives rate = k[XO₂]², and the two steps add to the overall equation. The other mechanisms predict a different rate law.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-5.9-1",
+  "topic": "Chemistry 5.9",
+  "ask": "A proposed mechanism is:\nStep 1: 2 NO ⇌ N₂O₂ (fast equilibrium)\nStep 2: N₂O₂ + O₂ → 2 NO₂ (slow)\nWhich rate law for the overall reaction, written without any intermediate, does this mechanism predict?",
+  "choices": [
+   "rate = k[N₂O₂][O₂]",
+   "rate = k[NO][O₂]",
+   "rate = k[NO]²",
+   "rate = k[NO]²[O₂]"
+  ],
+  "right": 3,
+  "why": "The slow step gives rate = k₂[N₂O₂][O₂]. The fast equilibrium makes [N₂O₂] proportional to [NO]², which removes the intermediate.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-5.9-2",
+  "topic": "Chemistry 5.9",
+  "ask": "A proposed mechanism for 2 O₃ → 3 O₂ is:\nStep 1: O₃ ⇌ O₂ + O (fast equilibrium)\nStep 2: O + O₃ → 2 O₂ (slow)\nWhich rate law for the overall reaction, written without any intermediate, does this mechanism predict?",
+  "choices": [
+   "rate = k[O₃]²[O₂]",
+   "rate = k[O₃]²/[O₂]",
+   "rate = k[O][O₃]",
+   "rate = k[O₃]/[O₂]"
+  ],
+  "right": 1,
+  "why": "The equilibrium gives [O] = K[O₃]/[O₂]. Putting this into rate = k₂[O][O₃] gives rate = k[O₃]²/[O₂].",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-5.10-1",
+  "topic": "Chemistry 5.10",
+  "ask": "A two step reaction has these energies along its profile, in kJ/mol:\nReactants: 0\nFirst transition state: +60\nIntermediate: +20\nSecond transition state: +110\nProducts: −30\nWhich step determines the rate, and what is that step's activation energy?",
+  "choices": [
+   "Step 2, with Eₐ = 90 kJ/mol",
+   "Step 2, with Eₐ = 110 kJ/mol",
+   "Step 1, with Eₐ = 60 kJ/mol",
+   "Step 1, with Eₐ = 40 kJ/mol"
+  ],
+  "right": 0,
+  "why": "Step 1 has Eₐ = 60 − 0 = 60 kJ/mol and step 2 has Eₐ = 110 − 20 = 90 kJ/mol. The larger barrier, which also reaches the highest point, is in step 2.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-5.10-2",
+  "topic": "Chemistry 5.10",
+  "ask": "The energy profile of a reaction shows three peaks between the reactants and the products, with a valley between each pair of neighboring peaks. How many elementary steps and intermediates does it show?",
+  "choices": [
+   "2 steps and 3 intermediates",
+   "3 steps and 2 intermediates",
+   "3 steps and 3 intermediates",
+   "5 steps and 2 intermediates"
+  ],
+  "right": 1,
+  "why": "Each peak is the transition state of one elementary step, giving 3 steps. Each valley between peaks is an intermediate, giving 2.",
+  "src": "ai",
+  "ref": ""
  }
 ]

@@ -227,5 +227,35 @@
   "src": "ontario",
   "ref": "Chapter 08, question 31",
   "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full"
+ },
+ {
+  "id": "ai-macroeconomics-6.6-1",
+  "topic": "Macroeconomics 6.6",
+  "ask": "The real interest rate in Country A rises while real interest rates in other countries do not change. What happens to financial capital flows and to the value of Country A's currency?",
+  "choices": [
+   "Capital flows into A, and its currency depreciates",
+   "Capital flows out of A, and its currency appreciates",
+   "Capital flows into A, and its currency appreciates",
+   "Capital flows out of A, and its currency depreciates"
+  ],
+  "right": 2,
+  "why": "A higher real return attracts foreign savers to Country A's assets. They need its currency to buy them, so demand for the currency rises and it appreciates.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-macroeconomics-6.6-2",
+  "topic": "Macroeconomics 6.6",
+  "ask": "Country M has a nominal interest rate of 8% and expected inflation of 6%. Country N has a nominal interest rate of 5% and expected inflation of 1%. With similar risk and free capital movement, which way will financial capital tend to flow, and why?",
+  "choices": [
+   "From N to M, because M has the higher real rate",
+   "From N to M, because M has the higher nominal rate",
+   "From M to N, because N has the lower nominal rate",
+   "From M to N, because N has the higher real rate"
+  ],
+  "right": 3,
+  "why": "The real rate is the nominal rate minus expected inflation: 8% − 6% = 2% in M and 5% − 1% = 4% in N. Capital moves toward the higher real return.",
+  "src": "ai",
+  "ref": ""
  }
 ]

@@ -320,5 +320,35 @@
   "src": "uwg",
   "ref": "CHEM 1211, question 189",
   "url": "https://alg.manifoldapp.org/projects/chem1211-uwg"
+ },
+ {
+  "id": "ai-chemistry-2.3-1",
+  "topic": "Chemistry 2.3",
+  "ask": "Which statement best describes how the particles are arranged in solid sodium chloride?",
+  "choices": [
+   "Each Na⁺ ion joins one Cl⁻ ion in a separate pair within the solid.",
+   "Each Na⁺ ion sits in a fixed site within a sea of mobile electrons.",
+   "Each ion has neighbors of opposite charge in a repeating 3D array.",
+   "Each ion has neighbors of the same charge in a repeating 3D array."
+  ],
+  "right": 2,
+  "why": "An ionic solid is a repeating three-dimensional array that maximizes attractions between opposite charges and minimizes repulsions between like charges.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-chemistry-2.3-2",
+  "topic": "Chemistry 2.3",
+  "ask": "One flat layer of an MgO crystal is modeled as a square grid of ions. For a Mg²⁺ ion inside the layer, which ions are its 4 nearest neighbors and its 4 diagonal neighbors in that layer?",
+  "choices": [
+   "Nearest are 4 Mg²⁺ ions, and diagonal are 4 O²⁻ ions.",
+   "Nearest are 4 O²⁻ ions, and diagonal are 4 O²⁻ ions.",
+   "Nearest are 2 O²⁻ and 2 Mg²⁺, and diagonal are 4 O²⁻.",
+   "Nearest are 4 O²⁻ ions, and diagonal are 4 Mg²⁺ ions."
+  ],
+  "right": 3,
+  "why": "Ions alternate in every row and column, which puts opposite charges closest together. Like charges sit on the diagonals, farther away.",
+  "src": "ai",
+  "ref": ""
  }
 ]

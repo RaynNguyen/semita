@@ -88,5 +88,65 @@
   "src": "uvic",
   "ref": "Section 7.3, question 11",
   "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/7-3-short-runlong-run/"
+ },
+ {
+  "id": "ai-microeconomics-3.1-1",
+  "topic": "Microeconomics 3.1",
+  "ask": "A bakery has a fixed number of ovens. Its daily output by number of workers is: 0 workers, 0 loaves; 1 worker, 10 loaves; 2 workers, 24 loaves; 3 workers, 36 loaves; 4 workers, 44 loaves; 5 workers, 48 loaves. The marginal product of labor first falls when which worker is hired?",
+  "choices": [
+   "The third worker",
+   "The second worker",
+   "The fourth worker",
+   "The fifth worker"
+  ],
+  "right": 0,
+  "why": "The marginal products of the five workers are 10, 14, 12, 8 and 4 loaves. Marginal product first falls with the third worker.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-3.1-2",
+  "topic": "Microeconomics 3.1",
+  "ask": "With 4 workers, the average product of labor is 25 units. The marginal product of the fifth worker is 15 units. What is the average product of labor with 5 workers?",
+  "choices": [
+   "20 units",
+   "23 units",
+   "25 units",
+   "28.75 units"
+  ],
+  "right": 1,
+  "why": "Total product is 4 × 25 = 100 units with 4 workers and 100 + 15 = 115 units with 5. The average product is 115 ÷ 5 = 23 units.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-3.3-1",
+  "topic": "Microeconomics 3.3",
+  "ask": "In the long run, a firm can make 100 units at a total cost of $2,000 or 200 units at a total cost of $3,600. Over this range of output, what does the firm experience?",
+  "choices": [
+   "Diseconomies of scale",
+   "Constant returns to scale",
+   "Diminishing marginal returns",
+   "Economies of scale"
+  ],
+  "right": 3,
+  "why": "Long-run average total cost falls from $2,000 ÷ 100 = $20 to $3,600 ÷ 200 = $18. Falling long-run average total cost means economies of scale.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-3.3-2",
+  "topic": "Microeconomics 3.3",
+  "ask": "Which of the following is most likely to cause a firm to experience diseconomies of scale?",
+  "choices": [
+   "Managers find it harder to coordinate a much larger organization",
+   "Extra workers crowd a fixed set of machines and each adds less output",
+   "Large setup costs are spread over a much larger number of units made",
+   "Larger orders let the firm buy its materials at a lower price per unit"
+  ],
+  "right": 0,
+  "why": "Diseconomies of scale raise long-run average total cost as the whole firm grows, often because of coordination problems. Crowding a fixed set of machines is diminishing marginal returns, a short-run effect.",
+  "src": "ai",
+  "ref": ""
  }
 ]

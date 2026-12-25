@@ -73,5 +73,95 @@
   "src": "uvic",
   "ref": "Section 5.1, question 6",
   "url": "https://ecampusontario.pressbooks.pub/uvicmicroeconomics/chapter/5-1-externalities/"
+ },
+ {
+  "id": "ai-microeconomics-6.3-1",
+  "topic": "Microeconomics 6.3",
+  "ask": "Which of the following is the best example of a pure public good?",
+  "choices": [
+   "A seat on a crowded public city bus",
+   "National defense against foreign attack",
+   "A film on a paid online streaming app",
+   "Fish swimming freely in the open ocean"
+  ],
+  "right": 1,
+  "why": "National defense is nonrival and nonexcludable. The bus seat is rival and excludable, the film is excludable, and the fish are rival.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-6.3-2",
+  "topic": "Microeconomics 6.3",
+  "ask": "A street has two residents, and a new streetlight there would be a public good. Ana values the light at $30 and Ben values it at $50. What is the marginal social benefit of the light?",
+  "choices": [
+   "$20",
+   "$40",
+   "$50",
+   "$80"
+  ],
+  "right": 3,
+  "why": "Both residents can use the same light at once, so their marginal benefits are added: $30 + $50 = $80.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-6.4-1",
+  "topic": "Microeconomics 6.4",
+  "ask": "The government charges a profit-maximizing monopoly a lump-sum tax, and the firm stays in business. What happens to the firm's price and output?",
+  "choices": [
+   "Price rises and output falls",
+   "Price rises and output stays the same",
+   "Price and output both fall",
+   "Price and output both stay the same"
+  ],
+  "right": 3,
+  "why": "A lump-sum tax is a fixed cost, so it changes neither marginal cost nor marginal revenue. The firm keeps the same price and output and earns less profit.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-6.4-2",
+  "topic": "Microeconomics 6.4",
+  "ask": "A monopoly has rising marginal cost. The government sets a price ceiling at the price where marginal cost crosses demand, and the firm still earns a profit. What is the result?",
+  "choices": [
+   "Output falls and a shortage appears",
+   "Output rises and deadweight loss falls",
+   "Output falls and deadweight loss rises",
+   "Output stays the same and only profit falls"
+  ],
+  "right": 1,
+  "why": "Under the ceiling, marginal revenue equals the ceiling price up to the quantity demanded, so the firm produces where price equals marginal cost. That output is larger than the monopoly output and is allocatively efficient.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-6.5-1",
+  "topic": "Microeconomics 6.5",
+  "ask": "The Gini coefficient for income is 0.28 in Country X and 0.45 in Country Y. Which conclusion follows?",
+  "choices": [
+   "Income is shared more equally in X than in Y",
+   "Income is shared more equally in Y than in X",
+   "Average income is higher in Y than in X",
+   "The poverty rate is higher in X than in Y"
+  ],
+  "right": 0,
+  "why": "A Gini coefficient closer to 0 means a more equal distribution. It says nothing about average income or the poverty rate.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-6.5-2",
+  "topic": "Microeconomics 6.5",
+  "ask": "Under a country's income tax, a household earning $20,000 pays $1,000 and a household earning $100,000 pays $10,000. Rates in between follow the same pattern. How is the tax classified, and how does it affect the Gini coefficient for after-tax income?",
+  "choices": [
+   "It is progressive, so it raises the coefficient",
+   "It is regressive, so it raises the coefficient",
+   "It is progressive, so it lowers the coefficient",
+   "It is proportional, so it leaves it unchanged"
+  ],
+  "right": 2,
+  "why": "The average tax rate rises from 5% to 10% as income rises, so the tax is progressive. It narrows the gaps in after-tax income, which lowers the Gini coefficient.",
+  "src": "ai",
+  "ref": ""
  }
 ]

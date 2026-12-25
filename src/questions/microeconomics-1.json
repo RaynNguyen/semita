@@ -267,5 +267,35 @@
   "ref": "Chapter 00, question 6",
   "url": "https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full",
   "edited": true
+ },
+ {
+  "id": "ai-microeconomics-1.2-1",
+  "topic": "Microeconomics 1.2",
+  "ask": "In one country, private firms own most factories and set most prices. The government also taxes incomes and runs the schools and roads. Which economic system is this?",
+  "choices": [
+   "A command economy",
+   "A mixed economy",
+   "A pure market economy",
+   "A traditional economy"
+  ],
+  "right": 1,
+  "why": "Markets make many of the choices and the government makes some of them. An economy that combines the two is a mixed economy.",
+  "src": "ai",
+  "ref": ""
+ },
+ {
+  "id": "ai-microeconomics-1.2-2",
+  "topic": "Microeconomics 1.2",
+  "ask": "In a market economy, the price of lithium rises sharply and stays high. The government gives no orders. What is most likely to happen to resources?",
+  "choices": [
+   "Owners move resources out of lithium mining because buyers now pay more",
+   "Resources stay where they are until a planning agency assigns them again",
+   "Owners move more resources into lithium mining to earn higher returns",
+   "Resources are shared out equally among all of the industries that want them"
+  ],
+  "right": 2,
+  "why": "A higher price raises the return to producing lithium. Owners seeking that return move resources toward it, so the price acts as a signal and an incentive.",
+  "src": "ai",
+  "ref": ""
  }
 ]
