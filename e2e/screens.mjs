@@ -87,5 +87,25 @@ if (engine === 'chromium') await part('loading', async () => {
   ok(moved < 0.05, `a slow first load does not jump (${moved.toFixed(3)})`)
 })
 
+await part('the page grid', async () => {
+  const pages = ['today', 'plan', 'homework', 'classes', 'classes/Chemistry', 'classes/Biology', 'classes/course/lit', 'classes/Chemistry/6', 'classes/Chemistry/6.4', 'plans', 'practice', 'inbox', 'notes', 'connections', 'settings', 'privacy']
+  for (const width of [1000, 1280, 1440, 1920]) {
+    const p = await size(width)
+    for (const page of pages) {
+      await go(p, page)
+      const m = await p.locator('main').evaluate((main) => {
+        const at = main.getBoundingClientRect().left, col = (main.clientWidth - 64 - 11 * 20) / 12
+        const drawn = (e, s = getComputedStyle(e)) => s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0 || e.matches('input,select,textarea,button,svg,img,iframe') || [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())
+        const boxes = [...main.querySelectorAll('*')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 1 && drawn(e)).map((e) => e.getBoundingClientRect())
+        const title = main.querySelector('h1').getBoundingClientRect().left - at, left = Math.min(...boxes.map((b) => b.left)) - at, right = Math.max(...boxes.map((b) => b.right)) - at
+        const onColumn = Array.from({ length: 12 }, (_, i) => 32 + (i + 1) * col + i * 20).some((end) => Math.abs(end - right) <= 1)
+        const still = main.scrollWidth <= main.clientWidth && document.documentElement.scrollWidth <= innerWidth
+        return { good: Math.abs(title - 32) <= 1 && Math.abs(left - 32) <= 1 && onColumn && still, said: `title ${Math.round(title)}, blocks ${Math.round(left)} to ${Math.round(right)} of ${main.clientWidth}${still ? '' : ', scrolls sideways'}` }
+      })
+      ok(m.good, `${width}: ${page} is on the page grid (${m.said})`)
+    }
+  }
+})
+
 ok(!w.errors.length, 'no errors: ' + [...new Set(w.errors)].join(' | '))
 await done()

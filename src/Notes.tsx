@@ -6,7 +6,7 @@ import { ME } from './data'
 import { getState, update, useStudy } from './state'
 import { creditOf, placeOf } from './questions'
 import { addToTopic, classes, keyOf, linkTo, maps, sessionTitle, type Asked } from './topics'
-import { card, field, primary, quiet, title } from './ui'
+import { card, field, primary, quiet, title, pageGrid } from './ui'
 
 const creditLink = 'inline-flex min-h-6 items-center underline decoration-edge underline-offset-4 hover:text-ink phone:min-h-11'
 
@@ -29,7 +29,7 @@ export function Question({ q, n, discard, onCheck, again }: { q: Asked; n: numbe
         <span className="text-sm text-muted">{q.bank ? placeOf(q) || 'Copied question' : q.by === 'code' ? 'Worked out by code' : 'Drafted by AI, may be wrong'}</span>
         <button onClick={discard} aria-label={`Discard question ${n}`} className="ml-auto min-h-6 text-sm text-muted hover:text-ink hover:underline">Discard</button>
       </div>
-      <p id={`q${n}`} className="mt-5 text-[21px] leading-[1.45] break-words whitespace-pre-line">{q.prompt.replaceAll(' = ', '\u00a0=\u00a0')}</p>
+      <p id={`q${n}`} className="mt-5 max-w-[70ch] text-[21px] leading-[1.45] break-words whitespace-pre-line">{q.prompt.replaceAll(' = ', '\u00a0=\u00a0')}</p>
       {!q.open && <div role="group" aria-labelledby={`q${n}`} className="mt-6 space-y-2.5">
         {q.choices.map((c) => {
           const isPick = picked === c.k, isRight = checked && c.k === q.correct, isWrong = checked && isPick && !isRight
@@ -116,7 +116,7 @@ export function Notes() {
       <h1 className={title}>Notes</h1>
       {ai === false && <p role="status" className="mt-4 rounded-[10px] bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read photos or write questions now.' : 'Recorded answers from Ministral 3 14B, an open AI model that runs on your own Mac. Here, only the sample page can be read.'}</p>}
       {error && <p role="alert" className="mt-4 rounded-[10px] bg-miss-wash px-4 py-2.5 text-sm text-miss">{error}</p>}
-      <div className="mt-6 grid flex-1 grid-cols-2 gap-6 phone:grid-cols-[minmax(0,1fr)]">
+      <div className="mt-6 grid flex-1 grid-cols-2 gap-5 phone:grid-cols-[minmax(0,1fr)] phone:gap-6">
         <section aria-label="Photo of your notes" className="flex flex-col" onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); choose(e.dataTransfer.files[0]) }}>
           <label className={`relative grid min-h-[400px] flex-1 phone:min-h-[220px] cursor-pointer place-items-center overflow-hidden rounded-2xl focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${over ? 'border-2 border-accent bg-accent-wash' : photo ? 'border border-line bg-surface' : 'border border-dashed border-muted bg-surface'}`}>
@@ -147,10 +147,12 @@ export function Notes() {
       </div>
       {recorded && text.includes(recorded) && <p role="status" className="mt-4 text-sm text-muted">Recorded answer from Ministral 3 14B.</p>}
       {questions && (
-        <section aria-label="Questions from your notes" className="mx-auto mt-10 max-w-[720px]">
+        <div className={`${pageGrid} mt-10`}>
+        <section aria-label="Questions from your notes" className="col-span-12 min-[1280px]:col-span-8">
           {questions.length ? <ol className="space-y-6">{questions.map(({ q, id }, i) => <Question key={id} q={q} n={i + 1} discard={() => setQuestions(questions.filter((x) => x.id !== id))} />)}</ol>
             : <p role="status" className="text-center text-muted">No questions here. Add more notes and try again.</p>}
         </section>
+        </div>
       )}
     </div>
   )

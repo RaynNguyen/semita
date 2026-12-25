@@ -1,4 +1,4 @@
-import { card, title as heading } from './ui'
+import { card, title as heading, pageGrid, pageRows } from './ui'
 
 const parts = [
   ['What is stored', 'Without signing in, your week stays in this browser. When you sign in, your courses, plan, deadlines, events, grades, notes and practice answers are also saved online, so you can open them on another device.'],
@@ -13,10 +13,12 @@ const parts = [
 
 export function Privacy() {
   return (
-    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
+    <div className={`${pageGrid} px-8 pt-6 pb-8 phone:px-4 phone:pt-4`}>
+      <div className={pageRows}>
       <h1 className={heading}>Privacy</h1>
       <div className={`${card} mt-6 divide-y divide-line px-6 phone:px-4`}>
-        {parts.map(([title, text]) => <section key={title} className="py-5 phone:py-4"><h2 className="font-medium">{title}</h2><p className="mt-1 text-sm">{text}</p></section>)}
+        {parts.map(([title, text]) => <section key={title} className="py-5 phone:py-4"><h2 className="font-medium">{title}</h2><p className="mt-1 max-w-[80ch] text-sm">{text}</p></section>)}
+      </div>
       </div>
     </div>
   )

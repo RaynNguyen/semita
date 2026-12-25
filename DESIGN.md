@@ -33,7 +33,10 @@ Each course has two shades: a dark one for small text on its wash, and a brighte
 
 ## Layout
 - Every screen starts with a 30px title at the same place, 32px from the sidebar.
-- Working screens (Today, Plan, Inbox, Notes) fill the window. Lists of settings, and Courses & accounts, sit in a centered 820px column, and one question sits in a centered card.
+- Every page sits on one grid of 12 columns, 20px apart, inside 32px margins (`pageGrid` in `src/ui.ts`). Blocks begin and end on those columns.
+- Today splits 7 and 5. A class splits 8 and 4, and so do a topic's video and list; its questions take the video's 8, or all 12 under 1280px. Inbox is 4 and 8, or 3 and 9 from 1280px. Notes is two halves. Plan, the class list, a unit, the practice list and Homework take all 12.
+- Lists of settings, Daily plans, Courses & accounts, Privacy, a course from school and a class without units are one block of rows from the first column (`pageRows`): 12 columns, 10 from 1280px, 8 from 1440px.
+- A practice question sits in a centered card on the grid. Setup is the form on 7 columns and the drawing on 5.
 - Cards use 24px of padding. No text is smaller than 12px.
 
 ## Phones (under 1000px)

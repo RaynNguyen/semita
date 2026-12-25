@@ -16,7 +16,7 @@ import { addPlan, bestPiece, checkPlan, columnOf, keepPlan, lastClass, markPlan,
 import { samplePlan } from './samplePlan'
 import { blockOf } from './school'
 import { getState, update, useStudy } from './state'
-import { card, field, primary, quiet, small, title } from './ui'
+import { card, field, primary, quiet, small, title, pageGrid, pageRows } from './ui'
 
 const input = `${field} w-full px-3 py-2`
 const outside = { target: '_blank', rel: 'noreferrer' } as const
@@ -136,7 +136,8 @@ export function DailyPlans() {
     finally { setChecking(false) }
   }
   return (
-    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-12 phone:px-4 phone:pt-4">
+    <div className={`${pageGrid} px-8 pt-6 pb-12 phone:px-4 phone:pt-4`}>
+      <div className={pageRows}>
       <h1 className={title}>Daily plans</h1>
       <p className="mt-1 text-sm text-muted">Add each teacher’s plan. Semita finds the homework and tests in it, and you choose what to keep.</p>
       {linked && <button type="button" aria-disabled={checking} onClick={() => void checkAll()} className={`${quiet} mt-4 phone:min-h-11`}>{checking ? 'Checking…' : 'Check all plans'}</button>}
@@ -166,6 +167,7 @@ export function DailyPlans() {
           )
         })}
       </ul>
+      </div>
     </div>
   )
 }

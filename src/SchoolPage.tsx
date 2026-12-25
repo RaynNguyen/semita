@@ -8,7 +8,7 @@ import { Notice } from './Notice'
 import { about, accept, adopt, disconnectSchool, otherSignIn, plainName, sites, siteName, stranger, toAdd, unasked, unplaced, useSchool, type Choice, type Read, type Site, type Unplaced, type Work } from './school'
 import { useStudy } from './state'
 import type { Snapshot } from './store'
-import { card, field, primary, quiet, title } from './ui'
+import { card, field, primary, quiet, title, pageGrid, pageRows } from './ui'
 
 const outside = { target: '_blank', rel: 'noreferrer' } as const
 const icons = { schoology: NotebookPen, powerschool: GraduationCap }
@@ -146,7 +146,8 @@ export function CourseDetails({ id }: { id: Course }) {
   const study = useStudy(), found = about(study, id)
   const teacher = found?.power, terms = teacher?.terms ?? []
   return (
-    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
+    <div className={`${pageGrid} px-8 pt-6 pb-8 phone:px-4 phone:pt-4`}>
+      <div className={pageRows}>
       <Crumbs items={[['Classes', '#classes']]} />
       <h1 className={`mt-1 flex items-center gap-3 ${title}`}><span className={`mark size-3 shrink-0 rounded-full ${dot[id]}`} /><span className="min-w-0 break-words">{courseName[id]}</span></h1>
       {!found ? <p className="mt-4 text-muted">Nothing from Schoology or PowerSchool yet.</p> : <>
@@ -159,6 +160,7 @@ export function CourseDetails({ id }: { id: Course }) {
         {found.graded.length > 0 && <><h2 className="mt-8 text-xl font-semibold tracking-tight">Work</h2><ul className="mt-2 divide-y divide-line">{found.graded.map((w) => <WorkRow key={w.id} w={w} />)}</ul></>}
         {found.materials.length > 0 && <details className="mt-8"><summary className="cursor-pointer text-xl font-semibold tracking-tight phone:py-2">Course materials</summary><ul className="mt-2 divide-y divide-line">{found.materials.map((w) => <WorkRow key={w.id} w={w} />)}</ul></details>}
       </>}
+      </div>
     </div>
   )
 }

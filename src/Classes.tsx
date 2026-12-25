@@ -10,7 +10,7 @@ import { CourseDetails, courseLink } from './SchoolPage'
 import { about } from './school'
 import { getState, update, useStudy } from './state'
 import { playlistLink, Previews, VideoPopup } from './Videos'
-import { card, field, primary, quiet, small, title } from './ui'
+import { card, field, primary, quiet, small, title, pageGrid, pageRows } from './ui'
 
 const outside = { target: '_blank', rel: 'noreferrer' } as const
 const keys = (ap: string, unit?: Unit) => (unit?.topics ?? topicsOf(ap)).map((t) => keyOf(ap, t.n))
@@ -208,7 +208,7 @@ function ClassPage({ aps }: { aps: string[] }) {
   const name = two ? courseName[two.id] : `AP ${ap}`, course = two ? two.id : courseFor(ap)
   const of = (x: string) => (two ? `${short(x)} ` : '')
   if (!maps[ap]) return (
-    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4"><Crumbs items={[['Classes', '#classes']]} /><h1 className={`mt-1 mb-6 ${title}`}>AP {ap}</h1><Channels ap={ap} /></div>
+    <div className={`${pageGrid} px-8 pt-6 pb-8 phone:px-4 phone:pt-4`}><div className={pageRows}><Crumbs items={[['Classes', '#classes']]} /><h1 className={`mt-1 mb-6 ${title}`}>AP {ap}</h1><Channels ap={ap} /></div></div>
   )
   const status = aps.map((x) => {
     const where = pace(study, x)
@@ -257,7 +257,8 @@ function ClassPage({ aps }: { aps: string[] }) {
           ))}
         </div>
       </div>
-      <div className="mt-6 grid grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] items-start gap-5 phone:grid-cols-[minmax(0,1fr)]">
+      <div className={`${pageGrid} mt-6 items-start phone:items-stretch`}>
+        <div className="col-span-8">
         {ticking ? <Finished key={ticking} ap={ticking} close={(said = '') => { setTicking(null); setNote(said); opener.current?.focus() }} /> : !two ? unitList(rows) : (
           <div className="space-y-5">
             <section>
@@ -277,7 +278,8 @@ function ClassPage({ aps }: { aps: string[] }) {
             </section>
           </div>
         )}
-        <div className="space-y-5">
+        </div>
+        <div className="col-span-4 space-y-5">
           {aps.map((x) => <Tests key={x} ap={x} heading={two ? `${short(x)} tests` : undefined} />)}
           {aps.map((x) => <Channels key={x} ap={x} heading={two ? `${short(x)} YouTube channels` : undefined} />)}
           {aps.map((x) => <a key={x} href={`https://apcentral.collegeboard.org/courses/ap-${x.toLowerCase()}/exam/past-exam-questions`} {...outside} className={`${card} flex items-center justify-between px-6 py-4 text-sm font-medium hover:underline phone:gap-3 phone:px-4`}>{of(x)}{two ? 'past' : 'Past'} exam questions from College Board<ArrowUpRight size={16} className="text-muted" aria-label="Opens College Board" /></a>)}

@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { browser, done, engine, go, ok, root, world } from './site.mjs'
 
-const routes = ['today', 'plan', 'homework', 'classes', 'classes/Chemistry', 'classes/Chemistry/6', 'classes/Chemistry/6.4', 'practice', 'practice/review', 'inbox', 'notes', 'connections', 'settings', 'setup', 'privacy']
+const routes = ['today', 'plan', 'homework', 'classes', 'classes/Chemistry', 'classes/Chemistry/6', 'classes/Chemistry/6.4', 'plans', 'practice', 'practice/review', 'inbox', 'notes', 'connections', 'settings', 'setup', 'privacy']
 const approve = process.argv.includes('--approve')
 const kept = process.env.BASELINES ?? join(root, 'e2e/shots/approved'), now = join(root, 'e2e/shots/pictures')
 for (const d of [join(kept, engine), now]) mkdirSync(d, { recursive: true })

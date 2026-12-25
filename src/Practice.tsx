@@ -14,7 +14,7 @@ import { isDone, practiceSkill, recordAnswer, sessionAnswers, SKILL, skillName, 
 import { getState, update, useStudy } from './state'
 import { TopicQuestions } from './TopicPage'
 import { askable, classes, courseFor, keyOf, linkTo, maps, newNumbers, saveTopic, statusAt, topicOf, topicOfSkill, topicsOf, type Asked, type Topic, type Unit } from './topics'
-import { card, primary, quiet, small, title } from './ui'
+import { card, primary, quiet, small, title, pageGrid } from './ui'
 
 const FIRST_SEED = 2380164672 // shuffles the approved first question into A 12, B 2, C 0.33, D 2.03
 
@@ -165,7 +165,7 @@ function TopicPractice({ ap, topic }: { ap: string; topic: Topic }) {
         <div className="flex shrink-0 items-center gap-4"><a href={linkTo(key)} className={watch}><Play size={14} />Watch {topic.n}</a>{redraw}</div>
       </div>
       {load === 'loading' && <p role="status" className="mt-6 text-center text-sm text-muted">Loading questions…</p>}
-      {load === 'failed' && <p role="alert" className="mx-auto mt-6 max-w-[720px] rounded-[10px] bg-miss-wash px-4 py-2.5 text-sm text-miss">These questions could not be loaded. Reload the page to try again.</p>}
+      {load === 'failed' && <p role="alert" className="mt-6 rounded-[10px] bg-miss-wash px-4 py-2.5 text-sm text-miss">These questions could not be loaded. Reload the page to try again.</p>}
       <TopicQuestions key={draws} ap={ap} topic={topic} more={redraw} again={<a href={linkTo(key)} className={watch}><Play size={14} />Watch {topic.n}</a>} />
     </div>
   )
@@ -239,8 +239,8 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
         </div>
       </header>
 
-      <div className={`mx-auto mt-[5vh] flex w-full items-start gap-6 px-8 pb-8 phone:mt-4 phone:flex-col phone:items-stretch phone:gap-4 phone:px-4 ${checked ? 'max-w-[1040px]' : 'max-w-[720px]'}`}>
-        <section className={`${card} flex-1 p-7 phone:p-4`}>
+      <div className={`${pageGrid} mx-auto mt-[5vh] w-full max-w-[1280px] items-start px-8 pb-8 phone:mt-4 phone:items-stretch phone:gap-4 phone:px-4`}>
+        <section className={`${card} flex-1 p-7 phone:p-4 ${checked ? 'col-span-7 min-[1280px]:col-span-8' : 'col-span-10 col-start-2 min-[1280px]:col-span-8 min-[1280px]:col-start-3'}`}>
           <div className="flex items-center gap-3 border-b border-dashed border-line pb-3">
             <span className="tnum grid size-7 place-items-center rounded bg-ink text-sm font-medium text-bg">{index + 1}</span>
             <button onClick={() => setMarked(!marked)} aria-pressed={marked} className={`flex min-h-6 items-center gap-1.5 text-sm phone:min-h-11 ${marked ? 'text-ink' : 'text-muted'}`}>
@@ -299,7 +299,7 @@ function Session({ skill, done }: { skill: string; done: () => void }) {
         </section>
 
         {result && (
-          <aside ref={phone ? bringUp : undefined} className="scroll-mt-4 sticky top-6 w-[340px] shrink-0 space-y-4 phone:static phone:w-full">
+          <aside ref={phone ? bringUp : undefined} className="scroll-mt-4 sticky top-6 col-span-5 space-y-4 min-[1280px]:col-span-4 phone:static">
             {wrong && pick ? (
               <div className={`${card} p-5 phone:px-3`}>
                 <p className="font-medium text-miss">{pick.rule}</p>

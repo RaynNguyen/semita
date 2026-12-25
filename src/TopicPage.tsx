@@ -8,7 +8,7 @@ import { Question } from './Notes'
 import { bankTopics } from './questions'
 import { getState, update, useStudy } from './state'
 import { answerTopic, discardQuestion, keyOf, linkTo, markKnown, newNumbers, plannedFor, saveTopic, statusOf, topicOfSkill, topicsOf, type Topic, type Unit, type Video } from './topics'
-import { card, primary, quiet, small, title } from './ui'
+import { card, primary, quiet, small, title, pageGrid } from './ui'
 
 const arrow = 'grid h-8 w-9 place-items-center rounded-full border phone:size-11'
 
@@ -21,8 +21,8 @@ function Player({ videos, start, children }: { videos: Video[]; start?: string; 
   const row = '-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-[10px] px-2 py-2.5 text-left text-sm hover:bg-surface-2 phone:min-h-11'
   const text = (v: Video) => <><span className="min-w-0 flex-1"><span className={`line-clamp-2 ${v === on ? 'font-semibold' : 'font-medium'}`}>{v.title}</span><span className="tnum block text-muted">{v.by} · {v.min} min</span></span></>
   return (
-    <section aria-label="Watch" className={`${card} mt-6 grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] overflow-hidden phone:grid-cols-[minmax(0,1fr)]`}>
-      <div className="aspect-video bg-surface-2">
+    <section aria-label="Watch" className={`${card} ${pageGrid} mt-6 overflow-hidden phone:gap-0`}>
+      <div className="col-span-8 aspect-video bg-surface-2">
         {on ? <iframe key={on.id} src={`https://www.youtube-nocookie.com/embed/${on.id}?autoplay=1&rel=0`} title={on.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="size-full" />
           : first.away ? null : (
             <button onClick={() => setOn(first)} className="grid size-full place-items-center focus-visible:-outline-offset-4!" aria-label={`${first.by} · ${first.min} min: play ${first.title}`}>
@@ -30,7 +30,7 @@ function Player({ videos, start, children }: { videos: Video[]; start?: string; 
             </button>
           )}
       </div>
-      <div className="flex flex-col px-5 py-2 phone:px-4">
+      <div className="col-span-4 flex flex-col py-2 pr-5 phone:px-4">
       <ul className="divide-y divide-line">
         {videos.map((v) => <li key={v.id}>{v.away
           ? <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noreferrer" title={v.title} className={row}>{text(v)}<ArrowUpRight size={16} className="shrink-0 text-muted" aria-label="Opens YouTube" /></a>
@@ -50,12 +50,14 @@ export function TopicQuestions({ ap, topic, again, more }: { ap: string; topic: 
   const { questions = [], card } = study.topics?.[key] ?? {}, session = plannedFor(study, key)
   if (!questions.length) return null
   return (
-    <section aria-label="Questions" className="mx-auto mt-10 max-w-[720px] scroll-mt-6 phone:mt-6">
+    <div className={`${pageGrid} mt-10 phone:mt-6`}>
+    <section aria-label="Questions" className="col-span-12 scroll-mt-6 min-[1280px]:col-span-8">
       <ol className="space-y-6">{questions.map((q, i) => <Question key={`${round}/${q.ref}/${q.prompt}`} q={q} n={i + 1} discard={() => update(discardQuestion(getState(), key, i))}
         onCheck={(right) => update(answerTopic(getState(), key, i, right))} again={again} />)}</ol>
       <div className="mt-6 flex items-center justify-between gap-3 text-sm text-muted phone:flex-wrap"><p role="status" className="tnum">{questions.filter((q) => q.right).length} right of {questions.filter((q) => q.at).length} answered{card && session && ` · Back ${DAYS[session.day]} ${fmtTime(session.start)}`}</p>
         {questions.every((q) => q.at) && <span className="flex gap-2"><button onClick={() => setRound(round + 1)} className={small}>Try them again</button>{more}</span>}</div>
     </section>
+    </div>
   )
 }
 

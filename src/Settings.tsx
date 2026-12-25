@@ -8,7 +8,7 @@ import { ACCOUNT, SIGN_IN } from './mode'
 import { reset, restore, update } from './state'
 import { exportAll, rawSave } from './store'
 import { setTheme, useTheme } from './theme'
-import { card, quiet, title as heading } from './ui'
+import { card, quiet, title as heading, pageGrid, pageRows } from './ui'
 
 const Row = ({ title, text, children }: { title: string; text: ReactNode; children: ReactNode }) => (
   <div className="flex items-center justify-between gap-6 py-5 phone:flex-col phone:items-start phone:gap-3 phone:py-4">
@@ -99,7 +99,8 @@ export function Settings() {
   }
 
   return (
-    <div className="mx-auto max-w-[820px] px-8 pt-6 phone:px-4 phone:pt-4 phone:pb-6">
+    <div className={`${pageGrid} px-8 pt-6 phone:px-4 phone:pt-4 phone:pb-6`}>
+      <div className={pageRows}>
       <h1 className={heading}>Settings</h1>
       <div className={`${card} mt-6 divide-y divide-line px-6 phone:px-4`}>
         {SIGN_IN && <AccountRows onError={setError} />}
@@ -127,6 +128,7 @@ export function Settings() {
 
       <Confirm ref={confirm} title="Delete everything?" yes="Delete" onYes={remove}
         text={<>{ME && 'Your Google Calendar link goes too. Your school tools keep their files. '}{ACCOUNT && 'Your week is emptied on all your devices. Your account stays. '}This cannot be undone.</>} />
+      </div>
     </div>
   )
 }

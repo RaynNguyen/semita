@@ -9,7 +9,7 @@ import { kindOf, sessionOf } from './due'
 import { lessonsOn } from './planWork'
 import { PlanReminder } from './PlanReminder'
 import { classes, firstStep, keyOf, knownIn, linkTo, topicOfSkill, topicsOf } from './topics'
-import { card, primary, quiet, title } from './ui'
+import { card, primary, quiet, title, pageGrid } from './ui'
 
 const date = NOW.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric' })
 
@@ -77,7 +77,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
         </section>
       )}
 
-      <div className="mt-6 grid max-h-[800px] flex-1 auto-rows-[minmax(min-content,1fr)] grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-5 phone:max-h-none phone:flex-none phone:auto-rows-auto phone:grid-cols-[minmax(0,1fr)] phone:gap-4">
+      <div className={`${pageGrid} mt-6 max-h-[800px] flex-1 auto-rows-[minmax(min-content,1fr)] *:col-span-7 *:even:col-span-5 phone:max-h-none phone:flex-none phone:gap-4`}>
         <section className={`${card} flex gap-6 p-6 phone:flex-col-reverse phone:p-4`}>
             <div className="relative min-h-[204px] w-[190px] shrink-0 phone:h-[220px] phone:w-full" role="group" aria-label="Today's timeline">
               {Array.from({ length: H1 - H0 + 1 }, (_, i) => (
@@ -132,7 +132,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
           </>}
           {testOn !== Infinity && left > 0 && <p className="tnum mt-2 text-sm">{forTest ? `${fmtDur(forTest)} of ${courseName[testCourse]} planned from today to Sunday` : `No ${courseName[testCourse]} study planned this week`}</p>}
           <h3 id="week-minutes" className="mt-5 text-xs text-muted">Minutes of study each day, all courses</h3>
-          <div className="mt-2 flex h-[150px] shrink-0 gap-1" role="group" aria-labelledby="week-minutes">
+          <div className="mt-2 flex h-[150px] shrink-0 min-[1280px]:gap-1 phone:gap-1" role="group" aria-labelledby="week-minutes">
             {week.map((m, i) => (
               <button key={i} aria-pressed={i === day} onClick={() => setDay(i)} aria-label={`${DAYS[i]} ${dateOf(i).getUTCDate()}, ${m} minutes${m > DAY_LIMIT ? `, over ${DAY_LIMIT}` : ''}${i === testOn ? ', test' : ''}`}
                 className={`flex min-w-0! flex-1 flex-col items-center gap-1 rounded-lg border-[1.5px] px-0.5 pt-1 pb-1.5 text-xs ${i === day ? 'border-ink' : 'border-transparent hover:bg-surface-2'}`}>
@@ -195,7 +195,7 @@ export function Dashboard({ go }: { go: (s: 'plan' | 'practice/review') => void 
             <a href="#homework" className="mt-auto flex w-fit items-center gap-2 pt-4 text-sm font-medium text-miss hover:underline phone:min-h-11">{due.length > 4 ? `See all ${due.length}` : 'Open homework'} <ArrowRight size={14} /></a>
           </section>
         ) : ACCOUNT && !plan.length ? null : (
-          <section className={`${card} p-6 ${REAL ? 'self-start' : ''}`}><h2 className="text-2xl font-semibold tracking-tight">All caught up</h2></section>
+          <section className={`${card} p-6 ${REAL ? 'self-start phone:w-full' : ''}`}><h2 className="text-2xl font-semibold tracking-tight">All caught up</h2></section>
         )}
       </div>
     </div>

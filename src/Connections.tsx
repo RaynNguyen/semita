@@ -9,7 +9,7 @@ import { useImport } from './useImport'
 import { disconnect, sync, useConnections } from './links'
 import { courseIds, courseName, dateOf, dayOf, dot, insideOf, LAST_DATE_DAY, ME, ownName, TODAY, type Course } from './data'
 import { ACCOUNT } from './mode'
-import { field, primary, quiet, title } from './ui'
+import { field, primary, quiet, title, pageGrid, pageRows } from './ui'
 import { getState, update, useStudy } from './state'
 import { courseOf, syncSchoology } from './sync'
 
@@ -149,7 +149,8 @@ function DemoAccounts() {
 
 export function Connections() {
   return (
-    <div className="mx-auto max-w-[820px] px-8 pt-6 pb-8 phone:px-4 phone:pt-4">
+    <div className={`${pageGrid} px-8 pt-6 pb-8 phone:px-4 phone:pt-4`}>
+      <div className={pageRows}>
       <h1 className={title}>Courses & accounts</h1>
       <h2 className="mt-6 mb-3 text-xl font-semibold tracking-tight">Your courses</h2>
       <Courses />
@@ -160,6 +161,7 @@ export function Connections() {
           <School kind="powerschool" icon={GraduationCap} name="PowerSchool"><Grades /></School>
           <Google />
         </> : <DemoAccounts />}
+      </div>
       </div>
     </div>
   )

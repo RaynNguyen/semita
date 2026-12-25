@@ -9,7 +9,7 @@ import { bringUp, usePhone } from './phone'
 import { PlanTime } from './PlanTime'
 import { update, useStudy } from './state'
 import type { Snapshot } from './store'
-import { card, field, primary, quiet, title as heading } from './ui'
+import { card, field, primary, quiet, title as heading, pageGrid } from './ui'
 
 const emails = ME ? [] : samples
 const input = `${field} mt-1 w-full px-3 py-2`
@@ -96,7 +96,7 @@ function Change({ change, set, id, undo, setUndo }: { change: EmailChange; set: 
           <p className="tnum text-sm font-medium">{moves.length === 1 ? '1 session changes' : `${moves.length} sessions change`}</p>
           <ul className="mt-2 space-y-1.5">
             {moves.map((s) => (
-              <li key={s.id} className="tnum flex items-center gap-2 text-sm">
+              <li key={s.id} className="tnum flex items-center gap-1.5 text-sm phone:gap-2">
                 <span className={`mark size-2 shrink-0 rounded-full ${dot[s.course]}`} />
                 <span className="min-w-0 flex-1"><span className="sr-only">{courseName[s.course]}: </span>{s.title}{s.dur !== s.was.dur && <span className="text-muted"> · {s.was.dur} to {s.dur} min</span>}</span>
                 <span className="flex items-center gap-1 text-muted"><span className="sr-only">from </span>{DAYS[s.was.day] ?? 'No slot'}<ArrowRight size={14} strokeWidth={1.75} /><span className="sr-only"> to </span><span className="text-ink">{DAYS[s.day] ?? 'No slot'}</span></span>
@@ -135,8 +135,8 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
     setBusy(false); onRead()
   }
   return (
-    <div className="flex h-full items-stretch gap-6 max-[1280px]:h-auto max-[1280px]:flex-col max-[1280px]:gap-4">
-      <section className={`${card} min-w-0 flex-1 p-8 phone:p-4`}>
+    <div className="grid h-full grid-cols-9 items-stretch gap-5 max-[1280px]:flex max-[1280px]:h-auto max-[1280px]:flex-col max-[1280px]:gap-4">
+      <section className={`${card} min-w-0 flex-1 p-8 phone:p-4 ${changes ? 'col-span-5' : 'col-span-9'}`}>
         <h2 className="text-2xl font-semibold tracking-tight">{email.subject}</h2>
         {!own && <p className="mt-1 text-sm text-muted">{email.from}</p>}
         <div className="mt-6 max-w-[680px]">
@@ -152,7 +152,7 @@ function Reader({ email, onRead, ...shared }: { email: Email; onRead: () => void
         {error && <p role="alert" className="mt-4 text-sm text-miss">{error} You can still add it yourself.</p>}
       </section>
       {changes && (
-        <section ref={result} tabIndex={-1} aria-label="What this email changes" className="scroll-mt-4 w-[330px] shrink-0 space-y-4 max-[1280px]:w-full">
+        <section ref={result} tabIndex={-1} aria-label="What this email changes" className="scroll-mt-4 col-span-4 space-y-4">
           {replayed.has(body) && <p className="text-sm text-muted">Recorded answer from Ministral 3 14B.</p>}
           {!changes.length && <p className={`${card} p-5 text-xl font-semibold tracking-tight`}>No schoolwork found</p>}
           {changes.map((c, i) => <Change key={`${read}-${i}`} id={`${email.id}-${read}-${i}`} change={c} set={(n) => setChanges(changes.map((x, j) => (j === i ? n : x)))} {...shared} />)}
@@ -177,8 +177,8 @@ export function Inbox() {
       <h1 className={heading}>Inbox</h1>
       <p className="mt-1 text-sm text-muted">{ME ? 'Paste a school email.' : 'Sample emails.'} Gmail is not connected.</p>
       {ai === false && <p role="status" className="mt-4 rounded-lg bg-surface-2 px-4 py-2.5 text-sm">{ME ? 'The AI on this Mac is off, so it cannot read emails now. You can still add a change yourself.' : 'Recorded answers from Ministral 3 14B, an open AI model that runs on your own Mac. For your own email, add the change yourself.'}</p>}
-      <div className="mt-6 flex flex-1 items-stretch gap-6 phone:flex-col phone:gap-4">
-        <ul className="w-[240px] shrink-0 space-y-1 phone:w-full">
+      <div className={`${pageGrid} mt-6 flex-1 phone:gap-4`}>
+        <ul className="col-span-4 space-y-1 min-[1280px]:col-span-3">
           {[...emails, pasted].map((e) => (
             <li key={e.id}>
               <button onClick={() => show(e.id)} aria-current={open === e.id || undefined} className={`flex w-full gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm ${open === e.id ? 'bg-surface-2 font-semibold text-ink' : 'hover:bg-surface-2'}`}>
@@ -189,7 +189,7 @@ export function Inbox() {
           ))}
         </ul>
         {/* Every email stays mounted, so a slow reading survives opening another one. */}
-        {[...emails, pasted].map((e) => <div key={e.id} id={`mail-${e.id}`} hidden={open !== e.id} className="min-w-0 flex-1"><Reader email={e} onRead={check} undo={undo} setUndo={setUndo} /></div>)}
+        {[...emails, pasted].map((e) => <div key={e.id} id={`mail-${e.id}`} hidden={open !== e.id} className="col-span-8 min-w-0 flex-1 min-[1280px]:col-span-9"><Reader email={e} onRead={check} undo={undo} setUndo={setUndo} /></div>)}
       </div>
     </div>
   )

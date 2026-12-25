@@ -107,7 +107,7 @@ export function Homework() {
   // The chosen class stays in its list after its last row is gone.
   const classes = [...new Set([...study.deadlines.map((d) => home(d.course)), ...(course ? [course] : [])])]
   return (
-    <div ref={root} onKeyDown={(e) => { if (adding && e.key === 'Escape') close() }} className="mx-auto max-w-[1100px] px-8 pt-8 pb-12 phone:px-4 phone:pt-4">
+    <div ref={root} onKeyDown={(e) => { if (adding && e.key === 'Escape') close() }} className="px-8 pt-6 pb-12 phone:px-4 phone:pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className={pageTitle}>Homework</h1>
         <button data-add aria-expanded={adding} onClick={() => setAdding(!adding)} className={`${quiet} phone:min-h-11`}>Add homework</button>

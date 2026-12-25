@@ -6,7 +6,7 @@ import { ACCOUNT, REAL } from './mode'
 import { SetupSchoolwork } from './SetupSchoolwork'
 import { update, useStudy } from './state'
 import { useImport } from './useImport'
-import { primary, quiet } from './ui'
+import { primary, quiet, pageGrid } from './ui'
 
 // Isometric line drawing in the Hairline manner: one stroke weight, no fills but the page, one accent stroke.
 const P = (x: number, y: number, z: number) => `${200 + (x - y) * 0.866},${170 + (x + y) * 0.5 - z}`
@@ -24,7 +24,7 @@ function Prism({ x, y, z, w, d, h, accent }: { x: number; y: number; z: number; 
 }
 function Desk() {
   return (
-    <svg viewBox="125 -40 235 310" className="w-full phone:hidden" aria-hidden>
+    <svg viewBox="125 -40 235 310" className="col-span-5 w-full ml-auto max-w-[380px] phone:hidden" aria-hidden>
       {/* planner card standing behind */}
       <Prism x={-30} y={-70} z={0} w={130} d={6} h={150} />
       {[30, 60, 90, 120].map((z) => <polyline key={z} points={`${P(-24, -64, z)} ${P(94, -64, z)}`} fill="none" stroke="var(--line)" strokeWidth="1.25" />)}
@@ -66,8 +66,8 @@ export function Onboarding({ done }: { done: () => void }) {
   return (
     // Dropping a file anywhere must not make the browser leave the page.
     <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (step === 1) void work.add([...e.dataTransfer.files]) }}
-      className="mx-auto grid min-h-screen max-w-[1120px] grid-cols-[minmax(0,1fr)_380px] items-center gap-16 px-10 phone:min-h-dvh phone:grid-cols-[minmax(0,1fr)] phone:items-stretch phone:px-4 phone:pt-[env(safe-area-inset-top)] phone:pb-[env(safe-area-inset-bottom)]">
-      <div className="flex min-h-[688px] flex-col py-6 phone:min-h-0">
+      className={`${pageGrid} mx-auto min-h-screen max-w-[1120px] items-center px-10 phone:min-h-dvh phone:items-stretch phone:px-4 phone:pt-[env(safe-area-inset-top)] phone:pb-[env(safe-area-inset-bottom)]`}>
+      <div className="col-span-7 flex min-h-[688px] flex-col py-6 phone:min-h-0 phone:flex-1">
         <p><Logo size={20} /></p>
         <div role="img" aria-label={`Step ${step + 1} of ${steps.length}`} className="mt-6 flex gap-1.5">{steps.map((s, i) => <span key={s} className={`h-1 flex-1 rounded-full ${i <= step ? 'mark bg-accent' : 'border border-edge'}`} />)}</div>
         <h1 ref={title} tabIndex={-1} className="mt-8 text-[40px] leading-tight font-semibold tracking-tight outline-none phone:text-[32px]">{steps[step]}</h1>
