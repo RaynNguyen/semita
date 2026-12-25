@@ -41,7 +41,7 @@ Signed-in students can paste a teacher's plan, or give its Google Docs or Sheets
 
 AP Chemistry, Microeconomics, Macroeconomics and Statistics have topic maps from College Board's course pages: 26 units and 224 topics, each with at least one video.
 
-171 of the 224 topics have practice questions. For 44, code works out the questions and each wrong choice names the mistake behind it, though each topic repeats one kind of question with new numbers. Another 127 topics have 382 questions copied from open sources, including 65 where you check your own answer. Topics without questions point to Khan Academy.
+171 of the 224 topics have practice questions. For 44, code works out the questions and each wrong choice names the mistake behind it, though each topic repeats one kind of question with new numbers. Another 127 topics have 382 questions copied from five sources that allow it, including 65 where you check your own answer. Topics without questions point to Khan Academy.
 
 They come from New York State Regents exams, University of West Georgia chemistry questions, a York University macroeconomics test bank, the University of Victoria's Principles of Microeconomics and OpenIntro's Advanced High School Statistics ([notices](public/THIRD-PARTY-NOTICES.txt)).
 
