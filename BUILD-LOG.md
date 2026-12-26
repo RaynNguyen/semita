@@ -250,7 +250,7 @@ Each row is one request, or several sent together.
 
 ## Every commit
 
-139 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
+140 commits in the app and 3 in the planning folder. The commits that only add this log and the README are not listed. "Written by" follows the co-author line on each commit. The 14 marked Codex have no Claude line and were made in Codex's copy of the code. Merges only join work done in parallel. This public copy has the same commits with a private email address and two internal hand-off files taken out. After 17:13, one commit here can combine several from my private copy.
 
 ### The app
 
@@ -395,6 +395,7 @@ Each row is one request, or several sent together.
 | 05:04 | `7cdfc12` | Claude | On a computer every page now stands on one 12-column grid, so titles and cards start and end on the same lines. Phones look the same as before. A new check measures 16 pages at four window sizes |
 | 16:49 | `fca8cc1` | Claude | The privacy page says what Disconnect keeps and can be scrolled with the keyboard. The licence file lists every package the site ships and the copied questions name their books' authors. The README says which Node.js version works |
 | 17:01 | `90bfbc1` | Claude | The privacy page, the extension's window and its README now name scores, absences, tardies and grade history among the things the extension reads |
+| 17:10 | `46e8211` | Claude | The row before this one was wrong about the extension's window: it left out scores, tardies and grade history. It names them now, and a test compares the window, the privacy page and the README |
 
 ### The planning folder
 
