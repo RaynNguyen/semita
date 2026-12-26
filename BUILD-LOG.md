@@ -254,7 +254,7 @@ Each row is one request, or several sent together.
 
 ### The app
 
-| Time (Dec 22) | Commit | Written by | Change |
+| Time (Dec 22 to 26, in order) | Commit | Written by | Change |
 |---|---|---|---|
 | 03:18 | `928c1d6` | Claude | Semita browser mockups: Google Calendar planner with squeeze, AP-style practice, dashboard, onboarding |
 | 03:29 | `404b88d` | Claude | Add DESIGN.md from approved mockups and morning handoff |
