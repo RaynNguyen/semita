@@ -68,7 +68,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, hours, result, o
       else if (change.type === 'block' ? DAYS.every((_, d) => d < change.from || d > change.to || blocked.includes(d)) : change.date === testDay)
         setError('That is already in your plan.')
     } catch {
-      if (mine === request.current) setError("Couldn't read that right now. Pick the dates instead.")
+      if (mine === request.current) setError("Couldn't read that. Pick the dates instead.")
     }
     if (mine === request.current) setReading(false)
   }

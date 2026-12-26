@@ -26,7 +26,7 @@ Every skill needs at least one question. `answer` is the letter of the right cho
 **Courses & accounts** connects more in your own copy:
 
 - **Google Calendar** uses your calendar's private link. Semita plans around events and cannot change them. The link is kept in `~/.config/semita/connections.json`, outside this project, and is sent only to Google.
-- **Schoology and PowerSchool** use tools you already have. Semita includes no scraper. `private/tools.json` names the command to run, its folder and the Markdown file it writes:
+- **Schoology and PowerSchool** use tools you already have. `private/tools.json` names the command to run, its folder and the Markdown file it writes:
 
 ```json
 {

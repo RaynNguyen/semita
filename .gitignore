@@ -2,6 +2,10 @@ node_modules
 dist
 .env*
 .dev.vars
+.wrangler
+client_sec*
+*.pem
+*.key
 .DS_Store
 *.local
 ai/.venv

@@ -2,7 +2,7 @@
 
 It's hard to keep my schoolwork organized. Homework is on Schoology, grades are on PowerSchool, and my teachers put class plans in Google Docs and Sheets.
 
-Semita puts your schoolwork in one dashboard. It's a free website for high school students, live at [semita.ryanguyen.com](https://semita.ryanguyen.com). The Today page shows what to study next, how many days are left before a test and what's late. Homework and tests are in one list.
+Semita puts your schoolwork in one dashboard. It's a free website for high school students, live at [semita.ryanguyen.com](https://semita.ryanguyen.com). The Today page shows what to study next, how many days are left before a test and what's late. Homework and tests are in one list. When you add a teacher's class plan, AI finds the homework and tests in it, and you choose what to keep.
 
 In AP Chemistry, Microeconomics, Macroeconomics and Statistics, you can see how many topics you need to catch up on. If you want to get ahead, open a unit, watch its videos and plan it. Every topic has practice questions. If you're busy for a few days, say which ones and the sessions on those days move.
 
@@ -132,7 +132,7 @@ The original question prompt got 4 of 8 questions past the checks. Of all 27 que
 
 ## Run your own copy
 
-You need Node.js 22.12+ (22 line), 24, or 26+.
+You need Node.js 24, or 26+.
 
 ```sh
 git clone https://github.com/RaynNguyen/semita.git

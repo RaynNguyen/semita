@@ -24,8 +24,8 @@ const by = (version: string) => `https://creativecommons.org/licenses/${version}
 const sources: Record<string, ReturnType<typeof creditOf>> = {
   uwg: { text: 'Logan Leslie, Farooq Khan, Martin McPhail, Spencer Slattery, University of West Georgia, University System of Georgia. Changes: text extracted by script; sub/superscripts written as Unicode characters', url: 'https://alg.manifoldapp.org/projects/chem1211-uwg', licence: 'CC BY 4.0', licenceUrl: by('by/4.0') },
   ontario: { text: 'McKeown, Seury, Ahasan and Bernhardt-Walther, Principles of macroeconomic test bank. Changes: typos corrected and "R.O.W." written out in some questions', url: 'https://openlibrary-repo.ecampusontario.ca/jspui/handle/123456789/2158?mode=full', licence: 'CC BY-NC-SA 4.0', licenceUrl: by('by-nc-sa/4.0') },
-  uvic: { text: 'University of Victoria, Principles of Microeconomics', url: 'https://ecampusontario.pressbooks.pub/uvicmicroeconomics/', licence: 'CC BY 4.0', licenceUrl: by('by/4.0') },
-  openintro: { text: 'Derivative of Advanced High School Statistics (OpenIntro)', url: 'https://github.com/OpenIntroOrg/advanced-high-school-statistics', licence: 'CC BY-SA 3.0', licenceUrl: by('by-sa/3.0') },
+  uvic: { text: 'Dr. Emma Hutchinson, University of Victoria, Principles of Microeconomics', url: 'https://ecampusontario.pressbooks.pub/uvicmicroeconomics/', licence: 'CC BY 4.0', licenceUrl: by('by/4.0') },
+  openintro: { text: 'Derivative of Advanced High School Statistics (OpenIntro), by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel and Christopher D. Barr', url: 'https://github.com/OpenIntroOrg/advanced-high-school-statistics', licence: 'CC BY-SA 3.0', licenceUrl: by('by-sa/3.0') },
 }
 
 const places: Record<string, string> = { nysed: 'New York State', uwg: 'University System of Georgia', ontario: 'York University', uvic: 'University of Victoria', openintro: 'OpenIntro' }

@@ -16,7 +16,7 @@ After that it reads again when you visit either site, at most every 30 minutes.
 - `parse.js` turns those pages into plain records.
 - The student's name there is kept only in this browser, so Semita can ask "Is this you?" before it adds anything. It is never saved online.
 - `background.js` answers one website, semita.ryanguyen.com. It sends nothing online. Semita checks what it gets and saves it with the student's week.
-- Disconnect in Semita deletes what was read, here and online, and gives back access to the sites. The pop-up's Disconnect does this computer only. Signing out of Semita also clears this computer.
+- Disconnect in Semita deletes what was read, here and online, and gives back access to the sites. Courses and due dates you already added stay in your week. The pop-up's Disconnect does this computer only. Signing out of Semita also clears this computer.
 
 ## Limits
 - An unpacked extension does not update itself. Download it again and press the reload arrow in `chrome://extensions`.

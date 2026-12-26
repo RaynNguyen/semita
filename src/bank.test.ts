@@ -65,8 +65,8 @@ test('each source is credited in the words it asks for', () => {
   expect(credit('ontario').text).toContain('McKeown, Seury, Ahasan and Bernhardt-Walther')
   expect(credit('ontario').text).toContain('Changes: typos corrected and "R.O.W." written out in some questions')
   expect(credit('ontario').licence).toBe('CC BY-NC-SA 4.0')
-  expect(credit('uvic')).toMatchObject({ text: 'University of Victoria, Principles of Microeconomics', licence: 'CC BY 4.0' })
-  expect(credit('openintro')).toMatchObject({ text: 'Derivative of Advanced High School Statistics (OpenIntro)', licence: 'CC BY-SA 3.0' })
+  expect(credit('uvic')).toMatchObject({ text: 'Dr. Emma Hutchinson, University of Victoria, Principles of Microeconomics', licence: 'CC BY 4.0' })
+  expect(credit('openintro')).toMatchObject({ text: 'Derivative of Advanced High School Statistics (OpenIntro), by Leah Dorazio, David Diez, Mine Çetinkaya-Rundel and Christopher D. Barr', licence: 'CC BY-SA 3.0' })
 })
 
 test('an AI-written question says so, with nothing to link to', () => {
