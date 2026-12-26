@@ -12,3 +12,6 @@ ai/.venv
 
 # Real courses and teacher questions. Never commit or publish.
 /private/
+*.p12
+id_rsa*
+credentials*.json

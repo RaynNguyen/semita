@@ -1,6 +1,6 @@
 # Semita for Schoology and PowerSchool
 
-A Chrome extension that reads a student's own courses, grades, teachers, due dates and course links while they are signed in, and hands them to their Semita tab.
+A Chrome extension that reads a student's own courses, grades, grade history, assignments, scores, absences, tardies, course links and class periods, and their teachers' names, emails and rooms, while they are signed in, and hands them to their Semita tab.
 
 **Ask your school first.** This is a student hackathon project, not a product, and it is not in the Chrome Web Store. PowerSchool's terms, which also cover Schoology, do not allow automated data collection without written permission. Semita is not affiliated with PowerSchool or Schoology.
 
