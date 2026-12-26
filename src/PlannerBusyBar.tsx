@@ -54,7 +54,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, hours, result, o
     if (ask.hours) return setError('That time is already blocked.')
     if (parseBusy(text)) return setError('Those days are already blocked.')
     // An account has no AI, and the recorded answers are about the made-up student's week.
-    if (ACCOUNT) return setError("Couldn't read that. Pick the dates instead.")
+    if (ACCOUNT) return setError("Couldn't read that. Try “busy Friday” or “Friday after 7pm”, or pick the dates.")
     reset()
     const mine = request.current
     setReading(true)
@@ -68,7 +68,7 @@ export function PlannerBusyBar({ ask, setAsk, blocked, testDay, hours, result, o
       else if (change.type === 'block' ? DAYS.every((_, d) => d < change.from || d > change.to || blocked.includes(d)) : change.date === testDay)
         setError('That is already in your plan.')
     } catch {
-      if (mine === request.current) setError("Couldn't read that. Pick the dates instead.")
+      if (mine === request.current) setError("Couldn't read that. Try “busy Friday” or “Friday after 7pm”, or pick the dates.")
     }
     if (mine === request.current) setReading(false)
   }

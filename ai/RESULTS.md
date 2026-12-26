@@ -2,7 +2,7 @@
 
 Model: `mlx-community/Ministral-3-14B-Instruct-2512-4bit`, mlx-vlm 0.8.6, temperature 0, on an Apple M5 Pro with 64 GB. The test runs the app's own `src/ai/client.ts`, including its checks. All emails, sentences and notes are fictional and written for this test.
 
-The first cases, their expected answers and the scoring rules were committed before any scored run (`d84b874`). Prompts were tuned on the "tune" half only and frozen in `6c1f8c4`. The held-out half was then run once.
+The first cases, their expected answers and the scoring rules were committed before any scored run (`39671c5`). Prompts were tuned on the "tune" half only and frozen in `4c7777c`. The held-out half was then run once.
 
 | | Tune | Held out |
 |---|---|---|
@@ -16,7 +16,7 @@ The tune half scored 6, 8, 9 and 10 of 12 emails over four prompt versions. A fi
 
 ## After the held-out run
 
-One held-out page (Spanish, ser and estar) gave no usable questions. The model put extra marks around its quotes and listed the answers inside the question, so the checks dropped all four. One of them really had three right answers. The question prompt was fixed, with one more check, and tested once on four new pages committed first (`f765303`):
+One held-out page (Spanish, ser and estar) gave no usable questions. The model put extra marks around its quotes and listed the answers inside the question, so the checks dropped all four. One of them really had three right answers. The question prompt was fixed, with one more check, and tested once on four new pages committed first (`e8cbf23`):
 
 - Questions: 15 / 16 passed. In our reading, 14 of the 15 have one clearly right answer.
 - Lines transcribed exactly: 24 / 25. The miss was "Equilíbrium", with an accent that is not there.

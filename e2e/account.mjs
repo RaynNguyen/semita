@@ -81,7 +81,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await page.getByRole('button', { name: 'I\'m busy…' }).click()
   const box = page.getByRole('textbox', { name: 'When are you busy?' })
   await box.fill('my week is chaos'); await page.keyboard.press('Enter')
-  ok((await text()).includes("Couldn't read that. Pick the dates instead."), 'no-AI message')
+  ok((await text()).includes('Try “busy Friday” or “Friday after 7pm”, or pick the dates.'), 'no-AI message')
   await page.getByRole('button', { name: 'Pick dates' }).click()
   ok(!(await text()).includes('Test date'), 'test date picker shown')
   await page.getByRole('button', { name: 'Close' }).last().click()

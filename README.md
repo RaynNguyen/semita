@@ -73,7 +73,7 @@ Without signing in, your week stays in your browser. When you sign in, your cour
 
 Google gives Semita your name, email, picture link and account number, and Supabase keeps sign-in records that can include your IP address.
 
-On the website, the only text sent to AI is a daily plan you paste or read from Google. Up to 9,000 characters (dated lines at the top, then your last class to the end) go to an open model, Gemma 4 26B, on Cloudflare. Email addresses, links that start with http and names written like "Ms. Lee" are removed before sending. Other names stay in. Semita keeps no copy of the text, but your week keeps the lesson titles, the work found and the link. Cloudflare says it does not store the text or train on it.
+On the website, the only text sent to AI is a daily plan you paste or read from Google. Up to 9,000 characters (dated lines at the top, then your last class to the end) go to an open model, Gemma 4 26B, on Cloudflare. Email addresses, links that start with http and names written like "Ms. Lee" are removed before sending. Only one word after the title goes, and other names stay in. Semita keeps no copy of the text, but your week keeps the lesson titles, the work found and the link. Cloudflare says it does not store the text or train on it.
 
 For a linked plan, Google asks once for access to just the files you choose (drive.file), which you confirm in Google's window. Your browser reads the file, and that permission never reaches Semita's server.
 
