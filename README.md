@@ -67,6 +67,22 @@ The demo has sample emails, a sample notes page and a planned review on standard
 
 ![The demo Inbox, with the sentence that moves a test highlighted next to the 3 sessions that would change](docs/screenshots/inbox.png)
 
+## Before you use it
+
+Semita is a student hackathon project, offered as it is, with no guarantee that it's right or always online. These notes are not legal advice.
+
+- **School rules:** follow your school's rules for technology, data and AI. If your school says no, don't use Semita for its data.
+- **The extension:** PowerSchool's terms, which also cover Schoology, do not allow automated data collection without written permission. Get your school's permission before you use it, and only connect your own account. The demo, pasting a plan and typing in homework work without it.
+- **Age and parents:** Semita is not meant for children under 13. If you are under 18, ask a parent or guardian before you sign in. Google and your school may set a higher age.
+- **Privacy laws:** no lawyer has reviewed Semita, and I have not checked it against student privacy laws in every country. A school should do its own review before asking students to use it.
+- **Other people's information:** a class plan is your teacher's work. Ask before you paste or link one, and take out private details about teachers and classmates first, because the text goes to an AI model.
+- **Check the AI:** it can miss a test or get a date wrong. Your teacher and your school's own sites are the ones to trust for due dates, tests and grades.
+- **Honest work:** the questions are for practice. They are not official AP questions. Don't use Semita during a test or where your teacher doesn't allow AI.
+- **Videos and Google:** the videos belong to their YouTube creators, and [YouTube's terms](https://www.youtube.com/t/terms) and [Google's privacy policy](https://policies.google.com/privacy) apply when you play one or sign in.
+- **Copied questions:** each source keeps its own licence. The New York State and York University questions may not be used commercially, so read the [notices](public/THIRD-PARTY-NOTICES.txt) before you reuse any.
+
+If something here is yours and you want it changed or removed, or you find a security or privacy problem, [open an issue](https://github.com/RaynNguyen/semita/issues). Issues are public, so leave out personal details.
+
 ## Your data and privacy
 
 Without signing in, your week stays in your browser. When you sign in, your courses, plan, deadlines, events, grades, notes and practice answers are also saved in a Supabase database in Singapore. If you use the extension, what it reads, including your teachers' names, emails and rooms, is saved there too. Your name at school stays in that browser. Database rules keep students out of each other's data, but I own the database, so I can technically see it.
